@@ -100,6 +100,35 @@ export function rejectedResult(pending: PendingAction): Anthropic.ToolResultBloc
 }
 
 /** Runs the model until it answers, or until it asks for a write the admin must approve. */
+/*
+  The optional request features (effort, top-level prompt caching) are not
+  offered by every model. A model that refuses one answers 400 naming it;
+  the call is repeated once without the optional parts, and that model is
+  remembered so the next calls skip them straight away.
+*/
+const PLAIN_MODELS = new Set<string>();
+const OPTIONAL_FEATURE = /effort|output_config|cache_control/i;
+
+type CreateParams = Omit<Anthropic.MessageCreateParamsNonStreaming, "output_config" | "cache_control">;
+
+async function createMessage(client: Anthropic, params: CreateParams): Promise<Anthropic.Message> {
+  if (!PLAIN_MODELS.has(params.model)) {
+    try {
+      return await client.messages.create({
+        ...params,
+        output_config: { effort: "medium" },
+        // Caches the growing history between the loop's calls: the next call re-reads it at 0.1×.
+        cache_control: { type: "ephemeral" },
+      } as Anthropic.MessageCreateParamsNonStreaming);
+    } catch (err) {
+      if (!(err instanceof Anthropic.BadRequestError) || !OPTIONAL_FEATURE.test(err.message)) throw err;
+      console.warn(`[assistant] ${params.model} refused an optional feature, retrying without it: ${err.message.slice(0, 200)}`);
+      PLAIN_MODELS.add(params.model);
+    }
+  }
+  return client.messages.create(params);
+}
+
 export async function runAgent({ apiKey, model, admin, messages }: { apiKey: string; model: AssistantModel; admin: AdminUser; messages: Message[] }): Promise<AgentResult> {
   const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 90_000 });
   const tools = toolDefinitions(admin);
@@ -108,15 +137,12 @@ export async function runAgent({ apiKey, model, admin, messages }: { apiKey: str
   const history = [...messages];
 
   for (let step = 0; step < MAX_STEPS; step++) {
-    const response = await client.messages.create({
+    const response = await createMessage(client, {
       model,
       max_tokens: 8000,
       system,
       tools,
       tool_choice: { type: "auto", disable_parallel_tool_use: true },
-      output_config: { effort: "medium" },
-      // Caches the growing history between the loop's calls: the next call re-reads it at 0.1×.
-      cache_control: { type: "ephemeral" },
       messages: history,
     });
     addUsage(usage, response.usage);

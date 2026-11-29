@@ -2335,4 +2335,5 @@ export const RU: Record<string, string> = {
   "Qadoq turini tanlang.": "Выберите тип упаковки.",
   "Bir dona ogʻirligi 0,01–50 kg.": "Вес одной штуки 0,01–50 кг.",
   "BTS sozlamalarini tekshiring.": "Проверьте настройки BTS.",
+  "Model topilmadi — Integratsiyalar → «AI yordamchi» da boshqa modelni tanlang.": "Модель не найдена — выберите другую в Интеграции → «AI-помощник».",
 };

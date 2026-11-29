@@ -53,9 +53,12 @@ const fail = (error: string, status = 400) => Response.json({ error }, { status 
 function apiErrorMessage(err: unknown): string {
   if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return t("Anthropic API kaliti notoʻgʻri yoki oʻchirilgan. Integratsiyalar sahifasida yangilang.");
   if (err instanceof Anthropic.RateLimitError) return t("Anthropic limiti tugadi — bir daqiqadan keyin qayta urinib koʻring yoki hisobdagi balansni tekshiring.");
-  if (err instanceof Anthropic.BadRequestError) return t("Soʻrov qabul qilinmadi. Yangi suhbat boshlab koʻring.");
+  // Admin-only screen: Anthropic's own words say what is wrong (model, balance, request) — no key is in them.
+  const detail = err instanceof Anthropic.APIError ? ` (${err.status ?? ""} ${err.message})`.slice(0, 300) : err instanceof Error ? ` (${err.message.slice(0, 200)})` : "";
+  if (err instanceof Anthropic.BadRequestError) return `${t("Soʻrov qabul qilinmadi. Yangi suhbat boshlab koʻring.")}${detail}`;
+  if (err instanceof Anthropic.NotFoundError) return `${t("Model topilmadi — Integratsiyalar → «AI yordamchi» da boshqa modelni tanlang.")}${detail}`;
   if (err instanceof Anthropic.APIConnectionError) return t("Anthropic serveriga ulanib boʻlmadi. Birozdan keyin qayta urinib koʻring.");
-  return t("Yordamchi javob bera olmadi. Qayta urinib koʻring.");
+  return `${t("Yordamchi javob bera olmadi. Qayta urinib koʻring.")}${detail}`;
 }
 
 export async function POST(request: Request) {
