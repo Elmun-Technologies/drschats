@@ -31,6 +31,7 @@ const REASONS: Record<string, string> = {
   club_disabled: "Telegram klub oʻchiq",
   bot_blocked: "botni bloklagan",
   promo_needs_phone: "kod uchun telefon yoʻq",
+  frequency_cap: "chastota cheklovi (bugun/haftada yetarli xabar olgan)",
 };
 
 function href(base: Search, patch: Search): string {

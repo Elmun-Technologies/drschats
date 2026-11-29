@@ -3,6 +3,8 @@ import { isDbConfigured } from "@/lib/db/client";
 import { batchSchema, newVisitorId, recordBatch, visitorIdFrom, VISITOR_COOKIE } from "@/lib/journey/collect";
 import { isBotAgent } from "@/lib/journey/model";
 import { clientIp, withinRateLimit } from "@/lib/rate-limit";
+import { CUSTOMER_COOKIE, readSession, sessionSecret } from "@/lib/customer/session";
+import { loyaltySecret } from "@/lib/loyalty/otp";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +37,7 @@ export async function POST(req: NextRequest) {
   const existing = visitorIdFrom(req.cookies.get(VISITOR_COOKIE)?.value);
   const visitorId = existing ?? newVisitorId();
   try {
-    await recordBatch(visitorId, parsed.data, { userAgent, host: req.nextUrl.hostname });
+    await recordBatch(visitorId, parsed.data, { userAgent, host: req.nextUrl.hostname, customer: signedIn(req) });
   } catch (err) {
     console.error("[journey] batch failed:", (err as Error).message);
     return done;
@@ -66,5 +68,15 @@ function sameSite(req: NextRequest): boolean {
     return new URL(origin).host === req.headers.get("host");
   } catch {
     return false;
+  }
+}
+
+/** The Telegram sign-in on this browser (lib/customer), if any: its phone is proven by the chat's own contact. */
+function signedIn(req: NextRequest): { phone9: string; name: string } | null {
+  try {
+    const s = readSession(req.cookies.get(CUSTOMER_COOKIE)?.value, sessionSecret(loyaltySecret()));
+    return s && /^\d{9}$/.test(s.p) ? { phone9: s.p, name: s.n.slice(0, 120) } : null;
+  } catch {
+    return null;
   }
 }

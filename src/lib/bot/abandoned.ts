@@ -76,7 +76,8 @@ export async function sweepBotCarts(now = new Date(), limit = 25): Promise<CartS
       const chatId = Number(row.chat_id);
       const quote = await quoteBotCart({ chatId });
       if (quote.lines.length === 0) continue;
-      const cartItems = quote.lines.map((l) => ({ name: l.name, quantity: l.qty, price: l.price }));
+      // The slug lets the message's cart link put this cart back on the site (app/actions/restoreCart.ts).
+      const cartItems = quote.lines.map((l) => ({ slug: l.slug, name: l.name, quantity: l.qty, price: l.price }));
       const outcome = await enrollSubject({
         flowId: "cart-abandoned",
         subject: row.phone.replace(/\D/g, "").slice(-9),

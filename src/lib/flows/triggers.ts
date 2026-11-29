@@ -11,7 +11,9 @@ import type { FlowTrigger } from "./types";
 
   A phone is required: an anonymous visitor's cart is a retargeting audience
   (/admin/segments), not someone we may text. visitors.phone9 is known once
-  the browser placed an order before, and the Telegram link is phone-based.
+  the browser placed an order before or signed in through Telegram (the
+  journey collector reads the session — a phone the chat proved with its
+  own contact), and the Telegram link is phone-based.
 */
 
 const PHONE9 = (column: SQL) => sql`right(regexp_replace(${column}, '\\D', '', 'g'), 9)`;

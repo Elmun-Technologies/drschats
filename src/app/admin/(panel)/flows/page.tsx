@@ -9,11 +9,13 @@ import { CHANNEL_LABELS, TRIGGER_INFO, isFlowTrigger, parseSteps } from "@/lib/f
 import { conversion, flowEnrollmentStats, messageStats } from "@/lib/messaging/stats";
 import { isQuietHours } from "@/lib/messaging/quiet-hours";
 import { reachContext } from "@/lib/messaging/outbox";
-import { toggleFlow, runMessagingNow, saveOrderSmsSettings } from "@/app/admin/_actions/flows";
+import { toggleFlow, runMessagingNow, saveOrderSmsSettings, saveFrequencyCapSettings } from "@/app/admin/_actions/flows";
+import { readFrequencyCap } from "@/lib/messaging/frequency-server";
+import { MAX_CAP } from "@/lib/messaging/frequency";
 import { readTransactionalSms } from "@/lib/sms/transactional-server";
 import { orderSmsTemplates } from "@/lib/sms/transactional";
 import { ActionForm } from "@/components/admin/ActionForm";
-import { Card, EmptyState, Metric, Notice, PageHeader, Pill, linkClass, secondaryButtonClass, smallButtonClass, somShort } from "@/components/admin/ui";
+import { Card, EmptyState, Metric, Notice, PageHeader, Pill, inputClass, linkClass, secondaryButtonClass, smallButtonClass, somShort } from "@/components/admin/ui";
 import { formatNumber } from "@/lib/utils";
 import { adminTitle, t } from "@/lib/admin/i18n/server";
 
@@ -34,7 +36,7 @@ export default async function AdminFlowsPage() {
   const order = (id: string) => { const i = DEFAULT_FLOWS.findIndex((f) => f.id === id); return i < 0 ? 99 : i; };
   const rows = (await getDb().select().from(flows).orderBy(asc(flows.createdAt), asc(flows.id))).sort((a, b) => order(a.id) - order(b.id));
   const keys = rows.map((f) => `flow-${f.id}`);
-  const [stats30, enrollments, reach, orderSms] = await Promise.all([messageStats(keys, 30), flowEnrollmentStats(), reachContext(), readTransactionalSms()]);
+  const [stats30, enrollments, reach, orderSms, cap] = await Promise.all([messageStats(keys, 30), flowEnrollmentStats(), reachContext(), readTransactionalSms(), readFrequencyCap()]);
   const totals = [...stats30.values()].reduce(
     (sum, s) => ({ sent: sum.sent + s.sent, clicked: sum.clicked + s.clicked, orders: sum.orders + s.orders, revenue: sum.revenue + s.revenue }),
     { sent: 0, clicked: 0, orders: 0, revenue: 0 },
@@ -63,6 +65,23 @@ export default async function AdminFlowsPage() {
         <Metric label={t("Buyurtmalar (30 kun)")} value={formatNumber(totals.orders)} hint={t("kod yoki havola orqali")} />
         <Metric label={t("Tushum (30 kun)")} value={somShort(totals.revenue)} hint={t("konversiya {rate}", { rate: conversion(totals.orders, totals.sent) })} />
       </div>
+
+      <Card
+        title={t("Chastota cheklovi")}
+        lead={t("Bitta mijozga barcha oqim va kampaniyalardan jami nechta marketing xabari ketishi mumkin. Bitta oqimning oʻz qadamlari bir-biriga sanalmaydi; buyurtma xabarlari va mijoz oʻzi soʻragan «Xabar ber» cheklanmaydi. Chegaradan oshgani yuborilmaydi — jurnalda «chastota cheklovi». 0 — cheklov yoʻq.")}
+        className="mt-4"
+      >
+        <ActionForm action={saveFrequencyCapSettings} className="grid gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1.5 text-[14px] text-ink-2">
+            {t("24 soatda koʻpi bilan")}
+            <input type="number" name="perDay" min={0} max={MAX_CAP} defaultValue={cap.perDay} inputMode="numeric" className={inputClass} />
+          </label>
+          <label className="flex flex-col gap-1.5 text-[14px] text-ink-2">
+            {t("7 kunda koʻpi bilan")}
+            <input type="number" name="perWeek" min={0} max={MAX_CAP} defaultValue={cap.perWeek} inputMode="numeric" className={inputClass} />
+          </label>
+        </ActionForm>
+      </Card>
 
       <Card
         title={t("Buyurtma SMS'lari")}

@@ -16,7 +16,13 @@ import { siteTarget, attributionKey } from "@/lib/messaging/outbox";
 
 export const dynamic = "force-dynamic";
 
-const PREVIEW_BOTS = /bot|crawler|spider|preview|facebookexternalhit|whatsapp|telegram|slack|discord|vkshare|skype/i;
+/*
+  "telegram" alone is not a preview: Telegram's in-app browser and Mini App
+  on Android say "Telegram-Android" in their user agent, and every click
+  from a bot message was going uncounted. The link preview robot is
+  "TelegramBot", which "bot" already matches.
+*/
+const PREVIEW_BOTS = /bot|crawler|spider|preview|facebookexternalhit|whatsapp|slack|discord|vkshare|skype/i;
 
 function redirect(url: string) {
   const response = NextResponse.redirect(url, 302);
