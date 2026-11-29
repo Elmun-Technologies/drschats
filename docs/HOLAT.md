@@ -39,6 +39,7 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 
 - **1-bosqich qurildi**: `/admin/assistant` — chat, rasm, tasdiqli yozish amallari (promokod, mahsulot yaratish/o'zgartirish, buyurtma holati) va o'qish (mahsulot, buyurtma, mijoz, savdo, promokod, bozor talabi). Model sukut Haiku 5.5. Hujjat: `docs/ADMIN.md` → AI yordamchi.
 - **Ishga tushirish**: merge → deploy (0039 migratsiya oʻzi) → `/admin/integrations` → «AI yordamchi» → Anthropic API kaliti. Haqiqiy API bilan hali sinalmagan (sessiyada kalit yo'q) — birinchi suhbatlarni kuzatish kerak.
+- **Tuzatildi (2026-11-29)**: chat birinchi javobdan keyin «Sahifani ochib boʻlmadi» bilan yiqilardi — yangi Chrome'da `scrollIntoView` Promise qaytaradi, arrow-effekt uni React'ga «cleanup» sifatida berardi (`destroy is not a function`). Ro'yxat endi o'z ichida aylanadi (telefonda sahifa tortilmaydi). Shuningdek: javoblar Markdown'da (`RichText`, HTML'siz), sanasiz «…gacha» 23:59 gacha, route'dagi har xato JSON bo'lib chatga chiqadi. Lokal E2E (Postgres + Anthropic API'ni taqlid qiluvchi server + Playwright) bilan tekshirildi.
 - **2-bosqich (keyin)**: aksiya, banner, bugungi taklif, kategoriya/brend, kampaniya qoralamasi; suhbatni o'chirish; sifat testlari to'plami.
 
 ## Integratsiyalar holati (2026-11-23, `/admin/integrations`, kodsiz sozlandi)

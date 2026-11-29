@@ -55,6 +55,9 @@ describe("assistant tools", async () => {
     expect(parseToolInput(promo, { kind: "percent", value: -5 }).ok).toBe(false);
     expect(parseToolInput(promo, { kind: "gift", value: 5 }).ok).toBe(false);
     const status = TOOLS.find((t) => t.name === "set_order_status")!;
+    // «31-dekabrgacha» includes the 31st: a bare end date closes at 23:59, a bare start opens at 00:00.
+    const dated = parseToolInput(promo, { kind: "percent", value: 15, starts_at: "2026-12-01", ends_at: "2026-12-31" });
+    expect(dated.ok && dated.data).toMatchObject({ starts_at: "2026-12-01T00:00", ends_at: "2026-12-31T23:59" });
     expect(parseToolInput(status, { number: "1001", status: "lost" }).ok).toBe(false);
   });
 });

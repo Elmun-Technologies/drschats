@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin/session";
+import { requireAdmin, type AdminUser } from "@/lib/admin/session";
 import { auditLog } from "@/lib/admin/audit";
 import { t } from "@/lib/admin/i18n/server";
 import { hitRateLimit } from "@/lib/rate-limit-store";
@@ -60,6 +60,16 @@ function apiErrorMessage(err: unknown): string {
 
 export async function POST(request: Request) {
   const admin = await requireAdmin("dashboard");
+  try {
+    return await chatStep(request, admin);
+  } catch (err) {
+    // Anything not answered below (database, settings) still reaches the chat as a sentence, not an HTML 500 page.
+    console.error("[assistant] step failed:", (err as Error).name, (err as Error).message);
+    return fail(t("Serverda xato. Bir daqiqadan keyin qayta urinib koʻring."), 500);
+  }
+}
+
+async function chatStep(request: Request, admin: AdminUser): Promise<Response> {
   if (!sameOrigin(request)) return fail(t("Soʻrov boshqa saytdan keldi."), 403);
   if (!(await hitRateLimit("assistant", String(admin.id), { limit: 40, windowMs: 10 * 60_000 }))) return fail(t("Juda koʻp soʻrov. Bir necha daqiqadan keyin davom eting."), 429);
 
@@ -103,6 +113,9 @@ export async function POST(request: Request) {
   try {
     const result = await runAgent({ apiKey, model, admin, messages });
     await saveConversation(admin.id, conversation.id, result.messages, result.pending, result.usage, model);
+    const last = result.messages.at(-1);
+    // A turn that ended with thinking only would leave the chat silent: say so instead.
+    const silent = !result.pending && !result.stopNote && last?.role === "assistant" && Array.isArray(last.content) && !last.content.some((b) => b.type === "text" && b.text.trim());
     return Response.json({
       conversationId: conversation.id,
       items: chatView(result.messages),
@@ -114,7 +127,9 @@ export async function POST(request: Request) {
             ? t("Juda koʻp qadam ketdi — natijani tekshiring va kerak boʻlsa davom ettirishni soʻrang.")
             : result.stopNote === "max_tokens"
               ? t("Javob uzun boʻlib kesildi. Qisqaroq soʻrang.")
-              : null,
+              : silent
+                ? t("Yordamchi matnli javob qaytarmadi. Savolni boshqacha yozib koʻring.")
+                : null,
       costUsd: usageCostUsd(model, result.usage),
     });
   } catch (err) {

@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useT } from "@/lib/admin/i18n/client";
 import { cn } from "@/lib/utils";
 import { buttonClass, secondaryButtonClass, textareaClass } from "@/components/admin/ui";
 import { TOOL_LABELS } from "@/lib/assistant/labels";
 import type { ChatItem } from "@/lib/assistant/view";
+import { RichText } from "./RichText";
 
 interface Pending {
   name: string;
@@ -46,19 +46,6 @@ async function shrink(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.85).split(",")[1] ?? "";
 }
 
-/* Admin paths in a reply become links; everything else stays plain text. */
-function linkify(text: string): ReactNode[] {
-  return text.split(/(\/admin\/[A-Za-z0-9/_%.?=&-]+)/g).map((part, i) =>
-    part.startsWith("/admin/") ? (
-      <Link key={i} href={part} className="font-semibold underline underline-offset-4">
-        {part}
-      </Link>
-    ) : (
-      part
-    ),
-  );
-}
-
 export function AssistantChat({
   initialId,
   initialItems,
@@ -81,10 +68,19 @@ export function AssistantChat({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ block: "end" }), [items, pending, busy]);
+  /*
+    The message list scrolls inside itself, so a new reply never moves the page (scrollIntoView
+    pulled the whole panel down on phones). A block body on purpose: an effect must return
+    nothing or a cleanup function — current Chrome's scroll methods return a Promise, and an
+    arrow that returned one crashed the page with «destroy is not a function».
+  */
+  useEffect(() => {
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [items, pending, busy]);
 
   async function send(payload: Record<string, unknown>, optimistic?: ChatItem) {
     setBusy(true);
@@ -158,8 +154,8 @@ export function AssistantChat({
   }
 
   return (
-    <div className="flex min-h-[60vh] flex-col rounded-[20px] border border-line bg-bg">
-      <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4 lg:p-6" aria-live="polite">
+    <div className="flex flex-col rounded-[20px] border border-line bg-bg">
+      <div ref={listRef} className="flex max-h-[62vh] flex-1 flex-col gap-3 overflow-y-auto p-4 lg:max-h-[calc(100vh-300px)] lg:p-6" aria-live="polite">
         {items.length === 0 && (
           <div className="flex flex-col gap-3 py-6">
             <p className="text-[15px] text-ink-2">{t("Nima qilish kerak? Masalan:")}</p>
@@ -179,8 +175,8 @@ export function AssistantChat({
               {item.images > 0 && <span className="mt-1 block text-[13px] text-on-dark-2">{t("{n} ta rasm", { n: item.images })}</span>}
             </div>
           ) : item.kind === "assistant" ? (
-            <div key={i} className="max-w-[90%] whitespace-pre-wrap rounded-[16px] bg-tile px-4 py-3 text-[15px] leading-6 text-ink">
-              {linkify(item.text)}
+            <div key={i} className="max-w-[90%] rounded-[16px] bg-tile px-4 py-3 text-[15px] leading-6 text-ink">
+              <RichText text={item.text} />
             </div>
           ) : (
             <div key={i} className={cn("text-[13px]", item.error ? "text-red" : "text-muted")}>
@@ -213,7 +209,6 @@ export function AssistantChat({
         {busy && <p className="text-[14px] text-muted">{t("Yordamchi ishlayapti…")}</p>}
         {note && <p className="text-[14px] text-ink-2">{note}</p>}
         {error && <p className="rounded-[12px] bg-tile px-3 py-2 text-[14px] font-semibold text-red">{error}</p>}
-        <div ref={endRef} />
       </div>
 
       <form onSubmit={onSubmit} className="flex flex-col gap-2 border-t border-line p-3 lg:p-4">
