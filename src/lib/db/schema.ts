@@ -97,6 +97,9 @@ export const orders = pgTable("orders", {
   operatorNotifyAttempts: smallint("operator_notify_attempts").notNull().default(0),
   /** 0018: one order per checkout form session (a retry returns the first order). */
   idempotencyKey: text("idempotency_key"),
+  /** 0043: handed to 1C by sale/query, and confirmed by sale/success (lib/onec). */
+  onecSentAt: timestamp("onec_sent_at", { withTimezone: true }),
+  onecExportedAt: timestamp("onec_exported_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -811,4 +814,30 @@ export const assistantConversations = pgTable("assistant_conversations", {
   cacheWriteTokens: bigint("cache_write_tokens", { mode: "number" }).notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** 0043: what 1C sent, and which site product each 1C item is (lib/onec). */
+export const onecItems = pgTable("onec_items", {
+  onecId: text("onec_id").primaryKey(),
+  name: text("name").notNull().default(""),
+  article: text("article").notNull().default(""),
+  barcode: text("barcode").notNull().default(""),
+  unit: text("unit").notNull().default(""),
+  productId: text("product_id"),
+  quantity: numeric("quantity"),
+  price: integer("price"),
+  deleted: boolean("deleted").notNull().default(false),
+  seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const onecExchangeLog = pgTable("onec_exchange_log", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  type: text("type").notNull(),
+  mode: text("mode").notNull(),
+  filename: text("filename"),
+  ok: boolean("ok").notNull(),
+  message: text("message"),
+  stats: jsonb("stats").$type<Record<string, number | string>>(),
 });

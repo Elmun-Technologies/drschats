@@ -20,6 +20,13 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## 1C integratsiyasi (2026-11-29, branch `claude/onec-exchange`)
+
+- **Qurildi (saytdagi qism)**: `/api/1c/exchange` (CommerceML 2.08, 1C oʻzi ulanadi), `/admin/integrations` → «1C»,
+  `/admin/onec` (tovarlarni bogʻlash, jurnal), 0043. Lokal Postgres'da toʻliq sikl sinaldi (checkauth → file boʻlaklari → import → qoldiq/narx; query → success, ikki marta ayirmaslik).
+- **Haqiqiy 1C bilan sinalmagan** — konfiguratsiya (UT/Розница/УНФ?) va versiya hali nomaʼlum. Siz tomondan A–Z: [`1C.md`](1C.md).
+- **Keyingi**: 1C → sayt buyurtma holati (`sale/file`, hozir faqat jurnal), toʻlov rekvizitlari.
+
 ## Bot marketingi — B1 (2026-11-29, branch `claude/bot-marketing-b1`)
 
 - **Tuzatildi — oqimlar umuman yaratilmasdi**: `flows.trigger` check'ida `subscription_due`/`review_request` yoʻq edi,

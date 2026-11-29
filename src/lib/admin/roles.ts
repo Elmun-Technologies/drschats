@@ -80,6 +80,8 @@ const PATHS: [string, Permission][] = [
   ["/admin/products", "catalog"],
   ["/admin/categories", "catalog"],
   ["/admin/brands", "catalog"],
+  // 1C: mapping 1C items to products is catalogue work; the exchange's login lives in /admin/integrations.
+  ["/admin/onec", "catalog"],
   ["/admin/content", "content"],
   ["/admin/commerce", "commerce"],
   ["/admin/integrations", "integrations"],

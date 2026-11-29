@@ -36,6 +36,9 @@ export const INTEGRATION_SETTING_KEYS = [
   // BTS Express (lib/shipping/bts): the API account; the rest of its settings are plain (site_settings "shipping.bts").
   "bts.login",
   "bts.password",
+  // 1C «Обмен с сайтом» (lib/onec): the login and password 1C's exchange node uses on the site.
+  "onec.login",
+  "onec.password",
 ] as const;
 
 export type IntegrationSettingKey = (typeof INTEGRATION_SETTING_KEYS)[number];
@@ -59,6 +62,8 @@ export interface RuntimeIntegrationSettings {
   assistant: { apiKey: string; model: string };
   /** BTS Express API account; empty — the integration cannot run. Other options: site_settings "shipping.bts" (lib/shipping/bts/server.ts). */
   bts: { login: string; password: string };
+  /** The credentials 1C's exchange node sends; empty — the exchange answers «failure». */
+  onec: { login: string; password: string };
 }
 
 interface LoadedSettings {
@@ -96,6 +101,8 @@ const ENVIRONMENT: Record<IntegrationSettingKey, string> = {
   "assistant.model": "",
   "bts.login": process.env.BTS_LOGIN?.trim() ?? "",
   "bts.password": process.env.BTS_PASSWORD?.trim() ?? "",
+  "onec.login": process.env.ONEC_LOGIN?.trim() ?? "",
+  "onec.password": process.env.ONEC_PASSWORD?.trim() ?? "",
 };
 
 /** VAT on the fiscal receipt: 12% unless the shop set another rate (0 for a VAT-exempt merchant). */
@@ -197,6 +204,7 @@ async function loadEffectiveSettings(): Promise<LoadedSettings> {
       },
       assistant: { apiKey: value("assistant.apiKey"), model: value("assistant.model") },
       bts: { login: value("bts.login"), password: value("bts.password") },
+      onec: { login: value("onec.login"), password: value("onec.password") },
     },
     storedKeys: stored.keys,
     storeStatus: stored.status,
@@ -266,6 +274,7 @@ export interface IntegrationAdminOverview {
   fiscal: { shippingMxik: string; shippingPackage: string; vatPercent: number; tin: string };
   assistant: { configured: boolean; keyManagedInAdmin: boolean; model: string };
   bts: { login: string; loginManagedInAdmin: boolean; passwordConfigured: boolean; passwordManagedInAdmin: boolean };
+  onec: { login: string; loginManagedInAdmin: boolean; passwordConfigured: boolean; passwordManagedInAdmin: boolean };
 }
 
 /** Safe-to-render status only. Secret values are deliberately not returned. */
@@ -352,6 +361,12 @@ export async function getIntegrationAdminOverview(): Promise<IntegrationAdminOve
       loginManagedInAdmin: adminOverride("bts.login"),
       passwordConfigured: Boolean(settings.bts.password),
       passwordManagedInAdmin: adminOverride("bts.password"),
+    },
+    onec: {
+      login: settings.onec.login,
+      loginManagedInAdmin: adminOverride("onec.login"),
+      passwordConfigured: Boolean(settings.onec.password),
+      passwordManagedInAdmin: adminOverride("onec.password"),
     },
   };
 }
