@@ -92,11 +92,16 @@ async function findProductId(ref: string): Promise<string | null> {
   return row?.id ?? null;
 }
 
-/* "2026-12-31" or "2026-12-31 18:00" (Tashkent) → the datetime-local value the forms read. */
-const tashkentTime = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2})?$/, "YYYY-MM-DD yoki YYYY-MM-DD HH:mm")
-  .transform((v) => (v.length === 10 ? `${v}T00:00` : v.replace(" ", "T")));
+/*
+  "2026-12-31" or "2026-12-31 18:00" (Tashkent) → the datetime-local value the forms read.
+  A bare date means the whole day: a start opens at 00:00, an end closes at 23:59 — «31-dekabrgacha»
+  includes the 31st.
+*/
+const tashkentTime = (bareDate: "00:00" | "23:59") =>
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2})?$/, "YYYY-MM-DD yoki YYYY-MM-DD HH:mm")
+    .transform((v) => (v.length === 10 ? `${v}T${bareDate}` : v.replace(" ", "T")));
 
 const PERIOD: Record<number, OrderPeriod> = { 1: "today", 7: "7", 30: "30", 90: "90" };
 
@@ -317,8 +322,8 @@ export const TOOLS = [
       min_subtotal: z.number().int().min(0).optional(),
       max_uses: z.number().int().min(1).optional(),
       per_phone_limit: z.number().int().min(1).max(100).default(1),
-      starts_at: tashkentTime.optional(),
-      ends_at: tashkentTime.optional(),
+      starts_at: tashkentTime("00:00").optional(),
+      ends_at: tashkentTime("23:59").optional(),
       product_slugs: z.array(z.string().regex(SLUG_RE)).max(100).optional(),
       note: z.string().max(300).default(""),
     }),
