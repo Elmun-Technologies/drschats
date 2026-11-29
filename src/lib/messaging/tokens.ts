@@ -113,3 +113,14 @@ export function verifyOrderTrackToken(token: string | null | undefined): string 
   const given = Buffer.from(match[2]);
   return expected.length === given.length && timingSafeEqual(expected, given) ? match[1] : null;
 }
+
+/** The secret part of the BTS webhook address (/api/shipping/bts/<token>): BTS signs nothing, so the address is the key. */
+export function btsWebhookToken(): string {
+  return b64(hmac("bts-webhook", "v1").subarray(0, 18));
+}
+
+export function verifyBtsWebhookToken(token: string | null | undefined): boolean {
+  const given = Buffer.from(token ?? "");
+  const expected = Buffer.from(btsWebhookToken());
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}

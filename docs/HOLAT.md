@@ -20,6 +20,21 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Toʻlov va yetkazish (2026-11-29)
+
+- **Payme/Click lokal bazada toʻliq sinaldi** (Payme: Check/Create/Perform/Cancel/CheckTransaction/GetStatement,
+  takroriy soʻrov, refund; Click: Prepare/Complete, imzo, summa, ikki marta toʻlash) — protokol toʻgʻri.
+  Jonli saytda hozir faqat **Click** yoqilgan; Payme kalitlari kiritilmagan.
+- **Fiskal chek — asosiy ochiq muammo**: mahsulotlarda **qadoq kodi (package code) yoʻq** → Payme `detail` yubormaydi,
+  Click cheki `missing_codes`. tasnif.soliq.uz da BAD MXIK `02106999028000000` uchun yuzlab qadoq turi bor —
+  har SKU uchun toʻgʻrisini buxgalter tanlaydi (panel → mahsulot → «Fiskal chek»). Yetkazish MXIK/qadoq va Click
+  «Merchant user ID» ham kerak.
+- **Yangi**: bekor qilingan toʻlangan buyurtma uchun operatorga «pulni kabinetdan qaytaring» xabari.
+- **BTS Express integratsiyasi qurildi** (0040, `docs/ADMIN.md` → Yetkazish — BTS). Lokal soxta BTS serveri bilan
+  sinaldi: toʻlov→joʻnatma, tasdiq→joʻnatma, 18+ qora paket, bekor qilish, takroriy tasdiq, BTS oʻchganda qayta urinish,
+  webhook va poll. **Haqiqiy BTS bilan hali sinalmagan** — BTS login/parol (test), ombor manzili va tuman kodi kerak;
+  ishchi API manzili shartnoma bilan.
+
 ## AI yordamchi (2026-11-25, branch `claude/admin-assistant`)
 
 - **1-bosqich qurildi**: `/admin/assistant` — chat, rasm, tasdiqli yozish amallari (promokod, mahsulot yaratish/o'zgartirish, buyurtma holati) va o'qish (mahsulot, buyurtma, mijoz, savdo, promokod, bozor talabi). Model sukut Haiku 5.5. Hujjat: `docs/ADMIN.md` → AI yordamchi.
@@ -166,10 +181,7 @@ da hamon «dengiz» deyiladi; egasidan tasdiq kerak.
 
 ## Bloklangan (davom ettirish uchun nima kerak)
 
-- **BTS yetkazish integratsiyasi**: `docs.bts.uz` / `apitest.bts.uz` sessiya tarmog'iga
-  ruxsat berilishi va BTS test login kerak. Qisman API ma'lumoti bor (qidiruv orqali):
-  `POST /auth/login` → access/refresh token; `v1/order/add` — senderCityId,
-  receiverCityId, weight, packageId, postTypeId, senderDelivery.
+- **BTS**: kod tayyor (0040); faqat BTS test login/parol va joʻnatuvchi maʼlumoti kerak.
 - **Yangi mahsulotlar (prays-listdagi ~35 SKU)**: ma'lumot yig'ilgan
   (`deck/mahsulotlar-tadqiqoti.md` — scratchpad'da, repoga commit qilinmagan, chunki
   biznes-maxfiy), lekin rasmlar kerak. Ishlab chiqaruvchi domenlarini (dr-frei.com,

@@ -163,7 +163,13 @@ export async function completePayment(id: number, time: number): Promise<Payment
       where number = ${current.order_number}`);
     return { row: toRow(row), fresh: true };
   });
-  if (result.fresh) await announcePaid(result.row);
+  if (result.fresh) {
+    await announcePaid(result.row);
+    // BTS may take a paid order without the operator's call (its «toʻlov kelishi bilan» setting).
+    await import("@/lib/shipping/bts/server")
+      .then(({ onOrderPaid }) => onOrderPaid(result.row.orderNumber))
+      .catch((err: Error) => console.error(`[bts] ${result.row.orderNumber} after payment:`, err.message));
+  }
   return result.row;
 }
 

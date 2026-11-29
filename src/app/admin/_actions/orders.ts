@@ -10,6 +10,7 @@ import { auditLog } from "@/lib/admin/audit";
 import { notifyCustomerOfOrder } from "@/lib/sms/transactional-server";
 import { syncOrderStock } from "@/lib/catalog/order-stock";
 import { afterOrderStatus } from "@/lib/loyalty/order-status";
+import { afterStatusChange } from "@/lib/orders/after-status";
 import type { FormState } from "./catalog";
 import { t } from "@/lib/admin/i18n/server";
 
@@ -34,6 +35,8 @@ export async function updateOrder(_: FormState, form: FormData): Promise<FormSta
   const loyaltyLines = await afterOrderStatus(parsed.data.number, before.status, parsed.data.status);
   // The customer hears about a new status (Telegram, else SMS), not about a note edit.
   if (before.status !== parsed.data.status) await notifyCustomerOfOrder(parsed.data.number, parsed.data.status, loyaltyLines);
+  // BTS gets the confirmed order (or the cancellation); a cancelled paid order reminds the operator to refund.
+  await afterStatusChange(parsed.data.number, before.status, parsed.data.status);
   await auditLog(admin, "order.update", parsed.data.number, { from: before.status, to: parsed.data.status, note: Boolean(parsed.data.adminNote?.trim()) });
   revalidatePath("/admin/orders");
   return { ok: t("Saqlandi.") };
@@ -53,6 +56,7 @@ export async function setOrderStatus(form: FormData) {
   await syncOrderStock(parsed.data.number, before.status, parsed.data.status);
   const loyaltyLines = await afterOrderStatus(parsed.data.number, before.status, parsed.data.status);
   await notifyCustomerOfOrder(parsed.data.number, parsed.data.status, loyaltyLines);
+  await afterStatusChange(parsed.data.number, before.status, parsed.data.status);
   await auditLog(admin, "order.status", parsed.data.number, { from: before.status, to: parsed.data.status });
   revalidatePath(`/admin/orders/${parsed.data.number}`);
   revalidatePath("/admin/orders");

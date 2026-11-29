@@ -11,6 +11,9 @@ import { formatNumber } from "@/lib/utils";
 import { requireAdmin } from "@/lib/admin/session";
 import { configStatus } from "@/lib/ops/config-status";
 import { adminTitle, t } from "@/lib/admin/i18n/server";
+import { BtsSettingsForm } from "@/components/admin/BtsSettingsForm";
+import { btsWebhookUrl, readBtsConfig } from "@/lib/shipping/bts/server";
+import { DEFAULT_BTS_CONFIG, missingBtsSettings } from "@/lib/shipping/bts/protocol";
 
 export const generateMetadata = () => adminTitle("Integratsiyalar");
 export const dynamic = "force-dynamic";
@@ -49,7 +52,15 @@ function Row({ name, detail, on, label }: { name: string; detail: string; on: bo
 
 export default async function AdminIntegrationsPage() {
   await requireAdmin();
-  const [overview, health, online, noFiscal, system] = await Promise.all([getIntegrationAdminOverview(), journeyHealth(), readOnlineProviders(), missingFiscal(), configStatus()]);
+  const [overview, health, online, noFiscal, system, bts] = await Promise.all([
+    getIntegrationAdminOverview(),
+    journeyHealth(),
+    readOnlineProviders(),
+    missingFiscal(),
+    configStatus(),
+    readBtsConfig().catch(() => DEFAULT_BTS_CONFIG),
+  ]);
+  const btsMissing = missingBtsSettings(bts, { login: overview.bts.login, password: overview.bts.passwordConfigured ? "set" : "" });
   const ready = { payme: online.includes("payme"), click: online.includes("click") };
   const a = overview.analytics;
   const telegramClub = Boolean(process.env.BOT_API_KEY && process.env.TELEGRAM_CLUB_BOT_TOKEN);
@@ -75,6 +86,9 @@ export default async function AdminIntegrationsPage() {
       <SectionTitle>{t("Onlayn toʻlov")}</SectionTitle>
       {ready.payme && noFiscal > 0 && <div className="mb-4"><Notice>{t("{n} ta sotuvdagi mahsulotda MXIK yoki qadoq kodi yoʻq — ular bor buyurtmada Payme chekni maʼlumotsiz chiqaradi.", { n: formatNumber(noFiscal) })} <Link href="/admin/products" className={linkClass}>{t("Kodlarni mahsulotlarda kiriting.")}</Link></Notice></div>}
       <PaymentForms overview={overview} siteUrl={SITE_URL} ready={ready} ordersInDb={ORDERS_IN_DB} />
+
+      <SectionTitle>{t("Yetkazish")}</SectionTitle>
+      <BtsSettingsForm overview={overview} config={bts} webhookUrl={btsWebhookUrl()} missing={btsMissing} />
 
       <SectionTitle>{t("Xabar kanallari")}</SectionTitle>
       <MessagingForms overview={overview} />
@@ -136,7 +150,7 @@ export default async function AdminIntegrationsPage() {
         </Card>
         <Card title={t("Yetkazish")} lead={t("Kuryer xizmatlari")}>
           <ul className="divide-y divide-line">
-            <Row name="BTS Express" detail={t("Operator qoʻlda boshqaradi — API ulanmagan")} on={false} label={t("Qoʻlda")} />
+            <Row name="BTS Express" detail={t("API orqali — sozlamalar yuqorida")} on={bts.enabled && btsMissing.length === 0} label={bts.enabled ? undefined : t("Oʻchiq")} />
             <Row name="Yandex Dostavka" detail={t("Operator qoʻlda boshqaradi — API ulanmagan")} on={false} label={t("Qoʻlda")} />
           </ul>
         </Card>

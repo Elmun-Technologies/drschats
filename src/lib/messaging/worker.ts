@@ -12,6 +12,7 @@ import { expirePoints } from "@/lib/loyalty/server";
 import { notifyStartedDeals } from "@/lib/merch/deal-notify";
 import { sweepBotCarts } from "@/lib/bot/abandoned";
 import { submitDueClickFiscal } from "@/lib/payments/click-fiscal-server";
+import { runBtsTick } from "@/lib/shipping/bts/server";
 
 /*
   The message worker. Runs inside the Next.js server process (started from
@@ -93,6 +94,7 @@ export async function runMessagingTick(options: { now?: Date; flows?: boolean } 
       if (await isOperatorChannelConfigured().catch(() => false)) await job("operator pings", retryOperatorPings);
       await job("unpaid orders", releaseUnpaidOrders);
       await job("click fiscal receipts", submitDueClickFiscal);
+      await job("bts shipments", runBtsTick);
       await job("alerts", runAlerts);
     }
     if (options.flows || Date.now() - lastExpire >= EXPIRE_EVERY_MS) {
