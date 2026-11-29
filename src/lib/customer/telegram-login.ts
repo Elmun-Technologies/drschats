@@ -72,19 +72,26 @@ export async function openLogin(rawToken: string, chatId: number, now = new Date
   return { state: "confirm", phone: maskPhone(link.phone), device: row.device ?? "", locale: row.locale };
 }
 
-export type ConfirmResult = { ok: true; locale: Locale } | { ok: false; error: "not_found" | "expired" | "need_contact" };
+export type ConfirmResult = { ok: true; locale: Locale; returnCode: string } | { ok: false; error: "not_found" | "expired" | "need_contact" };
 
 export async function confirmLogin(rawToken: string, chatId: number, now = new Date()): Promise<ConfirmResult> {
   const row = await pending(rawToken);
   if (!row) return { ok: false, error: "not_found" };
   const [link] = await getDb().select().from(telegramLinks).where(eq(telegramLinks.chatId, chatId)).limit(1);
   if (!link) return { ok: false, error: "need_contact" };
+  /*
+    The code for the bot's «Saytga qaytish» button. On a phone that button opens the site in
+    whatever browser the phone picks — often Telegram's own, which lacks the cookie of the
+    browser that asked — so the code itself signs that browser in, once, until the request
+    expires. It only ever reaches this chat, the one that just proved it owns the phone.
+  */
+  const returnCode = token();
   const updated = await getDb()
     .update(telegramLogins)
-    .set({ status: "confirmed", chatId, confirmedAt: now })
+    .set({ status: "confirmed", chatId, confirmedAt: now, returnHash: hashSecret(returnCode) })
     .where(and(eq(telegramLogins.id, row.id), eq(telegramLogins.status, "pending"), gt(telegramLogins.expiresAt, now)))
     .returning({ id: telegramLogins.id });
-  return updated.length ? { ok: true, locale: row.locale } : { ok: false, error: "expired" };
+  return updated.length ? { ok: true, locale: row.locale, returnCode } : { ok: false, error: "expired" };
 }
 
 export async function denyLogin(rawToken: string, now = new Date()): Promise<boolean> {
@@ -128,6 +135,25 @@ export async function claimLogin(browserCookie: string | undefined, now = new Da
     .returning({ chatId: telegramLogins.chatId });
   if (!used?.chatId) return { status: "expired" };
   return issueFor(used.chatId, now);
+}
+
+/** The bot's «Saytga qaytish» link: whichever browser opens it is signed in — once, before the request expires. */
+export async function claimReturn(rawCode: string, now = new Date()): Promise<ClaimResult & { locale?: Locale }> {
+  if (!LOGIN_TOKEN_RE.test(rawCode)) return { status: "none" };
+  const [used] = await getDb()
+    .update(telegramLogins)
+    .set({ returnUsedAt: now })
+    .where(
+      and(
+        eq(telegramLogins.returnHash, hashSecret(rawCode)),
+        sql`${telegramLogins.returnUsedAt} is null`,
+        sql`${telegramLogins.status} in ('confirmed', 'used')`,
+        sql`${telegramLogins.expiresAt} > ${now.toISOString()}::timestamptz`,
+      ),
+    )
+    .returning({ chatId: telegramLogins.chatId, locale: telegramLogins.locale });
+  if (!used?.chatId) return { status: "expired" };
+  return { ...(await issueFor(used.chatId, now)), locale: used.locale };
 }
 
 async function issueFor(chatId: number, now: Date): Promise<ClaimResult> {

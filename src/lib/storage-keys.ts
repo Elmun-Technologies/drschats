@@ -31,6 +31,8 @@ export const STORAGE_KEYS = {
   popups: `${PREFIX}popups`,
   /** The promo code applied in the cart (lib/promo/store.ts); the server re-checks it on every order. */
   promo: `${PREFIX}promo`,
+  /** sessionStorage: the «Telegram orqali kirish» request this tab is waiting on (lib/customer/login-link.ts). */
+  tgLogin: `${PREFIX}tg-login`,
   /** sessionStorage: Telegram Mini App initData for this tab (lib/telegram/mini-app.ts). */
   telegram: `${PREFIX}telegram`,
   /** sessionStorage: first-party journey session id + last activity (lib/journey/client.ts). */

@@ -30,7 +30,8 @@ describe.skipIf(!url)("Telegram sign-in (Postgres)", () => {
 
     await getDb().insert(telegramLinks).values({ chatId: chat, phone, name: "Aziz Karimov" });
     expect(await login.openLogin(token, chat)).toMatchObject({ state: "confirm", device: "Chrome, Windows" });
-    expect(await login.confirmLogin(token, chat)).toEqual({ ok: true, locale: "ru" });
+    const confirmed = await login.confirmLogin(token, chat);
+    expect(confirmed).toMatchObject({ ok: true, locale: "ru" });
     expect(await login.confirmLogin(token, chat)).toEqual({ ok: false, error: "expired" });
 
     // Another browser (wrong nonce) gets nothing.
@@ -42,6 +43,34 @@ describe.skipIf(!url)("Telegram sign-in (Postgres)", () => {
     expect(readSession(claimed.cookie, sessionSecret(loyaltySecret()))).toMatchObject({ c: chat, p: phone.slice(-9), n: "Aziz" });
     expect(await login.claimLogin(started.cookie)).toEqual({ status: "none" });
     expect(await login.openLogin(token, chat)).toEqual({ state: "done" });
+  });
+
+  it("the bot's «Saytga qaytish» code signs in another browser once, and only before expiry", async () => {
+    const login = await import("./telegram-login");
+    const { getDb } = await import("@/lib/db/client");
+    const { telegramLinks } = await import("@/lib/db/schema");
+    const chat = 7_100_000_000 + Math.floor(Math.random() * 1_000_000);
+    await getDb().insert(telegramLinks).values({ chatId: chat, phone: `99891${String(chat).slice(-7)}`, name: "Malika" });
+
+    const started = await login.createLogin({ locale: "uz", device: "Safari, iPhone" });
+    const confirmed = await login.confirmLogin(started.token, chat);
+    expect(confirmed.ok).toBe(true);
+    if (!confirmed.ok) return;
+
+    // Telegram's own browser has no request cookie — the code alone signs it in, once.
+    const other = await login.claimReturn(confirmed.returnCode);
+    expect(other).toMatchObject({ status: "done", locale: "uz" });
+    expect(await login.claimReturn(confirmed.returnCode)).toEqual({ status: "expired" });
+    // The browser that asked still gets its own session.
+    expect((await login.claimLogin(started.cookie)).status).toBe("done");
+    expect(await login.claimReturn("b".repeat(32))).toEqual({ status: "expired" });
+    expect(await login.claimReturn("../../etc")).toEqual({ status: "none" });
+
+    // Past the request's lifetime the code is dead.
+    const late = await login.createLogin({ locale: "uz", device: "" });
+    const lateOk = await login.confirmLogin(late.token, chat);
+    if (!lateOk.ok) throw new Error("confirm failed");
+    expect(await login.claimReturn(lateOk.returnCode, new Date(Date.now() + 11 * 60_000))).toEqual({ status: "expired" });
   });
 
   it("a denied or expired request never signs in", async () => {
