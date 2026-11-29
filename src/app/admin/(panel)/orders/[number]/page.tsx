@@ -17,6 +17,8 @@ import { discountAdjustment, pointsSpent } from "@/lib/promo/rules";
 import { requireAdmin } from "@/lib/admin/session";
 import { paymentsOfOrder } from "@/lib/payments/store";
 import { adminTitle, t } from "@/lib/admin/i18n/server";
+import { ShipmentCard } from "@/components/admin/BtsSettingsForm";
+import { readBtsConfig, shipmentOf } from "@/lib/shipping/bts/server";
 
 export const generateMetadata = () => adminTitle("Buyurtma");
 
@@ -37,10 +39,12 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
   if (!o) notFound();
   const db = getDb();
   const slugs = [...new Set(o.items.map((i) => i.slug))];
-  const [history, pics, payments] = await Promise.all([
+  const [history, pics, payments, shipment, bts] = await Promise.all([
     db.select().from(botOrderEvents).where(eq(botOrderEvents.orderId, o.id)).orderBy(desc(botOrderEvents.createdAt)),
     slugs.length ? db.select({ slug: products.slug, id: products.id, cutout: products.cutout, images: products.images }).from(products).where(inArray(products.slug, slugs)) : Promise.resolve([]),
     paymentsOfOrder(o.number!).catch(() => []),
+    shipmentOf(o.number!).catch(() => null),
+    readBtsConfig().catch(() => null),
   ]);
   const picOf = new Map(pics.map((p) => [p.slug, { id: p.id, src: p.cutout ?? p.images[0] ?? null }]));
   const phoneDigits = o.customer.phone.replace(/\D/g, "");
@@ -163,6 +167,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
+          {o.delivery.method !== "pickup" && (shipment || bts?.enabled) && <ShipmentCard number={o.number ?? ""} shipment={shipment} enabled={Boolean(bts?.enabled)} />}
           <Card title={t("Qayerdan keldi")} actions={o.visitorId ? <Link href={`/admin/visitors/${o.visitorId}`} className={smallButtonClass}>{t("Saytdagi yoʻli")}</Link> : null}>
             <dl className="divide-y divide-line">
               <Row label={t("Manba")}>{describeAttribution(o.attribution ?? undefined) || t("Bevosita")}</Row>

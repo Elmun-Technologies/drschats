@@ -659,6 +659,43 @@ export const payments = pgTable("payments", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/* BTS Express shipments — db/migrations/0040_bts_shipments.sql (lib/shipping/bts) */
+export type ShipmentStateColumn = "pending" | "created" | "in_transit" | "delivered" | "cancelled" | "expired" | "failed";
+
+export const shipments = pgTable("shipments", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  orderNumber: text("order_number").notNull(),
+  provider: text("provider").$type<"bts">().notNull().default("bts"),
+  state: text("state").$type<ShipmentStateColumn>().notNull().default("pending"),
+  providerOrderId: bigint("provider_order_id", { mode: "number" }),
+  barcode: text("barcode"),
+  statusCode: integer("status_code"),
+  statusName: text("status_name"),
+  trackingUrl: text("tracking_url"),
+  labelUrl: text("label_url"),
+  /** So'm, BTS's price for the delivery. */
+  cost: integer("cost"),
+  cityCode: text("city_code"),
+  cityGuessed: boolean("city_guessed").notNull().default(false),
+  /** So'm the courier collects from the customer (0 — paid online). */
+  codAmount: integer("cod_amount").notNull().default(0),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  request: jsonb("request"),
+  response: jsonb("response"),
+  lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const btsCities = pgTable("bts_cities", {
+  code: text("code").primaryKey(),
+  regionCode: text("region_code").notNull(),
+  name: text("name").notNull(),
+  officeExists: boolean("office_exists").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /* Keyword research — db/migrations/0030_keyword_research.sql */
 export const keywordImports = pgTable("keyword_imports", {
   id: bigserial("id", { mode: "number" }).primaryKey(),

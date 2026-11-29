@@ -21,6 +21,7 @@ import { buttonVariants } from "@/components/ui/Button";
 import { cn, formatDate, formatMoney, formatNumber } from "@/lib/utils";
 import { ONLINE_PROVIDER_LABELS, isOnlineProviderId } from "@/lib/config/payments";
 import { paymentUrl } from "@/lib/payments/links";
+import { shipmentOf } from "@/lib/shipping/bts/server";
 
 export const dynamic = "force-dynamic";
 
@@ -51,9 +52,10 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
     getTranslations("contact"),
     getTranslations("checkout.success.loyalty"),
   ]);
-  const [products, loyalty] = await Promise.all([
+  const [products, loyalty, shipment] = await Promise.all([
     Promise.all(order.items.map((i) => shopflow.getProduct(i.slug, locale).catch(() => null))),
     trackedLoyalty(order.number).catch(() => null),
+    shipmentOf(order.number).catch(() => null),
   ]);
   const signed = decodeURIComponent(token);
   const canCancel = selfCancelVerdict(order.status, order.paymentStatus) === "ok";
@@ -67,6 +69,8 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
   const referralUrl = loyalty?.code ? referralLink(SITE_URL, locale, loyalty.code) : null;
   const step = orderStepIndex(order.status);
   const cancelled = order.status === "cancelled";
+  // The courier's own tracking, once BTS has the parcel and while it is on its way.
+  const courier = shipment?.providerOrderId && !cancelled && (shipment.state === "created" || shipment.state === "in_transit" || shipment.state === "delivered") ? shipment : null;
   const known = KNOWN.has(order.status) ? (order.status as (typeof ORDER_STEPS)[number] | "cancelled") : null;
   const hint = known ? t(`hint.${known}`, { hours: tc("workHours") }) : null;
   /*
@@ -105,6 +109,17 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
       </div>
 
       {hint && <p className="rounded-[16px] bg-tile px-5 py-4 text-base leading-6 text-ink">{hint}</p>}
+
+      {courier && (
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[16px] border border-line px-5 py-4 text-base leading-6 text-ink">
+          <span>{t("courier", { barcode: courier.barcode ?? String(courier.providerOrderId) })}</span>
+          {courier.trackingUrl && (
+            <a href={courier.trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+              {t("courierTrack")}
+            </a>
+          )}
+        </p>
+      )}
 
       {step >= 0 && (
         <ol className="grid grid-cols-4 gap-1 rounded-[20px] border border-line p-4 lg:px-8 lg:py-7">

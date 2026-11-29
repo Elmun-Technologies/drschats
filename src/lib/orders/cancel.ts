@@ -7,6 +7,7 @@ import { syncOrderStock } from "@/lib/catalog/order-stock";
 import { afterOrderStatus } from "@/lib/loyalty/order-status";
 import { notifyCustomerOfOrder } from "@/lib/sms/transactional-server";
 import { notifyOperator } from "@/lib/notifications/operator";
+import { afterStatusChange } from "./after-status";
 import { selfCancelVerdict, type SelfCancelOutcome } from "./cancel-rules";
 
 /*
@@ -42,5 +43,6 @@ export async function cancelByCustomer(orderNumber: string): Promise<SelfCancelO
     console.error(`[orders] ${orderNumber} cancel message failed:`, err.message),
   );
   await notifyOperator(`❌ Buyurtma #${orderNumber} — mijoz kuzatish sahifasida oʻzi bekor qildi`).catch(() => false);
+  await afterStatusChange(orderNumber, outcome.from, "cancelled");
   return "cancelled";
 }

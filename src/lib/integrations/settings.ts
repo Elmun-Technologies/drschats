@@ -33,6 +33,9 @@ export const INTEGRATION_SETTING_KEYS = [
   // AI yordamchi (lib/assistant): the Claude API key, and which model the agent runs on.
   "assistant.apiKey",
   "assistant.model",
+  // BTS Express (lib/shipping/bts): the API account; the rest of its settings are plain (site_settings "shipping.bts").
+  "bts.login",
+  "bts.password",
 ] as const;
 
 export type IntegrationSettingKey = (typeof INTEGRATION_SETTING_KEYS)[number];
@@ -54,6 +57,8 @@ export interface RuntimeIntegrationSettings {
   fiscal: { shippingMxik: string; shippingPackage: string; vatPercent: number; tin: string };
   /** Empty apiKey — the admin assistant is off. */
   assistant: { apiKey: string; model: string };
+  /** BTS Express API account; empty — the integration cannot run. Other options: site_settings "shipping.bts" (lib/shipping/bts/server.ts). */
+  bts: { login: string; password: string };
 }
 
 interface LoadedSettings {
@@ -89,6 +94,8 @@ const ENVIRONMENT: Record<IntegrationSettingKey, string> = {
   "click.merchantUserId": process.env.CLICK_MERCHANT_USER_ID?.trim() ?? "",
   "assistant.apiKey": process.env.ANTHROPIC_API_KEY?.trim() ?? "",
   "assistant.model": "",
+  "bts.login": process.env.BTS_LOGIN?.trim() ?? "",
+  "bts.password": process.env.BTS_PASSWORD?.trim() ?? "",
 };
 
 /** VAT on the fiscal receipt: 12% unless the shop set another rate (0 for a VAT-exempt merchant). */
@@ -189,6 +196,7 @@ async function loadEffectiveSettings(): Promise<LoadedSettings> {
         tin: publicSettings["payments.tin"] ?? "",
       },
       assistant: { apiKey: value("assistant.apiKey"), model: value("assistant.model") },
+      bts: { login: value("bts.login"), password: value("bts.password") },
     },
     storedKeys: stored.keys,
     storeStatus: stored.status,
@@ -257,6 +265,7 @@ export interface IntegrationAdminOverview {
   };
   fiscal: { shippingMxik: string; shippingPackage: string; vatPercent: number; tin: string };
   assistant: { configured: boolean; keyManagedInAdmin: boolean; model: string };
+  bts: { login: string; loginManagedInAdmin: boolean; passwordConfigured: boolean; passwordManagedInAdmin: boolean };
 }
 
 /** Safe-to-render status only. Secret values are deliberately not returned. */
@@ -337,6 +346,12 @@ export async function getIntegrationAdminOverview(): Promise<IntegrationAdminOve
       configured: Boolean(settings.assistant.apiKey),
       keyManagedInAdmin: adminOverride("assistant.apiKey"),
       model: settings.assistant.model,
+    },
+    bts: {
+      login: settings.bts.login,
+      loginManagedInAdmin: adminOverride("bts.login"),
+      passwordConfigured: Boolean(settings.bts.password),
+      passwordManagedInAdmin: adminOverride("bts.password"),
     },
   };
 }

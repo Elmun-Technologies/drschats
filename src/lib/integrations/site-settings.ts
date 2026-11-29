@@ -35,6 +35,8 @@ export const PUBLIC_SETTING_KEYS = [
   "payments.vatPercent",
   "payments.tin",
   "admin.require2fa",
+  // BTS Express: switches, sender, defaults — one JSON (lib/shipping/bts/protocol.ts → BtsConfig). The login is encrypted.
+  "shipping.bts",
 ] as const;
 
 export type PublicSettingKey = (typeof PUBLIC_SETTING_KEYS)[number];

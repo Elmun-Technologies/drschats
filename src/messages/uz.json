@@ -2189,6 +2189,8 @@
       "forget": "Roʻyxatdan olish",
       "forgetLabel": "№{order} buyurtmani roʻyxatdan olish",
       "profile": "Sogʻliq profilingiz va eslatmalar — <link>Profil</link> sahifasida."
-    }
+    },
+    "courier": "BTS Express orqali yetkaziladi · shtrix-kod {barcode}",
+    "courierTrack": "BTS saytida kuzatish"
   }
 }

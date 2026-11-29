@@ -332,6 +332,44 @@ mijozni imzolangan `/track/<raqam>.<imzo>` sahifasiga qaytaradi: holat, kerak bo
   (Payme `-31008`, Click `-4`) va pul yechilmaydi.
 - Qaytarish (refund) — toʻlov tizimi kabinetidan; Payme uni `CancelTransaction` bilan bizga aytadi.
 
+## Yetkazish — BTS Express (0040)
+
+`/admin/integrations` → «Yetkazish — BTS Express». Kod: `src/lib/shipping/bts/` (`protocol.ts` — sof qoidalar,
+testli; `client.ts` — HTTP va token; `server.ts` — bazaga yozish, triggerlar, ishchi), jadvallar `shipments`
+(buyurtmaga bitta) va `bts_cities` (BTS tuman katalogi). API hujjati: docs.bts.uz (v1).
+
+**Ulash (bir marta):**
+1. BTS bergan login/parol, rejim (test — `apitest.bts.uz:28345`; ishchi — BTS bergan manzil), joʻnatuvchi
+   (kompaniya, telefon, ombor manzili, tuman kodi), qadoq va bir dona ogʻirligi → «Saqlash». Login/parol shifrlanadi
+   (env `BTS_LOGIN`/`BTS_PASSWORD` — zaxira).
+2. «Ulanishni tekshirish» — login qiladi va viloyat/tuman katalogini `bts_cities` ga yozadi.
+3. «Webhookʼni BTSʼda roʻyxatdan oʻtkazish» — `/api/shipping/bts/<token>` (token `MESSAGE_LINK_SECRET` dan;
+   BTS hech narsani imzolamaydi, manzilning oʻzi kalit; notoʻgʻri token — 404).
+4. «BTS integratsiyasini yoqish».
+
+**Oqim (avtomatik):**
+- Operator «Tasdiqlash» bosadi (yoki «Onlayn toʻlov kelishi bilan» yoqilgan boʻlsa — toʻlov callbacki) →
+  `shipOrder()` BTSʼda joʻnatma yaratadi: `/v1/order/add`, keyin yorliq (`/v1/order/sticker`). Buyurtmaga BTS
+  raqami, shtrix-kod, kuzatish havolasi, yorliq PDF, BTS narxi yoziladi; operatorga Telegram xabari.
+- Holat: webhook (darhol) + ishchi har 10 daqiqada (`runBtsTick`): 30 daqiqa jim turgan joʻnatmalarni
+  `/v1/order/track` bilan soʻraydi, xato bilan qolganlarni qayta yuboradi (5 martagacha). BTS 200–1100 → buyurtma
+  «Yoʻlda», 1200 → «Yetkazildi» — `applyOrderStatus` orqali, ya'ni mijoz xabari, ballar va referal admin tugmasidagidek.
+  Holat faqat oldinga yuradi (kechikkan webhook «Yetkazildi»ni qaytarmaydi).
+- Buyurtma bekor qilinsa (admin yoki mijoz) — BTS hali olmagan (100) joʻnatma BTSʼda ham bekor; olib ketilgan boʻlsa
+  operatorga xabar. Toʻlangan buyurtma bekor qilinsa operatorga «pulni Payme/Click kabinetidan qaytaring».
+
+**Qoidalar (kodda, `protocol.ts`):**
+- Kim BTS bilan ketadi: kuryer buyurtma, viloyat kaliti maʼlum; sukut — faqat viloyatlar (Toshkent — oʻz kuryerimiz,
+  sozlamada «Hammasi»); «BTSʼga yuborish» tugmasi Toshkentni ham beradi. Onlayn buyurtma faqat toʻlov kelgach.
+- Pul: naqd buyurtmada `bringBackMoney=1`, `back_money` = buyurtma jami (BTS kuryeri oladi); onlayn toʻlanganda 0.
+- 18+ (`delivery.discreet`): qadoq 91 «Черный пакет», mahsulot nomlari (`postTypes`) yuborilmaydi.
+- Tuman: mijoz yozgan tuman `bts_cities` dan nomi boʻyicha (apostrof va «tumani/shahri» soʻzlarisiz) topiladi;
+  topilmasa viloyat markazi qoʻyiladi va admin/operatorga «tumanni aniqlang» chiqadi.
+- Bitta buyurtmaga bitta joʻnatma: qator BTS chaqirilayotganda qulflanadi. BTS yaratib, bazaga yozib boʻlmasa —
+  operatorga BTS raqami bilan 🚨 xabar (qayta yubormaslik uchun).
+- BTS hujjatidagi noaniqliklar: webhook formatida maydon nomi berilmagan (har maydon JSON sifatida sinab koʻriladi),
+  ishchi server manzili hujjatda yoʻq — shartnoma bilan olinadi.
+
 ## Sharhlar, obunalar, mijoz yoʻli (0017, 0018)
 
 - **Sharhlar** — `/admin/reviews` (huquq `marketing`). PDP dagi «Sharh yozish»

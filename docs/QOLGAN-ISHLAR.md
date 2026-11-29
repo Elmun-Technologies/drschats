@@ -23,7 +23,7 @@ Mijozga ochishdan oldin tashqi sozlamalar va haqiqiy ma'lumotlar kerak:
    merchant kabinetidan kalitlar `/admin/integrations` → «Onlayn toʻlov» ga
    kiritiladi, callback URL'lar kabinetlarga yoziladi, Payme avval test rejimida
    «Pesochnitsa»dan o'tkaziladi. Mahsulotlarga MXIK kodlari (fiskal chek).
-   Qadamlar: [`ADMIN.md`](ADMIN.md#onlayn-toʻlov-payme-click). Uzum va BTS API — hali yo'q.
+   Qadamlar: [`ADMIN.md`](ADMIN.md#onlayn-toʻlov-payme-click). Uzum API — hali yo'q. BTS — kod tayyor, login kutilmoqda (`ADMIN.md` → Yetkazish — BTS).
 4. 🟡 **Ommaviy oferta** — yuristdan matn. Hozir `/offer` buni ochiq aytadi.
 5. 🟡 **Litsenziya raqami** — `NEXT_PUBLIC_LICENCE_NUMBER`.
 
