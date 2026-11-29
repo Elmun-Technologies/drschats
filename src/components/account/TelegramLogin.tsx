@@ -6,6 +6,7 @@ import { useRouter } from "@/lib/i18n/navigation";
 import { telegramInitData } from "@/lib/telegram/mini-app";
 import { SESSION_EVENT } from "@/lib/config/telegram-login";
 import { pollTelegramLogin, signInWithMiniApp, startTelegramLogin, type PollLoginResult } from "@/app/actions/customer";
+import { clearLoginLink, isTouchDevice, readLoginLink, saveLoginLink, telegramAppLink } from "@/lib/customer/login-link";
 
 /*
   «Telegram orqali kirish». The request is created when the card mounts, so
@@ -14,6 +15,12 @@ import { pollTelegramLogin, signInWithMiniApp, startTelegramLogin, type PollLogi
   polls; the bot's «✅ Tasdiqlash» turns the next poll into a session and the
   page re-renders as the cabinet. Inside the Mini App Telegram already says
   who the user is, so there is nothing to press.
+
+  On a phone (2026-11): the button opens the Telegram app in place (tg://) so
+  this page stays and answers on return; the request is kept in sessionStorage,
+  so a reload — or the page coming back after the browser dropped it — resumes
+  it instead of starting a new one; and the bot's «Saytga qaytish» button signs
+  in whichever browser it opens (/api/customer/login/<code>), Telegram's own included.
 */
 
 type State = "loading" | "ready" | "waiting" | "denied" | "expired" | "error" | "rateLimited" | "miniApp" | "miniAppContact";
@@ -35,19 +42,24 @@ export function TelegramLogin({ bot }: { bot: string }) {
       setState(r && !r.ok && r.error === "rate_limited" ? "rateLimited" : "error");
       return;
     }
-    setLink({ url: r.url, qr: r.qr, expiresAt: r.expiresAt });
+    const next = { url: r.url, qr: r.qr, expiresAt: r.expiresAt };
+    saveLoginLink(next);
+    setLink(next);
     setState("ready");
   }, [locale]);
 
   const settle = useCallback(
     (r: PollLoginResult) => {
       if (r.status === "done") {
+        clearLoginLink();
         window.dispatchEvent(new Event(SESSION_EVENT));
         router.refresh();
         return true;
       }
-      if (r.status === "denied" || r.status === "expired") {
-        setState(r.status);
+      // "none": this browser holds no request any more (used elsewhere, cookie gone) — waiting would never end.
+      if (r.status === "denied" || r.status === "expired" || r.status === "none") {
+        clearLoginLink();
+        setState(r.status === "none" ? "expired" : r.status);
         return true;
       }
       return false;
@@ -58,6 +70,24 @@ export function TelegramLogin({ bot }: { bot: string }) {
   useEffect(() => {
     const init = telegramInitData();
     if (!init) {
+      // Back from the bot's link after the code had already been used or had expired.
+      if (new URLSearchParams(window.location.search).get("login") === "expired") {
+        clearLoginLink();
+        setState("expired");
+        return;
+      }
+      // A request this tab is already waiting on (reload, or the browser restored the page): resume it.
+      const saved = readLoginLink();
+      if (saved) {
+        setLink(saved);
+        setState("waiting");
+        pollTelegramLogin()
+          .then((r) => {
+            if (!settle(r) && r.status !== "pending") void create();
+          })
+          .catch(() => undefined);
+        return;
+      }
       void create();
       return;
     }
@@ -72,7 +102,9 @@ export function TelegramLogin({ bot }: { bot: string }) {
         else void create();
       })
       .catch(() => void create());
-  }, [create, router]);
+    // Runs once on mount; create and settle are stable for the page's life.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const poll = useCallback(async () => {
     if (busy.current) return;
@@ -136,8 +168,24 @@ export function TelegramLogin({ bot }: { bot: string }) {
             rel="noopener noreferrer"
             aria-disabled={!link}
             onClick={(e) => {
-              if (!link) e.preventDefault();
-              else setState("waiting");
+              if (!link) {
+                e.preventDefault();
+                return;
+              }
+              setState("waiting");
+              const app = telegramAppLink(link.url);
+              if (!app || !isTouchDevice()) return;
+              /*
+                A phone: open the Telegram app in place, so this page stays and answers when the
+                customer comes back. A new tab to t.me left them on an empty t.me page instead.
+                If the app did not open (not installed), the page is still in front — fall back
+                to t.me in this tab; the request is saved and resumes on return.
+              */
+              e.preventDefault();
+              window.location.href = app;
+              window.setTimeout(() => {
+                if (document.visibilityState === "visible") window.location.href = link.url;
+              }, 1500);
             }}
             className="flex h-14 items-center justify-center gap-2.5 rounded-sm bg-ink px-6 text-[17px] font-semibold text-white aria-disabled:opacity-60"
           >

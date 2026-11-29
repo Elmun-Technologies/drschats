@@ -205,7 +205,8 @@ export async function handleBotApi(method: string, path: string[], body: unknown
       if (!p.success) return fail(422, "invalid");
       const r = await confirmLogin(p.data.token, p.data.chatId);
       if (!r.ok) return fail(r.error === "need_contact" ? 409 : 410, r.error);
-      return ok({ ok: true, returnUrl: `${SITE_URL}/${r.locale}/account` });
+      // The button signs in whichever browser the phone opens it in (/api/customer/login/<code>).
+      return ok({ ok: true, returnUrl: `${SITE_URL}/api/customer/login/${r.returnCode}` });
     }
 
     case "POST /login/deny": {

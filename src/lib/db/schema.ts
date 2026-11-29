@@ -222,6 +222,9 @@ export const telegramLogins = pgTable("telegram_logins", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
   usedAt: timestamp("used_at", { withTimezone: true }),
+  /** 0041: the one-time code on the bot's «Saytga qaytish» button (hash), and when it was spent. */
+  returnHash: text("return_hash"),
+  returnUsedAt: timestamp("return_used_at", { withTimezone: true }),
 });
 
 export const TICKET_CATEGORIES = ["operator", "consult", "return", "club-conflict"] as const;

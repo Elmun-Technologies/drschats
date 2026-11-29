@@ -339,3 +339,15 @@ GOVITA_LIVE_API=http://localhost:3000/api/bot GOVITA_LIVE_KEY=$BOT_API_KEY \
 `live_shop_ui.py` Telegramni almashtiradi (xabarlar chop etiladi), lekin API,
 baza va `placeOrder()` — haqiqiy. Shu bilan matnda qolib ketgan `{ism}`,
 eski narx yoki 4096 belgidan uzun xabar darhol koʻrinadi.
+
+
+### Telefonda saytga kirish (0041, 2026-11-29)
+
+Muammo edi: telefonda «Telegram orqali kirish» → botda «✅ Tasdiqlash» → «🌐 Saytga qaytish» sayt **Telegram'ning
+ichki brauzerida** ochilardi; so'rov cookie'si esa Chrome/Safari'da — sayt yana «Kirish» ni ko'rsatardi. Endi:
+
+- «Saytga qaytish» havolasi — **bir martalik kod** (`/api/customer/login/<code>`): qaysi brauzerda ochilsa, o'shani
+  kirgizadi; so'rov muddati (10 daqiqa) ichida, bir marta. Kod faqat tasdiqlagan chatga boradi (magic link kabi).
+- Saytdagi tugma telefonda Telegram ilovasini `tg://` bilan **joyida** ochadi — sahifa qoladi va qaytganda o'zi kiradi
+  (ilgari yangi t.me oynasi qolardi).
+- Kutilayotgan so'rov `sessionStorage` da — sahifa qayta yuklansa yangi so'rov yaratilmaydi, eski davom etadi.

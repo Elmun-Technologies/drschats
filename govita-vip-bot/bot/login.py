@@ -47,8 +47,10 @@ T = {
         "Чтобы войти на сайт, сначала поделитесь номером — кнопка «📱 Поделиться номером» внизу. Затем бот попросит подтвердить вход.",
     ),
     "done": (
-        "✅ <b>Kirish tasdiqlandi</b>\n\nBrauzerga qayting — sayt oʻzi ochiladi.",
-        "✅ <b>Вход подтверждён</b>\n\nВернитесь в браузер — сайт откроется сам.",
+        "✅ <b>Kirish tasdiqlandi</b>\n\nBrauzerga qayting — sayt oʻzi ochiladi. "
+        "Yoki pastdagi tugmani bosing: u saytni ochib, sizni darhol kirgizadi.",
+        "✅ <b>Вход подтверждён</b>\n\nВернитесь в браузер — сайт откроется сам. "
+        "Или нажмите кнопку ниже: она откроет сайт и сразу выполнит вход.",
     ),
     "toast": ("✅ Tasdiqlandi. Saytga qayting.", "✅ Подтверждено. Вернитесь на сайт."),
     "back": ("🌐 Saytga qaytish", "🌐 Вернуться на сайт"),
