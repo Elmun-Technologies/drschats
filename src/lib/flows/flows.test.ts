@@ -1,7 +1,9 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FLOWS } from "./defaults";
 import { enrollmentWindow, pickStep, retryDelayMinutes, stepDueAt } from "./schedule";
-import { formatDelay, parseSteps, stepsSchema } from "./types";
+import { FLOW_TRIGGERS, formatDelay, parseSteps, stepsSchema } from "./types";
 import { usedPlaceholders } from "@/lib/messaging/template";
 
 const anchor = new Date("2026-10-10T08:00:00Z");
@@ -81,5 +83,25 @@ describe("steps", () => {
   it("backs off retries", () => {
     expect(retryDelayMinutes(1)).toBe(5);
     expect(retryDelayMinutes(2)).toBe(30);
+  });
+});
+
+describe("flows table", () => {
+  /*
+    The database's check constraint must allow every trigger the code knows:
+    ensureDefaultFlows() inserts all defaults in one statement, and one
+    refused trigger left a fresh database with no flows at all (0042).
+  */
+  it("allows every trigger in the latest flows_trigger_check", () => {
+    const dir = join(process.cwd(), "db/migrations");
+    const latest = readdirSync(dir)
+      .filter((f) => f.endsWith(".sql"))
+      .sort()
+      .map((f) => readFileSync(join(dir, f), "utf8"))
+      .filter((sql) => /flows_trigger_check|create table flows/.test(sql))
+      .at(-1)!;
+    const check = /check \(trigger in \(([^)]*)\)/.exec(latest)?.[1] ?? "";
+    for (const trigger of FLOW_TRIGGERS) expect(check, trigger).toContain(`'${trigger}'`);
+    for (const flow of DEFAULT_FLOWS) expect(FLOW_TRIGGERS).toContain(flow.trigger);
   });
 });

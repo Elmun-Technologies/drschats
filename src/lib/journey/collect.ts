@@ -51,8 +51,17 @@ export function newVisitorId(): string {
 
 const stageArray = sql.raw(`ARRAY[${STAGE_ORDER.map((s) => `'${s}'`).join(",")}]::text[]`);
 
-/** Stores one batch from the browser: the visitor row is upserted, then its events appended. */
-export async function recordBatch(visitorId: string, batch: JourneyBatch, context: { userAgent: string; host: string }) {
+/**
+ * Stores one batch from the browser: the visitor row is upserted, then its events appended.
+ * `customer` — the browser is signed in through Telegram (a phone the chat proved with its
+ * own contact): the visitor gets that phone, so a cart left before any order still reaches
+ * the "abandoned cart" flow, which only ever writes to a known phone.
+ */
+export async function recordBatch(
+  visitorId: string,
+  batch: JourneyBatch,
+  context: { userAgent: string; host: string; customer?: { phone9: string; name: string } | null },
+) {
   const db = getDb();
   const now = new Date();
   const touch: Touch | null = batch.entry ? touchOf(batch.entry.landing, batch.entry.referrer, context.host) : null;
@@ -77,6 +86,7 @@ export async function recordBatch(visitorId: string, batch: JourneyBatch, contex
       cartValue: batch.cart?.value ?? 0,
       cartItems: cartItems ?? [],
       cartAt: batch.cart ? now : null,
+      ...(context.customer ? { phone9: context.customer.phone9, name: context.customer.name || null } : {}),
     })
     .onConflictDoUpdate({
       target: visitors.id,
@@ -93,6 +103,9 @@ export async function recordBatch(visitorId: string, batch: JourneyBatch, contex
         stage: sql`case when array_position(${stageArray}, excluded.stage) > array_position(${stageArray}, ${visitors.stage}) then excluded.stage else ${visitors.stage} end`,
         ...(batch.cart
           ? { cartValue: batch.cart.value, cartItems: cartItems ?? [], cartAt: now }
+          : {}),
+        ...(context.customer
+          ? { phone9: context.customer.phone9, name: sql`coalesce(${visitors.name}, ${context.customer.name || null})` }
           : {}),
       },
     });

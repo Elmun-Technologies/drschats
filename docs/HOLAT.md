@@ -20,7 +20,24 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Bot marketingi — B1 (2026-11-29, branch `claude/bot-marketing-b1`)
+
+- **Tuzatildi — oqimlar umuman yaratilmasdi**: `flows.trigger` check'ida `subscription_due`/`review_request` yoʻq edi,
+  standart oqimlar bitta INSERT bilan yoziladi → yangi bazada `/admin/flows` boʻsh, bot savatlari oqimga tushmasdi.
+  0042 check'ni kengaytiradi; `flows.test.ts` endi har trigger migratsiyada borligini tekshiradi.
+- **Qoʻshildi**: chastota cheklovi (sukut 1/kun, 3/hafta, `/admin/flows`); Telegram xabaridagi tugma — Mini App;
+  Telegram orqali kirgan brauzerning tashrifiga telefon yoziladi (buyurtmasiz savat ham oqimga tushadi);
+  bot savati saytda tiklanadi (`slug`); Android Telegram'dan bosish endi sanaladi.
+- **Jonli saytda qilish kerak**: deploy → `/admin/flows` da oqimlar paydo boʻladi (oʻchiq) → «Tashlab ketilgan savat»
+  matnini koʻrib yoqish. Telegram klub yoqilgan boʻlishi kerak; SMS (Eskiz) hali ulanmagan — Telegram'siz mijozga xabar ketmaydi.
+- **Haqiqiy telefonda tekshirilmagan**: Mini App tugmasi `/r/` orqali yoʻnaltirilganda `initData` (URL `#` qismi) saqlanadimi.
+- **Keyingi**: B2 (yangi obunachi seriyasi, `checkout_dropped` oqimi), B3 (sharh soʻrash, xariddan keyin), B4, B5.
+
 ## Toʻlov va yetkazish (2026-11-29)
+
+- **Jonli holat (kechqurun)**: Payme haqiqiy kassada ishlayapti (test rejimi oʻchirildi). Click servisi 115271 (govita.uz)
+  Click kabinetida «Не активен» — ilova QR «Поставщик не найден» deydi; faollashtirishni Click menejeri qiladi.
+  Prepare/Complete URL `https://www.govita.uz/api/payments/click/{prepare,complete}`. BTS login/parol kutilmoqda.
 
 - **Payme/Click lokal bazada toʻliq sinaldi** (Payme: Check/Create/Perform/Cancel/CheckTransaction/GetStatement,
   takroriy soʻrov, refund; Click: Prepare/Complete, imzo, summa, ikki marta toʻlash) — protokol toʻgʻri.

@@ -8,6 +8,9 @@ import { flows } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/admin/session";
 import { stepsSchema } from "@/lib/flows/types";
 import { saveTransactionalSms } from "@/lib/sms/transactional-server";
+import { saveFrequencyCap } from "@/lib/messaging/frequency-server";
+import { MAX_CAP } from "@/lib/messaging/frequency";
+import { auditLog } from "@/lib/admin/audit";
 import type { FormState } from "./catalog";
 import { t } from "@/lib/admin/i18n/server";
 
@@ -80,6 +83,24 @@ export async function runMessagingNow(_: FormState, _form: FormData): Promise<Fo
 export async function saveOrderSmsSettings(_: FormState, form: FormData): Promise<FormState> {
   const admin = await requireAdmin("marketing");
   await saveTransactionalSms({ orderPlaced: form.get("orderPlaced") === "on", statusChanged: form.get("statusChanged") === "on" }, admin.id);
+  revalidatePath("/admin/flows");
+  return { ok: t("Saqlandi.") };
+}
+
+const capSchema = z.object({
+  perDay: z.coerce.number().int().min(0).max(MAX_CAP),
+  perWeek: z.coerce.number().int().min(0).max(MAX_CAP),
+});
+
+/* Frequency cap (lib/messaging/frequency.ts): how many marketing messages one person may get per day and per week. */
+export async function saveFrequencyCapSettings(_: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireAdmin("marketing");
+  const parsed = capSchema.safeParse({ perDay: form.get("perDay"), perWeek: form.get("perWeek") });
+  if (!parsed.success) return { error: t("Son 0 dan {max} gacha boʻlsin.", { max: MAX_CAP }) };
+  const { perDay, perWeek } = parsed.data;
+  if (perDay > 0 && perWeek > 0 && perWeek < perDay) return { error: t("Haftalik chegara kunlikdan kam boʻlmasin.") };
+  await saveFrequencyCap({ perDay, perWeek }, admin.id);
+  await auditLog(admin, "marketing.frequency", "", { perDay, perWeek });
   revalidatePath("/admin/flows");
   return { ok: t("Saqlandi.") };
 }

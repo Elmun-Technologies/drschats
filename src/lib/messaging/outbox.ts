@@ -19,6 +19,8 @@ import { isQuietHours, nextSendWindow } from "./quiet-hours";
 import { finalizeText, formatExpiry, withOptOut, type MessageLocale } from "./template";
 import { botJobKey } from "./keys";
 import { clickToken, stopToken } from "./tokens";
+import { capAllows, capped, recipientKey, type FrequencyCap, type SentMark } from "./frequency";
+import { readFrequencyCap, recentMarketing } from "./frequency-server";
 
 /*
   The message outbox — every marketing SMS and Telegram message, from flows
@@ -166,6 +168,7 @@ interface Claimed {
   flowId: string | null;
   flowStep: number | null;
   campaignId: number | null;
+  enrollmentId: number | null;
   attempts: number;
   kind: MessageKind;
   requested: boolean;
@@ -185,6 +188,7 @@ function claimedOf(r: Row): Claimed {
     flowId: (r.flow_id as string) ?? null,
     flowStep: r.flow_step == null ? null : Number(r.flow_step),
     campaignId: r.campaign_id == null ? null : Number(r.campaign_id),
+    enrollmentId: r.enrollment_id == null ? null : Number(r.enrollment_id),
     attempts: Number(r.attempts ?? 0),
     kind: r.kind === "transactional" ? "transactional" : "marketing",
     requested: r.requested === true,
@@ -293,7 +297,16 @@ async function deliver(m: Claimed, sms: ResolvedSms | null, clubEnabled: boolean
   }
 
   const buttons: NonNullable<BotJobPayload["buttons"]> = [];
-  if (linkTarget) buttons.push([{ text: m.locale === "ru" ? "Открыть" : "Ochish", url: linkTarget }]);
+  /*
+    The button opens the page inside Telegram as the Mini App: the shop is
+    one tap away, the customer is signed in from Telegram's launch data, and
+    a cart link restores the cart there. Telegram takes web_app buttons only
+    over HTTPS (a local http site keeps the plain link).
+  */
+  if (linkTarget) {
+    const text = m.locale === "ru" ? "🛍 Открыть" : "🛍 Ochish";
+    buttons.push([linkTarget.startsWith("https://") ? { text, web_app: { url: linkTarget } } : { text, url: linkTarget }]);
+  }
   if (m.phone9) buttons.push([{ text: m.locale === "ru" ? "🔕 Отключить такие сообщения" : "🔕 Bunday xabarlarni oʻchirish", url: stopLink(m.phone9, "telegram", m.locale, true) }]);
   const payload: BotJobPayload = { text: escapeHtml(body), ...(buttons.length ? { buttons } : {}) };
   const dedupeKey = botJobKey(m);
@@ -386,13 +399,34 @@ export async function drainOutbox(now = new Date(), limit = BATCH_SIZE): Promise
   // One query for the whole batch, not one per message.
   const optOuts = await optOutsOf(db, claimed.map((m) => m.phone9 ?? ""));
   const consents = needsSms ? await smsConsentsOf(db, claimed.filter((m) => m.channel === "sms").map((m) => m.phone9)) : new Set<string>();
+  const limited = claimed.filter(capped);
+  const cap: FrequencyCap = limited.length ? await readFrequencyCap() : { perDay: 0, perWeek: 0 };
+  const history: Map<string, SentMark[]> =
+    limited.length && (cap.perDay || cap.perWeek)
+      ? await recentMarketing(db, limited.flatMap((m) => (m.phone9 ? [m.phone9] : [])), limited.flatMap((m) => (!m.phone9 && m.chatId ? [m.chatId] : [])))
+      : new Map();
 
   const sendOne = async (m: Claimed) => {
-    let outcome: Outcome;
-    try {
-      outcome = await deliver(m, sms, clubEnabled, optOuts, consents);
-    } catch (err) {
-      outcome = { status: "retry", error: (err as Error).message || "error" };
+    /*
+      The cap is checked and the slot taken before the first await, so two
+      messages to one person in the same concurrent group cannot both pass;
+      a message that does not go out gives its slot back.
+    */
+    const key = capped(m) && (cap.perDay || cap.perWeek) ? recipientKey(m) : null;
+    const mark: SentMark = { at: Date.now(), enrollmentId: m.enrollmentId };
+    let outcome: Outcome | null = null;
+    if (key) {
+      const sent = history.get(key) ?? [];
+      if (!capAllows(sent, m.enrollmentId, cap, mark.at)) outcome = { status: "skipped", error: "frequency_cap" };
+      else history.set(key, [...sent, mark]);
+    }
+    if (!outcome) {
+      try {
+        outcome = await deliver(m, sms, clubEnabled, optOuts, consents);
+      } catch (err) {
+        outcome = { status: "retry", error: (err as Error).message || "error" };
+      }
+      if (key && outcome.status !== "sent") history.set(key, (history.get(key) ?? []).filter((h) => h !== mark));
     }
     try {
       result[await finish(m, outcome, now)] += 1;

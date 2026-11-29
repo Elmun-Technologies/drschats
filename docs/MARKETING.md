@@ -247,6 +247,14 @@ promo sozlamasi, flow/kampaniya, `dedupe_key` unikal, holat
   xabari (`requested`) bunga kirmaydi — soʻrovning oʻzi oʻsha bitta xabar uchun rozilik,
   boshqa takliflar uchun emas. Telegram mobil tarmoq SMS i emas, unga rozilik talabi qoʻllanmaydi
   (opt-out amal qiladi).
+- **Chastota cheklovi** (`lib/messaging/frequency.ts`, `/admin/flows` → «Chastota cheklovi»,
+  `site_settings` `marketing.frequency`): bitta mijozga barcha oqim va kampaniyalardan jami
+  24 soatda ≤ 1, 7 kunda ≤ 3 marketing xabari (sukut; 0 — oʻchiq). Bitta oqim qatnashuvining
+  oʻz qadamlari bir-biriga sanalmaydi (savat eslatmasining 3 qadami — bitta ketma-ketlik).
+  Buyurtma xabari (`transactional`) va «Xabar ber» (`requested`) cheklanmaydi va sanalmaydi.
+  Yuborish paytida tekshiriladi (`drainOutbox`): oshgani `skipped` / `frequency_cap`;
+  bitta partiya ichida joy birinchi `await` dan oldin olinadi (poyga yoʻq). Kalit — telefon,
+  telefoni yoʻq bot aʼzosi uchun `chat:<id>`.
 - **pd.gov.uz**: reklama SMS yuborishdan oldin kompaniya axborot tizimini Shaxsga doir
   maʼlumotlar bazalari davlat reyestrida roʻyxatdan oʻtkazishi shart (2026-11-01 dan).
 - **Promokod** yuborish paytida beriladi (`issuePromoCode`, shaxsiy, bir martalik,
@@ -269,8 +277,17 @@ Muddat **ishga tushgan paytdan** (savat vaqti, yetkazilish, oxirgi buyurtma) san
 Mijoz birinchi qadam vaqti kelganda va u yaqinda bo'lsa kiradi (savat — 2 kun, yetkazish
 va kurs — 3 kun, qaytarish — 7 kun oyna): oqimni yoqish ikki yillik tarixga xabar
 yubormaydi. Kirish `(flow_id, subject, cycle)` bo'yicha unikal. Telefon shart
-(`visitors.phone9` — oldingi buyurtmadan; Telegram bog'lanishi ham telefon orqali);
-anonim savat — faqat retarget eksporti.
+(`visitors.phone9` — oldingi buyurtmadan **yoki saytga Telegram orqali kirgan brauzerdan**:
+`/api/t` `gv_customer` sessiyasidagi telefonni — chat oʻz kontakti bilan isbotlagan raqamni —
+tashrif buyuruvchiga yozadi; Telegram bog'lanishi ham telefon orqali); anonim savat — faqat
+retarget eksporti. Bot savati (`lib/bot/abandoned.ts`) ham shu oqimga tushadi — qatorlarda
+`slug` bor, shuning uchun xabardagi savat havolasi uni saytda tiklaydi.
+
+**Bazadagi cheklov** (0042): `flows.trigger` check'i `subscription_due` va `review_request` ni
+oʻz ichiga olmagan edi — `ensureDefaultFlows()` hamma standart oqimni bitta INSERT bilan
+yozadi, shuning uchun yangi bazada **birorta oqim yaratilmasdi** (`/admin/flows` boʻsh, bot
+savati «inactive»). Yangi trigger qoʻshsangiz — yangi migratsiyada check'ni kengaytiring;
+`flows.test.ts` buni tekshiradi.
 
 | oqim (sukut: o'chiq) | ishga tushiruvchi | qadamlar |
 |---|---|---|
@@ -279,6 +296,10 @@ anonim savat — faqat retarget eksporti.
 | Kurs tugayapti | `course_ending` (`COURSE_DAYS`/`REORDER_LEAD_DAYS`) | −5 kun · tugash kuni |
 | Qaytarish | `lapsed` | 60 kun · 75 kun −15% (72 soat) |
 | Omborga keldi | `restock` | **ulanmagan, yoqib bo'lmaydi** — «omborga keldi» xabarini kutish ro'yxati yuboradi (`lib/notify/waitlist.ts`: Telegram → SMS outbox → operator). `enqueueRestockMessage()` (`lib/flows/restock.ts`) hech qayerdan chaqirilmaydi |
+
+**Telegram xabaridagi tugma — Mini App** (`web_app`, «🛍 Ochish»): sahifa Telegram ichida doʻkon
+sifatida ochiladi, mijoz `initData` bilan oʻzi kiradi, savat havolasi savatni tiklaydi (`?restore=`).
+Sayt HTTPS boʻlmasa oddiy `url` tugmasi. Qisqa `/r/` havola orqali — bosish sanaladi.
 
 `checkout_dropped` triggeri bor (oqim ekilmagan), `birthday` — 3-bosqich.
 Kanal: `telegram_then_sms` (ulangan bo'lsa Telegram, aks holda SMS), `telegram`, `sms`.
@@ -290,7 +311,8 @@ kelgan bo'lsa yuborilmaydi (bir vaqtda bir nechta xabar yo'q).
 ### Atributsiya
 
 Har xabardagi `{havola}` — qisqa `/r/<id>-<imzo>`: bosish qatorga yoziladi (preview
-botlar sanalmaydi) va `utm_source=sms|telegram`, `utm_medium=flow|campaign`,
+botlar sanalmaydi; «telegram» soʻzi endi preview emas — Android'da Telegram brauzeri va Mini App
+`Telegram-Android` deb yozadi va ularning bosishi sanalmay qolardi, preview roboti `TelegramBot`) va `utm_source=sms|telegram`, `utm_medium=flow|campaign`,
 `utm_campaign=flow-<id>|campaign-<id>`, `utm_content=step-N` bilan sahifaga yo'naltiradi.
 Buyurtma shu flow/kampaniyaga hisoblanadi, agar uning promokodi shu `campaign_id`
 dan bo'lsa **yoki** `attribution.utmCampaign` shu kalit bo'lsa (`lib/messaging/stats.ts`).
