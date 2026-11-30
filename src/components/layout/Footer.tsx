@@ -6,7 +6,7 @@ import { isApiConfigured } from "@/lib/api/client";
 import { cabinetAvailable } from "@/lib/config/telegram-login";
 import { paymentMarks, type OnlineProviderId } from "@/lib/config/payments";
 import { PaymentMarks } from "@/components/ui/PaymentMarks";
-import { isNavigable } from "@/lib/content/nav-sections";
+import { isNavigable } from "@/lib/content/nav-visibility";
 import type { Category } from "@/lib/shopflow/types";
 import { HEALTH_LINKS, SALE_HREF } from "./nav-links";
 import { ICONS } from "./header-item";

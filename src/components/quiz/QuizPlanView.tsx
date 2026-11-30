@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/lib/i18n/routing";
 import type { QuizPlan } from "@/lib/quiz/recommend";
 import type { Expert } from "@/lib/content/experts.sanity";
-import { TOPIC_BASE_PATH } from "@/lib/content/health-topics";
+import { TOPIC_BASE_PATH } from "@/lib/content/topic-paths";
 import { getCommerceSettings } from "@/lib/commerce/server";
 import { Link } from "@/lib/i18n/navigation";
 import { Disclaimer } from "@/components/legal/Disclaimer";

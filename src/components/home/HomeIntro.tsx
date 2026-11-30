@@ -5,7 +5,7 @@ import { COMMERCE } from "@/lib/config/commerce";
 import type { Locale } from "@/lib/i18n/routing";
 import { chipClass } from "@/components/ui/Chip";
 import { getHealthTopics } from "@/lib/content/health-topics.sanity";
-import { TOPIC_BASE_PATH } from "@/lib/content/health-topics";
+import { TOPIC_BASE_PATH } from "@/lib/content/topic-paths";
 
 /*
   What the shop is, in words, and the door into the health-goal guides —
