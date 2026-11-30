@@ -177,13 +177,14 @@ const nextConfig: NextConfig = {
   },
   images: {
     /*
-      A supplement catalogue is almost entirely product photography, so the
-      image bytes dwarf the JS. AVIF typically lands 20–30% under WebP at the
-      same perceived quality; Next negotiates per request and falls back to
-      WebP for browsers that cannot take it. The extra encode cost is paid once
-      per size and then cached.
+      WebP only. AVIF is 20–30% smaller, but it encodes 5–10× slower, and
+      every deploy starts with an empty image cache: the first visitors after
+      each release waited while the 3-vCPU server encoded dozens of AVIFs at
+      once. The product shots are small cut-outs, so the byte difference is a
+      few KB per page; the encode cost was seconds. lib/ops/warm.ts fills the
+      cache after boot.
     */
-    formats: ["image/avif", "image/webp"],
+    formats: ["image/webp"],
     // Product shots are served from the catalogue for a year — they are
     // immutable once published.
     minimumCacheTTL: 31536000,

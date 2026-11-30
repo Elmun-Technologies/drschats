@@ -32,4 +32,10 @@ export const PAYMENT_BRANDS: Record<PaymentBrandId, PaymentBrand> = {
 };
 
 /** Cards accepted through online payment (shown only once a provider is configured). */
-export const CARD_BRANDS: PaymentBrandId[] = ["uzcard", "humo", "visa", "mastercard"];
+export const CARD_BRANDS: PaymentBrandId[] = ["uzcard", "humo"];
+
+/**
+ * Visa and Mastercard acquiring is being connected (2026-11-30). Until it
+ * works they appear only on /payment, marked «tez orada» — never as accepted.
+ */
+export const SOON_CARD_BRANDS: PaymentBrandId[] = ["visa", "mastercard"];

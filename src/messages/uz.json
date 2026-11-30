@@ -723,7 +723,6 @@
       "district": "Tuman",
       "districtPlaceholder": "Tumanni tanlang",
       "town": "Shahar yoki tuman",
-      "townHint": "BTS filiali boʻlsa, uni ham yozing",
       "townPlaceholder": "Masalan: Samarqand shahri",
       "street": "Koʻcha va uy",
       "streetPlaceholder": "Masalan: Amir Temur koʻchasi, 15",
@@ -830,7 +829,7 @@
     "pickupPointNote": "Buyurtma tayyor boʻlgach, shu manzildan olib ketasiz. Operator qoʻngʻiroq qilganda vaqtni kelishamiz.",
     "discreetTitle": "18+ buyurtma maxfiy qadoqda keladi",
     "discreetText": "Qora, shaffof boʻlmagan qadoq, ustida mahsulot nomi yozilmaydi. Alohida soʻrash shart emas.",
-    "btsNote": "Viloyatga buyurtmani BTS Express yetkazadi — {days}. Shtrix-kod va kuzatish havolasi buyurtmani kuzatish sahifasida chiqadi."
+    "btsNote": "BTS Express kuryeri buyurtmani shu manzilga, eshikkacha olib keladi — {days}. Filialga borish shart emas. Shtrix-kod va kuzatish havolasi buyurtma sahifasida chiqadi."
   },
   "footer": {
     "delivery": "Yetkazib berish",
@@ -1324,7 +1323,8 @@
           }
         ],
         "cardsTitle": "Onlayn toʻlov uchun kartalar",
-        "cardsText": "Qabul qilinadigan karta turlari tanlangan toʻlov provayderiga bogʻliq."
+        "cardsText": "Hozir Payme va Click orqali Uzcard va Humo kartalari qabul qilinadi.",
+        "cardsSoon": "Tez orada"
       },
       "guarantee": {
         "lead": "Sifat hujjatlari va qaytarish shartlari.",

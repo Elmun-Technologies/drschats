@@ -57,6 +57,15 @@ export async function register() {
         .catch((err: Error) => console.error("[catalog] boot refresh failed:", err.message));
     }, 15_000).unref?.();
   }
+  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.NODE_ENV === "production") {
+    // Fill the image and page caches before the first visitors do (lib/ops/warm.ts).
+    setTimeout(() => {
+      import("@/lib/ops/warm")
+        .then(({ warmCaches }) => warmCaches())
+        .then(({ pages, images }) => console.log(`[warmup] ${pages} pages, ${images} images cached`))
+        .catch((err: Error) => console.error("[warmup] skipped:", err.message));
+    }, 30_000).unref?.();
+  }
   if (process.env.NEXT_RUNTIME === "nodejs") warnMissingSecrets();
   if (process.env.NEXT_RUNTIME === "nodejs" && process.env.SMS_FAKE === "1" && (process.env.GOVITA_PRODUCTION === "1" || process.env.VERCEL_ENV === "production")) {
     console.warn("[sms] SMS_FAKE=1 is ignored on a live deployment — real SMS settings are used.");

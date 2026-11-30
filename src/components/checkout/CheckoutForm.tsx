@@ -673,15 +673,15 @@ export function CheckoutForm({
                   </div>
                 </Field>
               ) : (
-                <Field label={tv("town")} error={errors.district?.message} hint={region ? tv("townHint") : undefined}>
+                <Field label={tv("town")} error={errors.district?.message}>
                   <input className={inputClass} placeholder={tv("townPlaceholder")} autoComplete="address-level2" {...register("district")} />
                 </Field>
               )}
             </div>
             {method !== "pickup" && region && region !== "tashkentCity" ? (
               <div className="flex items-center gap-3 rounded-[14px] bg-tile px-4 py-3">
-                <span className="inline-flex h-9 items-center rounded-[10px] bg-bg px-2">
-                  <CarrierMark id="bts" height={26} />
+                <span className="inline-flex h-12 shrink-0 items-center rounded-[12px] bg-bg px-2.5">
+                  <CarrierMark id="bts" height={36} />
                 </span>
                 <span className="text-sm leading-5 text-ink-2">{t("btsNote", { days: localizedOr(commerce.delivery.regionsNote, locale, tdl("regionsTime")) })}</span>
               </div>
