@@ -38,6 +38,7 @@ import { DeliveryCutoff } from "@/components/marketing/DeliveryCutoff";
 import { UpsellSavingsBar } from "@/components/upsell/UpsellSavingsBar";
 import { paymentMarks, type OnlineProviderId } from "@/lib/config/payments";
 import { PaymentMark, PaymentMarks } from "@/components/ui/PaymentMarks";
+import { CarrierMark } from "@/components/ui/CarrierMark";
 import { telegramInitData } from "@/lib/telegram/mini-app";
 import type { FirstOrderOffer } from "@/lib/promo/rules";
 import { PromoCodeField } from "./PromoCodeField";
@@ -676,6 +677,14 @@ export function CheckoutForm({
                 </Field>
               )}
             </div>
+            {method !== "pickup" && region && region !== "tashkentCity" ? (
+              <div className="flex items-center gap-3 rounded-[14px] bg-tile px-4 py-3">
+                <span className="inline-flex h-9 items-center rounded-[10px] bg-bg px-2">
+                  <CarrierMark id="bts" height={26} />
+                </span>
+                <span className="text-sm leading-5 text-ink-2">{t("btsNote", { days: localizedOr(commerce.delivery.regionsNote, locale, tdl("regionsTime")) })}</span>
+              </div>
+            ) : null}
             <div className={cn("grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_200px]", method === "pickup" && "hidden")}>
               <Field label={tv("street")} error={errors.street?.message}>
                 <input className={inputClass} placeholder={tv("streetPlaceholder")} autoComplete="street-address" {...register("street")} />

@@ -22,6 +22,7 @@ import { cn, formatDate, formatMoney, formatNumber } from "@/lib/utils";
 import { ONLINE_PROVIDER_LABELS, isOnlineProviderId } from "@/lib/config/payments";
 import { paymentUrl } from "@/lib/payments/links";
 import { shipmentOf } from "@/lib/shipping/bts/server";
+import { CarrierMark } from "@/components/ui/CarrierMark";
 
 export const dynamic = "force-dynamic";
 
@@ -112,6 +113,7 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
 
       {courier && (
         <p className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[16px] border border-line px-5 py-4 text-base leading-6 text-ink">
+          <CarrierMark id="bts" height={28} />
           <span>{t("courier", { barcode: courier.barcode ?? String(courier.providerOrderId) })}</span>
           {courier.trackingUrl && (
             <a href={courier.trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
