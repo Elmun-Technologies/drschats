@@ -20,6 +20,12 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Bosh sahifa va hamkor logotiplari (2026-11-30, branch `claude/home-logos`)
+
+- Payme, Click (rasmiy SVG) va BTS Express (`CarrierMark`) — bosh sahifa, footer, `/payment`, `/delivery`, kassa (viloyat), `/track`.
+- Bosh sahifa «boʻsh» joylari toʻldirildi (faqat real maʼlumot): haftalik taklif boʻlmasa hero yonida «Onlayn toʻlov» + «Butun Oʻzbekiston boʻylab» (xl ≥ 1280; undan pastda hero ostida qator), «Foydali maqolalar» (blogning 4 ta yangisi), «Sara mahsulotlar» faqat toʻliq qatorlar.
+- Komponentlar: `components/home/HomePartners.tsx` (`HomePayDelivery`, `HomeArticles`), `components/ui/CarrierMark.tsx`.
+
 ## Bot marketingi — B1 (2026-11-29, branch `claude/bot-marketing-b1`)
 
 - **Tuzatildi — oqimlar umuman yaratilmasdi**: `flows.trigger` check'ida `subscription_due`/`review_request` yoʻq edi,

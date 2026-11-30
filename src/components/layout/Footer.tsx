@@ -6,6 +6,7 @@ import { isApiConfigured } from "@/lib/api/client";
 import { cabinetAvailable } from "@/lib/config/telegram-login";
 import { paymentMarks, type OnlineProviderId } from "@/lib/config/payments";
 import { PaymentMarks } from "@/components/ui/PaymentMarks";
+import { CarrierMark } from "@/components/ui/CarrierMark";
 import { isNavigable } from "@/lib/content/nav-visibility";
 import type { Category } from "@/lib/shopflow/types";
 import { HEALTH_LINKS, SALE_HREF } from "./nav-links";
@@ -150,6 +151,10 @@ export function Footer({
               <PaymentMarks ids={paymentMarks(onlineProviders)} label={t("paymentMethods")} />
               <span className="inline-flex h-10 items-center rounded-[10px] bg-bg px-3 text-[15px] font-bold">{t("cash")}</span>
             </div>
+            <span className="text-[15px] font-semibold md:ml-4 md:mr-1">{t("deliveryBy")}</span>
+            <span className="inline-flex h-10 w-fit items-center rounded-[10px] bg-bg px-2.5">
+              <CarrierMark id="bts" height={30} />
+            </span>
           </div>
           <div className="flex items-center gap-2.5">
             <span className="mr-1.5 hidden text-[15px] font-semibold md:inline">{t("social")}</span>

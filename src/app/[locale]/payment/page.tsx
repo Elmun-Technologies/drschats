@@ -51,7 +51,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ locale
             <div className="flex items-start justify-between gap-3">
               {method.id && PAYMENT_BRANDS[method.id].src ? (
                 <h2>
-                  <PaymentMark id={method.id} className="h-12 bg-transparent px-0" />
+                  <PaymentMark id={method.id} size="lg" className="bg-transparent px-0" />
                 </h2>
               ) : (
                 <h2 className="text-2xl font-bold lg:text-[30px] lg:leading-9">{method.title}</h2>
