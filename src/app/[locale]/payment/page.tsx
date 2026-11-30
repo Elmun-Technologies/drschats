@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/seo/metadata";
 import { JsonLd, faqLd, breadcrumbLd } from "@/lib/seo/jsonld";
 import { ONLINE_PROVIDER_LABELS } from "@/lib/config/payments";
 import { getOnlineProviders } from "@/lib/payments/availability";
-import { CARD_BRANDS, PAYMENT_BRANDS } from "@/lib/config/payment-brands";
+import { CARD_BRANDS, PAYMENT_BRANDS, SOON_CARD_BRANDS } from "@/lib/config/payment-brands";
 import { PaymentMark, PaymentMarks } from "@/components/ui/PaymentMarks";
 import { InfoFaq, InfoHeader, InfoShell } from "@/components/info/InfoShell";
 import { cn } from "@/lib/utils";
@@ -72,7 +72,13 @@ export default async function PaymentPage({ params }: { params: Promise<{ locale
               <h2 id="cards-title" className="text-lg font-bold lg:text-xl">{t("payment.cardsTitle")}</h2>
               <p className="text-[15px] leading-[22px] text-ink-2 lg:text-base lg:leading-6">{t("payment.cardsText")}</p>
             </div>
-            <PaymentMarks ids={CARD_BRANDS} label={t("payment.cardsTitle")} chipClassName="bg-tile" className="shrink-0" />
+            <div className="flex shrink-0 flex-col gap-2.5 lg:items-end">
+              <PaymentMarks ids={CARD_BRANDS} label={t("payment.cardsTitle")} chipClassName="bg-tile" />
+              <div className="flex items-center gap-2.5">
+                <span className="text-sm font-semibold text-muted">{t("payment.cardsSoon")}</span>
+                <PaymentMarks ids={SOON_CARD_BRANDS} label={t("payment.cardsSoon")} chipClassName="bg-tile opacity-60 grayscale-[30%]" />
+              </div>
+            </div>
           </section>
 
           <div className="flex items-start gap-4 rounded-[20px] border border-line p-5 lg:items-center lg:gap-5 lg:px-8 lg:py-7">

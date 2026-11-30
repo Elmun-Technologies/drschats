@@ -278,6 +278,8 @@
     hero-float 5s ease-in-out 0.9s infinite;
 }
 .hero-progress { animation: hero-fill 7s linear both; }
+.hero-still .hero-stagger > *, .hero-still .hero-dot { animation: none; }
+.hero-still .hero-product { animation: hero-float 5s ease-in-out 0.9s infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-stagger > *, .hero-dot, .hero-product, .hero-progress { animation: none; }
@@ -560,4 +562,9 @@ html.age-ok .age-gated {
   filter: none;
   pointer-events: auto;
   user-select: auto;
+}
+
+/* The cookie bar is server-rendered; a visitor who already answered never sees it (CONSENT_HEAD_SCRIPT). */
+html[data-consented] [data-cookie-bar] {
+  display: none;
 }

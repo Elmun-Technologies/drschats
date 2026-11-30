@@ -38,9 +38,12 @@ export function ProductCard({
   product: listed,
   index = 0,
   onCard = false,
+  priority = false,
 }: {
   product: Product;
   index?: number;
+  /** The first row of a listing: its picture is the page's largest paint, so it loads eagerly. */
+  priority?: boolean;
   /** White card with its own padding, for rails set on a dark panel. */
   onCard?: boolean;
 }) {
@@ -103,6 +106,7 @@ export function ProductCard({
               src={image}
               alt={product.images[0]?.alt ?? product.name}
               fill
+              priority={priority}
               sizes="(max-width: 640px) 50vw, (max-width: 1023px) 33vw, 232px"
               className="object-contain p-[9%] transition-transform duration-200 group-hover:scale-[1.03]"
             />

@@ -28,13 +28,14 @@ export const BRAND = {
 
   /**
    * The wordmark (brendbook v1, 2026-11): "govita" in Onest 800, lowercase,
-   * with a yellow dot over the "i". Always drawn from these files — never
-   * retyped (the dot is not a glyph). Ink for light grounds, white for dark.
+   * the "i" carries only the yellow dot (no black tittle). Vector, built from
+   * Onest 800 outlines with room for the dot and the "g" descender — the PNGs
+   * cut both. Ink for light grounds, white for dark.
    * Width/height only fix the aspect ratio; <Logo> sizes by height.
    */
-  logo: "/brand/govita-logo.png",
-  logoOnDark: "/brand/govita-logo-white.png",
-  logoWidth: 214,
+  logo: "/brand/govita-logo.svg",
+  logoOnDark: "/brand/govita-logo-white.svg",
+  logoWidth: 229,
   logoHeight: 100,
 
   contact: {

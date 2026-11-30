@@ -20,6 +20,13 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Tezlik, deploy va logotiplar (2026-11-30, branch `claude/perf-speed`)
+
+- **Deploy to'xtab qolgan edi**: #217 build Coolify'da 1 soatlik limitdan oshib bekor bo'ldi (server 8 GB, 23 ta resurs, build paytida RAM ~100%) — #217/#218 jonli saytga chiqmagan. Build vaqti: 8 daq (#213) → 37 daq (#215) → 60+ (#217).
+- Tezlik (Lighthouse mobil, bosh sahifa): 0.49 → ~0.85, TBT 3.3 s → ~0.5 s. `IntentLink` (niyatda prefetch), cookie paneli SSR, hero birinchi slayd animatsiyasiz, WebP, boot'dan keyin kesh isitish (`lib/ops/warm.ts`), ro'yxat birinchi qatori `priority`.
+- Logo SVG (Onest 800 konturlari): «i» ustida faqat sariq nuqta, nuqta va «g» kesilmaydi.
+- Kassa: «BTS filiali boʻlsa…» olib tashlandi; BTS — eshikkacha kuryer. Visa/Mastercard — faqat `/payment` da «Tez orada».
+
 ## Bosh sahifa va hamkor logotiplari (2026-11-30, branch `claude/home-logos`)
 
 - Payme, Click (rasmiy SVG) va BTS Express (`CarrierMark`) — bosh sahifa, footer, `/payment`, `/delivery`, kassa (viloyat), `/track`.
