@@ -38,6 +38,7 @@ import { DeliveryCutoff } from "@/components/marketing/DeliveryCutoff";
 import { UpsellSavingsBar } from "@/components/upsell/UpsellSavingsBar";
 import { paymentMarks, type OnlineProviderId } from "@/lib/config/payments";
 import { PaymentMark, PaymentMarks } from "@/components/ui/PaymentMarks";
+import { PAYMENT_BRANDS } from "@/lib/config/payment-brands";
 import { CarrierMark } from "@/components/ui/CarrierMark";
 import { telegramInitData } from "@/lib/telegram/mini-app";
 import type { FirstOrderOffer } from "@/lib/promo/rules";
@@ -719,9 +720,9 @@ export function CheckoutForm({
                   onChange={() => choosePay(id)}
                   className="p-3.5 lg:p-4"
                 >
-                  <span className="flex flex-col items-start gap-0.5">
-                    <PaymentMark id={id} size="sm" className="h-6 justify-start bg-transparent px-0 text-base" />
-                    <span className="text-[13px] text-ink-2 lg:text-sm">{tv("online")}</span>
+                  <span className="flex flex-col items-start gap-1.5">
+                    <PaymentMark id={id} size="lg" className="h-8 justify-start bg-transparent px-0 text-xl" />
+                    <span className="text-[13px] leading-[18px] text-ink-2 lg:text-sm">{tv("online", { provider: PAYMENT_BRANDS[id].label })}</span>
                   </span>
                 </RadioCard>
               ))}
