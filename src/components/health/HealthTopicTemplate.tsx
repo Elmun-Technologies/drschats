@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { topicImage, topicImageSrc } from "@/lib/content/topic-images";
 import type { Locale } from "@/lib/i18n/routing";
 import type { HealthTopic } from "@/lib/content/health-topics";
-import { TOPIC_BASE_PATH } from "@/lib/content/health-topics";
+import { TOPIC_BASE_PATH } from "@/lib/content/topic-paths";
 import { getHealthTopics } from "@/lib/content/health-topics.sanity";
 import { isNavigable, populatedTopicPaths } from "@/lib/content/nav-sections";
 import type { Ingredient } from "@/lib/content/ingredients.sanity";

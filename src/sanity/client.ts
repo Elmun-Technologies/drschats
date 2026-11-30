@@ -1,4 +1,6 @@
-import { createClient } from "next-sanity";
+// @sanity/client directly: the next-sanity entry also registers its live/visual-editing
+// client components, which put ~170 KB of Sanity code into every storefront page.
+import { createClient } from "@sanity/client";
 
 /*
   `.env.example` ships the Sanity vars as empty strings, and `?? ` only guards

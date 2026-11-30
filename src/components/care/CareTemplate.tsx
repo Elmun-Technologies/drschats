@@ -6,7 +6,7 @@ import { Link } from "@/lib/i18n/navigation";
 import { shopflow } from "@/lib/shopflow";
 import { getCommerceSettings } from "@/lib/commerce/server";
 import { getHealthTopics } from "@/lib/content/health-topics.sanity";
-import { TOPIC_BASE_PATH } from "@/lib/content/health-topics";
+import { TOPIC_BASE_PATH } from "@/lib/content/topic-paths";
 import { cutoutOf } from "@/lib/catalog/product-facts";
 import { CLUB_BOT_USERNAME } from "@/lib/config/telegram-login";
 import { subscriptionPricing } from "@/lib/subscription/plans";

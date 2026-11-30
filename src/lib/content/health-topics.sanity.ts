@@ -15,7 +15,7 @@ import {
 import type { HealthTopic, HealthTopicKind } from "./health-topics";
 
 export type { HealthTopic, HealthTopicKind } from "./health-topics";
-export { TOPIC_BASE_PATH, TOPIC_KINDS } from "./health-topics";
+export { TOPIC_BASE_PATH, TOPIC_KINDS } from "./topic-paths";
 
 const isSanityConfigured = () => !!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
 

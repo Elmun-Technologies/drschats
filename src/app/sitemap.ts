@@ -8,7 +8,7 @@ import { listExpertSlugs } from "@/lib/content/experts.sanity";
 import { getHealthTopicIndex } from "@/lib/content/health-topics.sanity";
 import { getProgramSlugs } from "@/lib/content/programs.sanity";
 import { usedCategoryKeys } from "@/lib/content/blog-categories";
-import { TOPIC_BASE_PATH, TOPIC_KINDS } from "@/lib/content/health-topics";
+import { TOPIC_BASE_PATH, TOPIC_KINDS } from "@/lib/content/topic-paths";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/config/site";
 import { isStocked } from "@/lib/shop/categories";

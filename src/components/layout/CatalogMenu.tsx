@@ -7,7 +7,7 @@ import { Link, usePathname } from "@/lib/i18n/navigation";
 import { cn, formatMoney } from "@/lib/utils";
 import { getCategoryIcon } from "@/lib/shop/category-icons";
 import { categoryCutout } from "@/lib/content/product-cutouts";
-import { isNavigable } from "@/lib/content/nav-sections";
+import { isNavigable } from "@/lib/content/nav-visibility";
 import type { Locale } from "@/lib/i18n/routing";
 import type { Category } from "@/lib/shopflow/types";
 import { discountPercent, type MenuDeal } from "./menu-deal";
