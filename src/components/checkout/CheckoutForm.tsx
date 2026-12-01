@@ -53,6 +53,10 @@ import { normalizeUzPhone } from "@/lib/phone";
 import { TELEGRAM_LOGIN_ON } from "@/lib/config/telegram-login";
 import { signedInContact } from "@/app/actions/customer";
 import { rememberOrder, saveLastOrder } from "@/lib/orders/last-order";
+import { LocationPicker } from "./LocationPicker";
+import type { GeoPoint, ReverseAddress } from "@/lib/checkout/location";
+import { toSavedAddress, type SavedAddress } from "@/lib/checkout/saved-address";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 /* One key per form session (0018): a double tap or a retried request returns the first order. */
 function newOrderKey(): string {
@@ -242,6 +246,45 @@ export function CheckoutForm({
 
 
   /*
+    The courier pin and the address fill (LocationPicker, lib/checkout/location.ts).
+    Every fill writes only into an empty field: what the customer typed wins.
+  */
+  const [pin, setPin] = useState<GeoPoint | null>(null);
+  const fillEmpty = (field: "region" | "district" | "street" | "apartment" | "landmark", value: string | undefined) => {
+    if (value && !getValues(field)) setValue(field, value, { shouldValidate: Boolean(errors[field]) });
+  };
+  const applyReverse = (address: ReverseAddress) => {
+    const current = getValues("region");
+    if (address.region && !current) setValue("region", address.region, { shouldValidate: Boolean(errors.region) });
+    // A district only belongs to the region it came with.
+    if (!current || current === address.region) fillEmpty("district", address.district);
+    fillEmpty("street", address.street);
+  };
+  function applySaved(saved: SavedAddress | null) {
+    if (!saved) return;
+    if (getValues("street") || getValues("region")) return;
+    fillEmpty("region", saved.region);
+    fillEmpty("district", saved.district);
+    fillEmpty("street", saved.street);
+    fillEmpty("apartment", saved.apartment);
+    fillEmpty("landmark", saved.landmark);
+    if (saved.location) setPin((p) => p ?? saved.location ?? null);
+  }
+  // The prefill effects below run once; this keeps them pointed at the current form.
+  const applySavedRef = useRef(applySaved);
+  applySavedRef.current = applySaved;
+
+  // The last address this browser ordered to; the signed-in lookups below may still fill it first.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEYS.address);
+      if (raw) applySavedRef.current(toSavedAddress(JSON.parse(raw)));
+    } catch {
+      // Storage blocked or a value from another build: nothing to offer.
+    }
+  }, []);
+
+  /*
     A customer who linked their phone to the club bot does not type it again:
     the verified initData is exchanged for the name and number the bot already
     holds. Nothing is written over a value the customer has typed.
@@ -255,11 +298,12 @@ export function CheckoutForm({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ initData }),
     })
-      .then((res) => (res.ok ? (res.json() as Promise<{ name?: string; phone?: string | null }>) : null))
+      .then((res) => (res.ok ? (res.json() as Promise<{ name?: string; phone?: string | null; address?: unknown }>) : null))
       .then((profile) => {
         if (!alive || !profile) return;
         if (profile.name && !getValues("name")) setValue("name", profile.name);
         if (profile.phone && !getValues("phone")) setValue("phone", profile.phone);
+        applySavedRef.current(toSavedAddress(profile.address));
       })
       .catch(() => {
         // The form works exactly as before when Telegram is unreachable.
@@ -284,6 +328,7 @@ export function CheckoutForm({
         if (!alive || !contact) return;
         if (contact.name && !getValues("name")) setValue("name", contact.name);
         if (!getValues("phone")) setValue("phone", contact.phone);
+        applySavedRef.current(toSavedAddress(contact.address));
         setSessionPhone9(contact.phone.replace(/\D/g, "").slice(-9));
       })
       .catch(() => {
@@ -413,6 +458,7 @@ export function CheckoutForm({
               house: values.house?.trim(),
               apartment: values.apartment?.trim() || undefined,
               landmark: values.landmark?.trim() || undefined,
+              location: pin ?? undefined,
               note: values.note,
               method: "courier",
             },
@@ -471,6 +517,14 @@ export function CheckoutForm({
           at: new Date().toISOString(),
           items: lines.map((l) => ({ name: l.name, quantity: l.quantity })),
         });
+      }
+      if (values.method === "courier") {
+        try {
+          const saved = toSavedAddress({ ...values, location: pin ?? undefined });
+          if (saved) window.localStorage.setItem(STORAGE_KEYS.address, JSON.stringify(saved));
+        } catch {
+          // The next order is typed again; nothing else depends on it.
+        }
       }
       clear();
       usePoints.getState().clear();
@@ -640,6 +694,7 @@ export function CheckoutForm({
                 <p className="mt-1 text-sm text-muted">{t("pickupPointNote")}</p>
               </div>
             ) : null}
+            {method !== "pickup" ? <LocationPicker value={pin} onChange={setPin} onAddress={applyReverse} locale={locale} /> : null}
             <div className={cn("grid gap-3.5 lg:grid-cols-[260px_minmax(0,1fr)]", method === "pickup" && "hidden")}>
               <Field label={t("region")} error={errors.region?.message}>
                 <div className="relative">

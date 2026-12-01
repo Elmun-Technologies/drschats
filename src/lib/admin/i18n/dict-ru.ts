@@ -778,6 +778,7 @@ export const RU: Record<string, string> = {
   "iyul": "июля",
   "iyun": "июня",
   "Izoh": "Заметка",
+  "Xaritada": "На карте",
   "Izoh (ixtiyoriy)": "Комментарий (необязательно)",
   "Izoh (majburiy)": "Комментарий (обязательно)",
   "Izoh 2000 belgidan oshmasin.": "Заметка не должна превышать 2000 символов.",

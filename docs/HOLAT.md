@@ -20,6 +20,12 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Kassada joylashuv (2026-12-01, branch `claude/checkout-location`)
+
+- «Joylashuvimni aniqlash»: GPS nuqtasi buyurtmaga (`delivery.location`), manzil OpenStreetMap'dan bo'sh maydonlarga; operator/admin/BTS'da xarita havolasi.
+- Oxirgi manzil avtomatik: brauzer xotirasi + Telegram orqali kirgan / Mini App mijozning oxirgi kuryer buyurtmasi.
+- Kutilmoqda: Coolify → Server → Advanced → Concurrent builds 2 → 1 (egasi rozi, Chrome ulanmagan edi).
+
 ## Tezlik, deploy va logotiplar (2026-11-30, branch `claude/perf-speed`)
 
 - **Deploy to'xtab qolgan edi**: #217 build Coolify'da 1 soatlik limitdan oshib bekor bo'ldi (server 8 GB, 23 ta resurs, build paytida RAM ~100%) — #217/#218 jonli saytga chiqmagan. Build vaqti: 8 daq (#213) → 37 daq (#215) → 60+ (#217).

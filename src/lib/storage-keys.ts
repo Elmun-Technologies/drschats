@@ -29,6 +29,8 @@ export const STORAGE_KEYS = {
   profile: `${PREFIX}profile`,
   attribution: `${PREFIX}attribution`,
   popups: `${PREFIX}popups`,
+  /** The last courier address and pin this browser ordered to (lib/checkout/saved-address.ts). */
+  address: `${PREFIX}address`,
   /** The promo code applied in the cart (lib/promo/store.ts); the server re-checks it on every order. */
   promo: `${PREFIX}promo`,
   /** sessionStorage: the «Telegram orqali kirish» request this tab is waiting on (lib/customer/login-link.ts). */
