@@ -216,6 +216,8 @@ export interface OrderRequest {
     house?: string;
     apartment?: string;
     landmark?: string;
+    /** The customer's pin (lib/checkout/location.ts) — shown as a map link to the operator, the admin and BTS. */
+    location?: { lat: number; lng: number; accuracy?: number };
     /** Set on the server when the order holds an 18+ product: black opaque package, nothing written on it. */
     discreet?: boolean;
   };

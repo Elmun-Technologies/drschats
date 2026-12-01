@@ -1,5 +1,7 @@
 "use server";
 
+import { lastCourierAddress } from "@/lib/orders/last-address";
+import type { SavedAddress } from "@/lib/checkout/saved-address";
 import { cookies, headers } from "next/headers";
 import QRCode from "qrcode";
 import { z } from "zod";
@@ -87,12 +89,14 @@ export async function signOutCustomer(): Promise<{ ok: true }> {
   return { ok: true };
 }
 
-/** For the checkout form: the signed-in customer's name and phone, to prefill. */
-export async function signedInContact(): Promise<{ name: string; phone: string } | null> {
+/** For the checkout form: the signed-in customer's name, phone and last courier address, to prefill. */
+export async function signedInContact(): Promise<{ name: string; phone: string; address: SavedAddress | null } | null> {
   if (!enabled()) return null;
   try {
     const c = await currentCustomer();
-    return c ? { name: c.name, phone: c.phone } : null;
+    if (!c) return null;
+    const address = await lastCourierAddress(c.phone).catch(() => null);
+    return { name: c.name, phone: c.phone, address };
   } catch {
     return null;
   }

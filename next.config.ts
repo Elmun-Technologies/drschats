@@ -103,7 +103,8 @@ const nextConfig: NextConfig = {
           ...framingHeaders(process.env),
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // geolocation for our own pages only: the checkout's «Joylashuvimni aniqlash» (lib/checkout/location.ts). Frames and third parties stay without it.
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
           /*
             The site carries a checkout form. Vercel terminates TLS, but without
             HSTS an http:// visit is only redirected — it is not pinned, so a

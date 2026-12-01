@@ -1,4 +1,5 @@
 import "server-only";
+import { googleMapsUrl, yandexMapsUrl } from "@/lib/checkout/location";
 
 import { sql } from "drizzle-orm";
 import { regionName } from "@/lib/checkout/regions";
@@ -75,6 +76,7 @@ export function operatorOrderText(order: OrderRequest, orderId: string): Promise
       `👤 ${order.customer.name} — ${order.customer.phone}`,
       order.customer.email ? `✉️ ${order.customer.email}` : "",
       `📍 ${regionName(order.delivery.region)}, ${order.delivery.address}`,
+      order.delivery.location ? `🗺 Xarita: ${googleMapsUrl(order.delivery.location)} · Yandex: ${yandexMapsUrl(order.delivery.location)}` : "",
       `🚚 ${order.delivery.method}`,
       order.delivery.discreet ? "🖤 MAXFIY QADOQ (18+): qora, shaffof boʻlmagan paket, ustida hech narsa yozilmasin" : "",
       order.payment

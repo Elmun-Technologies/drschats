@@ -829,7 +829,19 @@
     "pickupPointNote": "Buyurtma tayyor boʻlgach, shu manzildan olib ketasiz. Operator qoʻngʻiroq qilganda vaqtni kelishamiz.",
     "discreetTitle": "18+ buyurtma maxfiy qadoqda keladi",
     "discreetText": "Qora, shaffof boʻlmagan qadoq, ustida mahsulot nomi yozilmaydi. Alohida soʻrash shart emas.",
-    "btsNote": "BTS Express kuryeri buyurtmani shu manzilga, eshikkacha olib keladi — {days}. Filialga borish shart emas. Shtrix-kod va kuzatish havolasi buyurtma sahifasida chiqadi."
+    "btsNote": "BTS Express kuryeri buyurtmani shu manzilga, eshikkacha olib keladi — {days}. Filialga borish shart emas. Shtrix-kod va kuzatish havolasi buyurtma sahifasida chiqadi.",
+    "location": {
+      "button": "Joylashuvimni aniqlash",
+      "locating": "Joylashuv aniqlanmoqda…",
+      "hint": "Bir bosishda kuryer sizni xaritada topadi va manzil oʻzi toʻldiriladi — faqat tekshirib qoʻying.",
+      "denied": "Joylashuvga ruxsat berilmadi. Manzilni qoʻlda yozing yoki brauzer sozlamasida ruxsat bering.",
+      "outside": "Joylashuv Oʻzbekistondan tashqarida chiqdi. Manzilni qoʻlda yozing.",
+      "failed": "Joylashuvni aniqlab boʻlmadi. Manzilni qoʻlda yozing.",
+      "added": "Joylashuv qoʻshildi.",
+      "addedNote": "Kuryer sizni xaritada topadi.",
+      "view": "Xaritada",
+      "remove": "Olib tashlash"
+    }
   },
   "footer": {
     "delivery": "Yetkazib berish",

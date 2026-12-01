@@ -39,6 +39,7 @@ import { orderTrackToken } from "@/lib/messaging/tokens";
 import { getDb } from "@/lib/db/client";
 import { sql } from "drizzle-orm";
 import { composeAddress, hasAddressParts } from "@/lib/checkout/address";
+import { inUzbekistan, normalisePoint } from "@/lib/checkout/location";
 import { isRegionKey } from "@/lib/checkout/regions";
 import { recordSubscriptions } from "@/lib/subscription/server";
 import { recordSmsConsent } from "@/lib/messaging/consent";
@@ -241,6 +242,10 @@ export async function submitOrder(
     region is a key (translated on display), never the name in one language.
   */
   if (request.delivery.method === "courier") {
+    if (request.delivery.location) {
+      if (inUzbekistan(request.delivery.location)) request.delivery.location = normalisePoint(request.delivery.location);
+      else delete request.delivery.location;
+    }
     if (hasAddressParts(request.delivery)) request.delivery.address = composeAddress(request.delivery);
     if (!isRegionKey(request.delivery.region) || request.delivery.address.trim().length < 3) return { ok: false, error: "invalid" };
   } else {

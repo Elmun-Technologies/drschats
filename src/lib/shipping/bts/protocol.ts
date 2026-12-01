@@ -1,3 +1,4 @@
+import { googleMapsUrl } from "@/lib/checkout/location";
 import type { RegionKey } from "@/lib/checkout/regions";
 import type { OrderStatus } from "@/lib/db/schema";
 
@@ -229,6 +230,7 @@ export interface ShippableOrder {
     district?: string;
     note?: string;
     discreet?: boolean;
+    location?: { lat: number; lng: number };
   };
   items: { name: string; slug: string; unitPrice: number; quantity: number }[];
 }
@@ -335,7 +337,9 @@ export function buildBtsOrder(order: ShippableOrder, config: BtsConfig, receiver
   const units = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const cod = codAmount(order);
   const discreet = order.delivery.discreet === true;
-  const address = [order.delivery.address, order.delivery.note ? `(${order.delivery.note})` : ""].filter(Boolean).join(" ").slice(0, 500);
+  // The customer's pin rides at the front, so a long note cannot cut it off the waybill.
+  const pin = order.delivery.location ? `Xarita: ${googleMapsUrl(order.delivery.location)}` : "";
+  const address = [order.delivery.address, pin, order.delivery.note ? `(${order.delivery.note})` : ""].filter(Boolean).join(" ").slice(0, 500);
   return {
     clientId: order.number,
     pickup_type: config.pickupType,

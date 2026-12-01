@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { regionName } from "@/lib/checkout/regions";
+import { googleMapsUrl, yandexMapsUrl } from "@/lib/checkout/location";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { desc, eq, inArray } from "drizzle-orm";
@@ -143,6 +144,15 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
               <Row label={t("Email")}>{o.customer.email}</Row>
               <Row label={t("Usul")}>{DELIVERY_LABEL[o.delivery.method] ?? o.delivery.method}</Row>
               <Row label={t("Manzil")}>{address ? <span className="flex flex-wrap items-center gap-2"><span>{address}</span><CopyButton text={address} /></span> : null}</Row>
+              {o.delivery.location ? (
+                <Row label={t("Xaritada")}>
+                  <span className="flex flex-wrap items-center gap-3">
+                    <a href={googleMapsUrl(o.delivery.location)} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Google Maps</a>
+                    <a href={yandexMapsUrl(o.delivery.location)} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Yandex</a>
+                    <CopyButton text={googleMapsUrl(o.delivery.location)} />
+                  </span>
+                </Row>
+              ) : null}
               <Row label={t("Izoh")}>{o.delivery.note}</Row>
               <Row label={t("Toʻlov")}>{o.payment ? `${PAYMENT_LABEL[o.payment.method] ?? o.payment.method}${o.payment.provider ? ` · ${o.payment.provider}` : ""}` : PAYMENT_LABEL.cod}</Row>
               {(o.paymentStatus !== "unpaid" || payments.length > 0) && (
