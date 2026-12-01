@@ -1,4 +1,4 @@
 # Tests: pip install -r requirements-dev.txt && python -m pytest -q
 -r requirements.txt
 pytest==9.2.0
-pytest-asyncio==1.4.1
+pytest-asyncio==1.5.0
