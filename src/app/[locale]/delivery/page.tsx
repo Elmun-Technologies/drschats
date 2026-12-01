@@ -9,6 +9,7 @@ import { getCommerceSettings } from "@/lib/commerce/server";
 import { localizedOr } from "@/lib/commerce/settings";
 import { getOnlineProviders } from "@/lib/payments/availability";
 import { InfoFaq, InfoHeader, InfoShell } from "@/components/info/InfoShell";
+import { CarrierMark } from "@/components/ui/CarrierMark";
 import { staticPageMetadata } from "@/lib/seo/page-meta";
 
 export const revalidate = 3600;
@@ -45,7 +46,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
   }));
   const options = [
     { icon: ICONS.courier, title: t("delivery.courierTitle"), value: t("delivery.courierTime", vars), text: t("delivery.feeNote", vars) },
-    { icon: ICONS.post, title: t("delivery.postTitle"), value: regionsTime, text: t("delivery.feeNote", vars) },
+    { icon: ICONS.post, title: t("delivery.postTitle"), value: regionsTime, text: t("delivery.feeNote", vars), carrier: "bts" as const },
     { icon: ICONS.pickup, title: t("delivery.pickupTitle"), value: t("free"), text: t("delivery.pickupText") },
   ];
   const rows = [
@@ -82,6 +83,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
             </span>
             <div className="flex flex-col gap-0.5 lg:gap-1 xl:mt-5 xl:gap-2">
               <h2 className="text-[15px] font-bold lg:text-lg">{o.title}</h2>
+              {"carrier" in o && o.carrier ? <CarrierMark id={o.carrier} height={30} className="my-1 self-start" /> : null}
               <p className="text-lg font-bold lg:text-[26px] lg:leading-8">{o.value}</p>
               <p className="text-sm leading-5 text-ink-2">{o.text}</p>
             </div>

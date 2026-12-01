@@ -2,13 +2,14 @@ import Image from "next/image";
 import { PAYMENT_BRANDS, type PaymentBrandId } from "@/lib/config/payment-brands";
 import { cn } from "@/lib/utils";
 
-type Size = "sm" | "md";
+type Size = "sm" | "md" | "lg";
 
 const CHIP: Record<Size, string> = {
   sm: "h-8 rounded-[8px] px-2.5 text-[13px]",
   md: "h-10 rounded-[10px] px-3 text-[15px]",
+  lg: "h-14 rounded-[12px] px-4 text-xl",
 };
-const SCALE: Record<Size, number> = { sm: 0.8, md: 1 };
+const SCALE: Record<Size, number> = { sm: 0.8, md: 1, lg: 1.7 };
 
 /**
  * One payment brand as a chip: the network's own mark when the file exists,

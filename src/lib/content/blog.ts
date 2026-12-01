@@ -10,6 +10,8 @@ import { articlesNov2026i } from "./blog-articles-2026-11-25";
 import { articlesNov2026j } from "./blog-articles-2026-11-25b";
 import { articlesNov2026k } from "./blog-articles-2026-11-26";
 import { articlesNov2026l } from "./blog-articles-2026-11-27";
+import { articlesNov2026m } from "./blog-articles-2026-11-30";
+import { articlesDec2026a } from "./blog-articles-2026-12-01";
 import type { Locale } from "@/lib/i18n/routing";
 
 type L<T = string> = Record<Locale, T>;
@@ -108,6 +110,9 @@ const IMAGES: Record<string, string> = {
   "bank3-cold-hands": "/images/bank/woman-cold-hands-winter.webp",
   "bank4-blood-tests": "/images/bank/blood-tests.webp",
   "bank4-healthy-food": "/images/bank/food-healthy-mix.webp",
+  "bank5-magnesium-food": "/images/bank/food-magnesium.webp",
+  "bank5-calcium-food": "/images/bank/food-dairy-calcium.webp",
+  "bank5-insomnia": "/images/bank/insomnia-woman-bed.webp",
 };
 const img = (seed: string) => IMAGES[seed] ?? "/images/bank/pills-bottle-yellow.webp";
 
@@ -124,6 +129,8 @@ const rawArticles: RawArticle[] = [
   ...articlesNov2026j,
   ...articlesNov2026k,
   ...articlesNov2026l,
+  ...articlesNov2026m,
+  ...articlesDec2026a,
   {
     slug: "omega-3-nima-uchun-kerak",
     date: "2026-05-20",

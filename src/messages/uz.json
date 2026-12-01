@@ -321,6 +321,24 @@
         "moreTitle": "Shu boʻlimdan",
         "all": "Barchasini koʻrish",
         "details": "Mahsulot haqida batafsil"
+      },
+      "payDelivery": {
+        "label": "Toʻlov va yetkazib berish",
+        "payTitle": "Onlayn toʻlov",
+        "payText": "{providers} orqali bank kartasi bilan bir necha soniyada. Qabul qilganda naqd ham mumkin.",
+        "cards": "Qabul qilinadigan kartalar",
+        "cashTitle": "Qabul qilganda toʻlov",
+        "cashText": "Buyurtmani olganingizda kuryerga naqd pul bilan toʻlaysiz.",
+        "cash": "Naqd pul",
+        "deliveryTitle": "Butun Oʻzbekiston boʻylab",
+        "deliveryText": "Toshkentga {hours} soatda, viloyatlarga BTS Express orqali — {regions}. {free} soʻmdan bepul.",
+        "regionsDefault": "1–3 kun",
+        "or": "yoki"
+      },
+      "articles": {
+        "title": "Foydali maqolalar",
+        "all": "Barcha maqolalar",
+        "short": "Barchasi"
       }
     }
   },
@@ -618,10 +636,10 @@
       "favoriteFor": "Sevimlilarga: {name}",
       "guestNote": "Hisobsiz ham buyurtma berishingiz mumkin.",
       "courierNote": "Toshkent — Yandex Dostavka, {hours} soat ichida · viloyatlar — BTS, {days} · {fee}",
-      "online": "Onlayn",
+      "online": "Karta bilan, {provider} sahifasida",
       "codTitle": "Naqd pul",
       "codSub": "Yetkazishda",
-      "gatewayNote": "Onlayn toʻlov provayder tomonidan tasdiqlanadi; karta maʼlumotlari govita saytida saqlanmaydi.",
+      "gatewayNote": "Buyurtmani tasdiqlaganingizda tanlangan toʻlov tizimi sahifasiga oʻtasiz va kartangiz bilan toʻlaysiz. Karta maʼlumotlari govita saytida saqlanmaydi.",
       "itemsRow": "Mahsulotlar, {count} ta",
       "consent": "Buyurtmani yuborish orqali <delivery>yetkazish</delivery>, <payment>toʻlov</payment> va <guarantee>qaytarish</guarantee> shartlari hamda <privacy>maxfiylik siyosati</privacy> bilan tanishganingizni tasdiqlaysiz.",
       "emptyTitle": "Savatchangiz boʻsh",
@@ -705,7 +723,6 @@
       "district": "Tuman",
       "districtPlaceholder": "Tumanni tanlang",
       "town": "Shahar yoki tuman",
-      "townHint": "BTS filiali boʻlsa, uni ham yozing",
       "townPlaceholder": "Masalan: Samarqand shahri",
       "street": "Koʻcha va uy",
       "streetPlaceholder": "Masalan: Amir Temur koʻchasi, 15",
@@ -811,7 +828,20 @@
     "pickupPoint": "Olib ketish manzili",
     "pickupPointNote": "Buyurtma tayyor boʻlgach, shu manzildan olib ketasiz. Operator qoʻngʻiroq qilganda vaqtni kelishamiz.",
     "discreetTitle": "18+ buyurtma maxfiy qadoqda keladi",
-    "discreetText": "Qora, shaffof boʻlmagan qadoq, ustida mahsulot nomi yozilmaydi. Alohida soʻrash shart emas."
+    "discreetText": "Qora, shaffof boʻlmagan qadoq, ustida mahsulot nomi yozilmaydi. Alohida soʻrash shart emas.",
+    "btsNote": "BTS Express kuryeri buyurtmani shu manzilga, eshikkacha olib keladi — {days}. Filialga borish shart emas. Shtrix-kod va kuzatish havolasi buyurtma sahifasida chiqadi.",
+    "location": {
+      "button": "Joylashuvimni aniqlash",
+      "locating": "Joylashuv aniqlanmoqda…",
+      "hint": "Bir bosishda kuryer sizni xaritada topadi va manzil oʻzi toʻldiriladi — faqat tekshirib qoʻying.",
+      "denied": "Joylashuvga ruxsat berilmadi. Manzilni qoʻlda yozing yoki brauzer sozlamasida ruxsat bering.",
+      "outside": "Joylashuv Oʻzbekistondan tashqarida chiqdi. Manzilni qoʻlda yozing.",
+      "failed": "Joylashuvni aniqlab boʻlmadi. Manzilni qoʻlda yozing.",
+      "added": "Joylashuv qoʻshildi.",
+      "addedNote": "Kuryer sizni xaritada topadi.",
+      "view": "Xaritada",
+      "remove": "Olib tashlash"
+    }
   },
   "footer": {
     "delivery": "Yetkazib berish",
@@ -829,7 +859,8 @@
     "clubTitle": "Klubga Telegram-bot orqali qoʻshiling",
     "clubText": "Buyurtma holati, qabul eslatmalari va klub takliflari.",
     "clubCta": "Botni ochish",
-    "importer": "Rasmiy import qiluvchi — {name}."
+    "importer": "Rasmiy import qiluvchi — {name}.",
+    "deliveryBy": "Yetkazib berish"
   },
   "contact": {
     "workHours": "Dushanba–Shanba, 09:00–18:00"
@@ -1304,7 +1335,8 @@
           }
         ],
         "cardsTitle": "Onlayn toʻlov uchun kartalar",
-        "cardsText": "Qabul qilinadigan karta turlari tanlangan toʻlov provayderiga bogʻliq."
+        "cardsText": "Hozir Payme va Click orqali Uzcard va Humo kartalari qabul qilinadi.",
+        "cardsSoon": "Tez orada"
       },
       "guarantee": {
         "lead": "Sifat hujjatlari va qaytarish shartlari.",

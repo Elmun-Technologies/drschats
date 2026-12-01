@@ -28,6 +28,7 @@ import { getPublicSettings } from "@/lib/integrations/site-settings";
 import { firstOrderOffer } from "@/lib/promo/offer";
 import { getAnnouncements, getBanners, liveExperiments } from "@/lib/merch/store";
 import { abHeadScript } from "@/lib/merch/ab";
+import { CONSENT_HEAD_SCRIPT } from "@/lib/analytics/consent-head";
 import { ReferralCapture } from "@/components/checkout/ReferralCapture";
 import { PromoStrip } from "@/components/marketing/AnnouncementBar";
 import { getCommerceSettings } from "@/lib/commerce/server";
@@ -101,9 +102,13 @@ export default async function LocaleLayout({
   const weeklyDeal = toMenuDeal(deals?.items[0]);
 
   return (
-    // suppressHydrationWarning: the A/B script below sets data-ab on <html> before React hydrates (lib/merch/ab.ts).
-    <html lang={localeHtmlLang[locale as Locale]} suppressHydrationWarning={experiments.length > 0}>
+    // suppressHydrationWarning: the head scripts below set data-ab (lib/merch/ab.ts) and data-consented on <html> before React hydrates.
+    <html lang={localeHtmlLang[locale as Locale]} suppressHydrationWarning>
       <head>
+        {/* The cookie bar is in the HTML so it paints with the page (it was the
+            phone LCP at 5 s when it mounted after hydration); a visitor who
+            already answered never sees it — this hides it before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_HEAD_SCRIPT }} />
         {/* Picks each running banner test's variant from the gv_ab cookie before the first paint — no layout shift, the page stays cached. */}
         {experiments.length > 0 && <script dangerouslySetInnerHTML={{ __html: abHeadScript(experiments) }} />}
         <link rel="manifest" href="/manifest.json" />

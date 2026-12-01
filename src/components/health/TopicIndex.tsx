@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { HealthTopic, HealthTopicKind } from "@/lib/content/health-topics";
-import { TOPIC_BASE_PATH } from "@/lib/content/health-topics";
+import { TOPIC_BASE_PATH } from "@/lib/content/topic-paths";
 import { Link } from "@/lib/i18n/navigation";
 import { Disclaimer } from "@/components/legal/Disclaimer";
 import { buttonVariants } from "@/components/ui/Button";

@@ -1,4 +1,4 @@
-import { groq } from "next-sanity";
+import groq from "groq";
 
 /** Consent is enforced in the query, not only in the studio. */
 export const allStoriesQuery = groq`*[_type == "customerStory" && consent == true && defined(slug.current)] | order(coalesce(date, _createdAt) desc) {

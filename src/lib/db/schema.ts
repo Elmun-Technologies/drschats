@@ -97,7 +97,7 @@ export const orders = pgTable("orders", {
   operatorNotifyAttempts: smallint("operator_notify_attempts").notNull().default(0),
   /** 0018: one order per checkout form session (a retry returns the first order). */
   idempotencyKey: text("idempotency_key"),
-  /** 0043: handed to 1C by sale/query, and confirmed by sale/success (lib/onec). */
+  /** 0044: handed to 1C by sale/query, and confirmed by sale/success (lib/onec). */
   onecSentAt: timestamp("onec_sent_at", { withTimezone: true }),
   onecExportedAt: timestamp("onec_exported_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -816,7 +816,7 @@ export const assistantConversations = pgTable("assistant_conversations", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** 0043: what 1C sent, and which site product each 1C item is (lib/onec). */
+/** 0044: what 1C sent, and which site product each 1C item is (lib/onec). */
 export const onecItems = pgTable("onec_items", {
   onecId: text("onec_id").primaryKey(),
   name: text("name").notNull().default(""),

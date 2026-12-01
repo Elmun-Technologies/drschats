@@ -1,4 +1,4 @@
-import { groq } from "next-sanity";
+import groq from "groq";
 
 export const allExpertsQuery = groq`*[_type == "expert"] | order(_createdAt asc) {
   "id": expertId,

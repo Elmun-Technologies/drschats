@@ -1,4 +1,4 @@
-import { groq } from "next-sanity";
+import groq from "groq";
 
 export const allArticlesQuery = groq`*[_type == "blogPost"] | order(date desc) {
   "slug": slug.current,

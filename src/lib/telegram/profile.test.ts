@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/bot/store", () => ({ linkOf: vi.fn(async () => null) }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/orders/last-address", () => ({ lastCourierAddress: vi.fn(async () => null) }));
 
 const { linkOf } = await import("@/lib/bot/store");
+const { lastCourierAddress } = await import("@/lib/orders/last-address");
 const { miniAppProfile } = await import("./profile");
 
 const TOKEN = "123456:TEST-token-for-miniapp";
@@ -36,14 +38,18 @@ describe("Mini App profile", () => {
     vi.useRealTimers();
   });
 
-  it("returns the linked name and phone for signed data", async () => {
+  it("returns the linked name, phone and that phone's last courier address for signed data", async () => {
     (linkOf as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ chatId: 555, phone: "998901234567", name: "Ali Valiyev" });
-    await expect(miniAppProfile(sign(fields))).resolves.toEqual({ name: "Ali Valiyev", phone: "+998901234567" });
+    const address = { region: "fergana", district: "Margʻilon", street: "Mustaqillik, 4" };
+    (lastCourierAddress as ReturnType<typeof vi.fn>).mockResolvedValueOnce(address);
+    await expect(miniAppProfile(sign(fields))).resolves.toEqual({ name: "Ali Valiyev", phone: "+998901234567", address });
     expect(linkOf).toHaveBeenCalledWith(555);
+    expect(lastCourierAddress).toHaveBeenCalledWith("998901234567");
   });
 
-  it("falls back to the Telegram first name when nothing is linked", async () => {
-    await expect(miniAppProfile(sign(fields))).resolves.toEqual({ name: "Ali", phone: null });
+  it("falls back to the Telegram first name when nothing is linked, with no address lookup", async () => {
+    await expect(miniAppProfile(sign(fields))).resolves.toEqual({ name: "Ali", phone: null, address: null });
+    expect(lastCourierAddress).not.toHaveBeenCalled();
   });
 
   it("refuses forged, stale or missing initData", async () => {
@@ -56,6 +62,6 @@ describe("Mini App profile", () => {
 
   it("still prefills the name when the database is unavailable", async () => {
     (linkOf as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("DATABASE_URL is not set"));
-    await expect(miniAppProfile(sign(fields))).resolves.toEqual({ name: "Ali", phone: null });
+    await expect(miniAppProfile(sign(fields))).resolves.toEqual({ name: "Ali", phone: null, address: null });
   });
 });

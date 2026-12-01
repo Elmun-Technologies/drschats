@@ -36,6 +36,8 @@ import { TrackedRail } from "@/components/personalization/RecoTracking";
 import { recoItems } from "@/lib/reco/lists";
 import { DealOfDay } from "@/components/home/DealOfDay";
 import { getBanners, getDealOfDay } from "@/lib/merch/store";
+import { getOnlineProviders } from "@/lib/payments/availability";
+import { HomeArticles, HomePayDelivery } from "@/components/home/HomePartners";
 
 export const revalidate = 300;
 
@@ -75,7 +77,7 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [categories, listing, promotions, t, nav, heroBanners, dealOfDay] = await Promise.all([
+  const [categories, listing, promotions, t, nav, heroBanners, dealOfDay, onlineProviders] = await Promise.all([
     shopflow.getCategories(locale),
     shopflow.getProducts({ locale, sort: "popular", pageSize: 50, assortment: "core" }),
     shopflow.getPromotions(locale).catch(() => []),
@@ -83,6 +85,7 @@ export default async function HomePage({
     getTranslations({ locale, namespace: "nav" }),
     getBanners("hero", locale),
     getDealOfDay(locale),
+    getOnlineProviders().catch(() => []),
   ]);
 
   // Products with a cutout pack shot lead every rail: they are the supplement
@@ -147,20 +150,36 @@ export default async function HomePage({
       <div className="flex flex-col gap-8 pb-9 pt-1 lg:gap-16 lg:pb-[72px] lg:pt-6">
         <QuickChips categories={shelves} saleLabel={nav("topDeals")} label={nav("shopByCategories")} />
 
+        {/*
+          The hero's right column: the week's deal when one runs; otherwise how
+          the order is paid and delivered, with the partners' own marks — the
+          column stood empty before. On phones the payment/delivery pair sits
+          under the hero.
+        */}
         <section
           className={
             weeklyDeals.length > 0
               ? "wrap -mt-3 grid gap-5 lg:mt-0 lg:grid-cols-[minmax(0,2.55fr)_minmax(300px,1fr)]"
-              : "wrap -mt-3 grid gap-5 lg:mt-0"
+              : "wrap -mt-3 grid gap-5 lg:mt-0 xl:grid-cols-[minmax(0,2.55fr)_minmax(300px,1fr)]"
           }
         >
           <HeroSlider slides={bannerSlides} fallback={fallbackSlides} />
-          {weeklyDeals.length > 0 && (
+          {weeklyDeals.length > 0 ? (
             <div className="hidden lg:block">
               <WeeklyDeal deals={weeklyDeals} variant="desktop" />
             </div>
+          ) : (
+            <div className="relative hidden min-h-0 xl:block">
+              <HomePayDelivery locale={locale} providers={onlineProviders} placement="side" />
+            </div>
           )}
         </section>
+
+        {weeklyDeals.length === 0 ? (
+          <div className="wrap -mt-3 lg:mt-0 xl:hidden">
+            <HomePayDelivery locale={locale} providers={onlineProviders} placement="row" />
+          </div>
+        ) : null}
 
         <HomeIntro locale={locale} />
 
@@ -177,6 +196,12 @@ export default async function HomePage({
         )}
 
         <HomeTrust />
+
+        {weeklyDeals.length > 0 ? (
+          <div className="wrap">
+            <HomePayDelivery locale={locale} providers={onlineProviders} placement="row" />
+          </div>
+        ) : null}
 
         <PersonalizedRail allProducts={catalogue} />
 
@@ -197,7 +222,7 @@ export default async function HomePage({
           <section aria-labelledby="home-curated" className="wrap flex flex-col gap-3.5 lg:gap-6">
             <SectionHead id="home-curated" title={t("catalog.title")} href="/products" label={t("v3.popular.all")} shortLabel={t("v3.all")} />
             <TrackedRail list="home_popular" items={recoItems(curated)}>
-              <ProductGrid products={curated} mobileLimit={6} />
+              <ProductGrid products={curated} mobileLimit={6} fullRows />
             </TrackedRail>
             <Link
               href="/products"
@@ -213,6 +238,7 @@ export default async function HomePage({
         <HomeServices />
         <HomeOrigin />
         <HomeNews locale={locale} />
+        <HomeArticles locale={locale} />
         <HomeFaqHelp />
         <HomeSeo />
       </div>

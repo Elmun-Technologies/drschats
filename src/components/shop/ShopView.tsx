@@ -267,7 +267,7 @@ export async function ShopView({
             <div className="grid grid-cols-2 gap-x-2.5 gap-y-5 md:grid-cols-3 md:gap-x-3 md:gap-y-6 xl:grid-cols-4">
               {visible.map((p, i) => (
                 <ListingSlot key={p.id} index={i}>
-                  <ProductCard product={p} index={i} />
+                  <ProductCard product={p} index={i} priority={i < 4} />
                 </ListingSlot>
               ))}
             </div>

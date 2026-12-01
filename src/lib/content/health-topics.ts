@@ -23,16 +23,8 @@ type L<T = string> = Record<Locale, T>;
   behind them, a credentialed doctor (E-E-A-T) and neighbouring topics.
 */
 
-export type HealthTopicKind = "goal" | "symptom" | "vitamin";
-
-export const TOPIC_KINDS: HealthTopicKind[] = ["goal", "symptom", "vitamin"];
-
-/** URL segment each family lives under. */
-export const TOPIC_BASE_PATH: Record<HealthTopicKind, string> = {
-  goal: "/goals",
-  symptom: "/symptoms",
-  vitamin: "/vitamins",
-};
+import type { HealthTopicKind } from "./topic-paths";
+export { TOPIC_BASE_PATH, TOPIC_KINDS, type HealthTopicKind } from "./topic-paths";
 
 export interface TopicSection {
   title: string;

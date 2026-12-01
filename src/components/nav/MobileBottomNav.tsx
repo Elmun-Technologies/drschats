@@ -9,7 +9,7 @@ import { useCart } from "@/lib/cart/store";
 import { useWishlist } from "@/lib/wishlist/store";
 import { isApiConfigured } from "@/lib/api/client";
 import { cabinetAvailable } from "@/lib/config/telegram-login";
-import { isNavigable } from "@/lib/content/nav-sections";
+import { isNavigable } from "@/lib/content/nav-visibility";
 import { useDialog } from "@/lib/ui/useDialog";
 import type { Category } from "@/lib/shopflow/types";
 import { CategoryThumb, ChevronIcon } from "@/components/layout/CatalogMenu";

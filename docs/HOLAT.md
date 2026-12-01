@@ -20,10 +20,34 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Fiskal chek kodlari (2026-12-01, `0043_fiscal_package_codes.sql`)
+
+- Qadoq kodlari tasnif.soliq.uz API'dan (har MXIK'ning `isUnitPackage=1` birligi): BAD 1490779 «шт. (упаковка)», intim gel 1343256, tonometr 1489936, ingalyator 1460304, termometr 1461086, plastir 1344093. Yetkazish: MXIK 10112006002000000 «Служба доставки товаров», qadoq 1209779 «услуга (раз)».
+- 21/30 SKU chekka tayyor. Kodsiz qolgan: 5 ta Swiss Energy qahvasi, Neuroforce, Aminomorin Forte, Peano balzam, Hamdard Safi — buxgalter ro'yxatida yo'q, panelda «Fiskal chek» dan to'ldiriladi. Bular bor buyurtmaga chek ketmaydi (`missingFiscalCodes`).
+
+## Kassada joylashuv (2026-12-01, branch `claude/checkout-location`)
+
+- «Joylashuvimni aniqlash»: GPS nuqtasi buyurtmaga (`delivery.location`), manzil OpenStreetMap'dan bo'sh maydonlarga; operator/admin/BTS'da xarita havolasi.
+- Oxirgi manzil avtomatik: brauzer xotirasi + Telegram orqali kirgan / Mini App mijozning oxirgi kuryer buyurtmasi.
+- Kutilmoqda: Coolify → Server → Advanced → Concurrent builds 2 → 1 (egasi rozi, Chrome ulanmagan edi).
+
+## Tezlik, deploy va logotiplar (2026-11-30, branch `claude/perf-speed`)
+
+- **Deploy to'xtab qolgan edi**: #217 build Coolify'da 1 soatlik limitdan oshib bekor bo'ldi (server 8 GB, 23 ta resurs, build paytida RAM ~100%) — #217/#218 jonli saytga chiqmagan. Build vaqti: 8 daq (#213) → 37 daq (#215) → 60+ (#217).
+- Tezlik (Lighthouse mobil, bosh sahifa): 0.49 → ~0.85, TBT 3.3 s → ~0.5 s. `IntentLink` (niyatda prefetch), cookie paneli SSR, hero birinchi slayd animatsiyasiz, WebP, boot'dan keyin kesh isitish (`lib/ops/warm.ts`), ro'yxat birinchi qatori `priority`.
+- Logo SVG (Onest 800 konturlari): «i» ustida faqat sariq nuqta, nuqta va «g» kesilmaydi.
+- Kassa: «BTS filiali boʻlsa…» olib tashlandi; BTS — eshikkacha kuryer. Visa/Mastercard — faqat `/payment` da «Tez orada».
+
+## Bosh sahifa va hamkor logotiplari (2026-11-30, branch `claude/home-logos`)
+
+- Payme, Click (rasmiy SVG) va BTS Express (`CarrierMark`) — bosh sahifa, footer, `/payment`, `/delivery`, kassa (viloyat), `/track`.
+- Bosh sahifa «boʻsh» joylari toʻldirildi (faqat real maʼlumot): haftalik taklif boʻlmasa hero yonida «Onlayn toʻlov» + «Butun Oʻzbekiston boʻylab» (xl ≥ 1280; undan pastda hero ostida qator), «Foydali maqolalar» (blogning 4 ta yangisi), «Sara mahsulotlar» faqat toʻliq qatorlar.
+- Komponentlar: `components/home/HomePartners.tsx` (`HomePayDelivery`, `HomeArticles`), `components/ui/CarrierMark.tsx`.
+
 ## 1C integratsiyasi (2026-11-29, branch `claude/onec-exchange`)
 
 - **Qurildi (saytdagi qism)**: `/api/1c/exchange` (CommerceML 2.08, 1C oʻzi ulanadi), `/admin/integrations` → «1C»,
-  `/admin/onec` (tovarlarni bogʻlash, jurnal), 0043. Lokal Postgres'da toʻliq sikl sinaldi (checkauth → file boʻlaklari → import → qoldiq/narx; query → success, ikki marta ayirmaslik).
+  `/admin/onec` (tovarlarni bogʻlash, jurnal), 0044. Lokal Postgres'da toʻliq sikl sinaldi (checkauth → file boʻlaklari → import → qoldiq/narx; query → success, ikki marta ayirmaslik).
 - **Haqiqiy 1C bilan sinalmagan** — konfiguratsiya (UT/Розница/УНФ?) va versiya hali nomaʼlum. Siz tomondan A–Z: [`1C.md`](1C.md).
 - **Keyingi**: 1C → sayt buyurtma holati (`sale/file`, hozir faqat jurnal), toʻlov rekvizitlari.
 

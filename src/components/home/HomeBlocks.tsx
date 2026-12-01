@@ -157,11 +157,30 @@ export function ProductRow({ products }: { products: Product[] }) {
   );
 }
 
-export function ProductGrid({ products, mobileLimit }: { products: Product[]; mobileLimit: number }) {
+/*
+  `fullRows`: fixed 4 / 6 columns and only as many cards as fill whole rows,
+  so a short list never leaves two cards hanging on a mostly empty line.
+*/
+export function ProductGrid({ products, mobileLimit, fullRows = false }: { products: Product[]; mobileLimit: number; fullRows?: boolean }) {
+  const four = products.length >= 4 ? products.length - (products.length % 4) : products.length;
+  const six = products.length >= 6 ? products.length - (products.length % 6) : products.length;
   return (
-    <div className="grid grid-cols-2 gap-x-2.5 gap-y-5 md:grid-cols-[repeat(auto-fill,minmax(188px,1fr))] md:gap-x-3 md:gap-y-6">
+    <div
+      className={cn(
+        "grid grid-cols-2 gap-x-2.5 gap-y-5 md:gap-x-3 md:gap-y-6",
+        fullRows ? "md:grid-cols-4 xl:grid-cols-6" : "md:grid-cols-[repeat(auto-fill,minmax(188px,1fr))]",
+      )}
+    >
       {products.map((p, i) => (
-        <div key={p.id} className={cn("h-full", i >= mobileLimit && "max-md:hidden")}>
+        <div
+          key={p.id}
+          className={cn(
+            "h-full",
+            i >= mobileLimit && "max-md:hidden",
+            fullRows && i >= four && "md:max-xl:hidden",
+            fullRows && i >= six && "xl:hidden",
+          )}
+        >
           <ProductCard product={p} index={i} />
         </div>
       ))}

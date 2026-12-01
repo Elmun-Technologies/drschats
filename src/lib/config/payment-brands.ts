@@ -1,12 +1,11 @@
 /*
   Payment brand marks shown on the site (footer, cart, product page, /payment).
 
-  Potential card-network marks for a future online-payment flow. Do not render
-  these as accepted methods until an enabled provider's actual card support has
-  been verified. For now, checkout is cash-on-delivery only and the online mark
-  list is empty. The files in public/images/payments/ are the networks' own
-  marks. Payme, Click and Uzum have no official file in the repo yet, so they
-  render as a plain name chip if a provider is enabled in the future.
+  Every file in public/images/payments/ is the owner's own mark: Payme from
+  cdn.payme.uz/logo/payme_color.svg, Click from docs.click.uz/img/logo-dark.svg
+  (the variant for light backgrounds), the card networks from their brand kits.
+  They show only beside an online provider that is switched on with its keys
+  (lib/config/payments.ts → paymentMarks). Uzum has no file and no flow yet.
 
   `h` is the mark's display height inside a 40px chip, tuned so the four
   marks read at the same optical weight.
@@ -23,8 +22,8 @@ export interface PaymentBrand {
 }
 
 export const PAYMENT_BRANDS: Record<PaymentBrandId, PaymentBrand> = {
-  payme: { label: "Payme", src: null, ratio: 0, h: 0 },
-  click: { label: "Click", src: null, ratio: 0, h: 0 },
+  payme: { label: "Payme", src: "/images/payments/payme.svg", ratio: 58 / 20, h: 17 },
+  click: { label: "Click", src: "/images/payments/click.svg", ratio: 157 / 40, h: 17 },
   uzum: { label: "Uzum", src: null, ratio: 0, h: 0 },
   uzcard: { label: "Uzcard", src: "/images/payments/uzcard.png", ratio: 529 / 96, h: 12 },
   humo: { label: "Humo", src: "/images/payments/humo.png", ratio: 214 / 72, h: 22 },
@@ -33,4 +32,10 @@ export const PAYMENT_BRANDS: Record<PaymentBrandId, PaymentBrand> = {
 };
 
 /** Cards accepted through online payment (shown only once a provider is configured). */
-export const CARD_BRANDS: PaymentBrandId[] = ["uzcard", "humo", "visa", "mastercard"];
+export const CARD_BRANDS: PaymentBrandId[] = ["uzcard", "humo"];
+
+/**
+ * Visa and Mastercard acquiring is being connected (2026-11-30). Until it
+ * works they appear only on /payment, marked «tez orada» — never as accepted.
+ */
+export const SOON_CARD_BRANDS: PaymentBrandId[] = ["visa", "mastercard"];

@@ -14,7 +14,9 @@ export function CookieConsent() {
   const t = useTranslations("cookie");
   const consent = useConsent();
 
-  if (consent !== null) return null;
+  // "unknown" is the server render and hydration: the bar is drawn, and the
+  // head script hides it at once for a visitor who already answered.
+  if (consent === "granted" || consent === "denied") return null;
 
   return (
     <div

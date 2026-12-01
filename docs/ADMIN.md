@@ -370,7 +370,7 @@ testli; `client.ts` — HTTP va token; `server.ts` — bazaga yozish, triggerlar
 - BTS hujjatidagi noaniqliklar: webhook formatida maydon nomi berilmagan (har maydon JSON sifatida sinab koʻriladi),
   ishchi server manzili hujjatda yoʻq — shartnoma bilan olinadi.
 
-## 1C — «Обмен с сайтом» (0043)
+## 1C — «Обмен с сайтом» (0044)
 
 `/admin/integrations` → «Buxgalteriya va ombor — 1C» (login/parol, narx turi, qaysi sanadan buyurtma, valyuta, kalitlar)
 va `/admin/onec` (1C tovarini sayt mahsulotiga bogʻlash — `catalog` huquqi; almashinuv jurnali). Protokol, oqim va siz

@@ -54,8 +54,14 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
   const live = useUnexpired(scheduled);
   const slides = live.length > 0 ? live : fallback;
   const [active, setActive] = useState(0);
+  // The first slide is painted still: an entrance from opacity 0 kept the
+  // hero out of the phone's largest-contentful-paint. Later slides animate in.
+  const [moved, setMoved] = useState(false);
   const count = slides.length;
-  const go = useCallback((step: number) => setActive((i) => (i + step + count) % count), [count]);
+  const go = useCallback((step: number) => {
+    setMoved(true);
+    setActive((i) => (i + step + count) % count);
+  }, [count]);
   // WCAG 2.2.2: moving content can be paused, and it waits while it is being read or used.
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
@@ -94,11 +100,11 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
             key={slide.key}
             experiment={slide.experiment}
             slot="hero"
-            a={{ id: slide.bannerId, title: slide.title, node: <SlideCard slide={slide} priority={index === 0} /> }}
-            b={{ id: slide.variantB.bannerId, title: slide.variantB.title, node: <SlideCard slide={slide.variantB} priority={index === 0} /> }}
+            a={{ id: slide.bannerId, title: slide.title, node: <SlideCard slide={slide} priority={index === 0} animate={moved} /> }}
+            b={{ id: slide.variantB.bannerId, title: slide.variantB.title, node: <SlideCard slide={slide.variantB} priority={index === 0} animate={moved} /> }}
           />
         ) : (
-          <SlideCard key={slide.key} slide={slide} priority={index === 0} />
+          <SlideCard key={slide.key} slide={slide} priority={index === 0} animate={moved} />
         )}
         {count > 1 && (
           <>
@@ -126,7 +132,10 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
             <button
               key={s.key}
               type="button"
-              onClick={() => setActive(i)}
+              onClick={() => {
+                setMoved(true);
+                setActive(i);
+              }}
               aria-label={t("slideLabel", { number: i + 1 })}
               aria-current={i === index}
               className="flex h-6 w-6 items-center justify-center"
@@ -154,7 +163,7 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
 }
 
 /* One slide's card. A slide in an A/B test renders two of these inside an AbSlot. */
-function SlideCard({ slide, priority }: { slide: HeroSlide; priority: boolean }) {
+function SlideCard({ slide, priority, animate }: { slide: HeroSlide; priority: boolean; animate: boolean }) {
   const dark = slide.theme === "dark";
   const locale = useLocale() as Locale;
   const t = useTranslations("home.v3");
@@ -164,7 +173,8 @@ function SlideCard({ slide, priority }: { slide: HeroSlide; priority: boolean })
       slot="hero"
       banner={slide.bannerId ? { id: slide.bannerId, title: slide.title } : undefined}
       className={cn(
-        "hero-slide-in group/hero relative flex min-h-[360px] flex-col overflow-hidden rounded-3xl px-5 pt-5 transition-colors md:grid md:min-h-[320px] md:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] md:items-center md:gap-6 md:px-10 md:py-8 lg:h-[420px] lg:rounded-[28px] lg:px-[88px] lg:py-0",
+        animate ? "hero-slide-in" : "hero-still",
+        "group/hero relative flex min-h-[360px] flex-col overflow-hidden rounded-3xl px-5 pt-5 transition-colors md:grid md:min-h-[320px] md:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] md:items-center md:gap-6 md:px-10 md:py-8 lg:h-[420px] lg:rounded-[28px] lg:px-[88px] lg:py-0",
         dark ? "bg-dark-panel text-white hover:bg-ink" : "bg-tile hover:bg-tile-hover",
       )}
     >

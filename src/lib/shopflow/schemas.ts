@@ -124,6 +124,14 @@ export const orderRequestSchema = z.object({
     house: z.string().trim().max(40).optional(),
     apartment: z.string().trim().max(40).optional(),
     landmark: z.string().trim().max(200).optional(),
+    /** The customer's pin from the browser (lib/checkout/location.ts); dropped on the server when outside Uzbekistan. */
+    location: z
+      .object({
+        lat: z.number().min(-90).max(90),
+        lng: z.number().min(-180).max(180),
+        accuracy: z.number().min(0).max(1_000_000).optional(),
+      })
+      .optional(),
   }),
   payment: z
     .object({

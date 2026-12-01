@@ -1,4 +1,4 @@
-import { groq } from "next-sanity";
+import groq from "groq";
 
 export const allBrandsQuery = groq`*[_type == "brand"] | order(_createdAt asc) {
   "slug": slug.current,
