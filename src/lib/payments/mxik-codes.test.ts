@@ -21,3 +21,19 @@ describe("0035 MXIK codes", () => {
     expect(sql).toMatch(/and p\.mxik_code is null/);
   });
 });
+
+const sql43 = readFileSync(join(process.cwd(), "db/migrations/0043_fiscal_package_codes.sql"), "utf8");
+const packages = new Map([...sql43.matchAll(/\('(\d{17})', '(\d+)'\)/g)].map((m) => [m[1], m[2]]));
+
+describe("0043 package codes", () => {
+  it("gives every MXIK of 0035 a package code, so a receipt can be built", () => {
+    for (const r of rows) expect(packages.get(r.mxik), r.mxik).toMatch(/^\d{1,20}$/);
+  });
+
+  it("sets the delivery line and never overwrites admin values", () => {
+    expect(sql43).toMatch(/'payments\.shippingMxik', '\d{17}'/);
+    expect(sql43).toMatch(/'payments\.shippingPackage', '\d+'/);
+    expect(sql43).toMatch(/on conflict \(key\) do nothing/);
+    expect(sql43).toMatch(/and p\.package_code is null/);
+  });
+});
