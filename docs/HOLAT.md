@@ -20,6 +20,11 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Fiskal chek kodlari (2026-12-01, `0043_fiscal_package_codes.sql`)
+
+- Qadoq kodlari tasnif.soliq.uz API'dan (har MXIK'ning `isUnitPackage=1` birligi): BAD 1490779 «шт. (упаковка)», intim gel 1343256, tonometr 1489936, ingalyator 1460304, termometr 1461086, plastir 1344093. Yetkazish: MXIK 10112006002000000 «Служба доставки товаров», qadoq 1209779 «услуга (раз)».
+- 21/30 SKU chekka tayyor. Kodsiz qolgan: 5 ta Swiss Energy qahvasi, Neuroforce, Aminomorin Forte, Peano balzam, Hamdard Safi — buxgalter ro'yxatida yo'q, panelda «Fiskal chek» dan to'ldiriladi. Bular bor buyurtmaga chek ketmaydi (`missingFiscalCodes`).
+
 ## Kassada joylashuv (2026-12-01, branch `claude/checkout-location`)
 
 - «Joylashuvimni aniqlash»: GPS nuqtasi buyurtmaga (`delivery.location`), manzil OpenStreetMap'dan bo'sh maydonlarga; operator/admin/BTS'da xarita havolasi.
