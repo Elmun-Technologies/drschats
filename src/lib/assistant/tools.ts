@@ -14,6 +14,7 @@ import { keywordDashboard } from "@/lib/keywords/store";
 import { slugify } from "@/lib/admin/slugify";
 import { SLUG_RE, toTashkentInput } from "@/lib/admin/product-form";
 import { redactPhone } from "@/lib/privacy";
+import { maskName } from "./mask";
 import { normalizePromoCode } from "@/lib/promo/rules";
 import { savePromoCode, togglePromoCode } from "@/app/admin/_actions/promocodes";
 import { saveProduct } from "@/app/admin/_actions/catalog";
@@ -195,7 +196,7 @@ export const TOOLS = [
   }),
   tool({
     name: "list_orders",
-    description: "Buyurtmalar roʻyxati, eng yangisi birinchi. status: new|confirmed|shipped|delivered|cancelled. query — raqam yoki mijoz ismi. Telefonlar yashirilgan.",
+    description: "Buyurtmalar roʻyxati, eng yangisi birinchi. status: new|confirmed|shipped|delivered|cancelled. query — raqam yoki mijoz ismi. Ism faqat bosh harfi bilan, telefon yashirilgan.",
     permission: "orders",
     write: false,
     schema: z.object({
@@ -212,7 +213,7 @@ export const TOOLS = [
         payment: o.paymentStatus,
         total: o.total,
         createdAt: when(o.createdAt),
-        customer: o.customer.name,
+        customer: maskName(o.customer.name),
         phone: redactPhone(o.customer.phone),
         items: o.items.map((i) => `${i.name} × ${i.quantity}`).join(", "),
         promoCode: o.promoCode,
@@ -234,7 +235,7 @@ export const TOOLS = [
         status: o.status,
         payment: { method: o.payment?.method ?? null, status: o.paymentStatus },
         createdAt: when(o.createdAt),
-        customer: { name: o.customer.name, phone: redactPhone(o.customer.phone) },
+        customer: { name: maskName(o.customer.name), phone: redactPhone(o.customer.phone) },
         delivery: { method: o.delivery.method, city: (o.delivery as { city?: string }).city ?? null },
         items: o.items.map((i) => ({ name: i.name, slug: i.slug, quantity: i.quantity, unitPrice: i.unitPrice })),
         totals: o.totals,
@@ -246,13 +247,13 @@ export const TOOLS = [
   }),
   tool({
     name: "find_customers",
-    description: "Mijozlarni ism yoki telefon boʻyicha topish: buyurtmalar soni, umumiy xarid summasi, oxirgi buyurtma. Telefonlar yashirilgan.",
+    description: "Mijozlarni ism yoki telefon boʻyicha topish: buyurtmalar soni, umumiy xarid summasi, oxirgi buyurtma. Ism faqat bosh harfi bilan, telefon yashirilgan.",
     permission: "customers",
     write: false,
     schema: z.object({ query: z.string().min(2).max(60) }),
     run: async ({ query }) =>
       (await listCustomers(query, 10)).map((c) => ({
-        name: c.name,
+        name: maskName(c.name),
         phone: redactPhone(c.phone),
         orders: c.orderCount,
         successfulOrders: c.successfulOrderCount,

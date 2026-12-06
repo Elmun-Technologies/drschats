@@ -63,6 +63,16 @@ export async function startMember(chatId: number, locale: Locale, source?: strin
     });
 }
 
+/** The member's own yes (or no) to marketing messages in Telegram (0045). */
+export async function setOffersConsent(chatId: number, on: boolean): Promise<void> {
+  await getDb().update(botMembers).set({ offersConsentAt: on ? new Date() : null }).where(eq(botMembers.chatId, chatId));
+}
+
+export async function offersOn(chatId: number): Promise<boolean> {
+  const [row] = await getDb().select({ at: botMembers.offersConsentAt }).from(botMembers).where(eq(botMembers.chatId, chatId)).limit(1);
+  return Boolean(row?.at);
+}
+
 export async function memberLocale(chatId: number): Promise<Locale | null> {
   const [m] = await getDb().select({ locale: botMembers.locale }).from(botMembers).where(eq(botMembers.chatId, chatId)).limit(1);
   return m?.locale ?? null;

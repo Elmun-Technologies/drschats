@@ -1,5 +1,5 @@
 import "server-only";
-import { googleMapsUrl, yandexMapsUrl } from "@/lib/checkout/location";
+import { SITE_URL } from "@/lib/config/site";
 
 import { sql } from "drizzle-orm";
 import { regionName } from "@/lib/checkout/regions";
@@ -73,10 +73,9 @@ export function operatorOrderText(order: OrderRequest, orderId: string): Promise
   return discountLines(order).then((discounts) =>
     [
       `🛒 Yangi buyurtma #${orderId}`,
-      `👤 ${order.customer.name} — ${order.customer.phone}`,
-      order.customer.email ? `✉️ ${order.customer.email}` : "",
-      `📍 ${regionName(order.delivery.region)}, ${order.delivery.address}`,
-      order.delivery.location ? `🗺 Xarita: ${googleMapsUrl(order.delivery.location)} · Yandex: ${yandexMapsUrl(order.delivery.location)}` : "",
+      // Personal data (name, phone, address, map point) stays in the admin panel, not in Telegram.
+      `📍 ${regionName(order.delivery.region)}`,
+      `🔗 Batafsil: ${SITE_URL}/admin/orders/${orderId}`,
       `🚚 ${order.delivery.method}`,
       order.delivery.discreet ? "🖤 MAXFIY QADOQ (18+): qora, shaffof boʻlmagan paket, ustida hech narsa yozilmasin" : "",
       order.payment

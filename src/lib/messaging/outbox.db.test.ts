@@ -76,12 +76,31 @@ describe.skipIf(!url)("outbox (Postgres)", () => {
     expect((await status(later)).status).toBe("sent");
   });
 
+  it("sends marketing to Telegram only after the member's own yes; requested messages still go", async () => {
+    const { db, sql } = await setup();
+    const { saveClubConfig, getClubConfig } = await import("@/lib/bot/store");
+    await saveClubConfig({ ...(await getClubConfig()), enabled: true });
+    const chatId = 7_100_000_000 + Math.floor(Math.random() * 1_000_000);
+    await db.execute(sql`insert into bot_members (chat_id, locale) values (${chatId}, 'uz') on conflict (chat_id) do update set offers_consent_at = null`);
+    await db.execute(sql`insert into site_settings (key, value) values ('marketing.frequency', '{"perDay":0,"perWeek":0}') on conflict (key) do update set value = excluded.value`);
+    const { queueMessage, drainOutbox } = await import("./outbox");
+    const past = new Date(NOON.getTime() - 60_000);
+    const marketing = await queueMessage(db, { channel: "telegram", phone9: null, chatId, locale: "uz", text: "Aksiya bor", dedupeKey: `tg-nc-${chatId}`, scheduledAt: past });
+    const asked = await queueMessage(db, { channel: "telegram", phone9: null, chatId, locale: "uz", text: "Siz so'ragan tovar", requested: true, dedupeKey: `tg-req-${chatId}`, scheduledAt: past });
+    await drainOutbox(NOON);
+    const status = async (id: number | null) =>
+      ((await db.execute(sql`select status, error from outbound_messages where id = ${id}`)) as unknown as { status: string; error: string | null }[])[0];
+    expect(await status(marketing)).toEqual({ status: "skipped", error: "no_offers_consent" });
+    expect((await status(asked)).status).toBe("sent");
+  });
+
   it("puts a Mini App button on a Telegram message when the site is HTTPS", async () => {
     const { db, sql } = await setup();
     const { saveClubConfig, getClubConfig } = await import("@/lib/bot/store");
     await saveClubConfig({ ...(await getClubConfig()), enabled: true });
     const chatId = 7_000_000_000 + Math.floor(Math.random() * 1_000_000);
-    await db.execute(sql`insert into bot_members (chat_id, locale) values (${chatId}, 'uz') on conflict do nothing`);
+    // The member said yes to offers in the bot («Aksiya va takliflar» → «Yoqish»).
+    await db.execute(sql`insert into bot_members (chat_id, locale, offers_consent_at) values (${chatId}, 'uz', now()) on conflict (chat_id) do update set offers_consent_at = now()`);
     await db.execute(sql`insert into site_settings (key, value) values ('marketing.frequency', '{"perDay":0,"perWeek":0}') on conflict (key) do update set value = excluded.value`);
     const { queueMessage, drainOutbox } = await import("./outbox");
     const id = await queueMessage(db, { channel: "telegram", phone9: null, chatId, locale: "uz", text: "Savatingiz kutmoqda", link: "/cart", dedupeKey: `tg-${chatId}`, scheduledAt: new Date(NOON.getTime() - 60_000) });

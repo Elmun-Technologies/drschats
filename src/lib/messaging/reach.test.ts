@@ -14,9 +14,14 @@ const ctx = { clubEnabled: true, smsAvailable: false };
 describe("resolveChatReach", () => {
   beforeEach(() => execute.mockReset());
 
-  it("reaches an active bot member by chat id, with no phone", async () => {
-    execute.mockResolvedValueOnce([{ "?column?": 1 }]);
+  it("reaches an active bot member by chat id, with no phone, once they said yes to offers", async () => {
+    execute.mockResolvedValueOnce([{ offers_consent_at: new Date() }]);
     await expect(resolveChatReach({ execute } as never, 555, ctx)).resolves.toEqual({ channel: "telegram", chatId: 555, phone9: null });
+  });
+
+  it("does not market to a member who has not said yes", async () => {
+    execute.mockResolvedValueOnce([{ offers_consent_at: null }]);
+    await expect(resolveChatReach({ execute } as never, 555, ctx)).resolves.toEqual({ channel: null, reason: "no_offers_consent" });
   });
 
   it("skips a blocked member", async () => {

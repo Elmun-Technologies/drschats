@@ -242,6 +242,7 @@ def main_menu(locale: str, customer: dict | None = None):
         buttons = list(MENU_LAYOUT)
     for i in range(0, len(buttons), 2):
         rows.append([b(t(locale, key), data) for key, data in buttons[i:i + 2]])
+    rows.append([b("🔔 Aksiya va takliflar" if locale != "ru" else "🔔 Акции и предложения", "offers:menu")])
     rows.append([b("🌐 " + ("Русский" if locale != "ru" else "Oʻzbekcha"), "lang:" + ("ru" if locale != "ru" else "uz"))])
     if customer:
         rows.insert(0, [b(f"👤 {escape(customer.get('name') or '')}", "club")])

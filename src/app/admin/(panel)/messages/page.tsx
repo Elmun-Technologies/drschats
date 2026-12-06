@@ -26,6 +26,7 @@ const STATUS: Record<MessageStatus, { label: string; tone: PillTone }> = {
 const REASONS: Record<string, string> = {
   opted_out: "mijoz obunadan chiqqan",
   no_consent: "SMS ga rozilik yoʻq",
+  no_offers_consent: "Telegram takliflariga rozilik yoʻq",
   sms_not_configured: "SMS ulanmagan",
   no_telegram: "Telegram ulanmagan",
   club_disabled: "Telegram klub oʻchiq",

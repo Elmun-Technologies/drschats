@@ -211,6 +211,34 @@ async def show_order(m, api, chat, code):
     await m.answer('\n'.join(lines), reply_markup=kb([b(again, f"reorder:{o['code']}")], [b('💬 Savol berish', 'm:help')], [b('⬅️ Menyu', 'm:menu')]))
 
 
+# Marketing in Telegram (sales, reminders, club offers) only with the customer's own yes.
+# The site keeps it (bot_members.offers_consent_at); order status messages do not need it.
+OFFERS_CONSENT = {
+    'uz': 'Yoqsangiz, govita aksiya va eslatmalarini shu chatga yuboradi (haftasiga 3 tadan ko‘p emas, kunduzi). Istalgan vaqtda o‘chirasiz.',
+    'ru': 'Если включите, govita будет присылать акции и напоминания в этот чат (не больше 3 в неделю, днём). Отключить можно в любой момент.',
+}
+OFFERS_STATE = {
+    True: {'uz': 'Aksiya va takliflar: <b>yoqilgan</b>.', 'ru': 'Акции и предложения: <b>включены</b>.'},
+    False: {'uz': 'Aksiya va takliflar: <b>oʻchirilgan</b>.', 'ru': 'Акции и предложения: <b>выключены</b>.'},
+}
+OFFERS_DONE = {
+    True: {'uz': 'Yoqildi. Buyurtma holati xabarlari har doim keladi.', 'ru': 'Включено. Сообщения о статусе заказа приходят всегда.'},
+    False: {'uz': 'Oʻchirildi. Buyurtma holati xabarlari davom etadi.', 'ru': 'Отключено. Сообщения о статусе заказа продолжают приходить.'},
+}
+
+
+async def offers_callback(q, api, chat, data):
+    locale = 'ru' if await shop_ui.locale_of(api, chat) == 'ru' else 'uz'
+    if data == 'offers:menu':
+        on = bool((await api.request('GET', f'/members/{chat}/offers')).get('on'))
+        text = OFFERS_STATE[on][locale] + ('' if on else '\n\n' + OFFERS_CONSENT[locale])
+        label = ('🔕 Oʻchirish' if locale == 'uz' else '🔕 Отключить') if on else ('🔔 Yoqish' if locale == 'uz' else '🔔 Включить')
+        return await q.message.answer(text, reply_markup=kb([b(label, 'offers:off' if on else 'offers:on')]))
+    on = data == 'offers:on'
+    await api.request('POST', f'/members/{chat}/offers', body={'on': on})
+    await q.message.answer(OFFERS_DONE[on][locale])
+
+
 @router.callback_query()
 async def callback(q, api):
     await q.answer()
@@ -220,6 +248,8 @@ async def callback(q, api):
     data = q.data or ''
     if data == 'm:orders':
         await send_orders(q.message, api, chat, await shop_ui.locale_of(api, chat))
+    elif data in ('offers:menu', 'offers:on', 'offers:off'):
+        await offers_callback(q, api, chat, data)
     elif data.startswith('ord:'):
         await show_order(q.message, api, chat, data[4:])
     elif data.startswith('reorder:'):

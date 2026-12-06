@@ -1643,6 +1643,7 @@ export const RU: Record<string, string> = {
   "SMS": "SMS",
   "SMS — Eskiz": "SMS — Eskiz",
   "SMS ga rozilik yoʻq": "нет согласия на SMS",
+  "Telegram takliflariga rozilik yoʻq": "нет согласия на предложения в Telegram",
   "1C almashinuvi": "Обмен с 1С",
   "1C dagi har bir tovarni saytdagi mahsulotga bir marta bogʻlang: shundan keyin qoldiq (va yoqilgan boʻlsa narx) 1C dan oʻzi keladi, buyurtmalar 1C ga oʻz nomenklaturasi bilan tushadi.": "Один раз свяжите каждый товар 1С с товаром сайта: после этого остаток (и цена, если включено) приходит из 1С сам, а заказы попадают в 1С с её номенклатурой.",
   "Almashinuv oʻchiq — 1C ulanolmaydi.": "Обмен выключен — 1С не сможет подключиться.",
