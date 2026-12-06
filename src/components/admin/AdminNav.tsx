@@ -64,6 +64,7 @@ export const NAV_GROUPS = [
     items: [
       { href: "/admin/commerce", label: "Savdo qoidalari", icon: "sliders" },
       { href: "/admin/integrations", label: "Integratsiyalar", icon: "plug" },
+      { href: "/admin/onec", label: "1C almashinuvi", icon: "sliders" },
       { href: "/admin/users", label: "Administratorlar", icon: "settings" },
       { href: "/admin/audit", label: "Audit jurnali", icon: "file" },
       { href: "/admin/security", label: "Xavfsizlik", icon: "lock" },

@@ -12,6 +12,9 @@ import { requireAdmin } from "@/lib/admin/session";
 import { configStatus } from "@/lib/ops/config-status";
 import { adminTitle, t } from "@/lib/admin/i18n/server";
 import { BtsSettingsForm } from "@/components/admin/BtsSettingsForm";
+import { OnecSettingsForm } from "@/components/admin/OnecSettingsForm";
+import { readOnecConfig } from "@/lib/onec/server";
+import { DEFAULT_ONEC_CONFIG } from "@/lib/onec/protocol";
 import { btsWebhookUrl, readBtsConfig } from "@/lib/shipping/bts/server";
 import { DEFAULT_BTS_CONFIG, missingBtsSettings } from "@/lib/shipping/bts/protocol";
 
@@ -52,13 +55,14 @@ function Row({ name, detail, on, label }: { name: string; detail: string; on: bo
 
 export default async function AdminIntegrationsPage() {
   await requireAdmin();
-  const [overview, health, online, noFiscal, system, bts] = await Promise.all([
+  const [overview, health, online, noFiscal, system, bts, onec] = await Promise.all([
     getIntegrationAdminOverview(),
     journeyHealth(),
     readOnlineProviders(),
     missingFiscal(),
     configStatus(),
     readBtsConfig().catch(() => DEFAULT_BTS_CONFIG),
+    readOnecConfig().catch(() => DEFAULT_ONEC_CONFIG),
   ]);
   const btsMissing = missingBtsSettings(bts, { login: overview.bts.login, password: overview.bts.passwordConfigured ? "set" : "" });
   const ready = { payme: online.includes("payme"), click: online.includes("click") };
@@ -89,6 +93,9 @@ export default async function AdminIntegrationsPage() {
 
       <SectionTitle>{t("Yetkazish")}</SectionTitle>
       <BtsSettingsForm overview={overview} config={bts} webhookUrl={btsWebhookUrl()} missing={btsMissing} />
+
+      <SectionTitle>{t("Buxgalteriya va ombor — 1C")}</SectionTitle>
+      <OnecSettingsForm overview={overview} config={onec} exchangeUrl={`${SITE_URL}/api/1c/exchange`} />
 
       <SectionTitle>{t("Xabar kanallari")}</SectionTitle>
       <MessagingForms overview={overview} />
