@@ -53,6 +53,8 @@ const BASELINE = new Map(
     "adm-zip": "pulled in by the Sanity CLI chain — closed by sanity@6",
     decompress: "pulled in by the Sanity CLI chain — closed by sanity@6",
     glob: "pulled in by the Sanity CLI chain — closed by sanity@6",
+    // @sanity/export (sanity 3.x) pins tar ^7; every 2026-11/12 advisory is fixed only in tar 8.
+    tar: "pulled in by @sanity/export (tar ^7) — closed by sanity@6",
     // vite@5 is pinned by sanity's Studio bundler and @vitejs/plugin-react; the advisories are
     // in its dev server and launch-editor (Windows), which a production Next server never runs.
     vite: "Sanity Studio bundler (dev server only) — closed by sanity@6",
