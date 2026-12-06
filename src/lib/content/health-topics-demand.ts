@@ -223,7 +223,7 @@ export const demandVitaminTopics: RawHealthTopic[] = [
         },
         {
           title: "Qanday qabul qilinadi",
-          body: "Yogʻda eriydigan vitamin sifatida ovqat bilan ichish qulay. Dr. Frei Multivitamins + Biotin, Dr. Frei Gold Vitaminlar va Swiss Energy Visiovit tarkibida bir dozada 12 mg vitamin E bor.",
+          body: "Yogʻda eriydigan vitamin sifatida ovqat bilan ichish qulay. Dr. Frei Multivitamins + Biotin, Dr. Frei Gold Vitaminlar va Swiss Energy Visiovit tarkibida bir dozada vitamin E bor: mos ravishda 8,74 mg, 10 mg va 7,6 mg.",
         },
       ],
       ru: [
@@ -237,7 +237,7 @@ export const demandVitaminTopics: RawHealthTopic[] = [
         },
         {
           title: "Как принимать",
-          body: "Как жирорастворимый витамин, удобнее принимать его во время еды. В Dr. Frei Multivitamins + Biotin, Dr. Frei Gold Vitamins и Swiss Energy Visiovit в одной дозе содержится 12 мг витамина Е.",
+          body: "Как жирорастворимый витамин, удобнее принимать его во время еды. В Dr. Frei Multivitamins + Biotin, Dr. Frei Gold Vitamins и Swiss Energy Visiovit в одной дозе содержится витамин Е: 8,74 мг, 10 мг и 7,6 мг соответственно.",
         },
       ],
     },
@@ -577,7 +577,7 @@ export const demandVitaminTopics: RawHealthTopic[] = [
         },
         {
           title: "Nega D3 va kalsiy bilan birga",
-          body: "D3 vitamini kalsiyning normal oʻzlashtirilishiga hissa qoʻshadi, kalsiy esa suyaklarning mineral asosi. Shu uchun K2, D3 va kalsiy koʻpincha bir kompleksda uchraydi. Swiss Energy Calcivit 30 tarkibida kalsiy, D3, K2, sink va B guruhi vitaminlari bor.",
+          body: "D3 vitamini kalsiyning normal oʻzlashtirilishiga hissa qoʻshadi, kalsiy esa suyaklarning mineral asosi. Shu uchun K2, D3 va kalsiy koʻpincha bir kompleksda uchraydi. Swiss Energy Calcivit 30 tarkibida kalsiy, D3, K2, sink, mis va marganets bor.",
         },
         {
           title: "Kimlar shifokor bilan kelishadi",
@@ -591,7 +591,7 @@ export const demandVitaminTopics: RawHealthTopic[] = [
         },
         {
           title: "Почему его сочетают с D3 и кальцием",
-          body: "Витамин D3 способствует нормальному усвоению кальция, а кальций — минеральная основа костей. Поэтому K2, D3 и кальций часто встречаются в одном комплексе. В Swiss Energy Calcivit 30 есть кальций, D3, K2, цинк и витамины группы B.",
+          body: "Витамин D3 способствует нормальному усвоению кальция, а кальций — минеральная основа костей. Поэтому K2, D3 и кальций часто встречаются в одном комплексе. В Swiss Energy Calcivit 30 есть кальций, D3, K2, цинк, медь и марганец.",
         },
         {
           title: "Кому нужно согласовать приём с врачом",
@@ -860,7 +860,7 @@ export const demandVitaminTopics: RawHealthTopic[] = [
         },
         {
           title: "B6 va magniy: nega birga",
-          body: "B6 va magniy koʻpincha bir mahsulotda beriladi. Dr. Frei Antistress Magniy B6 20 tarkibida bir dozada 100 mg magniy, 2 mg vitamin B6, 100 mg taurin, 80 mg vitamin C va 30 mkg vitamin K bor. B6 Swiss Energy Hair, Nail & Skin 30 va NeuroForce 30 tarkibiga ham kiradi.",
+          body: "B6 va magniy koʻpincha bir mahsulotda beriladi. Dr. Frei Antistress Magniy B6 20 tarkibida bir dozada 150 mg magniy, 1 mg vitamin B6, 250 mg vitamin C, 234 mg kaliy va 25 mg taurin bor. B6 Swiss Energy Hair, Nail & Skin 30 va NeuroForce 30 tarkibiga ham kiradi.",
         },
         {
           title: "Miqdorni oshirmang",
@@ -874,7 +874,7 @@ export const demandVitaminTopics: RawHealthTopic[] = [
         },
         {
           title: "B6 и магний: почему вместе",
-          body: "B6 и магний часто входят в один продукт. В Dr. Frei Antistress Magniy B6 20 в одной дозе 100 мг магния, 2 мг витамина B6, 100 мг таурина, 80 мг витамина C и 30 мкг витамина K. B6 также есть в Swiss Energy Hair, Nail & Skin 30 и NeuroForce 30.",
+          body: "B6 и магний часто входят в один продукт. В Dr. Frei Antistress Magniy B6 20 в одной дозе 150 мг магния, 1 мг витамина B6, 250 мг витамина C, 234 мг калия и 25 мг таурина. B6 также есть в Swiss Energy Hair, Nail & Skin 30 и NeuroForce 30.",
         },
         {
           title: "Не превышайте дозу",
@@ -960,7 +960,7 @@ export const demandVitaminTopics: RawHealthTopic[] = [
         },
         {
           title: "Qaysi mahsulotlarda bor",
-          body: "Bir dozada B1 miqdori: Swiss Energy Hair, Nail & Skin 30 — 1,1 mg, Dr. Frei Kids Multivitamins 20 — 1,25 mg. B1 shuningdek Swiss Energy NeuroForce 30 va Dr. Frei Multivitamins + Biotin 20 tarkibiga kiradi.",
+          body: "Bir dozada B1 miqdori: Swiss Energy Hair, Nail & Skin 30 — 3 mg, Dr. Frei Kids Multivitamins 20 — 1,25 mg. B1 shuningdek Swiss Energy NeuroForce 30 va Dr. Frei Multivitamins + Biotin 20 tarkibiga kiradi.",
         },
       ],
       ru: [
@@ -974,7 +974,7 @@ export const demandVitaminTopics: RawHealthTopic[] = [
         },
         {
           title: "В каких продуктах он есть",
-          body: "Количество B1 в одной дозе: Swiss Energy Hair, Nail & Skin 30 — 1,1 мг, Dr. Frei Kids Multivitamins 20 — 1,25 мг. B1 также входит в Swiss Energy NeuroForce 30 и Dr. Frei Multivitamins + Biotin 20.",
+          body: "Количество B1 в одной дозе: Swiss Energy Hair, Nail & Skin 30 — 3 мг, Dr. Frei Kids Multivitamins 20 — 1,25 мг. B1 также входит в Swiss Energy NeuroForce 30 и Dr. Frei Multivitamins + Biotin 20.",
         },
       ],
     },
@@ -1048,7 +1048,7 @@ export const demandVitaminTopics: RawHealthTopic[] = [
         },
         {
           title: "Qaysi mahsulotlarda bor",
-          body: "Swiss Energy Visiovit 30 tarkibida 10 mg lutein, 2 mg zeaksantin, 80 mg qoraqat (chernika) ekstrakti, 800 mkg vitamin A, 12 mg vitamin E va 10 mg sink bor. Dr. Frei Gold Vitaminlar 20 tarkibida 6 mg lutein, A, C, E vitaminlari va sink bor.",
+          body: "Swiss Energy Visiovit 30 tarkibida 6 mg lutein, 0,5 mg zeaksantin, 50 mg chernika ekstrakti, 800 mkg vitamin A, 7,6 mg vitamin E va 6 mg sink bor. Dr. Frei Gold Vitaminlar 20 tarkibida 50 mkg lutein, A, C, E vitaminlari va sink bor.",
         },
       ],
       ru: [
@@ -1062,7 +1062,7 @@ export const demandVitaminTopics: RawHealthTopic[] = [
         },
         {
           title: "В каких продуктах он есть",
-          body: "В Swiss Energy Visiovit 30 — 10 мг лютеина, 2 мг зеаксантина, 80 мг экстракта черники, 800 мкг витамина А, 12 мг витамина Е и 10 мг цинка. В Dr. Frei Gold Vitamins 20 — 6 мг лютеина, витамины А, С, Е и цинк.",
+          body: "В Swiss Energy Visiovit 30 — 6 мг лютеина, 0,5 мг зеаксантина, 50 мг экстракта черники, 800 мкг витамина А, 7,6 мг витамина Е и 6 мг цинка. В Dr. Frei Gold Vitamins 20 — 50 мкг лютеина, витамины А, С, Е и цинк.",
         },
       ],
     },

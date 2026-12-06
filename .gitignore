@@ -58,3 +58,4 @@ backend/*.db
 
 # Agent worktrees (local checkouts)
 .claude/worktrees/
+tmp-sourcing/

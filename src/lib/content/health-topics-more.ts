@@ -175,7 +175,7 @@ export const moreTopics: RawHealthTopic[] = [
         },
         {
           title: "Magniy",
-          body: "Magniy normal mushak faoliyatiga va charchoqni kamaytirishga hissa qoʻshadi. Dr. Frei Antistress — magniy 100 mg, B6 2 mg, taurin, C va K bitta shipuchi tabletkada; kechqurun ovqatdan keyin.",
+          body: "Magniy normal mushak faoliyatiga va charchoqni kamaytirishga hissa qoʻshadi. Dr. Frei Antistress — magniy 150 mg, B6 1 mg, C vitamini, kaliy va taurin bitta shipuchi tabletkada; kechqurun ovqatdan keyin.",
         },
         {
           title: "Vitamin C",
@@ -193,7 +193,7 @@ export const moreTopics: RawHealthTopic[] = [
         },
         {
           title: "Магний",
-          body: "Магний вносит вклад в нормальную работу мышц и в уменьшение утомляемости. Dr. Frei Антистресс — магний 100 мг, B6 2 мг, таурин, C и K в одной шипучей таблетке; вечером после еды.",
+          body: "Магний вносит вклад в нормальную работу мышц и в уменьшение утомляемости. Dr. Frei Антистресс — магний 150 мг, B6 1 мг, витамин C, калий и таурин в одной шипучей таблетке; вечером после еды.",
         },
         {
           title: "Витамин C",
@@ -325,7 +325,7 @@ export const moreTopics: RawHealthTopic[] = [
         },
         {
           title: "Magniy va kalsiy",
-          body: "Magniy va kalsiy normal mushak faoliyatiga hissa qoʻshadi. Dr. Frei Antistress — magniy 100 mg va B6 2 mg shipuchi tabletkada, kechqurun. Calcivit — kalsiy, D3 va K2 kapsulada.",
+          body: "Magniy va kalsiy normal mushak faoliyatiga hissa qoʻshadi. Dr. Frei Antistress — magniy 150 mg va B6 1 mg shipuchi tabletkada, kechqurun. Calcivit — kalsiy, D3 va K2 kapsulada.",
         },
         {
           title: "Qachon shifokorga",
@@ -343,7 +343,7 @@ export const moreTopics: RawHealthTopic[] = [
         },
         {
           title: "Магний и кальций",
-          body: "Магний и кальций вносят вклад в нормальную работу мышц. Dr. Frei Антистресс — магний 100 мг и B6 2 мг в шипучей таблетке, вечером. Calcivit — кальций, D3 и K2 в капсуле.",
+          body: "Магний и кальций вносят вклад в нормальную работу мышц. Dr. Frei Антистресс — магний 150 мг и B6 1 мг в шипучей таблетке, вечером. Calcivit — кальций, D3 и K2 в капсуле.",
         },
         {
           title: "Когда к врачу",

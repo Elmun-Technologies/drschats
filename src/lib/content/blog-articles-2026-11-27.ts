@@ -101,12 +101,12 @@ export const articlesNov2026l: RawArticle[] = [
         paragraphs: {
           uz: [
             "Avval yorliqdagi miqdorni mg da toping va kunlik ehtiyoj (1,3–1,7 mg) bilan solishtiring. Keyin «bu mahsulotdan tashqari yana nima ichaman?» deb oʻylang: multivitamin, B-kompleks, magniy B6 tarkibli mahsulotlar ham B6 saqlaydi. Shu uch-toʻrt manbaning yigʻindisini hisoblash kifoya.",
-            "Katalogdagi mahsulotlarda B6 miqdori yorliqdagi qiymatlar boʻyicha shunday: Dr. Frei Antistress Magniy B6 tarkibida bir tabletkada 2 mg B6 va 100 mg magniy bor; Swiss Energy Hair Nail & Skin kapsulasida 1,4 mg B6 (biotin, sink va boshqa komponentlar bilan birga); Swiss Energy NeuroForce — B1, B2, B3, B5, B6, B7, B9, B12 vitaminlari majmuasi, aniq miqdorlar qadoqda koʻrsatilgan. Hammasi umumiy qoʻshimcha sifatida, tayinlov emas.",
+            "Katalogdagi mahsulotlarda B6 miqdori yorliqdagi qiymatlar boʻyicha shunday: Dr. Frei Antistress Magniy B6 tarkibida bir tabletkada 1 mg B6 va 150 mg magniy bor; Swiss Energy Hair Nail & Skin kapsulasida 3,5 mg B6 (biotin, sink va boshqa komponentlar bilan birga); Swiss Energy NeuroForce — B1, B2, B3, B5, B6, B7, B9, B12 vitaminlari majmuasi, aniq miqdorlar qadoqda koʻrsatilgan. Hammasi umumiy qoʻshimcha sifatida, tayinlov emas.",
             "Bir nechta B6 saqlovchi mahsulotni bir vaqtda ichishdan oldin yigʻindini hisoblang yoki farmatsevt/shifokorga koʻrsating. Homilador, emizikli, bolalar va surunkali kasalligi bor odamlar uchun miqdorni shifokor bilan kelishish kerak.",
           ],
           ru: [
             "Сначала найдите на этикетке количество в мг и сравните с суточной потребностью (1,3–1,7 мг). Затем спросите себя: «что ещё я принимаю?» — B6 содержат мультивитамины, B-комплексы и продукты с магнием B6. Достаточно сложить эти три-четыре источника.",
-            "В каталоге количество B6 по данным этикеток такое: в Dr. Frei Антистресс Магний B6 в одной таблетке 2 мг B6 и 100 мг магния; в капсуле Swiss Energy Hair Nail & Skin — 1,4 мг B6 (вместе с биотином, цинком и другими компонентами); Swiss Energy NeuroForce — комплекс витаминов B1, B2, B3, B5, B6, B7, B9, B12, точные количества указаны на упаковке. Всё это общие добавки, а не назначение.",
+            "В каталоге количество B6 по данным этикеток такое: в Dr. Frei Антистресс Магний B6 в одной таблетке 1 мг B6 и 150 мг магния; в капсуле Swiss Energy Hair Nail & Skin — 3,5 мг B6 (вместе с биотином, цинком и другими компонентами); Swiss Energy NeuroForce — комплекс витаминов B1, B2, B3, B5, B6, B7, B9, B12, точные количества указаны на упаковке. Всё это общие добавки, а не назначение.",
             "Прежде чем принимать одновременно несколько продуктов с B6, сложите суммарное количество или покажите состав фармацевту или врачу. Беременным, кормящим, детям и людям с хроническими заболеваниями количество нужно согласовывать с врачом.",
           ],
         },
@@ -224,12 +224,12 @@ export const articlesNov2026l: RawArticle[] = [
         heading: { uz: "Shipuchi tabletkani qanday ichish", ru: "Как принимать шипучую таблетку" },
         paragraphs: {
           uz: [
-            "Shipuchi shaklda tabletka suvda eritiladi va ichimlik sifatida ichiladi: ovqat bilan birga suyuqlik ham tushadi. Dr. Frei Antistress Magniy B6 uchun yoʻriqnomada 1 tabletkani 200 ml suvda eritib, kechqurun ovqatdan keyin ichish yozilgan. Bir tabletkada 100 mg magniy (kunlik meʼyorning 27 foizi, yorliq maʼlumoti), 2 mg vitamin B6, 100 mg taurin, vitamin C va K bor.",
+            "Shipuchi shaklda tabletka suvda eritiladi va ichimlik sifatida ichiladi: ovqat bilan birga suyuqlik ham tushadi. Dr. Frei Antistress Magniy B6 uchun yoʻriqnomada 1 tabletkani 200 ml suvda eritib, kechqurun ovqatdan keyin ichish yozilgan. Bir tabletkada 150 mg magniy (kunlik meʼyorning 40 foizi), 1 mg vitamin B6, 250 mg vitamin C, 234 mg kaliy va 25 mg taurin bor (ishlab chiqaruvchi maʼlumoti).",
             "Tabletkani toʻliq erishini kuting va tayyor eritmani darhol iching. Kunlik tavsiya etilgan miqdordan oshirmang. Agar kechqurun ichgandan keyin tez-tez uygʻonsangiz yoki qorin noqulayligi sezsangiz, ichish vaqtini ertalab/tushlikka koʻchirib koʻring — aniq qoida yoʻq, tanlov sizniki.",
             "Qoʻshimcha boshlaganingizdan keyin bir-ikki hafta davomida oʻzingizni kuzating: ovqat hazmi, najas va umumiy ahvolga eʼtibor bering. Kichik miqdordan boshlash va ovqat bilan ichish koʻpchilik uchun qulay. Yorliqdagi saqlash qoidalariga ham amal qiling: tabletka quruq joyda, qadoq yopiq holda turishi kerak.",
           ],
           ru: [
-            "Шипучая таблетка растворяется в воде и принимается как напиток: вместе с едой поступает и жидкость. В инструкции Dr. Frei Антистресс Магний B6 указано: растворить 1 таблетку в 200 мл воды и принимать вечером после еды. В одной таблетке 100 мг магния (27% суточной нормы по данным этикетки), 2 мг витамина B6, 100 мг таурина, витамины C и K.",
+            "Шипучая таблетка растворяется в воде и принимается как напиток: вместе с едой поступает и жидкость. В инструкции Dr. Frei Антистресс Магний B6 указано: растворить 1 таблетку в 200 мл воды и принимать вечером после еды. В одной таблетке 150 мг магния (40% суточной нормы), 1 мг витамина B6, 250 мг витамина C, 234 мг калия и 25 мг таурина (данные производителя).",
             "Дождитесь полного растворения и выпейте готовый раствор сразу. Не превышайте рекомендуемое количество на день. Если после вечернего приёма вы часто просыпаетесь или чувствуете дискомфорт в животе, попробуйте перенести приём на утро или обед — чёткого правила нет, выбор за вами.",
             "После начала приёма понаблюдайте за собой одну-две недели: обращайте внимание на пищеварение, стул и общее самочувствие. Начинать с небольшого количества и принимать с едой удобно большинству людей. Соблюдайте и условия хранения на этикетке: таблетки должны храниться в сухом месте, в закрытой упаковке.",
           ],

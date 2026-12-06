@@ -219,11 +219,11 @@ export const articlesNov2026g: RawArticle[] = [
         paragraphs: {
           uz: [
             "Yorliqda vitamin K ning qaysi shakli (K1 yoki K2, MK-4 yoki MK-7) va qancha mkg ekanini, kunlik porsiya nechta kapsula ekanini tekshiring. Kalsiy va D3 bilan birga kompleksda boʻlsa, uchala komponentning miqdorini alohida koʻrib chiqing va boshqa vitamin komplekslaridagi miqdorni qoʻshib hisoblang.",
-            "Katalogimizda vitamin K2 tarkibida boʻlgan ikkita mahsulot bor: Swiss Energy Calcivit (kalsiy, D3, K2, sink, mis, marganets, B vitaminlari, 30 kapsula, sekin ajraladigan shakl) va homiladorlar uchun moʻljallangan Swiss Energy Prenatal Forte (20 vitamin va mineral, 60 kapsula). Aniq miqdor har bir qadoqdagi yorliqda koʻrsatilgan. Koʻp hollarda kalsiy qoʻshimchasini ovqat bilan ichish maʼqul; batafsil tartib uchun qadoqdagi koʻrsatmaga qarang.",
+            "Katalogimizda vitamin K2 tarkibida boʻlgan ikkita mahsulot bor: Swiss Energy Calcivit (kalsiy, D3, K2, sink, mis, marganets, 30 kapsula, sekin ajraladigan shakl) va homiladorlar uchun moʻljallangan Swiss Energy Prenatal Forte (20 vitamin va mineral, 60 kapsula). Aniq miqdor har bir qadoqdagi yorliqda koʻrsatilgan. Koʻp hollarda kalsiy qoʻshimchasini ovqat bilan ichish maʼqul; batafsil tartib uchun qadoqdagi koʻrsatmaga qarang.",
           ],
           ru: [
             "Проверьте на этикетке, какая форма витамина K указана (K1 или K2, MK-4 или MK-7), сколько мкг и сколько капсул составляют суточную порцию. Если он в комплексе с кальцием и D3, оцените количество каждого компонента отдельно и суммируйте с другими витаминными комплексами.",
-            "В нашем каталоге есть два продукта с витамином K2: Swiss Energy Calcivit (кальций, D3, K2, цинк, медь, марганец, витамины группы B, 30 капсул, форма замедленного высвобождения) и Swiss Energy Prenatal Forte для периода беременности (20 витаминов и минералов, 60 капсул). Точное количество указано на этикетке каждой упаковки. Во многих случаях добавку с кальцием лучше принимать во время еды; подробный порядок смотрите в инструкции на упаковке.",
+            "В нашем каталоге есть два продукта с витамином K2: Swiss Energy Calcivit (кальций, D3, K2, цинк, медь, марганец, 30 капсул, форма замедленного высвобождения) и Swiss Energy Prenatal Forte для периода беременности (20 витаминов и минералов, 60 капсул). Точное количество указано на этикетке каждой упаковки. Во многих случаях добавку с кальцием лучше принимать во время еды; подробный порядок смотрите в инструкции на упаковке.",
           ],
         },
       },

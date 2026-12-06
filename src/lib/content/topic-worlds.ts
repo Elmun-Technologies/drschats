@@ -69,7 +69,7 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
     inset: { file: "man-stretching-park", alt: { uz: "Erkak parkdagi yoʻlakda mashqdan oldin choʻzilmoqda", ru: "Мужчина разминается на дорожке в парке" } },
     stickers: ["dr-frei-antistress-magniy-20", "swiss-energy-vitamin-c-20"],
     stats: [
-      { value: { uz: "100 mg", ru: "100 мг" }, label: { uz: "magniy + 2 mg B6 bitta tabletkada", ru: "магния + 2 мг B6 в одной таблетке" } },
+      { value: { uz: "150 mg", ru: "150 мг" }, label: { uz: "magniy + 1 mg B6 bitta tabletkada", ru: "магния + 1 мг B6 в одной таблетке" } },
       { value: { uz: "550 mg", ru: "550 мг" }, label: { uz: "vitamin C shipuchi tabletkada", ru: "витамина C в шипучей таблетке" } },
       { value: { uz: "A–E + B", ru: "A–E + B" }, label: { uz: "multivitamin tarkibi, 14 yoshdan", ru: "состав мультивитамина, с 14 лет" } },
     ],
@@ -282,8 +282,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
         time: { uz: "40+", ru: "40+" },
         title: { uz: "Suyaklar", ru: "Кости" },
         body: {
-          uz: "Kalsiy va vitamin D normal suyaklarni saqlashga hissa qoʻshadi. Calcivit — kalsiy, D3, K2, sink va B vitaminlari.",
-          ru: "Кальций и витамин D вносят вклад в поддержание нормальных костей. Calcivit — кальций, D3, K2, цинк и витамины B.",
+          uz: "Kalsiy va vitamin D normal suyaklarni saqlashga hissa qoʻshadi. Calcivit — kalsiy, D3, K2, sink, mis va marganets.",
+          ru: "Кальций и витамин D вносят вклад в поддержание нормальных костей. Calcivit — кальций, D3, K2, цинк, медь и марганец.",
         },
         image: "woman-garden-stairs",
         imageAlt: { uz: "Ayol bogʻdagi tosh zinadan tushmoqda", ru: "Женщина спускается по каменной лестнице в саду" },
@@ -372,8 +372,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
         time: { uz: "Immunitet", ru: "Иммунитет" },
         title: { uz: "Sink", ru: "Цинк" },
         body: {
-          uz: "Sink immun tizimining normal ishlashiga hissa qoʻshadi. Swiss Energy ImmunoVit tarkibida — 10 mg.",
-          ru: "Цинк вносит вклад в нормальную работу иммунной системы. В составе Swiss Energy ImmunoVit — 10 мг.",
+          uz: "Sink immun tizimining normal ishlashiga hissa qoʻshadi. Swiss Energy ImmunoVit tarkibida — 4,5 mg.",
+          ru: "Цинк вносит вклад в нормальную работу иммунной системы. В составе Swiss Energy ImmunoVit — 4,5 мг.",
         },
         productSlug: "swiss-energy-immunovit-30",
         image: "man-running-snow",
