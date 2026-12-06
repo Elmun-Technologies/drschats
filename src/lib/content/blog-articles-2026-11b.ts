@@ -60,11 +60,11 @@ export const articlesNov2026b: RawArticle[] = [
         heading: { uz: "Qaysi biri kimga", ru: "Что кому подходит" },
         paragraphs: {
           uz: [
-            "Dr. Frei liniyasida turli tarkiblar bor: Multivitamins + Biotin — A, B guruhi, C, D3, E va biotin; Antistress — magniy, B6, taurin, C va K vitaminlari; Gold — lyutein va A, C, E, sink; Kids — 7 yoshdan bolalar uchun. Swiss Energy Vitamin C — 550 mg vitamin C.",
+            "Dr. Frei liniyasida turli tarkiblar bor: Multivitamins + Biotin — A, B guruhi, C, D3, E va biotin; Antistress — magniy, B6, C vitamini, kaliy va taurin; Gold — lyutein va A, C, E, sink; Kids — 7 yoshdan bolalar uchun. Swiss Energy Vitamin C — 550 mg vitamin C.",
             "Bir vaqtda bir nechta multivitamin ichmang: tarkiblar takrorlanib, ayrim vitaminlar meʼyordan oshib ketadi. Qaysi biri sizga mosligini shifokor yoki farmatsevt bilan aniqlang.",
           ],
           ru: [
-            "В линейке Dr. Frei разные составы: Multivitamins + Biotin — A, группа B, C, D3, E и биотин; Antistress — магний, B6, таурин, витамины C и K; Gold — лютеин и A, C, E, цинк; Kids — для детей с 7 лет. Swiss Energy Vitamin C — 550 мг витамина C.",
+            "В линейке Dr. Frei разные составы: Multivitamins + Biotin — A, группа B, C, D3, E и биотин; Antistress — магний, B6, витамин C, калий и таурин; Gold — лютеин и A, C, E, цинк; Kids — для детей с 7 лет. Swiss Energy Vitamin C — 550 мг витамина C.",
             "Не принимайте несколько мультивитаминов одновременно: составы повторяются, и отдельные витамины превышают норму. Какой подходит вам — уточните у врача или фармацевта.",
           ],
         },
@@ -203,11 +203,11 @@ export const articlesNov2026b: RawArticle[] = [
         paragraphs: {
           uz: [
             "A vitamini meʼyoriy koʻrish uchun zarur — u toʻr pardadagi yorugʻlikni sezuvchi pigment tarkibiga kiradi. Sink A vitamini almashinuvida ishtirok etadi va u ham meʼyoriy koʻrishni saqlashga hissa qoʻshadi.",
-            "Shuning uchun koʻz uchun komplekslarda lyutein koʻpincha A, E vitaminlari va sink bilan birga keladi. Masalan, Swiss Energy Visiovit tarkibida lyutein 10 mg, zeaksantin 2 mg, chernika ekstrakti, A, E vitaminlari va sink bor.",
+            "Shuning uchun koʻz uchun komplekslarda lyutein koʻpincha A, E vitaminlari va sink bilan birga keladi. Masalan, Swiss Energy Visiovit tarkibida lyutein 6 mg, zeaksantin 0,5 mg, chernika ekstrakti, A, E vitaminlari va sink bor.",
           ],
           ru: [
             "Витамин A необходим для нормального зрения — он входит в состав светочувствительного пигмента сетчатки. Цинк участвует в обмене витамина A и тоже вносит вклад в поддержание нормального зрения.",
-            "Поэтому в комплексах для глаз лютеин часто сочетают с витаминами A, E и цинком. Например, в Swiss Energy Visiovit — лютеин 10 мг, зеаксантин 2 мг, экстракт черники, витамины A, E и цинк.",
+            "Поэтому в комплексах для глаз лютеин часто сочетают с витаминами A, E и цинком. Например, в Swiss Energy Visiovit — лютеин 6 мг, зеаксантин 0,5 мг, экстракт черники, витамины A, E и цинк.",
           ],
         },
       },
@@ -453,11 +453,11 @@ export const articlesNov2026b: RawArticle[] = [
         heading: { uz: "Exinatseya va propolis", ru: "Эхинацея и прополис" },
         paragraphs: {
           uz: [
-            "Exinatseya va propolis anʼanaviy ravishda sovuq mavsumda qabul qilinadi va koʻpincha C vitamini va sink bilan bitta kompleksga qoʻshiladi. Masalan, Swiss Energy ImmunoVit tarkibida exinatseya ekstrakti 100 mg, propolis 50 mg, vitamin C 80 mg va sink 10 mg bor.",
+            "Exinatseya va propolis anʼanaviy ravishda sovuq mavsumda qabul qilinadi va koʻpincha C vitamini va sink bilan bitta kompleksga qoʻshiladi. Masalan, Swiss Energy ImmunoVit tarkibida exinatseya ildizi ekstrakti 50 mg, propolis ekstrakti 12,5 mg, vitamin C 250 mg va sink 4,5 mg bor.",
             "Asalari mahsulotlariga allergiyasi boʻlganlar propolisli mahsulotni ichmasligi kerak. Murakkabguldoshlar (masalan, romashka) oilasiga allergiya, autoimmun kasalliklar boʻlsa, exinatseyani shifokor bilan kelishing.",
           ],
           ru: [
-            "Эхинацею и прополис традиционно принимают в холодный сезон и часто объединяют в одном комплексе с витамином C и цинком. Например, в Swiss Energy ImmunoVit — экстракт эхинацеи 100 мг, прополис 50 мг, витамин C 80 мг и цинк 10 мг.",
+            "Эхинацею и прополис традиционно принимают в холодный сезон и часто объединяют в одном комплексе с витамином C и цинком. Например, в Swiss Energy ImmunoVit — экстракт корня эхинацеи 50 мг, экстракт прополиса 12,5 мг, витамин C 250 мг и цинк 4,5 мг.",
             "Людям с аллергией на продукты пчеловодства продукты с прополисом принимать нельзя. При аллергии на сложноцветные (например, ромашку) и аутоиммунных заболеваниях эхинацею согласуйте с врачом.",
           ],
         },

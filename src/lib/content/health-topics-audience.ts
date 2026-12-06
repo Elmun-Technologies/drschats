@@ -134,7 +134,7 @@ export const audienceGoalTopics: RawHealthTopic[] = [
         },
         {
           title: "Swiss Energy Prenatal Forte tarkibi",
-          body: "20 ta vitamin va mineral, jumladan folat 400 mkg va temir 14 mg: A, B1, B9, B12, C, D2, K2, selen va boshqalar. Qadoqda «Support of healthy pregnancy» deb yozilgan. 60 kapsula, sekin chiqariladigan shakl, kuniga 1 kapsula bilan taxminan 2 oyga yetadi.",
+          body: "20 ta vitamin va mineral, jumladan folat 400 mkg va temir 14 mg: A, B guruhi, C, D3, K2, yod, selen va boshqalar. Qadoqda «Support of healthy pregnancy» deb yozilgan. 60 kapsula, sekin chiqariladigan shakl, kuniga 1 kapsula bilan taxminan 2 oyga yetadi.",
         },
         {
           title: "Qanday qabul qilinadi",
@@ -156,7 +156,7 @@ export const audienceGoalTopics: RawHealthTopic[] = [
         },
         {
           title: "Состав Swiss Energy Prenatal Forte",
-          body: "20 витаминов и минералов, в том числе фолат 400 мкг и железо 14 мг: A, B1, B9, B12, C, D2, K2, селен и другие. На упаковке указано «Support of healthy pregnancy». 60 капсул замедленного высвобождения, при приёме по 1 капсуле в день — примерно на 2 месяца.",
+          body: "20 витаминов и минералов, в том числе фолат 400 мкг и железо 14 мг: A, группа B, C, D3, K2, йод, селен и другие. На упаковке указано «Support of healthy pregnancy». 60 капсул замедленного высвобождения, при приёме по 1 капсуле в день — примерно на 2 месяца.",
         },
         {
           title: "Как принимать",
@@ -293,7 +293,7 @@ export const audienceGoalTopics: RawHealthTopic[] = [
         },
         {
           question: "Sinkni qaysi mahsulotlarda topish mumkin?",
-          answer: "Swiss Energy ImmunoVit va Dr. Frei Gold Vitaminlar tarkibida 10 mg dan sink bor.",
+          answer: "Sink: Dr. Frei Gold Vitaminlar — 5 mg, Swiss Energy ImmunoVit — 4,5 mg.",
         },
       ],
       ru: [
@@ -311,7 +311,7 @@ export const audienceGoalTopics: RawHealthTopic[] = [
         },
         {
           question: "В каких продуктах есть цинк?",
-          answer: "В Swiss Energy ImmunoVit и Dr. Frei Gold Vitamins по 10 мг цинка.",
+          answer: "Цинк: Dr. Frei Gold Vitamins — 5 мг, Swiss Energy ImmunoVit — 4,5 мг.",
         },
       ],
     },
@@ -340,7 +340,7 @@ export const audienceGoalTopics: RawHealthTopic[] = [
         },
         {
           title: "Suyaklar va kundalik quvvat",
-          body: "Swiss Energy Calcivit — kalsiy, D3 va K2, sink, B vitaminlari, mis va marganets; 30 kapsula. Dr. Frei Multivitamins + Biotin — A, B guruhi, C, D3, E, 14 yoshdan, shipuchi tabletka.",
+          body: "Swiss Energy Calcivit — kalsiy, D3 va K2, sink, mis va marganets; 30 kapsula. Dr. Frei Multivitamins + Biotin — A, B guruhi, C, D3, E, 14 yoshdan, shipuchi tabletka.",
         },
         {
           title: "Alohida holatlar",
@@ -358,7 +358,7 @@ export const audienceGoalTopics: RawHealthTopic[] = [
         },
         {
           title: "Кости и ежедневная энергия",
-          body: "Swiss Energy Calcivit — кальций, D3 и K2, цинк, витамины группы B, медь и марганец; 30 капсул. Dr. Frei Multivitamins + Biotin — A, группа B, C, D3, E, с 14 лет, шипучие таблетки.",
+          body: "Swiss Energy Calcivit — кальций, D3 и K2, цинк, медь и марганец; 30 капсул. Dr. Frei Multivitamins + Biotin — A, группа B, C, D3, E, с 14 лет, шипучие таблетки.",
         },
         {
           title: "Особые случаи",
@@ -464,8 +464,8 @@ export const audienceGoalTopics: RawHealthTopic[] = [
       ],
     },
     bullets: {
-      uz: ["Visiovit: lutein + zeaksantin + A, E + Zn", "Gold: lutein 6 mg + A, C, E, Zn (14+)", "Vitamin A va sink koʻrishning normal holatiga hissa qoʻshadi", "Ekranda ishlaganda tanaffus va koʻz shifokori"],
-      ru: ["Visiovit: лютеин + зеаксантин + A, E + Zn", "Gold: лютеин 6 мг + A, C, E, Zn (с 14 лет)", "Витамин A и цинк вносят вклад в нормальное зрение", "Перерывы при работе с экраном и осмотр у офтальмолога"],
+      uz: ["Visiovit: lutein + zeaksantin + A, E + Zn", "Gold: lutein 50 mkg + A, C, E, Zn (14+)", "Vitamin A va sink koʻrishning normal holatiga hissa qoʻshadi", "Ekranda ishlaganda tanaffus va koʻz shifokori"],
+      ru: ["Visiovit: лютеин + зеаксантин + A, E + Zn", "Gold: лютеин 50 мкг + A, C, E, Zn (с 14 лет)", "Витамин A и цинк вносят вклад в нормальное зрение", "Перерывы при работе с экраном и осмотр у офтальмолога"],
     },
     ingredientSlugs: ["zinc"],
     productSlugs: ["swiss-energy-visiovit-30", "dr-frei-gold-vitamins-20"],

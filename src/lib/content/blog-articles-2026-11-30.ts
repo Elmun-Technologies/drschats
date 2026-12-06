@@ -306,12 +306,12 @@ export const articlesNov2026m: RawArticle[] = [
         paragraphs: {
           uz: [
             "Kalsiy va temir: NIH ODS temir haqidagi maʼlumotida kalsiy temirning soʻrilishini kamaytirishi mumkinligini qayd etadi. Oddiy ovqatdagi miqdorlarda bu muhim emas, lekin alohida temir va kalsiy qoʻshimchalarini ichsangiz, ularni turli ovqatlarda ichish qulayroq. Temir qabul qilayotgan boʻlsangiz, bu tartibni shifokor bilan kelishing.",
-            "Sink va mis: NIH ODS ga koʻra sinkning yuqori dozalarini uzoq vaqt ichish misning soʻrilishiga xalaqit berib, mis yetishmovchiligiga olib kelishi mumkin. Sink uchun kattalarda yuqori chegara 40 mg. Dr. Frei Gold tarkibida bir tabletkada 10 mg sink bor — bu kunlik qiymat darajasi, chegaradan ancha past; muhimi, bir kunda bir necha sink manbasini qoʻshib yubormaslik.",
+            "Sink va mis: NIH ODS ga koʻra sinkning yuqori dozalarini uzoq vaqt ichish misning soʻrilishiga xalaqit berib, mis yetishmovchiligiga olib kelishi mumkin. Sink uchun kattalarda yuqori chegara 40 mg. Dr. Frei Gold tarkibida bir tabletkada 5 mg sink bor — bu chegaradan ancha past; muhimi, bir kunda bir necha sink manbasini qoʻshib yubormaslik.",
             "Choy va qahva: ulardagi polifenollar gemsiz temirning soʻrilishini kamaytiradi. Agar sizga temir kerak boʻlsa, choy-qahvani temirli ovqatdan bir oz oʻtgach ichish mumkin. Qahva va vitaminlar haqida batafsil: «Kuniga qancha qahva ichsa boʻladi» maqolasi.",
           ],
           ru: [
             "Кальций и железо: в материале NIH ODS о железе отмечено, что кальций может снижать усвоение железа. В количествах из обычной еды это не важно, но если вы принимаете отдельные добавки железа и кальция, удобнее разнести их на разные приёмы пищи. Если вы принимаете железо, схему согласуйте с врачом.",
-            "Цинк и медь: по данным NIH ODS, длительный приём высоких доз цинка может мешать усвоению меди и приводить к её дефициту. Верхняя граница цинка для взрослых — 40 мг. В одной таблетке Dr. Frei Gold по этикетке 10 мг цинка — это уровень суточного значения, заметно ниже границы; важно не складывать за день несколько источников цинка.",
+            "Цинк и медь: по данным NIH ODS, длительный приём высоких доз цинка может мешать усвоению меди и приводить к её дефициту. Верхняя граница цинка для взрослых — 40 мг. В одной таблетке Dr. Frei Gold 5 мг цинка — это заметно ниже границы; важно не складывать за день несколько источников цинка.",
             "Чай и кофе: содержащиеся в них полифенолы снижают усвоение негемового железа. Если вам нужно железо, чай и кофе можно пить чуть позже после железосодержащей еды. Подробнее о кофе — в статье «Сколько кофе можно пить в день».",
           ],
         },

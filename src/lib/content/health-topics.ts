@@ -656,7 +656,7 @@ const raw: RawHealthTopic[] = [
         },
         {
           title: "D3 va D2 — farqi nimada",
-          body: "Vitamin D ikki asosiy shaklda uchraydi: D2 (ergokalsiferol) va D3 (xolekalsiferol). Qoʻshimchalarda koʻpincha D3 ishlatiladi. Qaysi shakl borligi mahsulot qadogʻida koʻrsatiladi: masalan, Swiss Energy Prenatal Forte tarkibida D2 shakli bor.",
+          body: "Vitamin D ikki asosiy shaklda uchraydi: D2 (ergokalsiferol) va D3 (xolekalsiferol). Qoʻshimchalarda koʻpincha D3 ishlatiladi. Qaysi shakl borligi mahsulot qadogʻida koʻrsatiladi: masalan, Swiss Energy Prenatal Forte tarkibida D3 shakli bor.",
         },
         {
           title: "D3 va K2 birga",
@@ -664,7 +664,7 @@ const raw: RawHealthTopic[] = [
         },
         {
           title: "Qaysi mahsulotlarda D bor",
-          body: "Swiss Energy Calcivit — kalsiy, D3, K2, sink, B vitaminlari, mis va marganets, 30 kapsula. Dr. Frei Multivitamins + Biotin — shipuchi tabletkada vitamin D 5 mkg. Alohida D3 (monokomponent) mahsuloti katalogda hozircha yoʻq.",
+          body: "Swiss Energy Calcivit — kalsiy, D3, K2, sink, mis va marganets, 30 kapsula. Dr. Frei Multivitamins + Biotin — shipuchi tabletkada vitamin D 5 mkg. Alohida D3 (monokomponent) mahsuloti katalogda hozircha yoʻq.",
         },
         {
           title: "Qanday qabul qilinadi",
@@ -678,7 +678,7 @@ const raw: RawHealthTopic[] = [
         },
         {
           title: "D3 и D2: в чём разница",
-          body: "Витамин D встречается в двух основных формах: D2 (эргокальциферол) и D3 (холекальциферол). В добавках чаще используют D3. Форма указана на упаковке: например, в Swiss Energy Prenatal Forte содержится форма D2.",
+          body: "Витамин D встречается в двух основных формах: D2 (эргокальциферол) и D3 (холекальциферол). В добавках чаще используют D3. Форма указана на упаковке: например, в Swiss Energy Prenatal Forte содержится форма D3.",
         },
         {
           title: "D3 и K2 вместе",
@@ -686,7 +686,7 @@ const raw: RawHealthTopic[] = [
         },
         {
           title: "В каких продуктах есть D",
-          body: "Swiss Energy Calcivit — кальций, D3, K2, цинк, витамины группы B, медь и марганец, 30 капсул. Dr. Frei Multivitamins + Biotin — шипучие таблетки, витамин D 5 мкг. Отдельного монокомпонентного D3 в каталоге пока нет.",
+          body: "Swiss Energy Calcivit — кальций, D3, K2, цинк, медь и марганец, 30 капсул. Dr. Frei Multivitamins + Biotin — шипучие таблетки, витамин D 5 мкг. Отдельного монокомпонентного D3 в каталоге пока нет.",
         },
         {
           title: "Как принимать",
@@ -761,7 +761,7 @@ const raw: RawHealthTopic[] = [
         },
         {
           title: "Qaysi shaklda: shipuchi yoki kapsula",
-          body: "Swiss Energy Vitamin C — 550 mg, 20 shipuchi tabletka, apelsin taʼmi. Swiss Energy ImmunoVit — 30 kapsula: echinacea 100 mg, propolis 50 mg, vitamin C 80 mg va sink 10 mg. Dr. Frei Gold Vitamins tarkibida ham vitamin C 80 mg bor.",
+          body: "Swiss Energy Vitamin C — 550 mg, 20 shipuchi tabletka, apelsin taʼmi. Swiss Energy ImmunoVit — 30 kapsula: exinatseya ildizi ekstrakti 50 mg, propolis ekstrakti 12,5 mg, vitamin C 250 mg va sink 4,5 mg. Dr. Frei Gold Vitamins tarkibida ham vitamin C 60 mg bor.",
         },
         {
           title: "Vitamin C va temir",
@@ -779,7 +779,7 @@ const raw: RawHealthTopic[] = [
         },
         {
           title: "Какую форму выбрать: шипучие таблетки или капсулы",
-          body: "Swiss Energy Vitamin C — 550 мг, 20 шипучих таблеток со вкусом апельсина. Swiss Energy ImmunoVit — 30 капсул: эхинацея 100 мг, прополис 50 мг, витамин C 80 мг и цинк 10 мг. В Dr. Frei Gold Vitamins тоже есть витамин C 80 мг.",
+          body: "Swiss Energy Vitamin C — 550 мг, 20 шипучих таблеток со вкусом апельсина. Swiss Energy ImmunoVit — 30 капсул: экстракт корня эхинацеи 50 мг, экстракт прополиса 12,5 мг, витамин C 250 мг и цинк 4,5 мг. В Dr. Frei Gold Vitamins тоже есть витамин C 60 мг.",
         },
         {
           title: "Витамин C и железо",
@@ -792,8 +792,8 @@ const raw: RawHealthTopic[] = [
       ],
     },
     bullets: {
-      uz: ["550 mg — bir shipuchi tabletkada", "20 tabletka, apelsin taʼmi", "ImmunoVit: C 80 mg + sink 10 mg + echinacea + propolis", "Temirning soʻrilishini oshirishga hissa qoʻshadi"],
-      ru: ["550 мг в одной шипучей таблетке", "20 таблеток, вкус апельсина", "ImmunoVit: C 80 мг + цинк 10 мг + эхинацея + прополис", "Повышает усвоение железа"],
+      uz: ["550 mg — bir shipuchi tabletkada", "20 tabletka, apelsin taʼmi", "ImmunoVit: C 250 mg + sink 4,5 mg + exinatseya + propolis", "Temirning soʻrilishini oshirishga hissa qoʻshadi"],
+      ru: ["550 мг в одной шипучей таблетке", "20 таблеток, вкус апельсина", "ImmunoVit: C 250 мг + цинк 4,5 мг + эхинацея + прополис", "Повышает усвоение железа"],
     },
     ingredientSlugs: ["vitamin-c"],
     productSlugs: ["swiss-energy-immunovit-30", "swiss-energy-vitamin-c-20", "dr-frei-gold-vitamins-20"],
@@ -807,7 +807,7 @@ const raw: RawHealthTopic[] = [
         },
         {
           question: "Shipuchi tabletka bilan kapsulaning farqi nima?",
-          answer: "Shipuchi tabletka suvda eritib ichiladi (Vitamin C 550 mg), kapsula esa suv bilan yutiladi (ImmunoVit, vitamin C 80 mg va boshqa komponentlar bilan). Miqdor va tarkib mahsulotga qarab farq qiladi — qadoqni solishtiring.",
+          answer: "Shipuchi tabletka suvda eritib ichiladi (Vitamin C 550 mg), kapsula esa suv bilan yutiladi (ImmunoVit, vitamin C 250 mg va boshqa komponentlar bilan). Miqdor va tarkib mahsulotga qarab farq qiladi — qadoqni solishtiring.",
         },
         {
           question: "Vitamin C ni har kuni ichsa boʻladimi?",
@@ -821,7 +821,7 @@ const raw: RawHealthTopic[] = [
         },
         {
           question: "Чем шипучие таблетки отличаются от капсул?",
-          answer: "Шипучую таблетку растворяют в воде (Vitamin C 550 мг), капсулу запивают водой (ImmunoVit, витамин C 80 мг и другие компоненты). Количество и состав зависят от продукта — сравнивайте упаковки.",
+          answer: "Шипучую таблетку растворяют в воде (Vitamin C 550 мг), капсулу запивают водой (ImmunoVit, витамин C 250 мг и другие компоненты). Количество и состав зависят от продукта — сравнивайте упаковки.",
         },
         {
           question: "Можно ли принимать витамин C каждый день?",
@@ -854,7 +854,7 @@ const raw: RawHealthTopic[] = [
         },
         {
           title: "Sitrat, xelat, oksid — farqi nimada",
-          body: "Magniy turli tuz shakllarida boʻladi: sitrat, xelat (bisglitsinat), oksid, laktat va boshqalar. Shakllar turlicha soʻriladi va oshqozon-ichakka turlicha taʼsir qilishi mumkin. Tanlashda qadoqdagi shakl va sof magniy miqdoriga qarang. Dr. Frei Antistress tarkibida magniy 100 mg, B6 2 mg; magniy tuzining aniq shakli qadoqda alohida koʻrsatilmagan, shuning uchun uni sitrat yoki xelat deb atamaymiz.",
+          body: "Magniy turli tuz shakllarida boʻladi: sitrat, xelat (bisglitsinat), oksid, laktat va boshqalar. Shakllar turlicha soʻriladi va oshqozon-ichakka turlicha taʼsir qilishi mumkin. Tanlashda qadoqdagi shakl va sof magniy miqdoriga qarang. Dr. Frei Antistress tarkibida magniy 150 mg, B6 1 mg; ishlab chiqaruvchi maʼlumotiga koʻra magniy karbonat shaklida.",
         },
         {
           title: "Antistress tarkibida yana nima bor",
@@ -880,7 +880,7 @@ const raw: RawHealthTopic[] = [
         },
         {
           title: "Цитрат, хелат, оксид: в чём разница",
-          body: "Магний выпускают в разных солевых формах: цитрат, хелат (бисглицинат), оксид, лактат и другие. Формы по-разному усваиваются и могут по-разному переноситься желудочно-кишечным трактом. При выборе смотрите на форму и количество чистого магния на упаковке. В Dr. Frei Antistress магния 100 мг, B6 — 2 мг; конкретная соль магния на упаковке отдельно не указана, поэтому мы не называем её цитратом или хелатом.",
+          body: "Магний выпускают в разных солевых формах: цитрат, хелат (бисглицинат), оксид, лактат и другие. Формы по-разному усваиваются и могут по-разному переноситься желудочно-кишечным трактом. При выборе смотрите на форму и количество чистого магния на упаковке. В Dr. Frei Antistress магния 150 мг, B6 — 1 мг; по данным производителя магний в форме карбоната.",
         },
         {
           title: "Что ещё в составе Antistress",
@@ -897,8 +897,8 @@ const raw: RawHealthTopic[] = [
       ],
     },
     bullets: {
-      uz: ["Magniy 100 mg + B6 2 mg — bir tabletkada (Dr. Frei Antistress)", "Shipuchi tabletka: 200 ml suvda eriydi, kechqurun ovqatdan keyin", "Tarkibida taurin, vitamin C va K ham bor", "20 tabletka — 20 kunlik hajm"],
-      ru: ["Магний 100 мг + B6 2 мг в одной таблетке (Dr. Frei Antistress)", "Шипучая таблетка: растворить в 200 мл воды, вечером после еды", "В составе также таурин, витамин C и K", "20 таблеток — на 20 дней"],
+      uz: ["Magniy 150 mg + B6 1 mg — bir tabletkada (Dr. Frei Antistress)", "Shipuchi tabletka: 200 ml suvda eriydi, kechqurun ovqatdan keyin", "Tarkibida vitamin C, kaliy va taurin ham bor", "20 tabletka — 20 kunlik hajm"],
+      ru: ["Магний 150 мг + B6 1 мг в одной таблетке (Dr. Frei Antistress)", "Шипучая таблетка: растворить в 200 мл воды, вечером после еды", "В составе также витамин C, калий и таурин", "20 таблеток — на 20 дней"],
     },
     ingredientSlugs: ["magnesium"],
     productSlugs: ["dr-frei-antistress-magniy-20"],
@@ -1009,11 +1009,11 @@ const raw: RawHealthTopic[] = [
         },
         {
           question: "Sink qaysi mahsulotlarda bor?",
-          answer: "ImmunoVit, Hair Nail Skin va Gold Vitamins tarkibida 10 mg dan sink bor. Alohida sink mahsuloti katalogda hozircha yoʻq.",
+          answer: "Sink: Hair Nail Skin — 10 mg, Gold Vitamins — 5 mg, ImmunoVit — 4,5 mg. Alohida sink mahsuloti katalogda hozircha yoʻq.",
         },
         {
           question: "Sink va vitamin C ni birga ichsa boʻladimi?",
-          answer: "Swiss Energy ImmunoVit tarkibida ikkalasi birga: sink 10 mg va vitamin C 80 mg (echinacea va propolis bilan). Qoʻshimcha sifatida alohida ichishdan oldin shifokor bilan maslahatlashing.",
+          answer: "Swiss Energy ImmunoVit tarkibida ikkalasi birga: sink 4,5 mg va vitamin C 250 mg (exinatseya va propolis bilan). Qoʻshimcha sifatida alohida ichishdan oldin shifokor bilan maslahatlashing.",
         },
       ],
       ru: [
@@ -1023,11 +1023,11 @@ const raw: RawHealthTopic[] = [
         },
         {
           question: "В каких продуктах есть цинк?",
-          answer: "В ImmunoVit, Hair Nail Skin и Gold Vitamins по 10 мг цинка. Отдельного продукта с цинком в каталоге пока нет.",
+          answer: "Цинк: Hair Nail Skin — 10 мг, Gold Vitamins — 5 мг, ImmunoVit — 4,5 мг. Отдельного продукта с цинком в каталоге пока нет.",
         },
         {
           question: "Можно ли принимать цинк вместе с витамином C?",
-          answer: "В Swiss Energy ImmunoVit они вместе: цинк 10 мг и витамин C 80 мг (с эхинацеей и прополисом). Прежде чем принимать добавки отдельно, проконсультируйтесь с врачом.",
+          answer: "В Swiss Energy ImmunoVit они вместе: цинк 4,5 мг и витамин C 250 мг (с эхинацеей и прополисом). Прежде чем принимать добавки отдельно, проконсультируйтесь с врачом.",
         },
       ],
     },
@@ -1327,8 +1327,8 @@ const raw: RawHealthTopic[] = [
       ],
     },
     bullets: {
-      uz: ["Calcivit: kalsiy + D3 + K2 bitta majmuada", "30 kapsula, sekin chiqariladigan shakl", "Tarkibida sink, B vitaminlari, mis va marganets ham bor", "Dori bilan birga ichishdan oldin shifokor bilan maslahatlashing"],
-      ru: ["Calcivit: кальций + D3 + K2 в одном комплексе", "30 капсул замедленного высвобождения", "В составе также цинк, витамины B, медь и марганец", "Перед приёмом вместе с лекарствами — консультация врача"],
+      uz: ["Calcivit: kalsiy + D3 + K2 bitta majmuada", "30 kapsula, sekin chiqariladigan shakl", "Tarkibida sink, mis va marganets ham bor", "Dori bilan birga ichishdan oldin shifokor bilan maslahatlashing"],
+      ru: ["Calcivit: кальций + D3 + K2 в одном комплексе", "30 капсул замедленного высвобождения", "В составе также цинк, медь и марганец", "Перед приёмом вместе с лекарствами — консультация врача"],
     },
     ingredientSlugs: ["calcium", "vitamin-d3", "vitamin-k2"],
     productSlugs: ["swiss-energy-calcivit-30"],

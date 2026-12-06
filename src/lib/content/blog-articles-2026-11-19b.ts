@@ -82,11 +82,11 @@ export const articlesNov2026e: RawArticle[] = [
         paragraphs: {
           uz: [
             "Tanlashda uchta narsaga qarang: elementar magniy miqdori (mg va kunlik meʼyorning foizi), shakl nomi va qoʻshimcha komponentlar (B6, taurin, vitaminlar). Qadoqdagi dozani oshirmang va bir vaqtda bir nechta magniyli mahsulot ichmang.",
-            "Katalogimizdagi Dr. Frei Antistress shipuchi tabletkasida 100 mg magniy (kunlik meʼyorning 27%), 2 mg B6, 100 mg taurin, vitamin C va K bor; bir tabletka bir stakan suvda eritiladi. Magniy ayrim antibiotiklar va osteoporoz dorilari soʻrilishiga taʼsir qilishi mumkin, shuning uchun doimiy dori ichsangiz, vaqt oraligʻini shifokor yoki farmatsevt bilan kelishing.",
+            "Katalogimizdagi Dr. Frei Antistress shipuchi tabletkasida 150 mg magniy (kunlik meʼyorning 40%), 1 mg B6, 250 mg vitamin C, 234 mg kaliy va 25 mg taurin bor; bir tabletka bir stakan suvda eritiladi. Magniy ayrim antibiotiklar va osteoporoz dorilari soʻrilishiga taʼsir qilishi mumkin, shuning uchun doimiy dori ichsangiz, vaqt oraligʻini shifokor yoki farmatsevt bilan kelishing.",
           ],
           ru: [
             "При выборе смотрите на три вещи: количество элементарного магния (мг и процент от суточной нормы), название формы и дополнительные компоненты (B6, таурин, витамины). Не превышайте дозу на упаковке и не принимайте одновременно несколько продуктов с магнием.",
-            "В шипучей таблетке Dr. Frei Антистресс из нашего каталога 100 мг магния (27% суточной нормы), 2 мг B6, 100 мг таурина, витамины C и K; одна таблетка растворяется в стакане воды. Магний может влиять на всасывание некоторых антибиотиков и препаратов от остеопороза, поэтому при постоянном приёме лекарств согласуйте интервал с врачом или фармацевтом.",
+            "В шипучей таблетке Dr. Frei Антистресс из нашего каталога 150 мг магния (40% суточной нормы), 1 мг B6, 250 мг витамина C, 234 мг калия и 25 мг таурина; одна таблетка растворяется в стакане воды. Магний может влиять на всасывание некоторых антибиотиков и препаратов от остеопороза, поэтому при постоянном приёме лекарств согласуйте интервал с врачом или фармацевтом.",
           ],
         },
       },
@@ -279,11 +279,11 @@ export const articlesNov2026e: RawArticle[] = [
         paragraphs: {
           uz: [
             "Yorliqda vitamin E shakli va miqdorini toping: «d-alfa-tokoferol» — tabiiy shakl, «dl-alfa-tokoferol» — sintetik shakl. Miqdor mg yoki xalqaro birlikda (XB, IU) yozilishi mumkin; ularni bir-biriga taqqoslashda shaklni hisobga olish kerak. Kunlik meʼyorning foizi eng qulay moʻljal.",
-            "Katalogimizdagi Dr. Frei Gold, Swiss Energy Visiovit va Dr. Frei Multivitamin + Biotin tarkibida bir porsiyada 12 mg vitamin E (yorliq meʼyorining 100%) bor; ular vitamin A, sink va boshqa komponentlar bilan birga keladi. Bir nechta kompleksni birga ichsangiz, vitamin E va A miqdorini qoʻshib hisoblang.",
+            "Katalogimizdagi Dr. Frei Gold, Swiss Energy Visiovit va Dr. Frei Multivitamin + Biotin tarkibida bir porsiyada 7,6–10 mg vitamin E bor (Gold — 10 mg, Multivitamin + Biotin — 8,74 mg, Visiovit — 7,6 mg); ular vitamin A, sink va boshqa komponentlar bilan birga keladi. Bir nechta kompleksni birga ichsangiz, vitamin E va A miqdorini qoʻshib hisoblang.",
           ],
           ru: [
             "Найдите на этикетке форму и количество витамина Е: «d-альфа-токоферол» — природная форма, «dl-альфа-токоферол» — синтетическая. Количество может быть указано в мг или международных единицах (МЕ, IU); при их сравнении нужно учитывать форму. Удобнее всего ориентироваться на процент суточной нормы.",
-            "В составе Dr. Frei Gold, Swiss Energy Visiovit и Dr. Frei Мультивитамины + Биотин из нашего каталога в одной порции 12 мг витамина Е (100% нормы для маркировки); они содержат также витамин A, цинк и другие компоненты. Если принимаете несколько комплексов вместе, суммируйте количество витаминов Е и A.",
+            "В составе Dr. Frei Gold, Swiss Energy Visiovit и Dr. Frei Мультивитамины + Биотин из нашего каталога в одной порции 7,6–10 мг витамина Е (Gold — 10 мг, Мультивитамины + Биотин — 8,74 мг, Visiovit — 7,6 мг); они содержат также витамин A, цинк и другие компоненты. Если принимаете несколько комплексов вместе, суммируйте количество витаминов Е и A.",
           ],
         },
       },
