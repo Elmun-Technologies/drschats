@@ -13,6 +13,7 @@ import { articlesNov2026l } from "./blog-articles-2026-11-27";
 import { articlesNov2026m } from "./blog-articles-2026-11-30";
 import { articlesDec2026a } from "./blog-articles-2026-12-01";
 import { articlesDec2026b } from "./blog-articles-2026-12-02";
+import { articlesDec2026c } from "./blog-articles-2026-12-07";
 import type { Locale } from "@/lib/i18n/routing";
 
 type L<T = string> = Record<Locale, T>;
@@ -114,6 +115,7 @@ const IMAGES: Record<string, string> = {
   "bank5-magnesium-food": "/images/bank/food-magnesium.webp",
   "bank5-calcium-food": "/images/bank/food-dairy-calcium.webp",
   "bank5-insomnia": "/images/bank/insomnia-woman-bed.webp",
+  "bank5-iron-food": "/images/bank/food-iron-rich.webp",
 };
 const img = (seed: string) => IMAGES[seed] ?? "/images/bank/pills-bottle-yellow.webp";
 
@@ -133,6 +135,7 @@ const rawArticles: RawArticle[] = [
   ...articlesNov2026m,
   ...articlesDec2026a,
   ...articlesDec2026b,
+  ...articlesDec2026c,
   {
     slug: "omega-3-nima-uchun-kerak",
     date: "2026-05-20",
