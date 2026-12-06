@@ -247,6 +247,12 @@ promo sozlamasi, flow/kampaniya, `dedupe_key` unikal, holat
   xabari (`requested`) bunga kirmaydi — soʻrovning oʻzi oʻsha bitta xabar uchun rozilik,
   boshqa takliflar uchun emas. Telegram mobil tarmoq SMS i emas, unga rozilik talabi qoʻllanmaydi
   (opt-out amal qiladi).
+- **Telegram takliflari — faqat mijozning oʻz roziligi** (0045, `bot_members.offers_consent_at`): bot →
+  «⚙️ Aksiya va takliflar» → «Yoqish» (`/api/bot` `POST /members/:id/offers`). Rozilik yoʻq boʻlsa
+  marketing xabari Telegram'ga ketmaydi (`no_offers_consent`), SMS yoʻliga oʻtadi (`telegram_then_sms`).
+  Buyurtma holati va `requested` xabarlar bunga kirmaydi. Operator xabarida mijoz shaxsiy maʼlumoti yoʻq
+  (faqat raqam, viloyat, summa va `/admin/orders/<raqam>` havolasi). AI yordamchi mijoz ismini bosh harfi
+  bilan koʻradi (`lib/assistant/mask.ts`).
 - **Chastota cheklovi** (`lib/messaging/frequency.ts`, `/admin/flows` → «Chastota cheklovi»,
   `site_settings` `marketing.frequency`): bitta mijozga barcha oqim va kampaniyalardan jami
   24 soatda ≤ 1, 7 kunda ≤ 3 marketing xabari (sukut; 0 — oʻchiq). Bitta oqim qatnashuvining

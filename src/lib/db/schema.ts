@@ -199,6 +199,8 @@ export const botMembers = pgTable("bot_members", {
   locale: text("locale").$type<"uz" | "ru">().notNull().default("uz"),
   source: text("source"),
   blockedAt: timestamp("blocked_at", { withTimezone: true }),
+  /** 0045: the member pressed «Takliflarni yoqish»; marketing Telegram messages need it. */
+  offersConsentAt: timestamp("offers_consent_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -115,7 +115,7 @@ export async function resolveReach(exec: Exec, phone9: string, want: StepChannel
     const rows = (await exec.execute(sql`
       select l.chat_id from telegram_links l
       left join bot_members m on m.chat_id = l.chat_id
-      where ${phone9Sql("l.phone")} = ${phone9} and m.blocked_at is null
+      where ${phone9Sql("l.phone")} = ${phone9} and m.blocked_at is null and m.offers_consent_at is not null
       limit 1`)) as unknown as { chat_id: string | number }[];
     if (rows[0]) return { channel: "telegram", chatId: Number(rows[0].chat_id), phone9 };
   }
@@ -135,8 +135,10 @@ export async function resolveReach(exec: Exec, phone9: string, want: StepChannel
 export async function resolveChatReach(exec: Exec, chatId: number, ctx: ReachContext): Promise<Reach> {
   if (!ctx.clubEnabled) return { channel: null, reason: "club_disabled" };
   const rows = (await exec.execute(sql`
-    select 1 from bot_members where chat_id = ${chatId} and blocked_at is null`)) as unknown as unknown[];
-  return rows[0] ? { channel: "telegram", chatId, phone9: null } : { channel: null, reason: "blocked" };
+    select offers_consent_at from bot_members where chat_id = ${chatId} and blocked_at is null`)) as unknown as { offers_consent_at: Date | null }[];
+  if (!rows[0]) return { channel: null, reason: "blocked" };
+  // A marketing message needs the member's own yes («Takliflarni yoqish», bot).
+  return rows[0].offers_consent_at ? { channel: "telegram", chatId, phone9: null } : { channel: null, reason: "no_offers_consent" };
 }
 
 /** The attribution key a message's links and codes carry: flow-<id> or campaign-<id>. */
@@ -269,8 +271,10 @@ async function deliver(m: Claimed, sms: ResolvedSms | null, clubEnabled: boolean
   if (m.channel === "telegram") {
     if (!clubEnabled) return { status: "skipped", error: "club_disabled" };
     if (!m.chatId) return { status: "skipped", error: "no_telegram" };
-    const blocked = (await db.execute(sql`select 1 from bot_members where chat_id = ${m.chatId} and blocked_at is not null`)) as unknown as unknown[];
-    if (blocked.length > 0) return { status: "skipped", error: "bot_blocked" };
+    const [member] = (await db.execute(sql`select blocked_at, offers_consent_at from bot_members where chat_id = ${m.chatId}`)) as unknown as { blocked_at: Date | null; offers_consent_at: Date | null }[];
+    if (member?.blocked_at) return { status: "skipped", error: "bot_blocked" };
+    // Marketing in Telegram needs the member's own yes. Order messages and what the customer asked for are not marketing here.
+    if (!transactional && !m.requested && !member?.offers_consent_at) return { status: "skipped", error: "no_offers_consent" };
   }
 
   let promo: Awaited<ReturnType<typeof ensurePromo>>;

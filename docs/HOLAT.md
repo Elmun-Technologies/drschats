@@ -44,6 +44,13 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 - Bosh sahifa «boʻsh» joylari toʻldirildi (faqat real maʼlumot): haftalik taklif boʻlmasa hero yonida «Onlayn toʻlov» + «Butun Oʻzbekiston boʻylab» (xl ≥ 1280; undan pastda hero ostida qator), «Foydali maqolalar» (blogning 4 ta yangisi), «Sara mahsulotlar» faqat toʻliq qatorlar.
 - Komponentlar: `components/home/HomePartners.tsx` (`HomePayDelivery`, `HomeArticles`), `components/ui/CarrierMark.tsx`.
 
+## Yuridik tuzatishlar — 1-PR (2026-12-06, branch `claude/prod-readiness`)
+
+- Operator Telegram xabarida mijoz ism, telefon, email, manzil va xarita nuqtasi yoʻq (siyosat 7.4): faqat viloyat, buyurtma summasi va `/admin/orders/<raqam>` havolasi.
+- Telegram marketing faqat mijoz roziligi bilan (0045). Bot: «⚙️ Aksiya va takliflar» (yangi, `remote.py`). Mavjud mijozlarda rozilik yoʻq — ular qayta «Yoqish» bosishi kerak. Rozilik matnini yurist tekshirishi kerak.
+- AI yordamchi mijoz ismini bosh harfi bilan koʻradi; `find_customers` ham.
+- Keyingi PR: hujjatlar (`/privacy`, `/offer`, 4 ta hujjat uz+ru), BTS va boshqa yetkazish uchinchi shaxslarga xabar, siyosatda AI/geo boʻlimi.
+
 ## 1C integratsiyasi (2026-11-29, branch `claude/onec-exchange`)
 
 - **Qurildi (saytdagi qism)**: `/api/1c/exchange` (CommerceML 2.08, 1C oʻzi ulanadi), `/admin/integrations` → «1C»,

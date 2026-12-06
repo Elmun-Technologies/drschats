@@ -25,6 +25,8 @@ const fail = (status: number, error: string): ApiResponse => ({ status, body: { 
 
 const chatIdSchema = z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 
+const offersSchema = z.object({ on: z.boolean() });
+
 const memberSchema = z.object({
   locale: z.enum(["uz", "ru"]).default("ru"),
   // Deep-link payloads are attacker-chosen; a bad one is dropped, not an error.
@@ -144,6 +146,20 @@ export async function handleBotApi(method: string, path: string[], body: unknown
       if (!chat.success || !p.success) return fail(422, "invalid");
       await store.startMember(chat.data, p.data.locale, p.data.source);
       return ok({ ok: true });
+    }
+
+    case "GET /members/:id/offers": {
+      const chat = id(1);
+      if (!chat.success) return fail(422, "invalid");
+      return ok({ on: await store.offersOn(chat.data) });
+    }
+
+    case "POST /members/:id/offers": {
+      const chat = id(1);
+      const p = offersSchema.safeParse(body ?? {});
+      if (!chat.success || !p.success) return fail(422, "invalid");
+      await store.setOffersConsent(chat.data, p.data.on);
+      return ok({ on: p.data.on });
     }
 
     case "GET /customers/:id": {
