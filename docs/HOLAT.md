@@ -269,3 +269,8 @@ da hamon «dengiz» deyiladi; egasidan tasdiq kerak.
 
 - Infratuzilma tayyor: `adult` kategoriyasi (0038), katalog izolyatsiyasi, yosh darvozasi, `/couples` sahifasi, maxfiy qadoq belgisi, analytics/pixel maskasi, maxfiylik siyosati §7, yetkazish FAQ. Batafsil va ochiq ishlar: `docs/KATTALAR-18.md`.
 - Kutilmoqda: Dolphi SKU roʻyxati, rasmlar, MXIK, distributor hujjatlari, yurist koʻrigi.
+
+## 2026-12-06 — Mahsulot galereyalari (0045)
+- 18 ta mahsulotga 34 ta yangi rakurs (orqa yorliq, tarkib, quti, ichidagisi): rasmiy saytlar + apteka911.ua (suv belgisiz). `public/products/<slug>-g<N>.webp`.
+- 0045: bazadagi `images` (faqat hammasi `/products/` bo'lsa) va #226 matnlari (faqat eski qiymat turgan maydon) ko'chiriladi. Calcivit/Visiovit tarkibi atayin ko'chirilmagan — javondagi formula tasdiqlanmagan.
+- Kutilmoqda: yangi ~20 mahsulot (prays-list 53 ta) — chakana narx kerak; retseptli dorilar (Nimdol, Rovatineks, Rovaxol, Chervujid) — yurist javobigacha qo'shilmaydi.

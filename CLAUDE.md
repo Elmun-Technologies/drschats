@@ -49,10 +49,10 @@ qadamlari: **[`docs/QOLGAN-ISHLAR.md`](docs/QOLGAN-ISHLAR.md)**.
 Qisqacha (ishlab turgan saytdan sanaldi): `/vitamins` **22**, `/symptoms` **16**,
 `/goals` **26** mavzu; `/programs` 7, `/blog` 41, `/ingredients` 12,
 `/where-to-buy` 11 ta dorixona tarmog'i. Mahsulot rasmlari **haqiqiy** — har bir SKU
-o'z fotosiga ega (`photos-coverage.test.ts`). **Istisno (2026-11 auditi):** 4 ta SKU'ning
-birinchi rasmi generatsiya qilingan packshot — `delical-vanil-200ml`, `dr-frei-turbo-base-ingalyator`,
-`swiss-energy-neuroforce-30`, `swiss-energy-hair-nail-skin-30` (`product-photos.ts` izohlari);
-haqiqiy foto kelishi bilan almashtiriladi.
+o'z fotosiga ega (`photos-coverage.test.ts`). 2026-12 da (#226 + 0045) asosiy rasmlar va
+galereyalar rasmiy manbalardan yangilandi; generatsiya qilingan packshot qolmadi. **Bazadagi mahsulot
+qatorlari seed'da bir marta yoziladi** — `PRODUCT_PHOTOS`/`mock.ts` o'zgarishi ishlab turgan saytga
+faqat migratsiya bilan yetadi (0045 namunasi: admin o'zgartirmagan qatorlargina yangilanadi).
 `/experts` va `/news` — **bo'sh, shuning uchun 404** (menyu, footer va sitemap'da yo'q):
 demo ekspertlar va o'ylab topilgan yangiliklar olib tashlangan; birinchi haqiqiy yozuv
 qo'shilishi bilan bo'lim o'zi qaytadi. `BRAND.contact` va `BRAND.social` Go Vita
