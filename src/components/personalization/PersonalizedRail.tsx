@@ -12,6 +12,7 @@ import { hasSignal } from "@/lib/profile/types";
 import { getPersonalOffers } from "@/app/actions/personalOffers";
 import { useCart } from "@/lib/cart/store";
 import { useRecoTracking } from "./RecoTracking";
+import { cn } from "@/lib/utils";
 
 interface Props {
   allProducts: Product[];
@@ -87,6 +88,11 @@ export function PersonalizedRail({ allProducts, excludeSlugs = [] }: Props) {
 
   if (entries.length === 0) return null;
 
+  // Whole rows only, as in the home page's curated grid: eight picks on six
+  // columns left two cards alone on a second, mostly empty line.
+  const four = entries.length >= 4 ? entries.length - (entries.length % 4) : entries.length;
+  const six = entries.length >= 6 ? entries.length - (entries.length % 6) : entries.length;
+
   return (
     <section aria-labelledby="for-you" className="wrap flex flex-col gap-3.5 lg:gap-6">
       <div className="flex flex-col gap-1">
@@ -95,9 +101,16 @@ export function PersonalizedRail({ allProducts, excludeSlugs = [] }: Props) {
         </h2>
         <p className="text-sm text-muted lg:text-base">{stated ? t("subtitleStated") : t("subtitle")}</p>
       </div>
-      <div ref={tracking.ref} onClickCapture={tracking.onClickCapture} className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-[repeat(auto-fill,minmax(188px,1fr))] md:gap-x-3 md:gap-y-6 md:overflow-visible md:px-0">
+      <div ref={tracking.ref} onClickCapture={tracking.onClickCapture} className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-4 md:gap-x-3 md:gap-y-6 md:overflow-visible md:px-0 xl:grid-cols-6">
         {entries.map((entry, i) => (
-          <div key={entry.product.id} className="flex h-full w-40 shrink-0 flex-col gap-2 md:w-auto">
+          <div
+            key={entry.product.id}
+            className={cn(
+              "flex h-full w-40 shrink-0 flex-col gap-2 md:w-auto",
+              i >= four && "md:max-xl:hidden",
+              i >= six && "xl:hidden",
+            )}
+          >
             {/* The card stretches; the reason line keeps its own height, so
                 cards stay aligned whether or not they have one. */}
             <div className="flex-1">
