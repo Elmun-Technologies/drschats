@@ -31,7 +31,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
       <JsonLd data={breadcrumbLd([{ name: t("title"), url: `${SITE_URL}/${locale}/privacy` }])} />
       <LegalMarkdown source={legalText(lang, "privacy")} />
       <div id="rozilik" className="scroll-mt-24 border-t border-line pt-6">
-        <LegalMarkdown source={legalText(lang, "consents")} />
+        <LegalMarkdown source={legalText(lang, "consents")} sectionTitle />
       </div>
     </InfoShell>
   );

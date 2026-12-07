@@ -14,7 +14,11 @@ function inline(text: string, key: string): ReactNode[] {
 
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
 
-export function LegalMarkdown({ source }: { source: string }) {
+/*
+  `sectionTitle`: this block sits under another page heading (a second
+  document on the same page), so its title is h2 — one h1 per page.
+*/
+export function LegalMarkdown({ source, sectionTitle = false }: { source: string; sectionTitle?: boolean }) {
   const lines = source.replace(/\r/g, "").split("\n");
   const out: ReactNode[] = [];
   let i = 0;
@@ -26,7 +30,13 @@ export function LegalMarkdown({ source }: { source: string }) {
       continue;
     }
     if (line.startsWith("# ")) {
-      out.push(<h1 key={key} className="text-[28px] font-bold leading-[34px] lg:text-[40px] lg:leading-[46px]">{inline(line.slice(2), key)}</h1>);
+      out.push(
+        sectionTitle ? (
+          <h2 key={key} className="text-[22px] font-bold leading-7 lg:text-[28px] lg:leading-9">{inline(line.slice(2), key)}</h2>
+        ) : (
+          <h1 key={key} className="text-[28px] font-bold leading-[34px] lg:text-[40px] lg:leading-[46px]">{inline(line.slice(2), key)}</h1>
+        ),
+      );
       i++;
       continue;
     }
