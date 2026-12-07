@@ -5,6 +5,8 @@ import { InfoHeader, InfoShell } from "@/components/info/InfoShell";
 import { staticPageMetadata } from "@/lib/seo/page-meta";
 import { OFFER_PUBLISHED } from "@/lib/seo/indexable";
 import type { Metadata } from "next";
+import { legalText } from "@/lib/legal/load";
+import { LegalMarkdown } from "@/lib/legal/markdown";
 
 export const revalidate = 3600;
 
@@ -23,6 +25,14 @@ export default async function OfferPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   const f = await getTranslations("footer");
   const t = await getTranslations("pages.v3");
+  // Shown only once the lawyer's final text is published (lib/seo/indexable OFFER_PUBLISHED).
+  if (OFFER_PUBLISHED) {
+    return (
+      <InfoShell crumb={f("offer")}>
+        <LegalMarkdown source={legalText(locale === "ru" ? "ru" : "uz", "offer")} />
+      </InfoShell>
+    );
+  }
   const links = [
     { href: "/delivery", label: t("nav.delivery") },
     { href: "/payment", label: t("nav.payment") },

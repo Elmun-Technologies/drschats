@@ -1656,47 +1656,7 @@
     "priceDropSuccess": "Rahmat! Narxi tushsa, sizga xabar beramiz."
   },
   "privacy": {
-    "title": "Maxfiylik siyosati",
-    "effective": "Kuchga kirish sanasi: 2026 yil 28 iyun",
-    "intro": "govita («DR SCHATZ» MChJ) sizning maxfiyligingizni hurmat qiladi. Ushbu siyosat qanday maʼlumotlarni toʻplashimiz, ulardan qanday foydalanishimiz va qanday himoyalashimizni tushuntiradi.",
-    "sections": [
-      {
-        "heading": "1. Qanday maʼlumotlarni toʻplaymiz",
-        "body": "govita Telegram-boti orqali foydalanishda: foydalanuvchi nomi, Telegram ID va interfeys tili olinadi.\n\nSayt yoki bot orqali buyurtma berganingizda — ism, telefon raqami, yetkazib berish manzili va buyurtmalar tarixi olinadi.\n\nAgar /profile sahifasida «Tugʻilgan kunimda sovgʻa olishni xohlayman» belgisini qoʻysangiz — ism, tugʻilgan kun (kun va oy, yil ixtiyoriy) va telefon raqami serverga yuboriladi va faqat tabrik hamda shaxsiy promokod uchun ishlatiladi; rozilikni oʻsha sahifada bekor qilsangiz, maʼlumot oʻchiriladi. Keshbek ballari va doʻst kodlari telefon raqamingizga bogʻlanadi; ballarni ishlatish uchun shu raqamga bir martalik SMS kod yuboriladi (serverda kodning oʻzi emas, faqat shifrlangan izi 1 kun saqlanadi)."
-      },
-      {
-        "heading": "2. Maʼlumotlardan qanday foydalanamiz",
-        "body": "• Buyurtmalarni qayta ishlash va yetkazib berish\n• Bot orqali buyurtma holati haqida xabarnomalar\n• Mijozlarga texnik yordam berish\n• Xizmat sifatini yaxshilash"
-      },
-      {
-        "heading": "3. Uchinchi tomonlarga uzatish",
-        "body": "Biz shaxsiy maʼlumotlaringizni uchinchi tomonlarga sotmaymiz va uzatmaymiz, bundan mustasno:\n• Yetkazib berish xizmati — buyurtmani bajarish uchun zarur boʻlgan ism, telefon va manzil.\n\nBarcha hamkorlar sizning maʼlumotlaringiz maxfiyligini taʼminlashga majbur."
-      },
-      {
-        "heading": "4. Maʼlumotlarni saqlash va himoya qilish",
-        "body": "Maʼlumotlar shifrlash bilan himoyalangan serverlarda saqlanadi. Ruxsatsiz kirish, oʻzgartirish yoki tarqalishdan himoya qilish uchun texnik va tashkiliy choralar koʻramiz.\n\nMaʼlumotlar faqat buyurtmani bajarish va nizolarni hal qilish uchun zarur muddat davomida saqlanadi."
-      },
-      {
-        "heading": "5. Sizning huquqlaringiz",
-        "body": "Siz quyidagi huquqlarga egasiz:\n• Oʻz maʼlumotlaringizga kirish huquqi\n• Maʼlumotlarni tuzatish yoki oʻchirish talabi\n• Ishlov berishga rozilikni qaytarib olish\n\nBuning uchun bot orqali /yordam buyrugʻini yuboring yoki doʻkon administratori bilan bogʻlaning."
-      },
-      {
-        "heading": "6. Cookies va tahlil",
-        "body": "Sayt toʻgʻri ishlashi va tahlil uchun cookiesʼdan foydalanadi (Google Tag Manager, Yandex.Metrika). Shuningdek, saytning oʻz tahlil tizimi anonim identifikator (gv_vid cookie) orqali qaysi sahifa va mahsulotlar koʻrilgani hamda savatdagi mahsulotlarni qayd etadi; buyurtma berganingizda bu maʼlumot buyurtmangizga bogʻlanadi. Bu yozuvlar 13 oydan keyin oʻchiriladi va uchinchi tomonga berilmaydi. Brauzer sozlamalarida cookiesʼni oʻchirib qoʻyishingiz mumkin, lekin saytning baʼzi funksiyalari ishlamay qolishi mumkin. Bannerlarning qaysi variantini koʻrsatishni tanlash uchun tasodifiy identifikator (gv_ab cookie) saqlanadi — u shaxsni aniqlamaydi."
-      },
-      {
-        "heading": "7. 18+ mahsulotlar",
-        "body": "«Juftliklar uchun» (18+) boʻlimi faqat 18 yoshdan kattaligini tasdiqlagan foydalanuvchiga ochiladi; tasdiq brauzeringizda (cookie) 30 kun saqlanadi. Bu boʻlimda koʻrgan mahsulotlaringiz «yaqinda koʻrilgan» roʻyxatiga, tavsiyalarga va reklama auditoriyalariga yozilmaydi, Meta Pixel'ga yuborilmaydi; tahlil tizimlariga faqat umumiy «18+» belgisi bilan, mahsulot nomisiz ketadi. Bunday buyurtma maxfiy qadoqda yetkaziladi, SMS, Telegram va elektron pochta xabarlarida mahsulot nomi yozilmaydi. 18 yoshgacha boʻlgan shaxslarga bu mahsulotlar sotilmaydi."
-      },
-      {
-        "heading": "8. Siyosat oʻzgarishlari",
-        "body": "Biz ushbu siyosatni yangilashimiz mumkin. Muhim oʻzgarishlar boʻlsa, bot orqali xabardor qilamiz yoki saytda eʼlon joylashtiramiz. Joriy versiya doimo ushbu sahifada mavjud boʻladi."
-      },
-      {
-        "heading": "9. Aloqa",
-        "body": "Maxfiylik boʻyicha savollar uchun murojaat qiling:\n• Telegram-bot: @govita_bot → /yordam\n• Instagram: @govita_uz\n• Email: info@govita.uz"
-      }
-    ]
+    "title": "Maxfiylik siyosati"
   },
   "health": {
     "goal": {
