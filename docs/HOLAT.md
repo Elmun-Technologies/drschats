@@ -20,6 +20,14 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Yuridik tayyorlik (2026-12-06, branchlar `claude/prod-readiness` va `claude/legal-docs`)
+
+- **1-PR (merge qilindi, #227):** operator Telegram xabarida mijoz ism, telefon, manzil yoʻq (siyosat 7.4). Telegram marketing faqat mijoz roziligi bilan (0045, `bot_members.offers_consent_at`, bot «⚙️ Aksiya va takliflar»). AI yordamchi mijoz ismini bosh harfi bilan koʻradi.
+- **2-PR (`claude/legal-docs`):** huquqiy matnlar `src/content/legal/{ru,uz}/` da markdown (`privacy`, `consents`, `offer`). `/privacy` siyosat va rozilik matnlarini koʻrsatadi. Siyosat tuzatildi: 7.3 chet elda saqlash davlat roʻyxatiga (VMQ 415) asoslanadi; AI va joylashuv xizmatlari, avtomatik qarorlar boʻlimi, 6.3 (yoʻlda xabari), saqlash jadvali kodga mos.
+- **`/offer` yashirin** (`OFFER_PUBLISHED=false`): oferta uz tarjimasi (`src/content/legal/uz/offer.md`) va yuristning yakuniy tasdigʻi kerak. Bayroq yoqilishidan oldin tarjima qoʻshilmasa, sahifa ishlamaydi.
+- **Yuristga ochiq:** sana `«___»` (direktor tasdiqlaganda); 6.3 «yoʻlda» xabari — hozirgi SMS/Telegram shabloni buni qamraydi; rozilik 3 yillik saqlash (8.1) uchun hozircha oʻchirish vazifasi yoʻq; aloqa/hamkorlik formalari hali Telegram guruhiga ketadi (bazaga yozish keyingi PR).
+- **Keyingi kod ishlari:** aloqa formalarini bazaga yozish (PII Telegram'ga ketmasin), `/offer` uz tarjimasi, jonli sinov roʻyxati.
+
 ## Fiskal chek kodlari (2026-12-01, `0043_fiscal_package_codes.sql`)
 
 - Qadoq kodlari tasnif.soliq.uz API'dan (har MXIK'ning `isUnitPackage=1` birligi): BAD 1490779 «шт. (упаковка)», intim gel 1343256, tonometr 1489936, ingalyator 1460304, termometr 1461086, plastir 1344093. Yetkazish: MXIK 10112006002000000 «Служба доставки товаров», qadoq 1209779 «услуга (раз)».
