@@ -371,11 +371,7 @@
       "noReviews": "Hali sharh yoʻq",
       "questions": "{count} ta savol-javob",
       "brand": "Brend",
-      "favorite": "Sevimlilarga",
-      "favoriteSaved": "Sevimlilarda",
       "back": "Orqaga: {name}",
-      "packSize": "Qadoq hajmi",
-      "keySpecs": "Asosiy xususiyatlar",
       "allSpecs": "Barcha xususiyatlar",
       "inDose": "Tarkibida, {dose}",
       "doseTablet": "1 tabletkada",
@@ -394,10 +390,9 @@
       "documents": "Hujjatlar",
       "amount": "Miqdori",
       "dailyValue": "Kunlik meʼyordan",
-      "dailyValueNote": "Oʻng ustun — kunlik meʼyordan foizi",
+      "dailyValueNote": "Foiz — kunlik meʼyordan, qadoqdagi maʼlumot boʻyicha",
       "specBrand": "Brend",
       "specOrigin": "Ishlab chiqarilgan mamlakat",
-      "specOriginShort": "Ishlab chiqarilgan",
       "specForm": "Shakli",
       "specPack": "Qadoqda",
       "specType": "Mahsulot turi",
@@ -450,7 +445,10 @@
           "unavailable": "Hozir sharhni qabul qilib boʻlmadi. Keyinroq urinib koʻring.",
           "duplicate": "Bu mahsulotga sharhingiz tekshiruvda turibdi."
         }
-      }
+      },
+      "freeLeft": "Yana <b>{amount}</b> — bepul yetkazib berish",
+      "freeReached": "Shu xarid bilan yetkazib berish bepul",
+      "favorite": "Sevimlilarga"
     }
   },
   "shop": {
@@ -733,7 +731,10 @@
         "title": "Birinchi buyurtmaga −{percent}%",
         "send": "SMS kod olish",
         "why": "Chegirma raqami tasdiqlangan mijozga avtomatik qoʻllanadi. Shu raqamga 6 xonali kod yuboramiz."
-      }
+      },
+      "stepCart": "Savatcha",
+      "stepDetails": "Maʼlumotlar",
+      "stepConfirm": "Tasdiq"
     }
   },
   "checkout": {

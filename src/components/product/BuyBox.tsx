@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/lib/i18n/routing";
@@ -22,12 +21,17 @@ import { SaleCountdown } from "@/components/marketing/SaleCountdown";
 import { DeliveryCutoff } from "@/components/marketing/DeliveryCutoff";
 import { useLiveProduct } from "@/lib/shop/useLiveProduct";
 import { lowStockLeft, stockCap } from "@/lib/catalog/stock-rules";
+import { WishlistButton } from "@/components/product/WishlistButton";
+import { useCart } from "@/lib/cart/store";
+import { computeTotals } from "@/lib/cart/pricing";
+import { usePromotions } from "@/lib/cart/promotions-context";
+import { usePricingRules } from "@/lib/commerce/context";
 import { useMiniAppMainButton } from "@/components/telegram/useMiniAppMainButton";
 import { haptic } from "@/lib/telegram/mini-app";
 
 /*
-  Design: ProductV3 buy card. Price, the two ways to buy, quantity and the two
-  actions. On a phone the card keeps the price and the choice; the actions move
+  Design: v2 buy column (flat, no card). The two ways to buy, price, quantity
+  and the two actions, then the free-delivery meter. On a phone the card keeps the price and the choice; the actions move
   to the fixed bar above the tab bar (MobileBuyBar), which adds the same thing.
 */
 export function BuyBox({ product: listed, reviewer }: { product: Product; reviewer?: Expert | null }) {
@@ -69,34 +73,35 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
   });
 
   return (
-    <div className="flex flex-col gap-4 lg:rounded-[20px] lg:border lg:border-line lg:bg-bg lg:p-6 lg:shadow-buybox">
+    <div className="flex flex-col gap-4">
+      {product.inStock && <SubscribeToSave product={product} />}
+
       <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
           <Price amount={product.price} oldAmount={product.oldPrice} locale={locale} size="pdp" layout="inline" className="gap-x-2.5" />
           <DiscountBadge percent={discount} />
+          {(perUnit || discount > 0) && (
+            <span className="text-sm text-muted">
+              {[
+                perDay !== null
+                  ? t("perDay", { price: formatMoney(Math.round(perDay), locale) })
+                  : perUnit && t("perUnit", { price: formatMoney(Math.round(perUnit.amount), locale), unit: t(perUnit.unit === "tablet" ? "unitTablet" : "unitCapsule") }),
+                discount > 0 && product.oldPrice && tv("saving", { amount: formatMoney(product.oldPrice - product.price, locale) }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          )}
         </div>
-        {(perUnit || discount > 0) && (
-          <span className="text-sm text-ink-2">
-            {[
-              perDay !== null
-                ? t("perDay", { price: formatMoney(Math.round(perDay), locale) })
-                : perUnit && t("perUnit", { price: formatMoney(Math.round(perUnit.amount), locale), unit: t(perUnit.unit === "tablet" ? "unitTablet" : "unitCapsule") }),
-              discount > 0 && product.oldPrice && tv("saving", { amount: formatMoney(product.oldPrice - product.price, locale) }),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-        )}
         {product.saleEndsAt && <SaleCountdown endsAt={product.saleEndsAt} className="mt-1" />}
       </div>
 
       {product.inStock && <DeliveryCutoff />}
-      {product.inStock && <SubscribeToSave product={product} />}
 
       {product.inStock ? (
         <div id="buybox-cta" className="hidden scroll-mt-40 flex-col gap-2 lg:flex">
-          <div className="grid grid-cols-[128px_minmax(0,1fr)] gap-2">
-            <div role="group" aria-label={t("quantity")} className="flex h-14 items-center justify-between rounded-input bg-tile">
+          <div className="grid grid-cols-[128px_minmax(0,1fr)_56px] gap-2">
+            <div role="group" aria-label={t("quantity")} className="flex h-14 items-center justify-between rounded-input border border-line-strong">
               <button
                 type="button"
                 onClick={() => setQty(qty - 1)}
@@ -128,6 +133,7 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
             >
               {mode === "subscription" ? ts("addSubscription") : t("addToCart")}
             </Button>
+            <WishlistButton productId={product.id} className="h-14 w-14 rounded-input border border-line-strong" iconClassName="h-5 w-5" />
           </div>
           <Button
             variant="light"
@@ -155,6 +161,8 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
       ) : (
         <OutOfStockNotify productId={product.id} productName={product.name} />
       )}
+
+      {product.inStock && <FreeShippingMeter adding={product.price * qty} />}
 
       <span className={cn("flex items-center gap-2 text-[15px] font-medium", !product.inStock && "text-red", left && "font-semibold")}>
         <svg viewBox="0 0 24 24" aria-hidden className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -250,26 +258,18 @@ function MobileBuyBar({ product: listed }: { product: Product }) {
   );
 }
 
-/** Desktop: the small card that stays beside the long sections. */
-export function MiniBuyCard({ product: listed, image }: { product: Product; image?: string }) {
+/** Desktop: price and «Savatga» at the right end of the sticky section tabs (v2). */
+export function MiniBuyCard({ product: listed }: { product: Product }) {
   const product = useLiveProduct(listed);
   const locale = useLocale() as Locale;
   const t = useTranslations("common");
   const addToCart = useAddToCart(product);
 
   return (
-    <div className="flex items-center gap-3.5 rounded-[20px] border border-line bg-bg p-3.5">
-      {image && (
-        <span className="relative h-[72px] w-[72px] shrink-0 rounded-input bg-tile">
-          <Image src={image} alt="" fill sizes="72px" className="object-contain p-1.5" />
-        </span>
-      )}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm text-ink-2">{product.name}</span>
-        <span className="text-xl font-bold">{formatMoney(product.price, locale)}</span>
-      </div>
+    <div className="flex shrink-0 items-center gap-4">
+      <span className="text-[17px] font-bold tabular-nums">{formatMoney(product.price, locale)}</span>
       <Button
-        className="px-[18px]"
+        className="h-11 px-[18px]"
         disabled={!product.inStock}
         onClick={() => {
           addToCart();
@@ -277,6 +277,42 @@ export function MiniBuyCard({ product: listed, image }: { product: Product; imag
       >
         {t("addToCartShort")}
       </Button>
+    </div>
+  );
+}
+
+/*
+  «Yana N soʻm — bepul yetkazish»: what is already in the cart plus what this
+  button would add, against the same threshold the cart prices with. The cart
+  lives in the browser, so the bar reads it only after mount (the server HTML
+  and the first client render stay identical).
+*/
+function FreeShippingMeter({ adding }: { adding: number }) {
+  const locale = useLocale() as Locale;
+  const tv = useTranslations("product.v3");
+  const lines = useCart((s) => s.lines);
+  const promotions = usePromotions();
+  const rules = usePricingRules();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const totals = computeTotals(mounted ? lines : [], promotions, { rules });
+  const threshold = totals.freeShippingThreshold;
+  if (threshold <= 0) return null;
+  // computeTotals reports nothing left for an empty cart, so measure from what is in it.
+  const left = Math.max(0, threshold - (totals.subtotal - totals.discount) - adding);
+  const reached = threshold - left;
+
+  return (
+    <div className="flex flex-col gap-2 rounded-input bg-tile px-4 py-3">
+      <p className="text-sm text-ink-2">
+        {left > 0
+          ? tv.rich("freeLeft", { amount: formatMoney(left, locale), b: (chunks) => <b className="font-bold text-ink">{chunks}</b> })
+          : tv("freeReached")}
+      </p>
+      <div className="h-1.5 overflow-hidden rounded-full bg-line-strong">
+        <div className="h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${Math.min(100, (reached / threshold) * 100)}%` }} />
+      </div>
     </div>
   );
 }

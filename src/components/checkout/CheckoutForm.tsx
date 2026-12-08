@@ -795,7 +795,7 @@ export function CheckoutForm({
         </div>
 
         <aside className="flex flex-col gap-3 lg:sticky lg:top-[calc(var(--header-sticky)+16px)]">
-          <div className="flex flex-col gap-3.5 rounded-[20px] bg-tile p-5 lg:border lg:border-line lg:bg-bg lg:p-7 lg:shadow-buybox">
+          <div className="flex flex-col gap-3.5 rounded-[20px] bg-tile p-5 lg:p-7">
             <h2 className="hidden text-[22px] font-bold lg:block">{t("summary")}</h2>
             {promoCodes && (
               <PromoCodeField
@@ -888,7 +888,7 @@ export function CheckoutForm({
             </p>
             <UpsellSavingsBar />
           </div>
-          <div className="hidden flex-col gap-3 rounded-[20px] bg-tile px-5 py-[18px] text-sm leading-[19px] lg:flex">
+          <div className="hidden flex-col divide-y divide-line rounded-[20px] border border-line px-5 text-sm leading-[19px] lg:flex [&>*]:py-3.5">
             {lines.some((l) => isOfficialBrand(productBrand(l.slug)?.slug)) && (
               <TrustRow d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5">{tc("trustOfficial")}</TrustRow>
             )}
@@ -962,9 +962,25 @@ function Heading({ count, crumbsOnly = false }: { count?: number; crumbsOnly?: b
         <span className="text-ink">{tc("title")}</span>
       </nav>
       {!crumbsOnly && (
-        <div className="flex items-baseline gap-2.5 lg:gap-3.5">
-          <h1 className="text-[28px] font-extrabold leading-[34px] lg:text-h-page lg:leading-[42px]">{tc("title")}</h1>
-          {count != null && <span className="text-[15px] text-muted lg:text-[17px]">{tv("itemsCount", { count })}</span>}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex items-baseline gap-2.5 lg:gap-3.5">
+            <h1 className="text-[28px] font-extrabold leading-[34px] lg:text-[52px] lg:leading-[56px] lg:tracking-[-0.02em]">{tc("title")}</h1>
+            {count != null && <span className="text-[15px] text-muted lg:text-[17px]">{tv("itemsCount", { count })}</span>}
+          </div>
+          {/* v2: where the customer is — the cart, the form below it, then the operator's confirmation call. */}
+          <ol className="hidden items-center gap-2 text-sm font-semibold lg:flex">
+            {(["stepCart", "stepDetails", "stepConfirm"] as const).map((key, i) => (
+              <li key={key} aria-current={i === 0 ? "step" : undefined} className="flex items-center gap-2">
+                {i > 0 && <span aria-hidden className="h-px w-4 bg-line-strong" />}
+                <span className={cn("flex h-10 items-center gap-2 rounded-full pl-1.5 pr-4", i === 0 ? "bg-ink text-white" : "bg-tile text-ink")}>
+                  <span className={cn("flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-bold", i === 0 ? "bg-yellow text-ink" : "bg-bg")}>
+                    {i + 1}
+                  </span>
+                  {tv(key)}
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
       )}
     </div>
@@ -1045,11 +1061,13 @@ function OptionText({ title, note, bold = false }: { title: string; note: string
 
 function TrustRow({ d, children }: { d: string; children: ReactNode }) {
   return (
-    <span className="flex gap-2.5">
-      <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-        <path d={d} />
-      </svg>
-      {children}
+    <span className="flex items-start gap-3">
+      <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tile">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d={d} />
+        </svg>
+      </span>
+      <span className="pt-1">{children}</span>
     </span>
   );
 }

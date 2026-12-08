@@ -34,13 +34,14 @@ import { BRAND } from "@/lib/brand";
 import { reviewsAvailable } from "@/lib/reviews/server";
 import { TrackedRail } from "@/components/personalization/RecoTracking";
 import { recoItems } from "@/lib/reco/lists";
+import { splitAmount } from "@/lib/catalog/amount";
 
 /*
-  Design: ProductV3 (desktop), ProductMobileV3 (phones).
+  Design: v2 Product / ProductMobile (2026-12; earlier ProductV3).
 
-  One DOM for both. The phone artboard puts the gallery above the title and
-  the composition above the description, so blocks carry an `order-*` that the
-  desktop grid resets. Everything printed is the product's own data: rows
+  One DOM for both: gallery, then the buy column; on a phone the composition
+  comes before the description, so the sections carry an `order-*` that
+  desktop resets. Everything printed is the product's own data: rows
   without a value are dropped rather than filled ("Kunlik doza", "Yosh" have
   no field in the catalogue, so they are not on the page).
 */
@@ -86,7 +87,7 @@ export async function ProductTemplate({
 
   const specs = [
     brand && { k: tv("specBrand"), v: brand.name },
-    product.origin && { k: tv("specOrigin"), short: tv("specOriginShort"), v: product.origin },
+    product.origin && { k: tv("specOrigin"), v: product.origin },
     pack && { k: tv("specForm"), v: tv(pack.unit === "tablet" ? "formTablet" : "formCapsule") },
     product.servings != null && { k: tv("specPack"), v: String(product.servings) },
     pack && { k: tv("specType"), v: tv("typeSupplement") },
@@ -94,8 +95,7 @@ export async function ProductTemplate({
     product.facts?.shelfLife && { k: tv("specShelfLife"), v: product.facts.shelfLife },
     product.facts?.storage && { k: tv("specStorage"), v: product.facts.storage },
     product.facts?.registrationNumber && { k: tv("specRegistration"), v: product.facts.registrationNumber },
-  ].filter((s): s is { k: string; short?: string; v: string } => Boolean(s));
-  const keySpecs = specs.slice(0, 4);
+  ].filter((s): s is { k: string; v: string } => Boolean(s));
 
   const free = formatMoney(commerce.delivery.freeShippingOver, locale);
   const fee = formatMoney(commerce.delivery.courierFee, locale);
@@ -130,7 +130,7 @@ export async function ProductTemplate({
 
   return (
     <div className="flex flex-col gap-10 pb-9 pt-3 lg:gap-14 lg:pb-[72px] lg:pt-5">
-      <div className="wrap grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-9 lg:gap-y-0 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_384px]">
+      <div className="wrap flex flex-col gap-3 lg:gap-5">
         <div className="-my-1 -mr-2 flex items-center justify-between lg:hidden">
           <Link href={backHref} className="inline-flex min-h-11 items-center gap-1 text-sm text-ink-2">
             <Icon d="M15 6l-6 6 6 6" className="h-4 w-4" />
@@ -143,121 +143,109 @@ export async function ProductTemplate({
           </div>
         </div>
 
-        <div className="order-2 flex flex-col gap-2 lg:order-none lg:col-span-full lg:mb-9 lg:gap-3.5">
-          <nav aria-label={t("breadcrumbHome")} className="hidden flex-wrap gap-2 text-sm text-muted lg:flex">
-            <Link href="/" className="hover:text-ink">{t("breadcrumbHome")}</Link>
-            {category && (
-              <>
-                <span aria-hidden>/</span>
-                <Link href={backHref} className="hover:text-ink">{category.name}</Link>
-              </>
-            )}
-          </nav>
-          <h1 className="max-w-[920px] text-[22px] font-bold leading-7 lg:text-[32px] lg:leading-[38px]">
-            {product.name}
-            {/* The space keeps «name keyword» two words for search engines and screen readers. */}
-            {product.keyword && " "}
-            {product.keyword && (
-              <span className="mt-1 block text-[15px] font-medium leading-5 text-ink-2 lg:mt-1.5 lg:text-lg lg:leading-6">{product.keyword}</span>
-            )}
-          </h1>
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-sm text-ink-2 lg:gap-x-6 lg:text-[15px]">
-            <a href="#sharhlar" className={META}>
-              <Icon d={ICON.star} className="hidden h-[18px] w-[18px] lg:block" />
-              {reviewsLabel}
-            </a>
-            {product.faq.length > 0 && (
-              <a href="#savollar" className={META}>
-                <Icon d={ICON.chat} className="hidden h-[18px] w-[18px] lg:block" />
-                {tv("questions", { count: product.faq.length })}
-              </a>
-            )}
-            {brand && (
-              <span className="inline-flex items-center gap-1.5">
-                <span className="hidden lg:inline">{tv("brand")}:</span>
-                <Link href={`/brands/${brand.slug}`} className="font-semibold text-ink underline-offset-4 lg:underline">
-                  {brand.name}
-                </Link>
-              </span>
-            )}
-            <span className="hidden flex-1 lg:block" />
-            <CompareButton productId={product.id} className="hidden text-[15px] hover:text-ink lg:inline-flex" />
-            <WishlistButton
-              productId={product.id}
-              label={{ add: tv("favorite"), saved: tv("favoriteSaved") }}
-              className="hidden gap-1.5 text-[15px] lg:inline-flex"
+        <nav aria-label={t("breadcrumbHome")} className="hidden min-w-0 gap-2 text-sm text-muted lg:flex">
+          <Link href="/" className="shrink-0 hover:text-ink">{t("breadcrumbHome")}</Link>
+          {category && (
+            <>
+              <span aria-hidden>/</span>
+              <Link href={backHref} className="shrink-0 hover:text-ink">{category.name}</Link>
+            </>
+          )}
+          <span aria-hidden>/</span>
+          <span aria-current="page" className="truncate font-medium text-ink">{product.name}</span>
+        </nav>
+
+        {/* v2: gallery on the left, everything needed to buy on the right. One DOM for phones too —
+            the gallery simply comes first. */}
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:items-start lg:gap-x-12 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] xl:gap-x-16">
+          <div className="md:max-lg:mx-auto md:max-lg:w-full md:max-lg:max-w-[520px] lg:sticky lg:top-[calc(var(--header-sticky)+20px)]">
+            <ProductGallery
+              images={images}
+              cutout={Boolean(cutout)}
+              discountPercent={discount}
+              guaranteeLabel={guaranteeLabel}
+              outOfStockLabel={product.inStock ? undefined : tc("outOfStock")}
             />
-            <ShareButton name={product.name} className="hidden text-[15px] hover:text-ink lg:inline-flex" />
           </div>
-        </div>
 
-        <div className="order-1 md:max-lg:mx-auto md:max-lg:w-full md:max-lg:max-w-[520px] lg:order-none lg:col-start-1 lg:row-start-2 xl:col-auto xl:row-auto">
-          <ProductGallery
-            images={images}
-            cutout={Boolean(cutout)}
-            discountPercent={discount}
-            guaranteeLabel={guaranteeLabel}
-            outOfStockLabel={product.inStock ? undefined : tc("outOfStock")}
-          />
-        </div>
-
-        <div className="order-4 mt-4 flex flex-col gap-6 lg:order-none lg:col-start-1 lg:row-start-3 lg:mt-8 xl:col-auto xl:row-auto xl:mt-0">
-          {product.servings != null && (
-            <div className="hidden flex-col gap-2.5 lg:flex">
-              <span className="text-[17px] font-bold">{tv("packSize")}</span>
-              <span className={cn(chipClass(true), "self-start")}>{product.servings}</span>
-            </div>
-          )}
-          {keySpecs.length > 0 && (
-            <div className="flex flex-col gap-3">
-              <h2 className="text-[21px] font-bold leading-[26px] lg:text-[17px] lg:leading-6">{tv("keySpecs")}</h2>
-              {keySpecs.map((s) => (
-                <SpecRow key={s.k} label={s.short ?? s.k} value={s.v} />
-              ))}
-              <a href="#xususiyatlar" className="hidden items-center gap-1.5 text-[15px] font-semibold hover:underline lg:inline-flex">
-                {tv("allSpecs")}
-                <Icon d="M6 9l6 6 6-6" className="h-4 w-4" />
-              </a>
-            </div>
-          )}
-          {product.ingredients.length > 0 && (
-            <div className="hidden flex-col gap-2 rounded-[20px] bg-tile px-5 py-[18px] lg:flex">
-              <span className="text-[15px] font-bold">{tv("inDose", { dose })}</span>
-              <span className="text-body text-ink-2">
-                {product.ingredients.map((i) => `${i.name} ${i.amount}`).join(" · ")}
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="order-3 flex flex-col gap-3 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-2 xl:col-auto xl:row-auto">
-          <BuyBox product={product} reviewer={reviewer} />
-          {/* The supplement notice belongs next to the buy button on every product, not only beside the dosage text. */}
-          <p role="note" className="px-1 text-[13px] leading-[18px] text-muted">
-            {legal("warning")}
-          </p>
-          <div className="rounded-[20px] bg-tile px-[18px] py-1 lg:px-[22px] lg:py-1.5">
-            {delivery.map((d, i) => (
-              <div key={d.title} className={cn("flex gap-3 py-3.5 lg:gap-3.5 lg:py-4", i < delivery.length - 1 && "border-b border-line-strong")}>
-                <Icon d={d.icon} className="mt-px h-[22px] w-[22px] shrink-0" />
-                <div className="flex flex-1 flex-col gap-0.5">
-                  <div className="flex justify-between gap-2 text-[15px] font-semibold">
-                    <span>{d.title}</span>
-                    {d.price && <span className="whitespace-nowrap">{d.price}</span>}
-                  </div>
-                  <span className="text-sm leading-[19px] text-ink-2">{d.note}</span>
-                  {"marks" in d && d.marks && <PaymentMarks ids={d.marks} size="sm" label={d.title} className="mt-1.5" />}
-                </div>
+          <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
+            <div className="flex flex-col gap-2 lg:gap-2.5">
+              {brand && (
+                <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
+                  <span className="sr-only">{tv("brand")}:</span>
+                  <Link href={`/brands/${brand.slug}`} className="font-semibold text-ink hover:underline">
+                    {brand.name}
+                  </Link>
+                  {product.origin && <span>· {product.origin}</span>}
+                </p>
+              )}
+              <h1 className="text-[22px] font-extrabold leading-7 tracking-[-0.01em] lg:text-[34px] lg:leading-[40px]">
+                {product.name}
+                {/* The space keeps «name keyword» two words for search engines and screen readers. */}
+                {product.keyword && " "}
+                {product.keyword && (
+                  <span className="mt-1 block text-[15px] font-medium leading-5 tracking-normal text-ink-2 lg:mt-1.5 lg:text-[17px] lg:leading-6">{product.keyword}</span>
+                )}
+              </h1>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
+                <a href="#sharhlar" className={META}>
+                  <Icon d={ICON.star} className="h-4 w-4" />
+                  {reviewsLabel}
+                </a>
+                {product.reviewCount === 0 && (
+                  <a href="#sharhlar" className="font-semibold text-ink underline underline-offset-4 hover:no-underline">
+                    {tv("writeReview")}
+                  </a>
+                )}
+                {product.faq.length > 0 && (
+                  <a href="#savollar" className={META}>
+                    <Icon d={ICON.chat} className="h-4 w-4" />
+                    {tv("questions", { count: product.faq.length })}
+                  </a>
+                )}
+                <span className="hidden flex-1 lg:block" />
+                <CompareButton productId={product.id} iconOnly className="-my-2 hidden h-11 w-11 justify-center hover:text-ink lg:inline-flex" />
+                <ShareButton name={product.name} iconOnly className="-my-2 hidden h-11 w-11 justify-center hover:text-ink lg:inline-flex" />
               </div>
-            ))}
+            </div>
+
+            <BuyBox product={product} reviewer={reviewer} />
+
+            <ul className="flex flex-col border-t border-line">
+              {delivery.map((d) => (
+                <li key={d.title} className="flex gap-3.5 border-b border-line py-3.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-input bg-tile">
+                    <Icon d={d.icon} className="h-5 w-5" />
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div className="flex justify-between gap-2 text-[15px] font-semibold">
+                      <span>{d.title}</span>
+                      {d.price && <span className="whitespace-nowrap">{d.price}</span>}
+                    </div>
+                    <span className="text-sm leading-[19px] text-ink-2">{d.note}</span>
+                    {"marks" in d && d.marks && <PaymentMarks ids={d.marks} size="sm" label={d.title} className="mt-1.5" />}
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
 
-      <SectionNav label={tv("sections")} items={sections} />
+      {/* The supplement notice, once and in full width, right under the buy block (v2). */}
+      <div className="wrap">
+        <p role="note" className="flex items-start gap-3 rounded-[20px] bg-tile px-4 py-3.5 text-sm leading-5 text-ink-2 lg:items-center lg:px-6 lg:py-4">
+          <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bg text-sm font-bold text-ink">
+            i
+          </span>
+          {legal("warning")}
+        </p>
+      </div>
 
-      <div className="wrap grid gap-8 lg:-mt-4 lg:grid-cols-[minmax(0,1fr)_384px] lg:items-start lg:gap-14">
-        <div className="flex min-w-0 flex-col gap-8 lg:gap-12">
+      <SectionNav label={tv("sections")} items={sections} aside={<MiniBuyCard product={product} />} />
+
+      <div className="wrap lg:-mt-4">
+        <div className="flex min-w-0 flex-col gap-8 lg:gap-16">
           <Collapsible id="tavsif" title={tv("description")} className="order-3 lg:order-none">
             <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_260px]">
               <div className="flex flex-col gap-4">
@@ -286,48 +274,81 @@ export async function ProductTemplate({
 
           {product.ingredients.length > 0 && (
             <Section id="tarkib" className="order-1 lg:order-none">
-              <h2 className={H2}>
-                <span className="lg:hidden">{tv("inDose", { dose })}</span>
-                <span className="hidden lg:inline">{tv("composition")}</span>
-              </h2>
-              <div>
-                <div className={cn(ING_ROW, "hidden pb-4 pt-1 text-sm text-muted lg:grid")}>
-                  <span className="first-letter:uppercase">{dose}</span>
-                  <span>{tv("amount")}</span>
-                  <span>{tv("dailyValue")}</span>
+              <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-1.5">
+                <div className="flex flex-col gap-1.5">
+                  <span className={KICKER}>{tv("inDose", { dose })}</span>
+                  <h2 className={H2}>{tv("composition")}</h2>
                 </div>
-                {product.ingredients.map((r) => (
-                  <div key={r.name} className={ING_ROW}>
-                    <span className="font-semibold">{r.name}</span>
-                    <span>{r.amount}</span>
-                    <span className="text-right text-ink-2 lg:text-left lg:text-ink">{r.dailyValue ?? "—"}</span>
-                  </div>
-                ))}
-                <p className="pt-2 text-[13px] leading-[18px] text-muted lg:hidden">{tv("dailyValueNote")}</p>
+                {product.ingredients.some((r) => r.dailyValue) && (
+                  <p className="max-w-[360px] text-sm leading-5 text-muted">{tv("dailyValueNote")}</p>
+                )}
               </div>
+              {product.ingredients.length <= TILE_LIMIT ? (
+                /* v2: one tinted tile per ingredient — the amount as the big number. */
+                <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
+                  {product.ingredients.map((r, i) => {
+                    const tone = TONES[i % TONES.length];
+                    const amount = splitAmount(r.amount);
+                    return (
+                      <li key={r.name} className={cn("flex min-h-[150px] flex-col gap-3 rounded-[20px] p-4 lg:min-h-[200px] lg:p-5", tone.bg)}>
+                        {r.dailyValue && (
+                          <span className="self-start rounded-full bg-bg px-2.5 py-1 text-xs font-bold text-ink">
+                            <span className="sr-only">{tv("dailyValue")}: </span>
+                            {r.dailyValue}
+                          </span>
+                        )}
+                        <span className={cn("flex flex-wrap items-baseline gap-x-1 font-extrabold leading-none tracking-[-0.02em]", tone.fg)}>
+                          {amount ? (
+                            <>
+                              <span className="text-[36px] lg:text-[52px]">{amount.value}</span>
+                              <span className="text-[19px] lg:text-[22px]">{amount.unit}</span>
+                            </>
+                          ) : (
+                            <span className="text-[22px] lg:text-[26px]">{r.amount}</span>
+                          )}
+                        </span>
+                        <span className="mt-auto text-[15px] font-bold leading-5 lg:text-[17px] lg:leading-6">{r.name}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <div>
+                  <div className={cn(ING_ROW, "hidden pb-4 pt-1 text-sm text-muted lg:grid")}>
+                    <span className="first-letter:uppercase">{dose}</span>
+                    <span>{tv("amount")}</span>
+                    <span>{tv("dailyValue")}</span>
+                  </div>
+                  {product.ingredients.map((r) => (
+                    <div key={r.name} className={ING_ROW}>
+                      <span className="font-semibold">{r.name}</span>
+                      <span>{r.amount}</span>
+                      <span className="text-right text-ink-2 lg:text-left lg:text-ink">{r.dailyValue ?? "—"}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </Section>
           )}
 
           {(product.howToUse || product.facts?.contraindications) && (
             <Section id="qabul" className="order-2 lg:order-none">
-              <h2 className={H2}>{tv("usage")}</h2>
+              <h2 className={cn(H2, "border-b-2 border-ink pb-4 lg:pb-5")}>{tv("usage")}</h2>
               {product.howToUse && (
-                <p className="rounded-[20px] bg-tile px-[18px] py-4 text-base leading-[23px] lg:p-5 lg:text-[17px] lg:leading-[26px]">
-                  {product.howToUse}
-                </p>
+                <p className="max-w-[820px] text-base leading-[24px] lg:text-[19px] lg:leading-[30px]">{product.howToUse}</p>
               )}
               {product.facts?.contraindications && (
-                <div className="flex flex-col gap-1.5 rounded-[20px] border border-line px-[18px] py-4 lg:p-5">
+                <div className="flex max-w-[820px] flex-col gap-1.5 rounded-[20px] bg-tint-peri px-[18px] py-4 lg:px-6 lg:py-5">
                   <h3 className="text-[17px] font-bold">{tv("contraindications")}</h3>
-                  <p className="text-base leading-[23px] text-ink-2 lg:text-[17px] lg:leading-[26px]">{product.facts.contraindications}</p>
+                  <p className="text-base leading-[23px] text-ink lg:text-[17px] lg:leading-[26px]">{product.facts.contraindications}</p>
                 </div>
               )}
             </Section>
           )}
 
           {specs.length > 0 && (
-            <Collapsible id="xususiyatlar" title={tv("specs")} mobileTitle={tv("allSpecs")} className="order-4 lg:order-none lg:max-w-[680px]">
-              <div className="flex flex-col gap-3">
+            <Collapsible id="xususiyatlar" title={tv("specs")} mobileTitle={tv("allSpecs")} className="order-4 lg:order-none">
+              <div className="grid gap-x-14 gap-y-3 lg:grid-cols-2">
                 {specs.map((s) => (
                   <SpecRow key={s.k} label={s.k} value={s.v} large />
                 ))}
@@ -336,16 +357,22 @@ export async function ProductTemplate({
           )}
 
           <Collapsible id="savollar" title={tv("qa")} mobileTitle={sections.find((s) => s.id === "savollar")!.label} className="order-5 lg:order-none">
-            {product.faq.map((q) => (
-              <div key={q.question} className="flex flex-col gap-1.5 border-b border-line py-[18px] first:pt-0 lg:first:pt-[18px]">
-                <span className="text-[17px] font-bold">{q.question}</span>
-                <span className="text-base leading-6 text-ink-2">{q.answer}</span>
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14">
+              <div className="order-2 lg:order-none">
+                <Link href="/contact" className={buttonVariants("secondary")}>
+                  {tv("askQuestion")}
+                </Link>
               </div>
-            ))}
-            <div className="pt-4">
-              <Link href="/contact" className={buttonVariants("secondary")}>
-                {tv("askQuestion")}
-              </Link>
+              {product.faq.length > 0 && (
+                <div className="border-t border-line">
+                  {product.faq.map((q) => (
+                    <div key={q.question} className="flex flex-col gap-1.5 border-b border-line py-[18px]">
+                      <span className="text-[17px] font-bold">{q.question}</span>
+                      <span className="text-base leading-6 text-ink-2">{q.answer}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </Collapsible>
 
@@ -361,8 +388,8 @@ export async function ProductTemplate({
                 )}
               </>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-5 rounded-[20px] bg-tile p-5 lg:p-7">
-                <div className="flex max-w-[520px] flex-col gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-5 rounded-[20px] border-[1.5px] border-dashed border-line-strong p-5 lg:p-8">
+                <div className="flex max-w-[560px] flex-col gap-1.5">
                   <h2 className="text-[19px] font-bold lg:text-[22px]">{tv("reviews")}</h2>
                   <p className="text-base leading-6 text-ink-2">{tv("reviewsEmpty")}</p>
                 </div>
@@ -395,10 +422,6 @@ export async function ProductTemplate({
             </div>
           </Collapsible>
         </div>
-
-        <aside className="sticky top-[calc(var(--header-sticky)+72px)] hidden lg:block">
-          <MiniBuyCard product={product} image={cutout ?? product.images[0]?.url} />
-        </aside>
       </div>
 
       <UpsellRail offers={upsells} title={tv("upsell")} />
@@ -447,7 +470,20 @@ function Icon({ d, className }: { d: string; className?: string }) {
 }
 
 const META = "inline-flex items-center gap-1.5 hover:text-ink";
-const H2 = "text-[21px] font-bold leading-[26px] lg:text-[26px] lg:leading-8";
+const H2 = "text-[21px] font-bold leading-[26px] lg:text-[30px] lg:leading-9";
+const KICKER = "text-xs font-bold uppercase tracking-[0.08em] text-muted";
+
+/* Past eight ingredients (multivitamins) the tiles become a wall; the table reads better. */
+const TILE_LIMIT = 8;
+const TONES = [
+  { bg: "bg-tint-blue", fg: "text-pantone-blue" },
+  { bg: "bg-tile", fg: "text-ink" },
+  { bg: "bg-tint-peri", fg: "text-pantone-peri" },
+  { bg: "bg-tint-peach", fg: "text-on-tint-peach" },
+  { bg: "bg-tint-magenta", fg: "text-pantone-magenta" },
+  { bg: "bg-tint-mocha", fg: "text-on-tint-mocha" },
+];
+
 const ING_ROW =
   "grid grid-cols-[minmax(0,1fr)_76px_52px] gap-2 border-b border-line py-3 text-[15px] lg:grid-cols-[minmax(0,1fr)_140px_160px] lg:gap-3 lg:px-1 lg:py-4 lg:text-base";
 

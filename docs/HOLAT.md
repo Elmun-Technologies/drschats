@@ -20,6 +20,16 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Dizayn v2 — 1-bosqich: mahsulot va savat (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)
+
+v2 artboardlari (claude.ai artifact «govita v2», 38 board) koddagi saytga bosqichma-bosqich koʻchiriladi:
+1) mahsulot + savat — **shu PR**, 2) bosh sahifa, 3) katalog + buyurtma qabul qilindi, 4) qolganlari.
+
+- **Mahsulot sahifasi:** hero 2 ustun (galereya chapda, sticky; oʻngda brend · kelib chiqish, H1, xarid usuli kartalari narxi bilan, katta narx, miqdor + «Savatga» + yurakcha, «Yana N soʻm — bepul yetkazib berish» paneli (savat + shu xarid, mount'dan keyin), xizmat qatorlari). BAD ogohlantirishi — toʻliq kenglikdagi band. Boʻlimlar navigatsiyasi oʻngida narx + «Savatga» (yon `MiniBuyCard` olib tashlandi). Tarkib ≤ 8 ingredient — Pantone tusli plitkalar (`splitAmount`, `lib/catalog/amount.ts`), koʻp boʻlsa jadval. Qabul — 2px chiziq, qarshi koʻrsatma — Very Peri karta. Savol-javob 2 ustun, sharh yoʻq — punktir karta.
+- **Savat:** katta sarlavha + 3 qadam belgisi, qator rasmlari Pantone tusida, takliflar Very Peri kartada (desktop), xulosa — tile karta (soyasiz), ishonch roʻyxati — chegarali qatorlar.
+- Biznes-logika (store, narx, checkout, analytics, SEO, JSON-LD) oʻzgarmagan. Yangi tokenlar: `--color-tint-*`, `--color-on-tint-*` (`globals.css`).
+- v2 da boʻlib, maʼlumoti yoʻq — chizilmadi: ingredient tavsifi/kickeri, 30 kunlik kalendar, «bitta kapsulada» bayonoti.
+
 ## Yuridik tayyorlik (2026-12-06, branchlar `claude/prod-readiness` va `claude/legal-docs`)
 
 - **1-PR (merge qilindi, #227):** operator Telegram xabarida mijoz ism, telefon, manzil yoʻq (siyosat 7.4). Telegram marketing faqat mijoz roziligi bilan (0045, `bot_members.offers_consent_at`, bot «⚙️ Aksiya va takliflar»). AI yordamchi mijoz ismini bosh harfi bilan koʻradi.
