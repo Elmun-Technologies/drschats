@@ -138,7 +138,7 @@ export default async function ProgramsPage({
                               <span className="ml-auto flex flex-col items-end">
                                 <span className="whitespace-nowrap text-[19px] font-bold">{formatMoney(pricing.total, locale)}</span>
                                 {pricing.saved > 0 && (
-                                  <s className="whitespace-nowrap text-[13px] text-muted">{formatMoney(pricing.subtotal, locale)}</s>
+                                  <s className="whitespace-nowrap text-[13px] text-ink-2">{formatMoney(pricing.subtotal, locale)}</s>
                                 )}
                               </span>
                             </span>
@@ -266,7 +266,7 @@ function Featured({
             <Packs products={products} bg="bg-bg" size="lg" />
             <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 lg:mt-auto">
               <span className="text-[28px] font-extrabold tracking-[-0.02em] lg:text-[34px]">{formatMoney(pricing.total, locale)}</span>
-              {pricing.saved > 0 && <s className="text-muted">{formatMoney(pricing.subtotal, locale)}</s>}
+              {pricing.saved > 0 && <s className="text-ink-2">{formatMoney(pricing.subtotal, locale)}</s>}
               <DiscountBadge percent={program.discountPercent} className="self-center" />
             </div>
           </>
