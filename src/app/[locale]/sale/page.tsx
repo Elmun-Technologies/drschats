@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n/routing";
 import { Link } from "@/lib/i18n/navigation";
@@ -6,10 +7,13 @@ import { shopflow } from "@/lib/shopflow";
 import { getAllProducts } from "@/lib/shop/all-products";
 import { BRAND } from "@/lib/brand";
 import { cn, formatMoney } from "@/lib/utils";
-import { byDeepestDiscount } from "@/lib/shop/discounts";
+import { byDeepestDiscount, discountPercent } from "@/lib/shop/discounts";
 import { getCommerceSettings } from "@/lib/commerce/server";
 import { localizedOr } from "@/lib/commerce/settings";
-import { ProductGrid } from "@/components/home/HomeBlocks";
+import { getPrograms } from "@/lib/content/programs";
+import { buttonVariants } from "@/components/ui/Button";
+import { SaleDeals } from "@/components/shop/SaleDeals";
+import { Crumbs, DarkBand, HeadLink, Kicker, NoteBand, ON_DARK_BUTTON, SectionHead2, TONES, type Tone } from "@/components/editorial/Editorial";
 import { staticPageMetadata } from "@/lib/seo/page-meta";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { JsonLd, breadcrumbLd } from "@/lib/seo/jsonld";
@@ -23,115 +27,188 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 }
 
 /*
-  Design: SaleV3 / SaleMobileV3. Only offers the checkout really applies: the
-  subscription discount, a buy_x_get_y promotion while the catalogue runs one,
-  and the free-shipping threshold. The design's "Birinchi buyurtma −10%" card
-  is left out — in `computeTotals` that −10% belongs to subscriptions only, so
-  promising it to every first order would be a price the cart never charges.
+  Design: Sale (v2). Only offers the checkout really applies: a buy_x_get_y
+  promotion while the catalogue runs one (the big panel), the free-shipping
+  threshold, the subscription discount and the programme sets — then the
+  discounted products with shelf chips, the rules and the BAD note. The
+  design's "Birinchi buyurtma −10%" card stays out — in `computeTotals` that
+  −10% belongs to subscriptions only, so promising it to every first order
+  would be a price the cart never charges — and so does its "Uchtasi —
+  132 000 soʻm" heading, a sum no single cart is guaranteed to reach.
 */
 export default async function SalePage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [t, tp, td, listing, promotions, commerce] = await Promise.all([
+  const [t, tp, td, legal, listing, promotions, commerce, categories] = await Promise.all([
     getTranslations("shop.sale"),
     getTranslations("product"),
     getTranslations("delivery"),
+    getTranslations("legal"),
     getAllProducts({ locale, sort: "popular", assortment: "core" }),
     shopflow.getPromotions(locale).catch(() => []),
     getCommerceSettings(),
+    shopflow.getCategories(locale).catch(() => []),
   ]);
   const { firstPercent, recurringPercent } = commerce.subscription;
 
-  const deals = byDeepestDiscount(
-    [...listing.items].sort((a, b) => Number(!cutoutOf(a)) - Number(!cutoutOf(b))),
-  );
+  const withCutout = [...listing.items].sort((a, b) => Number(!cutoutOf(a)) - Number(!cutoutOf(b)));
+  const deals = byDeepestDiscount(withCutout);
+  const deepest = deals.length > 0 ? discountPercent(deals[0]) : 0;
   const bundle = promotions.find((p) => p.type === "buy_x_get_y");
+  // A 2+1 without a product list applies to every product: the most popular ones stand for it.
+  const bundleProducts = bundle
+    ? bundle.productSlugs
+      ? withCutout.filter((p) => p.inStock && bundle.productSlugs!.includes(p.slug))
+      : oneShelfFirst(withCutout.filter((p) => p.inStock)).slice(0, 8)
+    : [];
+  const showBundle = !!bundle && bundleProducts.length > 0;
+  const showDeals = deals.length > 0 || !showBundle;
   const free = formatMoney(commerce.delivery.freeShippingOver, locale);
+  const freeNoBreak = free.replace(/ /g, "\u00a0");
+  const programs = getPrograms(locale);
+  const programPercent = programs.length > 0 && programs.every((p) => p.discountPercent === programs[0].discountPercent) ? programs[0].discountPercent : 0;
+  const programDays = programs.length > 0 && programs.every((p) => p.durationDays === programs[0].durationDays) ? programs[0].durationDays : 0;
 
-  const offers = [
-    { big: `−${recurringPercent}%`, title: t("subTitle"), text: t("subText", { first: firstPercent, recurring: recurringPercent }), href: "/products", tone: "bg-dark-panel text-white", sub: "text-on-dark-2" },
-    ...(bundle ? [{ big: "2+1", title: bundle.title, text: bundle.description, href: "/products", tone: "bg-yellow-banner", sub: "text-ink-1" }] : []),
-    { big: formatMoney(0, locale), title: t("freeTitle"), text: t("freeText", { amount: free }), href: "/delivery", tone: "bg-tile", sub: "text-ink-1", small: true },
+  const heroPacks = (bundleProducts.length > 0 ? bundleProducts : deals.length > 0 ? deals : withCutout).filter((p) => cutoutOf(p)).slice(0, bundle ? 2 : 3);
+
+  const offers: { kicker: string; tone: Tone; title: string; text: string; href: string }[] = [
+    { kicker: t("v2.freeKicker"), tone: "blue", title: t("v2.freeBig", { amount: freeNoBreak }), text: t("v2.freeNote"), href: "/delivery" },
+    {
+      kicker: t("subTitle"),
+      tone: "mocha",
+      title: t("v2.subBig", { first: firstPercent, recurring: recurringPercent }),
+      text: t("v2.subNote"),
+      href: "/products",
+    },
+    ...(programPercent > 0 && programDays > 0
+      ? [{ kicker: t("v2.programsKicker"), tone: "peri" as Tone, title: t("v2.programsBig", { days: programDays, percent: programPercent }), text: t("v2.programsNote", { count: programs.length }), href: "/programs" }]
+      : []),
+  ];
+
+  const rules = [
+    { title: t("v2.ruleHead1"), text: t("rule1", { amount: free }) },
+    { title: t("v2.ruleHead2"), text: t("rule2", { hours: commerce.delivery.tashkentHours, days: localizedOr(commerce.delivery.regionsNote, locale, td("regionsTime")) }) },
+    { title: t("v2.ruleHead3"), text: t("rule3") },
   ];
 
   return (
-    <div className="wrap flex flex-col gap-5 pb-9 pt-1 lg:gap-10 lg:pb-[72px] lg:pt-5">
+    <div className="wrap flex flex-col pb-12 pt-3 lg:pb-20 lg:pt-[22px]">
       <JsonLd data={breadcrumbLd([{ name: t("title"), url: `${SITE_URL}/${locale}/sale` }])} />
-      <div className="flex flex-col gap-1.5 lg:gap-3.5">
-        <nav aria-label={tp("breadcrumbHome")} className="hidden gap-2 text-sm text-muted lg:flex">
-          <Link href="/" className="hover:text-ink">{tp("breadcrumbHome")}</Link>
-          <span aria-hidden>/</span>
-          <span className="text-ink">{t("short")}</span>
-        </nav>
-        <h1 className="text-[28px] font-extrabold leading-[34px] lg:text-h-page lg:leading-[42px]">
-          <span className="lg:hidden">{t("short")}</span>
-          <span className="hidden lg:inline">{t("title")}</span>
-        </h1>
-        <p className="max-w-[760px] text-[15px] leading-[21px] text-ink-2 lg:text-[17px] lg:leading-[26px]">{t("lead")}</p>
+      <Crumbs label={tp("breadcrumbHome")} items={[{ href: "/", label: tp("breadcrumbHome") }, { label: t("short") }]} />
+
+      <div className="mt-1 grid gap-3 lg:mt-[18px] lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-5">
+        <section className="relative flex flex-col gap-3.5 overflow-hidden rounded-[24px] bg-tint-peach p-6 lg:min-h-[440px] lg:gap-4 lg:rounded-[32px] lg:p-12">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-[15px] font-bold leading-5">{t("title")}</h1>
+            {deepest > 0 && (
+              <span className="inline-flex h-7 items-center rounded-pill bg-red px-3 text-[13px] font-extrabold text-white">{t("v2.upTo", { percent: deepest })}</span>
+            )}
+          </div>
+          <p className="max-w-[620px] text-[44px] font-extrabold leading-[44px] tracking-[-0.045em] lg:text-[88px] lg:leading-[84px] lg:tracking-[-0.05em]">
+            {bundle ? bundle.title : t("short")}
+          </p>
+          <p className="max-w-[420px] text-base leading-6 text-ink-2 lg:text-lg lg:leading-[27px]">
+            {bundle ? `${bundle.description} ${t("v2.autoApplied")}` : t("lead")}
+          </p>
+          <a href={showBundle ? "#sale-bundle-list" : "#sale-deals"} className={cn(buttonVariants("primary", "lg"), "mt-2 self-start lg:mt-auto")}>
+            {t("v2.cta")}
+          </a>
+          {heroPacks.length > 0 && (
+            <div aria-hidden className="pointer-events-none absolute bottom-9 right-9 hidden items-end gap-2 xl:flex">
+              {heroPacks.map((p) => (
+                <span key={p.id} className="relative h-[120px] w-[84px] rounded-[20px] bg-bg">
+                  <Image src={cutoutOf(p)!} alt="" fill sizes="84px" className="object-contain p-2" />
+                </span>
+              ))}
+              {bundle && heroPacks[0] && (
+                <span className="flex h-[120px] w-[84px] flex-col items-center justify-center gap-1.5 rounded-[20px] border-2 border-dashed border-ink-2 text-[13px] font-extrabold">
+                  <span className="relative h-[64px] w-[60px]">
+                    <Image src={cutoutOf(heroPacks[0])!} alt="" fill sizes="60px" className="object-contain" />
+                  </span>
+                  {t("v2.gift")}
+                </span>
+              )}
+            </div>
+          )}
+        </section>
+
+        <ul className="flex flex-col gap-3 lg:gap-4">
+          {offers.map((o) => (
+            <li key={o.kicker} className="flex flex-1">
+              <Link href={o.href} className={cn("group flex flex-1 flex-col gap-2 rounded-[24px] p-5 lg:rounded-[28px] lg:p-7", TONES[o.tone].tint)}>
+                <Kicker tone={o.tone}>{o.kicker}</Kicker>
+                <span className="text-[22px] font-extrabold leading-7 tracking-[-0.02em] group-hover:underline lg:text-[28px] lg:leading-8">{o.title}</span>
+                <span className="text-sm leading-5 text-ink-2 lg:text-[15px] lg:leading-[21px]">{o.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <section className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0">
-        {offers.map((o) => (
-          <Link
-            key={o.title}
-            href={o.href}
-            className={cn("flex min-h-[200px] w-64 shrink-0 flex-col gap-2 rounded-[28px] p-5 lg:min-h-[240px] lg:w-auto lg:gap-2.5 lg:p-7", o.tone)}
-          >
-            <span className={cn("font-bold tracking-[-0.03em]", o.small ? "text-[36px] leading-[44px] lg:text-[44px]" : "text-[44px] leading-[48px] lg:text-[56px] lg:leading-[56px]")}>
-              {o.big}
-            </span>
-            <span className="mt-1 text-lg font-bold lg:mt-2 lg:text-[21px]">{o.title}</span>
-            <span className={cn("text-sm leading-[19px] lg:text-[15px] lg:leading-[21px]", o.sub)}>{o.text}</span>
-          </Link>
-        ))}
-      </section>
+      {showBundle && (
+        <section aria-labelledby="sale-bundle" id="sale-bundle-list" className="mt-14 flex scroll-mt-[calc(var(--header-sticky)+24px)] flex-col gap-6 lg:mt-24 lg:gap-7">
+          <SectionHead2
+            id="sale-bundle"
+            eyebrow="2+1"
+            title={bundle!.title}
+            aside={bundle!.productSlugs ? undefined : <HeadLink href="/products">{t("v2.allProducts")}</HeadLink>}
+          />
+          <SaleDeals products={bundleProducts} shelves={[]} allLabel={t("v2.all")} label={t("v2.shelves")} />
+        </section>
+      )}
 
-      <section aria-labelledby="sale-deals" className="flex flex-col gap-3.5 lg:gap-6">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 id="sale-deals" className="text-[22px] font-bold leading-7 lg:text-h-section lg:leading-9">{t("deals")}</h2>
-          <span className="text-sm text-ink-2 lg:text-base">
-            <span className="lg:hidden">{t("dealsShort", { count: deals.length })}</span>
-            <span className="hidden lg:inline">{t("dealsCount", { count: deals.length })}</span>
-          </span>
-        </div>
-        {deals.length > 0 ? (
-          <ProductGrid products={deals} mobileLimit={deals.length} />
-        ) : (
-          <p className="rounded-[20px] bg-tile p-6 text-base text-ink-2">{t("empty")}</p>
-        )}
-      </section>
+      {showDeals && (
+        <section aria-labelledby="sale-deals-title" id="sale-deals" className="mt-14 flex scroll-mt-[calc(var(--header-sticky)+24px)] flex-col gap-6 lg:mt-24 lg:gap-7">
+          <SectionHead2 id="sale-deals-title" eyebrow={deals.length > 0 ? t("dealsCount", { count: deals.length }) : undefined} title={t("deals")} />
+          {deals.length > 0 ? (
+            <SaleDeals
+              products={deals}
+              shelves={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+              allLabel={t("v2.all")}
+              label={t("v2.shelves")}
+            />
+          ) : (
+            <p className="rounded-[20px] bg-tile p-6 text-base text-ink-2">{t("empty")}</p>
+          )}
+        </section>
+      )}
 
-      <section className="hidden gap-4 lg:grid lg:grid-cols-2">
-        <div className="flex flex-col gap-4 rounded-[20px] border border-line p-8">
-          <h2 className="text-2xl font-bold">{t("rulesTitle")}</h2>
-          {[
-            t("rule1", { amount: free }),
-            t("rule2", { hours: commerce.delivery.tashkentHours, days: localizedOr(commerce.delivery.regionsNote, locale, td("regionsTime")) }),
-            t("rule3"),
-          ].map((rule) => (
-            <p key={rule} className="flex gap-3 text-base leading-[23px]">
-              <svg viewBox="0 0 24 24" aria-hidden className="mt-0.5 h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12l5 5 9-10" />
-              </svg>
-              {rule}
-            </p>
+      <section aria-labelledby="sale-rules" className="mt-14 flex flex-col gap-6 lg:mt-24 lg:gap-7">
+        <SectionHead2 id="sale-rules" eyebrow={t("v2.rulesEyebrow")} title={t("rulesTitle")} />
+        <ul className="grid border-t-2 border-ink md:grid-cols-3 md:gap-8">
+          {rules.map((r) => (
+            <li key={r.title} className="flex flex-col gap-2 border-b border-line py-5 md:border-0 md:pt-7">
+              <h3 className="text-lg font-bold leading-6 lg:text-xl">{r.title}</h3>
+              <p className="text-[15px] leading-[23px] text-ink-2">{r.text}</p>
+            </li>
           ))}
-        </div>
-        <a
-          href={BRAND.social.telegram}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex flex-col gap-3 rounded-[20px] bg-dark-panel p-8 text-white"
-        >
-          <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-on-dark-2">{t("clubEyebrow")}</span>
-          <span className="text-[26px] font-bold leading-8">{t("clubTitle")}</span>
-          <span className="text-base leading-6 text-on-dark-2">{t("clubText")}</span>
-          <span className="mt-auto inline-flex h-[52px] items-center self-start rounded-input bg-bg px-7 text-[17px] font-semibold text-ink">
-            {t("clubCta")}
-          </span>
-        </a>
+        </ul>
       </section>
+
+      <div className="mt-14 lg:mt-24">
+        <DarkBand id="sale-club" title={t("clubTitle")} text={t("clubText")} image="/images/bank/woman-phone-sofa.webp">
+          <a href={BRAND.social.telegram} target="_blank" rel="noopener noreferrer" className={ON_DARK_BUTTON}>
+            {t("clubCta")}
+          </a>
+        </DarkBand>
+      </div>
+
+      <NoteBand className="mt-8 lg:mt-14">
+        <span className="font-medium text-ink">{legal("warning")}</span>
+      </NoteBand>
     </div>
   );
+}
+
+/** One product per shelf first, then the rest — a sample that is not four coffees in a row. */
+function oneShelfFirst<T extends { categorySlug?: string | null }>(items: T[]): T[] {
+  const seen = new Set<string | null | undefined>();
+  const first: T[] = [];
+  const rest: T[] = [];
+  for (const item of items) {
+    (seen.has(item.categorySlug) ? rest : first).push(item);
+    seen.add(item.categorySlug);
+  }
+  return [...first, ...rest];
 }

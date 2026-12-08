@@ -16,6 +16,10 @@ import { Link } from "@/lib/i18n/navigation";
 import { cn, formatDate, formatMoney } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/Button";
 import { ShareRow } from "@/components/blog/ShareRow";
+import { ArticleToc } from "@/components/blog/ArticleToc";
+import { ArticleTile, toneOf } from "@/components/blog/BlogIndex";
+import { Crumbs, HeadLink, Kicker, SectionHead2 } from "@/components/editorial/Editorial";
+import { isBlogCategoryKey } from "@/lib/content/blog-categories";
 import { clampDescription, seoTitle } from "@/lib/seo/page-meta";
 import { cutoutOf } from "@/lib/catalog/product-facts";
 import { relatedArticles } from "@/lib/content/related-articles";
@@ -68,9 +72,12 @@ export default async function ArticlePage({
     reviewerForKey(`${slug}-author`, locale),
     getArticles(locale),
   ]);
-  const others = relatedArticles(article, all);
+  const others = relatedArticles(article, all, 3);
   const relatedProducts = related.filter((p): p is Product => p !== null);
   const url = `${SITE_URL}/${locale}/blog/${slug}`;
+
+  const toc = article.sections.map((s, i) => ({ id: `section-${i + 1}`, label: s.heading }));
+  const categoryHref = article.categoryKey && isBlogCategoryKey(article.categoryKey) ? `/blog/category/${article.categoryKey}` : undefined;
 
   return (
     <article>
@@ -93,96 +100,98 @@ export default async function ArticlePage({
         ])}
       />
 
-      <div className="wrap flex flex-col gap-8 pb-10 pt-3 lg:gap-12 lg:pb-20 lg:pt-6">
-        <nav aria-label={t("title")} className="hidden text-sm text-ink-2 lg:block">
-          <ol className="flex items-center gap-2">
-            <li><Link href="/" className="hover:text-ink">{tp("nav.home")}</Link></li>
-            <li aria-hidden>/</li>
-            <li><Link href="/blog" className="hover:text-ink">{t("title")}</Link></li>
-            <li aria-hidden>/</li>
-            <li aria-current="page" className="truncate text-ink">{article.title}</li>
-          </ol>
-        </nav>
+      <div className="wrap flex flex-col pb-12 pt-3 lg:pb-20 lg:pt-[22px]">
+        <Crumbs
+          label={t("title")}
+          items={[
+            { href: "/", label: tp("nav.home") },
+            { href: "/blog", label: t("title") },
+            ...(categoryHref ? [{ href: categoryHref, label: article.category }] : []),
+            { label: article.title },
+          ]}
+        />
 
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
-          <div className="flex min-w-0 flex-col gap-6 lg:max-w-[760px]">
-            <header className="flex flex-col gap-3 lg:gap-4">
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-muted">
-                <span className="inline-flex h-7 items-center rounded-pill bg-chip-strong px-2.5 font-semibold text-ink">#{article.category}</span>
-                {article.date && <time dateTime={article.date}>{formatDate(article.date, locale)}</time>}
-                <span>· {t("minRead", { min: article.readingMinutes })}</span>
-              </span>
-              <h1 className="text-[28px] font-bold leading-[34px] lg:text-[40px] lg:leading-[46px]">{article.title}</h1>
-              <p className="text-[17px] leading-[26px] text-ink-2 lg:text-lg lg:leading-7">{article.excerpt}</p>
-              {reviewer && <ReviewedBy expert={reviewer} />}
-            </header>
+        <header className="mt-1 grid items-end gap-6 lg:mt-[18px] lg:grid-cols-2 lg:gap-10">
+          <div className="flex min-w-0 flex-col">
+            <Kicker tone={toneOf(article)}>{article.category}</Kicker>
+            <h1 className="mt-2.5 text-[32px] font-extrabold leading-[36px] tracking-[-0.03em] lg:mt-3 lg:text-[60px] lg:leading-[62px] lg:tracking-[-0.035em]">{article.title}</h1>
+            <p className="mt-3.5 text-[17px] leading-[26px] text-ink-2 lg:mt-[18px] lg:text-[19px] lg:leading-[29px]">{article.excerpt}</p>
+            <p className="mt-4 flex flex-wrap gap-x-[18px] gap-y-1 text-sm text-muted lg:mt-[22px]">
+              {article.date && (
+                <time dateTime={article.date} className="font-bold text-ink">{formatDate(article.date, locale)}</time>
+              )}
+              <span>{t("minRead", { min: article.readingMinutes })}</span>
+            </p>
+            {reviewer && <div className="mt-4"><ReviewedBy expert={reviewer} /></div>}
+          </div>
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[24px] bg-tile lg:aspect-auto lg:h-[440px] lg:rounded-[32px]">
+            <Image src={article.image} alt="" fill priority sizes="(max-width: 1023px) 100vw, 628px" className="object-cover" />
+          </div>
+        </header>
 
-            <div className="relative aspect-[16/9] overflow-hidden rounded-[20px] bg-tile">
-              <Image src={article.image} alt="" fill priority sizes="(max-width: 1023px) 100vw, 760px" className="object-cover" />
-            </div>
+        <div className="mt-8 grid items-start gap-10 lg:mt-14 lg:grid-cols-[200px_minmax(0,640px)_minmax(0,1fr)] lg:gap-12">
+          <div className="hidden lg:sticky lg:top-[calc(var(--header-sticky)+24px)] lg:flex lg:flex-col lg:gap-7">
+            {toc.length > 1 && <ArticleToc label={t("v2.contents")} items={toc} />}
+            <ShareRow url={url} title={article.title} compact />
+          </div>
 
+          <div className="flex min-w-0 flex-col">
             {article.sections.map((section, i) => (
-              <section key={i} className="flex flex-col gap-3">
-                <h2 className="text-[22px] font-bold leading-7 lg:text-[26px] lg:leading-8">{section.heading}</h2>
+              <section key={i} aria-labelledby={toc[i].id} className="flex scroll-mt-[calc(var(--header-sticky)+24px)] flex-col">
+                <h2 id={toc[i].id} className={cn("mb-3 text-2xl font-extrabold leading-[30px] tracking-[-0.02em] lg:mb-3.5 lg:text-[30px] lg:leading-9", i > 0 && "mt-8 lg:mt-11")}>
+                  {section.heading}
+                </h2>
                 {section.paragraphs.map((p, j) => (
-                  <p key={j} className="text-base leading-[26px] text-ink-2 lg:text-[17px] lg:leading-7">{p}</p>
+                  <p key={j} className="mb-4 text-[17px] leading-7 text-ink-1 lg:text-lg lg:leading-[30px]">{p}</p>
                 ))}
               </section>
             ))}
 
-            <Disclaimer variant="article" />
-            <ShareRow url={url} title={article.title} />
+            <Disclaimer variant="article" className="mt-4 rounded-[20px]" />
+            <div className="mt-6 border-t border-line pt-5 lg:hidden">
+              <ShareRow url={url} title={article.title} />
+            </div>
           </div>
 
-          {relatedProducts.length > 0 && (
-            <aside aria-labelledby="article-related" className="flex flex-col gap-3 lg:sticky lg:top-[calc(var(--header-sticky)+24px)]">
-              <h2 id="article-related" className="text-lg font-bold">{t("relatedProducts")}</h2>
-              <ul className="flex flex-col gap-2.5">
-                {relatedProducts.map((p) => {
-                  const image = cutoutOf(p) ?? p.images[0]?.url;
-                  return (
-                    <li key={p.id}>
-                      <Link href={`/product/${p.slug}`} className="flex items-center gap-3.5 rounded-[16px] border border-line p-2.5 hover:border-line-strong">
-                        <span className="relative h-16 w-16 shrink-0 rounded-[12px] bg-tile">
-                          {image && <Image src={image} alt="" fill sizes="64px" className="object-contain p-1.5" />}
-                        </span>
-                        <span className="flex min-w-0 flex-col gap-0.5">
-                          <span className="truncate text-[15px]">{p.name}</span>
-                          <span className="text-base font-bold">{formatMoney(p.price, locale)}</span>
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              <Link href="/products" className={cn(buttonVariants("primary"), "w-full")}>{t("v3.allProducts")}</Link>
-            </aside>
-          )}
+          <aside aria-labelledby={relatedProducts.length > 0 ? "article-related" : undefined} className="flex flex-col gap-3.5 lg:sticky lg:top-[calc(var(--header-sticky)+24px)]">
+            {relatedProducts.length > 0 && (
+              <>
+                <h2 id="article-related"><Kicker>{t("relatedProducts")}</Kicker></h2>
+                <ul className="flex flex-col gap-3">
+                  {relatedProducts.map((p) => {
+                    const image = cutoutOf(p) ?? p.images[0]?.url;
+                    return (
+                      <li key={p.id}>
+                        <Link href={`/product/${p.slug}`} className="group grid grid-cols-[72px_minmax(0,1fr)] items-center gap-3.5 rounded-[24px] border border-line p-4 transition-colors hover:border-line-strong">
+                          <span className="relative h-[72px] w-[72px] rounded-[14px] bg-tile">
+                            {image && <Image src={image} alt="" fill sizes="72px" className="object-contain p-1.5" />}
+                          </span>
+                          <span className="flex min-w-0 flex-col gap-1">
+                            <span className="line-clamp-2 text-sm font-bold leading-[19px] group-hover:underline">{p.name}</span>
+                            <span className="text-[15px] font-extrabold">{formatMoney(p.price, locale)}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+            <div className="flex flex-col gap-2.5 rounded-[24px] bg-tint-peri p-[22px]">
+              <p className="text-lg font-bold leading-6">{t("v2.quizTitle")}</p>
+              <p className="text-sm leading-5 text-ink-2">{t("v2.quizText")}</p>
+              <Link href="/quiz" className={cn(buttonVariants("primary"), "mt-1 self-start")}>{t("v2.quizCta")}</Link>
+            </div>
+          </aside>
         </div>
 
         {others.length > 0 && (
-          <section aria-labelledby="article-more" className="flex flex-col gap-4 lg:gap-5">
-            <div className="flex items-center justify-between gap-4">
-              <h2 id="article-more" className="text-[22px] font-bold leading-7 lg:text-[26px]">{t("v3.more")}</h2>
-              <Link href="/blog" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-[15px] font-semibold hover:underline">
-                {t("backToBlog")}
-                <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </Link>
-            </div>
-            <ul className="grid gap-4 lg:grid-cols-2 lg:gap-8">
+          <section aria-labelledby="article-more" className="mt-14 flex flex-col gap-6 lg:mt-24 lg:gap-7">
+            <SectionHead2 id="article-more" eyebrow={t("v2.moreEyebrow")} title={t("v3.more")} aside={<HeadLink href="/blog">{t("backToBlog")}</HeadLink>} />
+            <ul className="grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {others.map((a) => (
-                <li key={a.slug}>
-                  <Link href={`/blog/${a.slug}`} className="group flex items-center gap-4 lg:gap-5">
-                    <span className="relative h-24 w-32 shrink-0 overflow-hidden rounded-[16px] bg-tile lg:h-[120px] lg:w-[170px]">
-                      <Image src={a.image} alt="" fill sizes="170px" className="object-cover" />
-                    </span>
-                    <span className="flex flex-col gap-1">
-                      {a.date && <time dateTime={a.date} className="text-[13px] text-muted">{formatDate(a.date, locale)}</time>}
-                      <span className="text-lg font-bold leading-6 group-hover:underline">{a.title}</span>
-                    </span>
-                  </Link>
+                <li key={a.slug} className="h-full">
+                  <ArticleTile article={a} excerpt={false} />
                 </li>
               ))}
             </ul>

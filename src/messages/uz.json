@@ -94,6 +94,31 @@
       "label": "Savol berish — operatorga Telegramda yozish",
       "labelAbout": "Savol berish — {name} haqida operatorga Telegramda yozish",
       "hours": "Operator ish vaqtida javob beradi: {hours}"
+    },
+    "nf": {
+      "vitamins": {
+        "kicker": "Bilim",
+        "title": "Vitaminlar",
+        "text": "Nima uchun kerak va qancha"
+      },
+      "goals": {
+        "kicker": "Maqsad",
+        "title": "Maqsadlar",
+        "text": "Immunitet, uyqu, teri va boshqalar"
+      },
+      "quiz": {
+        "kicker": "3–5 savol",
+        "title": "Vitamin tanlash testi",
+        "text": "Javobga qarab toʻplam"
+      },
+      "programs": {
+        "kicker": "30 kun",
+        "title": "30 kunlik dasturlar",
+        "text": "Kurs uchun tayyor toʻplamlar"
+      },
+      "help": "Savol bormi?",
+      "telegram": "Telegramda yozing",
+      "popularEyebrow": "Katalogdan"
     }
   },
   "home": {
@@ -564,28 +589,53 @@
       "orTelegram": "Yoki Telegramda yozing",
       "maybe": "Balki sizga kerakdir",
       "back": "Orqaga",
-      "didYouMean": "Balki siz qidirgan:"
+      "didYouMean": "Balki siz qidirgan:",
+      "v2": {
+        "submit": "Qidirish",
+        "catalog": "Katalogga oʻtish",
+        "alsoFound": "Saytda yana topildi",
+        "ingredients": "Tarkib",
+        "articles": "Maqolalar",
+        "program": "Dastur",
+        "inProducts": "{count} ta mahsulotda"
+      }
     },
     "sale": {
       "title": "Aksiyalar va chegirmalar",
       "short": "Aksiyalar",
       "lead": "Saytda amalda ishlaydigan chegirmalar. Chegirma savatchada avtomatik qoʻllanadi, promokod kerak emas.",
       "subTitle": "Obuna",
-      "subText": "Bugun −{first}%, keyingi har bir yetkazishda −{recurring}%. Har 30, 45, 60 yoki 90 kunda.",
-      "freeTitle": "Bepul yetkazish",
-      "freeText": "{amount}dan ortiq xaridga — Toshkent va viloyatlar uchun bir xil shart.",
       "deals": "Chegirmadagi mahsulotlar",
       "dealsCount": "{count} ta mahsulot",
-      "dealsShort": "{count} ta",
       "rulesTitle": "Bir xil qoidalar",
       "rule1": "Bepul yetkazish chegarasi butun saytda bir xil: {amount}.",
       "rule2": "Yetkazib berish muddati: Toshkent boʻylab {hours} soat, viloyatlarga {days}.",
       "rule3": "Chizilgan «eski narx» faqat real pasaytirilgan narx uchun koʻrsatiladi.",
-      "clubEyebrow": "VIP Salomatlik Klubi",
       "clubTitle": "Yangi aksiyalarni birinchi boʻlib biling",
       "clubText": "Telegram kanalida yangi takliflar va aksiyalar. Qoʻshimcha foiz chegirma vaʼda qilinmaydi.",
       "clubCta": "Telegramni ochish",
-      "empty": "Hozir chegirmadagi mahsulot yoʻq."
+      "empty": "Hozir chegirmadagi mahsulot yoʻq.",
+      "v2": {
+        "freeKicker": "Har doim",
+        "freeBig": "{amount}dan bepul yetkazish",
+        "freeNote": "Toshkent va viloyatlar uchun bir xil shart.",
+        "subBig": "−{first}% birinchi, −{recurring}% keyingi",
+        "subNote": "Har 30, 45, 60 yoki 90 kunda yetkazamiz.",
+        "programsKicker": "Dasturlar",
+        "programsBig": "{days} kunlik toʻplam −{percent}%",
+        "programsNote": "{count} ta tayyor toʻplam — chegirma bilan bitta bosishda savatga.",
+        "upTo": "−{percent}% gacha",
+        "autoApplied": "Chegirma savatda oʻzi qoʻllanadi.",
+        "cta": "Mahsulotlarni koʻrish",
+        "gift": "Sovgʻa",
+        "all": "Hammasi",
+        "shelves": "Boʻlim boʻyicha saralash",
+        "rulesEyebrow": "Shartlar",
+        "ruleHead1": "Bitta chegara",
+        "ruleHead2": "Muddatlar",
+        "ruleHead3": "Halol narx",
+        "allProducts": "Barcha mahsulotlar"
+      }
     },
     "brands": {
       "all": "Hammasi",
@@ -940,18 +990,40 @@
       "pregnancy": "Homiladorlik",
       "sports": "Sport"
     },
-    "featuredLabel": "Tavsiya etilgan maqola",
     "v3": {
       "all": "Hammasi",
-      "read": "Oʻqish",
-      "soonTitle": "Yangi maqolalar tez orada qoʻshiladi",
-      "soonText": "Ovqatlanish, vitaminlar, homiladorlik va bolalar boʻlimlari tayyorlanmoqda. Chiqishi bilan Telegram kanalimizda xabar beramiz.",
       "joinTelegram": "Telegram kanalga oʻtish",
       "share": "Ulashish:",
       "copyLink": "Havolani nusxalash",
       "copied": "Havola nusxalandi",
       "more": "Boshqa maqolalar",
-      "allProducts": "Barcha mahsulotlar"
+      "copyShort": "Nusxalash"
+    },
+    "v2": {
+      "new": "Yangi",
+      "articles": "{n, plural, other {maqola}}",
+      "sections": "{n, plural, other {boʻlim}}",
+      "articlesCount": "{n} maqola",
+      "latestEyebrow": "Soʻnggi",
+      "latestTitle": "Yangi maqolalar",
+      "sectionsTitle": "Mavzu boʻyicha oʻqing",
+      "telegramTitle": "Yangi maqolalar Telegramda",
+      "telegramText": "Yangi maqola chiqishi bilan Telegram kanalimizda xabar beramiz.",
+      "notes": {
+        "nutrition": "Qaysi ovqatda nima bor",
+        "vitamins": "Nima uchun kerak, qancha",
+        "lifestyle": "Uyqu, teri, kundalik odatlar",
+        "science": "BAD nima, yorliqni oʻqish",
+        "research": "Tadqiqotlar nima deydi",
+        "kids": "Bolalar ovqatlanishi va vitaminlari",
+        "pregnancy": "Homiladorlik va emizish davri",
+        "sports": "Mashgʻulot va tiklanish"
+      },
+      "contents": "Maqola mundarijasi",
+      "moreEyebrow": "Davomi",
+      "quizTitle": "Qaysi biri sizga mos?",
+      "quizText": "Yorliq va shifokor maslahati belgilaydi. Test javoblaringizga qarab toʻplam tuzadi.",
+      "quizCta": "Testdan oʻtish"
     }
   },
   "meta": {
@@ -1347,13 +1419,9 @@
       "delivery": {
         "lead": "Toshkent va butun Oʻzbekiston boʻylab tez va ishonchli yetkazib berish.",
         "leadShort": "Toshkent va butun Oʻzbekiston boʻylab.",
-        "heroTitle": "{amount} soʻmdan ortiq xaridga — bepul yetkazib berish",
         "heroShort": "{amount} soʻmdan ortiq xaridga — bepul",
         "heroText": "Toshkent va viloyatlar uchun bir xil shart.",
-        "courierTitle": "Toshkent boʻylab — Yandex Dostavka",
-        "courierTime": "{hours} soat ichida",
         "feeNote": "{amount} soʻmdan ortiq xaridga bepul. Aks holda — {fee} soʻm.",
-        "postTitle": "Viloyatlarga — BTS",
         "postTime": "1–3 kun",
         "pickupTitle": "Oʻzi olib ketish",
         "pickupText": "Toshkent shahridagi omborimizdan.",
@@ -1365,7 +1433,18 @@
         "rowPost": "BTS, viloyatlar",
         "rowPickup": "Oʻzi olib ketish",
         "noteOnline": "Onlayn toʻlov provayder tomonidan tasdiqlanadi; operator yetkazish tafsilotlarini aniqlashtiradi.",
-        "noteCall": "Buyurtmadan keyin operator tasdiqlash uchun qoʻngʻiroq qiladi va aniq yetkazish vaqtini aytadi."
+        "noteCall": "Buyurtmadan keyin operator tasdiqlash uchun qoʻngʻiroq qiladi va aniq yetkazish vaqtini aytadi.",
+        "courierKicker": "Toshkent",
+        "regionsKicker": "Viloyatlar",
+        "hoursValue": "{hours} soat",
+        "courierSub": "Yandex Dostavka kuryeri, uyingizgacha",
+        "pricesEyebrow": "Tariflar",
+        "payTitle": "Qanday toʻlash mumkin",
+        "trackKicker": "Kuzatish",
+        "trackTitle": "Buyurtma qayerdaligini oʻzingiz koʻrasiz",
+        "trackText": "Buyurtma raqami va telefon bilan holatini kuzating — sahifada shaxsiy maʼlumot koʻrsatilmaydi.",
+        "trackCta": "Buyurtmani kuzatish",
+        "faqTitle": "Yetkazish haqida"
       },
       "payment": {
         "lead": "Hozircha buyurtma yetkazilganda naqd pul bilan toʻlanadi. Onlayn toʻlov mavjud emas.",
@@ -1541,7 +1620,14 @@
         "reqPhone": "Telefon",
         "reqEmail": "Email",
         "pending": "Maʼlumot tayyorlanmoqda — telefon orqali soʻrang",
-        "reqAll": "Barcha rekvizitlar"
+        "reqAll": "Barcha rekvizitlar",
+        "title": "{name} haqida",
+        "valuesEyebrow": "Qoidalar",
+        "valuesTitle": "Nimaga amal qilamiz",
+        "pathEyebrow": "Yoʻl",
+        "brandsEyebrow": "Brendlar",
+        "brandsTitle": "Katalogdagi {count} ta brend",
+        "reqHead": "Rasmiy maʼlumotlar"
       },
       "licenses": {
         "lead": "Faoliyatimiz hujjatlari va ularni qanday soʻrash mumkinligi.",
@@ -1685,10 +1771,17 @@
     "add": "Sevimlilarga",
     "remove": "Sevimlilardan olib tashlash",
     "title": "Sevimlilar",
-    "count": "{count} ta mahsulot",
     "empty": "Sevimlilar roʻyxati hozircha boʻsh.",
     "emptyCta": "Katalogga oʻtish",
-    "metaDescription": "Saqlangan vitamin va BADlaringiz."
+    "metaDescription": "Saqlangan vitamin va BADlaringiz.",
+    "v2": {
+      "saved": "saqlangan",
+      "inCompare": "taqqoslashda",
+      "compareEyebrow": "Taqqoslash",
+      "compareTitle": "{count} ta mahsulot taqqoslashda",
+      "compareText": "Tanlangan mahsulotlarni bitta jadvalda yonma-yon koʻring.",
+      "compareCta": "Taqqoslashni ochish"
+    }
   },
   "exit": {
     "title": "Doʻkondan ketmoqchimisiz?",
@@ -2025,7 +2118,13 @@
       "pausedNote": "Siz toʻxtatgansiz. Davom ettirsangiz, keyingi yetkazish rejalashtiriladi.",
       "cancelledNote": "Obuna bekor qilingan.",
       "newSubTitle": "Yangi obuna qoʻshish",
-      "newSubText": "Mahsulot sahifasida «Obuna bilan — arzonroq» variantini tanlang."
+      "newSubText": "Mahsulot sahifasida «Obuna bilan — arzonroq» variantini tanlang.",
+      "perksEyebrow": "Kabinet",
+      "recentOrders": "Soʻnggi buyurtmalar",
+      "colNumber": "Raqam",
+      "colDate": "Sana",
+      "colItems": "Mahsulotlar",
+      "colStatus": "Holat"
     },
     "tg": {
       "title": "Kirish",
@@ -2349,6 +2448,16 @@
       "profile": "Sogʻliq profilingiz va eslatmalar — <link>Profil</link> sahifasida."
     },
     "courier": "BTS Express orqali yetkaziladi · shtrix-kod {barcode}",
-    "courierTrack": "BTS saytida kuzatish"
+    "courierTrack": "BTS saytida kuzatish",
+    "v2": {
+      "kicker": "Kirishsiz",
+      "question": "Savol boʻlsa —",
+      "previewKicker": "Sahifada nima koʻrinadi",
+      "previewTitle": "Holat, tarkib va jami",
+      "previewText": "Buyurtma qaysi bosqichda ekani, mahsulotlar, yetkazish va toʻlov holati. Viloyat buyurtmasida — BTS shtrix-kodi, tayyor boʻlishi bilan.",
+      "privacy": "Sahifada shaxsiy maʼlumot koʻrsatilmaydi — faqat buyurtma holati.",
+      "orderKicker": "Buyurtma",
+      "summary": "Hisob"
+    }
   }
 }

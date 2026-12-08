@@ -6,11 +6,12 @@ import { Link, usePathname } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/auth/store";
 import { useWishlist } from "@/lib/wishlist/store";
+import { Crumbs } from "@/components/editorial/Editorial";
 
 /*
-  Design: AccountNavV3 (desktop sidebar) and the menu list at the bottom of
-  AccountMobileV3. One list, two placements: beside the content from lg,
-  below it on a phone.
+  Design: the v2 Account board — a grey sidebar card (user, menu with the
+  current page as a white pill, sign-out) from lg, the same menu as a list
+  below the content on a phone.
 */
 const ITEMS = [
   { key: "orders", href: "/account", d: "M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2" },
@@ -22,13 +23,19 @@ const ITEMS = [
 
 export type AccountSection = (typeof ITEMS)[number]["key"];
 
-export function AccountShell({ active, children }: { active: AccountSection; children: ReactNode }) {
+export function AccountShell({ active, crumb, children }: { active: AccountSection; crumb?: string; children: ReactNode }) {
+  const tp = useTranslations("product");
   return (
-    <div className="wrap grid items-start gap-6 pb-9 pt-2 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10 lg:pb-[72px] lg:pt-8">
-      <div className="hidden lg:block">
+    <div className="wrap grid items-start gap-6 pb-9 pt-2 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-6 lg:pb-24 lg:pt-6">
+      {crumb && (
+        <div className="hidden lg:col-span-2 lg:block">
+          <Crumbs label={tp("breadcrumbHome")} items={[{ href: "/", label: tp("breadcrumbHome") }, { label: crumb }]} />
+        </div>
+      )}
+      <div className="hidden lg:sticky lg:top-[calc(var(--header-sticky)+24px)] lg:block">
         <AccountNav active={active} variant="sidebar" />
       </div>
-      <div className="flex min-w-0 flex-col gap-6 lg:gap-8">{children}</div>
+      <div className="flex min-w-0 flex-col gap-8 lg:gap-14">{children}</div>
       <div className="-mx-4 lg:hidden">
         <AccountNav active={active} variant="list" />
       </div>
@@ -52,8 +59,12 @@ export function AccountNav({ active, variant }: { active: AccountSection; varian
   const sidebar = variant === "sidebar";
 
   return (
-    <nav aria-label={tv("nav")} className={cn("flex flex-col", sidebar ? "gap-1" : "border-t border-line-soft")}>
-      {sidebar && user && <UserBadge name={user.name} phone={user.phone} />}
+    <nav aria-label={tv("nav")} className={cn("flex flex-col", sidebar ? "gap-1 rounded-[28px] bg-tile p-5" : "border-t border-line-soft")}>
+      {sidebar && user && (
+        <div className="mb-2 border-b border-line-strong pb-1">
+          <UserBadge name={user.name} phone={user.phone} />
+        </div>
+      )}
       {ITEMS.map((item) => {
         const on = item.key === active && (item.href !== "/account" || pathname === "/account" || pathname.startsWith("/account/orders"));
         return (
@@ -63,8 +74,8 @@ export function AccountNav({ active, variant }: { active: AccountSection; varian
             aria-current={on ? "page" : undefined}
             className={cn(
               "flex items-center gap-3 text-base",
-              sidebar ? "rounded-sm px-3.5 py-3 hover:bg-tile" : "min-h-14 border-b border-line-soft px-4 text-[17px]",
-              sidebar && on && "bg-tile font-bold",
+              sidebar ? "min-h-12 rounded-sm px-3.5 font-semibold hover:bg-tile-hover" : "min-h-14 border-b border-line-soft px-4 text-[17px]",
+              sidebar && on && "bg-bg font-bold hover:bg-bg",
             )}
           >
             <Icon d={item.d} />
@@ -80,7 +91,7 @@ export function AccountNav({ active, variant }: { active: AccountSection; varian
           onClick={signOut}
           className={cn(
             "flex items-center gap-3 text-left text-base text-ink-2 hover:text-ink",
-            sidebar ? "mt-2 border-t border-line px-3.5 pb-3 pt-[18px]" : "min-h-14 px-4 text-[17px]",
+            sidebar ? "mt-2 min-h-12 px-3.5" : "min-h-14 px-4 text-[17px]",
           )}
         >
           <Icon d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />
@@ -93,8 +104,8 @@ export function AccountNav({ active, variant }: { active: AccountSection; varian
 
 export function UserBadge({ name, phone, large = false }: { name: string; phone: string; large?: boolean }) {
   return (
-    <div className={cn("flex items-center gap-3.5", large ? "" : "px-1 pb-[18px] pt-1.5")}>
-      <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink text-[22px] font-bold text-white">
+    <div className={cn("flex items-center gap-3.5", large ? "" : "px-1 pb-4 pt-1")}>
+      <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-full bg-ink font-bold text-white", large ? "h-14 w-14 text-[22px]" : "h-12 w-12 text-lg")}>
         {name.trim().charAt(0).toUpperCase() || "·"}
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
