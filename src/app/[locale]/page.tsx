@@ -37,6 +37,7 @@ import { DealOfDay } from "@/components/home/DealOfDay";
 import { getBanners, getDealOfDay } from "@/lib/merch/store";
 import { getAllProducts } from "@/lib/shop/all-products";
 import type { Product } from "@/lib/shopflow/types";
+import { cardProduct, railProduct } from "@/components/product/card-product";
 
 export const revalidate = 300;
 
@@ -205,9 +206,9 @@ export default async function HomePage({
 
         <HomeCare locale={locale} />
 
-        {dealOfDay && <DealOfDay product={dealOfDay.product} endsAt={dealOfDay.endsAt} />}
+        {dealOfDay && <DealOfDay product={cardProduct(dealOfDay.product)} endsAt={dealOfDay.endsAt} />}
 
-        <PersonalizedRail allProducts={catalogue} />
+        <PersonalizedRail allProducts={catalogue.map(railProduct)} />
 
         {deals.length > 0 && (
           <section aria-labelledby="home-deals" className="wrap flex flex-col gap-4 lg:gap-7">

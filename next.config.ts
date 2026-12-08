@@ -27,10 +27,13 @@ if (process.env.VERCEL_ENV === "production" || process.env.GOVITA_PRODUCTION ===
 function apexRedirects() {
   const site = new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.govita.uz");
   if (!site.hostname.startsWith("www.")) return [];
+  const apex = [{ type: "host" as const, value: site.hostname.slice(4) }];
   return [
+    // A typed "govita.uz" lands on the Uzbek home page in one hop, not two (apex → www → /uz): ~1 RTT less on a phone.
+    { source: "/", has: apex, destination: `${site.origin}/uz`, permanent: true },
     {
       source: "/:path*",
-      has: [{ type: "host" as const, value: site.hostname.slice(4) }],
+      has: apex,
       destination: `${site.origin}/:path*`,
       permanent: true,
     },
@@ -71,7 +74,18 @@ const nextConfig: NextConfig = {
     .next/standalone. Only that build asks for it, so `npm run build` in CI and
     elsewhere is unchanged.
   */
-  ...(process.env.BUILD_STANDALONE === "1" ? { output: "standalone" as const } : {}),
+  ...(process.env.BUILD_STANDALONE === "1"
+    ? {
+        output: "standalone" as const,
+        /*
+          The image is built on the production server and only from main,
+          which CI has already type-checked and linted on the same commit.
+          Running tsc and ESLint again there doubled the build's memory.
+        */
+        eslint: { ignoreDuringBuilds: true },
+        typescript: { ignoreBuildErrors: true },
+      }
+    : {}),
   // Arena proxies development previews through per-session *.e2b.app origins.
   // Permit those origins so Next's dev asset requests work without warnings.
   allowedDevOrigins: ["*.e2b.app"],
@@ -87,6 +101,14 @@ const nextConfig: NextConfig = {
       still renders that segment's page.
     */
     globalNotFound: true,
+    /*
+      The Docker build runs on the production server itself (Coolify), next to
+      Postgres and the live app. With one static-generation worker per CPU it
+      peaked at ~5.8 GB and starved the 8 GB box on every deploy: the site
+      stalled until the build finished. One worker and webpack's memory mode
+      keep it far lower at the cost of a slower build. CI is unchanged.
+    */
+    ...(process.env.BUILD_STANDALONE === "1" ? { cpus: 1, webpackMemoryOptimizations: true } : {}),
     // Every server action keeps Next's 1 MB body limit; product photos (5 MB) go to a route handler
     // (app/admin/(panel)/products/upload/route.ts).
     serverActions: { bodySizeLimit: "1mb" },

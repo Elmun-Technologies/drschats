@@ -49,3 +49,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # Node major = .nvmrc, package.json engines and CI together, never the
+      # Dockerfile alone: 22 -> 26 here (#221) left production on another runtime.
+      - dependency-name: node
+        update-types: [version-update:semver-major]

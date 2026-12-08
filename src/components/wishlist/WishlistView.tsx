@@ -14,7 +14,7 @@ import { useWishlist } from "@/lib/wishlist/store";
 import { useCompare } from "@/lib/compare/store";
 import { useCart } from "@/lib/cart/store";
 import { useToast } from "@/lib/ui/toast";
-import type { Product } from "@/lib/shopflow/types";
+import type { CardProduct } from "@/components/product/card-product";
 
 type Filter = "all" | "sale" | "stock";
 
@@ -33,7 +33,7 @@ type Filter = "all" | "sale" | "stock";
   The heading renders before hydration — only the list depends on
   localStorage, and a page with no h1 until then is an unnamed page.
 */
-export function WishlistView({ allProducts, recommended }: { allProducts: Product[]; recommended: Product[] }) {
+export function WishlistView({ allProducts, recommended }: { allProducts: CardProduct[]; recommended: CardProduct[] }) {
   const t = useTranslations("wishlist");
   const tf = useTranslations("shop.favorites");
   const ts = useTranslations("shop.v3");
@@ -50,7 +50,7 @@ export function WishlistView({ allProducts, recommended }: { allProducts: Produc
 
   const byId = new Map(allProducts.map((p) => [p.id, p]));
   // Most recently saved first: the store appends, so read it backwards.
-  const saved = hydrated ? ([...ids].reverse().map((id) => byId.get(id)).filter(Boolean) as Product[]) : [];
+  const saved = hydrated ? ([...ids].reverse().map((id) => byId.get(id)).filter(Boolean) as CardProduct[]) : [];
   const onSale = saved.filter((p) => p.oldPrice && p.oldPrice > p.price);
   const inStock = saved.filter((p) => p.inStock);
   const shown = filter === "sale" ? onSale : filter === "stock" ? inStock : saved;

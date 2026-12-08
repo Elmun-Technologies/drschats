@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ProductCard } from "@/components/product/ProductCard";
 import type { Locale } from "@/lib/i18n/routing";
-import type { Product } from "@/lib/shopflow/types";
+import type { CardProduct, RailProduct } from "@/components/product/card-product";
 import { getUserProfile } from "@/lib/personalization/tracker";
 import { getRecommendations } from "@/lib/personalization/engine";
 import { useProfile } from "@/lib/profile/store";
@@ -15,12 +15,12 @@ import { useRecoTracking } from "./RecoTracking";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  allProducts: Product[];
+  allProducts: RailProduct[];
   excludeSlugs?: string[];
 }
 
 interface Entry {
-  product: Product;
+  product: CardProduct;
   reasons: string[];
 }
 
