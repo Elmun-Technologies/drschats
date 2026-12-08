@@ -13,6 +13,7 @@ import { getPersonalOffers } from "@/app/actions/personalOffers";
 import { useCart } from "@/lib/cart/store";
 import { useRecoTracking } from "./RecoTracking";
 import { cn } from "@/lib/utils";
+import { H2, MARK, Marked } from "@/components/home/home-ui";
 
 interface Props {
   allProducts: RailProduct[];
@@ -96,10 +97,10 @@ export function PersonalizedRail({ allProducts, excludeSlugs = [] }: Props) {
   return (
     <section aria-labelledby="for-you" className="wrap flex flex-col gap-3.5 lg:gap-6">
       <div className="flex flex-col gap-1">
-        <h2 id="for-you" className="text-[22px] font-bold leading-7 lg:text-h-section lg:leading-9">
-          {t("title")}
+        <h2 id="for-you" className={H2}>
+          <Marked text={t("title")} part={t("titleHl")} className={MARK} />
         </h2>
-        <p className="text-sm text-muted lg:text-base">{stated ? t("subtitleStated") : t("subtitle")}</p>
+        <p className="text-sm text-muted lg:text-[15px]">{stated ? t("subtitleStated") : t("subtitle")}</p>
       </div>
       <div ref={tracking.ref} onClickCapture={tracking.onClickCapture} className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-4 md:gap-x-3 md:gap-y-6 md:overflow-visible md:px-0 xl:grid-cols-6">
         {entries.map((entry, i) => (

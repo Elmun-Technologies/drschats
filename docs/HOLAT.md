@@ -20,6 +20,17 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Bosh sahifa — tasdiqlangan dizayn (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)
+
+Egasi 2026-12-07 da tasdiqlagan `Main` boardi boʻyicha qayta qurildi (faqat koʻrinish; maʼlumot, JSON-LD, tracking oʻzgarmagan).
+
+- **Hero**: toʻliq foto slayd, sariq ajratilgan soʻz (`slides[].hl`), oq narx tugmasi — haqiqiy «Savatga» (`cartLineOf`, `useLiveProduct`; sotuvda yoʻq boʻlsa chiqmaydi), packshot kartasi. Veil — tekis `bg-ink/50` (gradient yoʻq)
+- **Yon kartalar**: quiz (foto + oq savol kartasi) va yetkazish (foto)
+- **Statistika qatori olib tashlandi** (egasi: «kerak emas»); intro — faqat H1 + bir qator
+- Maqsad kartalari (Pantone tus, ikon, packshot), kategoriyalar + qora «Barcha», Ona va bola (matn + 2 foto), ishonch qatori, Swiss Energy qizil paneli (brend plitkalari oʻrniga), «Sara mahsulotlar», 2+1 chek bilan, «Kim uchun» foto kartalari, xizmatlar (Telegram, obuna, yetkazish, dorixonalar), foto maqolalar, FAQ + qora yordam kartasi
+- Umumiy qismlar: `components/home/home-ui.tsx` (`Marked`, `HomeHead`, `MoreLink`, `ArrowDot`, `PHOTO_TILE`, `VEIL`). Fotoning ustidagi matn `bg-ink` ota-element ichida (kontrast auditi)
+- Yangi fotolar (6 ta, 2026-12-07 litsenziyalangan): `docs/IMAGE-BANK.md` → «Bosh sahifa»
+
 ## Dizayn v2 — 4-bosqich: qolgan sahifalar (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)
 
 4 ta parallel ish (worktree) birlashtirildi. Hammasi faqat koʻrinish qatlami; maʼlumot, JSON-LD, metadata, tracking oʻzgarmagan.

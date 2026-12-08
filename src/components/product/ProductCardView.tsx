@@ -1,13 +1,12 @@
 "use client";
 
-import { isAdult } from "@/lib/catalog/adult";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n/navigation";
 import { Reveal } from "@/components/animation/Reveal";
 import type { Locale } from "@/lib/i18n/routing";
-import type { CardProduct } from "./card-product";
+import { cartLineOf, type CardProduct } from "./card-product";
 import { cn, formatMoney } from "@/lib/utils";
 import { DiscountBadge, Price, discountPercent } from "@/components/ui/Price";
 import { Badge } from "@/components/ui/Badge";
@@ -71,17 +70,7 @@ export function ProductCardView({
   const maxQty = lineQtyCap({ stockQty: product.stock?.qty });
 
   function handleAdd() {
-    add({
-      productId: product.id,
-      slug: product.slug,
-      name: product.name,
-      image: product.images[0]?.url ?? "",
-      price: product.price,
-      oldPrice: product.oldPrice,
-      saleEndsAt: product.saleEndsAt,
-      stockQty: product.stock?.qty,
-      ...(isAdult(product) ? { adult: true } : {}),
-    });
+    add(cartLineOf(product));
   }
 
   return (

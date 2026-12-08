@@ -1,4 +1,5 @@
 import type { Product } from "@/lib/shopflow/types";
+import { isAdult } from "@/lib/catalog/adult";
 
 /**
  * What a catalogue card reads. A card is a client component, so whatever it is
@@ -34,4 +35,19 @@ export type RailProduct = CardProduct & Pick<Product, "rating" | "assortment" | 
 
 export function railProduct(p: RailProduct): RailProduct {
   return { ...cardProduct(p), rating: p.rating, assortment: p.assortment, origin: p.origin };
+}
+
+/** The cart line every "Savatga" button adds: one shape, so every path prices and tracks alike. */
+export function cartLineOf(product: CardProduct) {
+  return {
+    productId: product.id,
+    slug: product.slug,
+    name: product.name,
+    image: product.images[0]?.url ?? "",
+    price: product.price,
+    oldPrice: product.oldPrice,
+    saleEndsAt: product.saleEndsAt,
+    stockQty: product.stock?.qty,
+    ...(isAdult(product) ? { adult: true as const } : {}),
+  };
 }
