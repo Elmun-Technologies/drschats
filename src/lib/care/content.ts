@@ -615,19 +615,46 @@ export function fillPercents(text: string, p: { firstPercent: number; recurringP
   return text.replace(/\{first\}/g, String(p.firstPercent)).replace(/\{recurring\}/g, String(p.recurringPercent));
 }
 
-export const HOME_CARE: Record<Locale, { badge: string; title: string; text: string; mom: string; baby: string }> = {
+export interface HomeCareCopy {
+  badge: string;
+  title: string;
+  text: string;
+  mom: string;
+  baby: string;
+  momUnit: string;
+  momText: string;
+  momGo: string;
+  babyUnit: string;
+  babyText: string;
+  babyGo: string;
+}
+
+/* The big numbers on the home cards are the trackers' own ranges: PREGNANCY_WEEKS and CHILD_MAX_MONTHS (stages.ts). */
+export const HOME_CARE: Record<Locale, HomeCareCopy> = {
   uz: {
     badge: "Yangi boʻlim",
     title: "Homiladorlikdan 3 yoshgacha — bitta kuzatuv",
-    text: "Haftalik va oylik kuzatuv, bosqichga mos mahsulotlar va oylik quti.",
+    text: "Haftalik va oylik kuzatuv, bosqichga mos mahsulotlar va oylik quti. Maʼlumot faqat brauzeringizda saqlanadi.",
     mom: "Onalar uchun",
     baby: "Bola 0–3 yosh",
+    momUnit: "hafta — har birida oʻz rejangiz",
+    momText: "Homiladorlik haftasini kiriting: koʻrik, tarkib va shifokorga savollar.",
+    momGo: "Kuzatuvni boshlash",
+    babyUnit: "oy — oyma-oy kuzatuv",
+    babyText: "Bola yoshiga mos eslatmalar va uy aptechkasi.",
+    babyGo: "Bolani qoʻshish",
   },
   ru: {
     badge: "Новый раздел",
     title: "От беременности до 3 лет — один календарь",
-    text: "Календарь по неделям и месяцам, товары по этапам и ежемесячная коробка.",
+    text: "Календарь по неделям и месяцам, товары по этапам и ежемесячная коробка. Данные хранятся только в вашем браузере.",
     mom: "Мамам",
     baby: "Малыши 0–3",
+    momUnit: "недель — у каждой свой план",
+    momText: "Укажите неделю беременности: обследования, состав и вопросы врачу.",
+    momGo: "Начать календарь",
+    babyUnit: "месяцев — по месяцам",
+    babyText: "Напоминания по возрасту ребёнка и домашняя аптечка.",
+    babyGo: "Добавить ребёнка",
   },
 };
