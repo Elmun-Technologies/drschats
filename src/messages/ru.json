@@ -657,7 +657,7 @@
       "addFor": "Добавить: {name}",
       "favoriteFor": "В избранное: {name}",
       "guestNote": "Оформить заказ можно и без аккаунта.",
-      "courierNote": "Ташкент — Яндекс Доставка, за {hours} ч · регионы — BTS, {days} · {fee}",
+      "courierNote": "Курьер — по Ташкенту за {hours} ч",
       "online": "Картой на странице {provider}",
       "codTitle": "Наличные",
       "codSub": "При получении",
@@ -758,7 +758,12 @@
       },
       "stepCart": "Корзина",
       "stepDetails": "Данные",
-      "stepConfirm": "Подтверждение"
+      "stepConfirm": "Подтверждение",
+      "now": "Сейчас",
+      "whereTitle": "Где ваш заказ",
+      "step4Title": "У вас в руках",
+      "step4": "Вы проверяете и получаете заказ.",
+      "operator": "Вопросы — оператор"
     }
   },
   "checkout": {

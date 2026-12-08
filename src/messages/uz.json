@@ -657,7 +657,7 @@
       "addFor": "Qoʻshish: {name}",
       "favoriteFor": "Sevimlilarga: {name}",
       "guestNote": "Hisobsiz ham buyurtma berishingiz mumkin.",
-      "courierNote": "Toshkent — Yandex Dostavka, {hours} soat ichida · viloyatlar — BTS, {days} · {fee}",
+      "courierNote": "Kuryer — Toshkent boʻylab {hours} soat ichida",
       "online": "Karta bilan, {provider} sahifasida",
       "codTitle": "Naqd pul",
       "codSub": "Yetkazishda",
@@ -758,7 +758,12 @@
       },
       "stepCart": "Savatcha",
       "stepDetails": "Maʼlumotlar",
-      "stepConfirm": "Tasdiq"
+      "stepConfirm": "Tasdiq",
+      "now": "Hozir",
+      "whereTitle": "Buyurtmangiz qayerda",
+      "step4Title": "Qoʻlingizda",
+      "step4": "Buyurtmani tekshirib, qabul qilib olasiz.",
+      "operator": "Savol boʻlsa — operator"
     }
   },
   "checkout": {

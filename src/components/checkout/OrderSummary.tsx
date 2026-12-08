@@ -15,7 +15,7 @@ export function OrderSummary({ order }: { order: string }) {
   if (!summary) return null;
 
   return (
-    <section aria-labelledby="order-summary" className="flex flex-col gap-3 rounded-[20px] border border-line p-5 lg:p-8">
+    <section aria-labelledby="order-summary" className="flex flex-col gap-3 rounded-[24px] border border-line p-5 lg:p-6">
       <h2 id="order-summary" className="text-[19px] font-bold lg:text-2xl">{t("summaryTitle")}</h2>
       <ul className="flex flex-col gap-1.5">
         {summary.items.map((item, i) => (
