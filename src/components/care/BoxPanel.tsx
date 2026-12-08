@@ -51,10 +51,10 @@ export function BoxPanel({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-[20px] bg-bg p-4 text-ink lg:rounded-3xl lg:p-7">
+    <div className="flex flex-col gap-4 self-start rounded-[24px] bg-bg p-4 text-ink lg:rounded-[28px] lg:p-6">
       <div className="flex items-center gap-4">
-        <span className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-tile">
-          <Image src={image} alt={product.name} fill sizes="96px" className="object-contain p-2" />
+        <span className="relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-2xl bg-tile">
+          <Image src={image} alt={product.name} fill sizes="84px" className="object-contain p-2" />
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-[17px] font-bold leading-[22px]">{product.name}</span>
@@ -63,7 +63,7 @@ export function BoxPanel({
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-bold">{copy.interval}</legend>
+        <legend className="mb-2 text-[13px] font-bold">{copy.interval}</legend>
         <div className="grid grid-cols-4 gap-2">
           {SUBSCRIPTION_INTERVALS.map((d) => (
             <button
@@ -82,20 +82,20 @@ export function BoxPanel({
         </div>
       </fieldset>
 
-      <dl className="flex flex-col gap-2 border-t border-line pt-4 text-[15px]">
+      <dl className="flex flex-col gap-2.5 text-[15px]">
         <div className="flex justify-between gap-3">
-          <dt className="text-muted">{copy.once}</dt>
-          <dd className="text-muted line-through">{formatMoney(product.price, locale)}</dd>
+          <dt className="text-ink-2">{copy.once}</dt>
+          <dd className="shrink-0 whitespace-nowrap text-muted line-through">{formatMoney(product.price, locale)}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt>{fillPercents(copy.first, percents)}</dt>
-          <dd className="font-bold">{formatMoney(p.firstPrice, locale)}</dd>
-        </div>
-        <div className="flex justify-between gap-3">
-          <dt>
+          <dt className="text-ink-2">
             {fillPercents(copy.recurring, percents)} · {days} {copy.days}
           </dt>
-          <dd className="font-bold">{formatMoney(p.recurringPrice, locale)}</dd>
+          <dd className="shrink-0 whitespace-nowrap font-bold">{formatMoney(p.recurringPrice, locale)}</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3">
+          <dt className="text-ink-2">{fillPercents(copy.first, percents)}</dt>
+          <dd className="shrink-0 whitespace-nowrap text-[20px] font-extrabold lg:text-[24px]">{formatMoney(p.firstPrice, locale)}</dd>
         </div>
       </dl>
 
