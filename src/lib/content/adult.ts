@@ -19,7 +19,9 @@ const COPY = {
     },
     yes: { uz: "Ha, 18 yoshdan kattaman", ru: "Да, мне есть 18" },
     no: { uz: "Yoʻq, chiqish", ru: "Нет, выйти" },
+    remember: { uz: "Tasdiq brauzeringizda 30 kun saqlanadi.", ru: "Подтверждение хранится в браузере 30 дней." },
   },
+  breadcrumb: { uz: "Juftliklar uchun", ru: "Для пар" },
   eyebrow: { uz: "18+ · Juftliklar uchun", ru: "18+ · Для пар" },
   title: { uz: "Prezervativlar va juftlik xotirjamligi", ru: "Презервативы и спокойствие пары" },
   headline: {
