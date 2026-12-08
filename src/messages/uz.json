@@ -1091,14 +1091,20 @@
   "ingredients_page": {
     "title": "Ingredientlar va sertifikatlar",
     "subtitle": "Faol moddalar koʻrsatkichi: nima uchun kerak va qaysi mahsulotlarimiz tarkibida bor.",
-    "badge": "Shaffoflik",
-    "foundIn": "Tarkibida bor:",
     "synergyTitle": "Moslik va sinergiya",
     "synergyDesc": "Qaysi nutriyentlar bir-birini kuchaytiradi, qaysilari toʻsqinlik qiladi",
     "boost": "Kuchaytiradi",
     "block": "Toʻsqinlik qiladi",
     "coaTitle": "Tahlil sertifikati (COA)",
-    "coaDesc": "Zavod va sifat hujjatlari nusxasi soʻrov boʻyicha taqdim etiladi."
+    "coaDesc": "Zavod va sifat hujjatlari nusxasi soʻrov boʻyicha taqdim etiladi.",
+    "stats": {
+      "nutrients": "nutriyent",
+      "inCatalog": "katalogda bor"
+    },
+    "inProducts": "{n} ta mahsulotda",
+    "notInCatalog": "Katalogda hozircha yoʻq",
+    "synergyKicker": "Birga ishlaydi",
+    "quizTitle": "Qaysi tarkib sizga kerakligini bilmaysizmi?"
   },
   "upsell": {
     "stepOf": "{step}/{total} qadam",
@@ -1694,15 +1700,56 @@
     "allVitamins": "Barcha vitaminlar",
     "relatedProducts": "Tegishli mahsulotlar",
     "shelfLink": "«{name}» boʻlimi",
-    "moreProducts": "Yana mahsulotlar",
     "relatedTopics": "Shuningdek qarang",
     "topicIndex": {
-      "takeQuiz": "Testni boshlash",
       "viewProducts": "Mahsulotlarni koʻrish",
-      "findAI": "Test orqali topish",
-      "more": "Batafsil",
       "directionsCount": "{count} ta yoʻnalish",
       "chooseDirection": "Oʻzingizga mos yoʻnalishni tanlang"
+    },
+    "v2": {
+      "ctaProducts": "Mos mahsulotlar · {n} ta",
+      "ctaQuiz": "Testdan oʻtish",
+      "stats": {
+        "ingredients": "asosiy modda: {names}",
+        "products": "mos mahsulot katalogda",
+        "faq": "savolga javob shu sahifada",
+        "related": "bogʻliq mavzu"
+      },
+      "leadKicker": "Asosiysi",
+      "points": {
+        "kicker": "Qisqacha",
+        "title": "Asosiy nuqtalar"
+      },
+      "symptomPoints": {
+        "kicker": "Qoʻshimchadan oldin",
+        "title": "Belgi uzoq davom etsa — avval shifokor",
+        "text": "Sababni aniqlash uchun shifokor bilan maslahatlashing. Nimaga eʼtibor berish:"
+      },
+      "ingredientsKicker": "Tarkib · {n} ta modda",
+      "inProducts": "Tarkibida bor",
+      "articleLabel": "Batafsil",
+      "productsKicker": "Tanlov",
+      "productsLead": "Qabul qilish tartibi har mahsulot sahifasida. Kursni shifokor bilan kelishing.",
+      "faqKicker": "Savol-javob",
+      "relatedKicker": "Bogʻliq",
+      "quiz": {
+        "kicker": "Bilmayapsizmi?",
+        "title": "Qaysi biri sizga mos — test aytadi",
+        "text": "3–5 savol: kim uchun, yosh, nima bezovta qiladi. Natijada — tarkibi va sababi koʻrsatilgan reja.",
+        "cta": "Testni boshlash"
+      },
+      "bundleKicker": "Toʻplam",
+      "index": {
+        "audienceKicker": "Kim uchun",
+        "audienceTitle": "Oʻzingizdan boshlang",
+        "listLead": "Har mavzuda — qaysi modda nima qiladi va katalogda nima bor.",
+        "all": "Hammasi",
+        "cross": {
+          "goal": "Maqsad boʻyicha tanlang",
+          "symptom": "Nima bezovta qilyapti?",
+          "vitamin": "Aniq moddani qidiryapsizmi?"
+        }
+      }
     }
   },
   "quiz": {

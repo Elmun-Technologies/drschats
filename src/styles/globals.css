@@ -128,6 +128,8 @@
   --shadow-buybox: 0 4px 24px rgba(23, 25, 27, 0.06);
   --shadow-pop: 0 20px 48px rgba(23, 25, 27, 0.25);
   --shadow-float: 0 18px 40px rgba(23, 25, 27, 0.14);
+  /* v2 health topics (/symptoms, sport world): dark partner of tint-flame for kickers and numbers. */
+  --color-on-tint-flame: #b03a17;
 }
 
 /*
