@@ -1771,7 +1771,37 @@
     "youSave": "{amount} tejaysiz",
     "includes": "{count} ta mahsulot · {days} kunlik miqdor",
     "addProgram": "Dasturni savatga ({count})",
-    "cancelNote": "Har bir mahsulotni savatchada alohida oʻzgartirishingiz mumkin"
+    "cancelNote": "Har bir mahsulotni savatchada alohida oʻzgartirishingiz mumkin",
+    "v2": {
+      "addShort": "Toʻplamni savatga",
+      "seePlan": "Reja bilan tanishish",
+      "products": "{count} ta mahsulot",
+      "statPrograms": "dastur",
+      "statDays": "kunlik reja",
+      "statDiscount": "toʻplam narxi",
+      "allKicker": "Barcha dasturlar",
+      "allTitle": "Maqsadingizni tanlang",
+      "quizKicker": "3–5 savol",
+      "quizTitle": "Qaysi dastur sizga mos — test aniqlaydi",
+      "quizText": "Yosh, maqsad va javoblaringizga qarab toʻplam tuzamiz.",
+      "quizCta": "Testdan oʻtish",
+      "howKicker": "Qanday ishlaydi",
+      "howTitle": "Dastur — bu toʻplam va reja",
+      "how": {
+        "one": {
+          "title": "Maqsadni tanlang",
+          "body": "Har dastur bitta maqsad atrofida tuzilgan — mahsulotlar qadoqdagi tarkib boʻyicha tanlangan."
+        },
+        "two": {
+          "title": "Toʻplamni oling",
+          "body": "Bitta bosishda savatga tushadi, alohida xariddan −{percent}%."
+        },
+        "three": {
+          "title": "Reja boʻyicha boring",
+          "body": "Dastur sahifasida {days} kunlik qadamlar. Kurs oxirida holatingizni shifokor bilan baholang."
+        }
+      }
+    }
   },
   "reviews": {
     "eyebrow": "Mijozlar tajribasi",
