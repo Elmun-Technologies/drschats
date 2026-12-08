@@ -1,51 +1,68 @@
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n/routing";
 import { Link } from "@/lib/i18n/navigation";
-import { CARE_PATH, CARE_PHOTO, HOME_CARE, type CareKind } from "@/lib/care/content";
+import { CARE_PATH, CARE_PHOTO, HOME_CARE } from "@/lib/care/content";
+import { CHILD_MAX_MONTHS, PREGNANCY_WEEKS } from "@/lib/care/stages";
 import { cn } from "@/lib/utils";
+import { SectionHead } from "./HomeBlocks";
 
 /*
-  The care hubs on the home page, right under the category tiles: one banner,
-  two doors. Yellow is the brand's single accent, so it marks only this block's
-  badge and the baby door.
+  The care hubs (design v2): two tinted cards on desktop — weeks of pregnancy,
+  months of a child, each number the tracker's real range — and on phones one
+  card with both doors.
 */
 export function HomeCare({ locale }: { locale: Locale }) {
   const t = HOME_CARE[locale];
-  const doors: { kind: CareKind; label: string }[] = [
-    { kind: "mom", label: t.mom },
-    { kind: "baby", label: t.baby },
+  const cards = [
+    { kind: "mom" as const, tag: t.mom, big: PREGNANCY_WEEKS, unit: t.momUnit, text: t.momText, go: t.momGo, bg: "bg-tint-peach", num: "text-on-tint-peach" },
+    { kind: "baby" as const, tag: t.baby, big: CHILD_MAX_MONTHS, unit: t.babyUnit, text: t.babyText, go: t.babyGo, bg: "bg-tint-peri", num: "text-pantone-peri" },
   ];
   return (
-    <section aria-labelledby="home-care" className="wrap">
-      <div className="grid gap-3 overflow-hidden rounded-[20px] bg-tile p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-6 lg:rounded-[28px] lg:p-6">
-        <div className="flex flex-col justify-center gap-3 lg:gap-4 lg:p-6">
-          <span className="self-start rounded-full bg-yellow px-3 py-1 text-[13px] font-bold">{t.badge}</span>
-          <h2 id="home-care" className="text-[24px] font-extrabold leading-[30px] tracking-[-0.02em] lg:text-[34px] lg:leading-[40px]">
-            {t.title}
-          </h2>
-          <p className="text-[15px] leading-[22px] text-ink-2 lg:text-lead">{t.text}</p>
-        </div>
-        <div className="grid grid-cols-2 gap-2.5 lg:gap-4">
-          {doors.map((d) => (
-            <Link
-              key={d.kind}
-              href={CARE_PATH[d.kind]}
-              className={cn(
-                "group flex flex-col overflow-hidden rounded-[18px] lg:rounded-3xl",
-                d.kind === "baby" ? "bg-yellow-banner" : "bg-bg",
-              )}
-            >
-              <span className="relative block aspect-[4/3] lg:aspect-[16/11]">
-                <Image src={CARE_PHOTO[d.kind]} alt="" fill sizes="(max-width: 1023px) 50vw, 360px" className="object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+    <section aria-labelledby="home-care" className="wrap flex flex-col gap-4 lg:gap-7">
+      <div className="hidden lg:block">
+        <SectionHead id="home-care" kicker={t.badge} title={t.title} lead={t.text} />
+      </div>
+
+      <div className="hidden grid-cols-2 gap-4 lg:grid">
+        {cards.map((c) => (
+          <Link
+            key={c.kind}
+            href={CARE_PATH[c.kind]}
+            className={cn("group grid min-h-[340px] grid-cols-[minmax(0,1fr)_200px] overflow-hidden rounded-[32px] xl:grid-cols-[minmax(0,1fr)_240px]", c.bg)}
+          >
+            <span className="flex flex-col gap-2.5 p-9">
+              <span className="self-start rounded-pill bg-ink px-3 py-1.5 text-xs font-bold text-white">{c.tag}</span>
+              <span className={cn("mt-2 text-[96px] font-extrabold leading-[90px] tracking-[-0.05em]", c.num)}>{c.big}</span>
+              <span className="text-[26px] font-extrabold leading-8 tracking-[-0.02em]">{c.unit}</span>
+              <span className="max-w-[340px] text-[15px] leading-[23px] text-ink-2">{c.text}</span>
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[15px] font-bold group-hover:underline">
+                {c.go}
+                <span aria-hidden>→</span>
               </span>
-              <span className="flex min-h-[52px] items-center justify-between gap-2 px-3.5 py-3 text-[15px] font-bold lg:px-5 lg:py-4 lg:text-lg">
-                {d.label}
-                <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </span>
-            </Link>
-          ))}
+            </span>
+            <span className="relative">
+              <Image src={CARE_PHOTO[c.kind]} alt="" fill sizes="240px" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+            </span>
+          </Link>
+        ))}
+      </div>
+
+      {/* Phones: one card, both doors. */}
+      <div className="overflow-hidden rounded-3xl bg-tint-magenta lg:hidden">
+        <span className="relative block h-[180px]">
+          <Image src={CARE_PHOTO.mom} alt="" fill sizes="100vw" className="object-cover" />
+        </span>
+        <div className="flex flex-col gap-2.5 p-5">
+          <span className="text-xs font-bold uppercase tracking-[0.08em] text-pantone-magenta">{t.badge}</span>
+          <h2 className="text-[22px] font-extrabold leading-7 tracking-[-0.02em]">{t.title}</h2>
+          <p className="text-[15px] leading-[22px] text-ink-2">{t.text}</p>
+          <div className="mt-1 grid grid-cols-2 gap-2">
+            {cards.map((c) => (
+              <Link key={c.kind} href={CARE_PATH[c.kind]} className="flex h-12 items-center justify-center rounded-input bg-bg px-3 text-center text-[15px] font-bold">
+                {c.tag}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>

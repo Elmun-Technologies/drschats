@@ -125,23 +125,6 @@
         "href": "/product/swiss-energy-prenatal-forte-60"
       }
     ],
-    "science": {
-      "title": "Mahsulot qayerdan keladi",
-      "points": {
-        "tested": {
-          "title": "Ishlab chiqaruvchi hujjatlari",
-          "description": "Har bir partiya zavod hujjatlari bilan keladi. Sertifikat nusxasini soʻrov boʻyicha yuboramiz."
-        },
-        "transparent": {
-          "title": "Yorliq qadoqqa mos",
-          "description": "Yorliqdagi tarkib qadoqdagiga mos keladi. Har bir qoʻshimchaning nomi va miqdori ochiq yozilgan."
-        },
-        "absorb": {
-          "title": "Rasmiy import",
-          "description": "Mahsulotlar Oʻzbekistonga rasmiy import qilinadi. Rasmiy import qiluvchi — Alimkhanov Pharm Group."
-        }
-      }
-    },
     "categories": {
       "title": "Kategoriyalar",
       "viewAll": "Barcha kategoriyalar"
@@ -209,12 +192,9 @@
     },
     "v3": {
       "all": "Hammasi",
-      "price": "Narxi",
       "prevSlide": "Oldingi slayd",
       "nextSlide": "Keyingi slayd",
       "slides": "Slaydlar",
-      "prevOffer": "Oldingi taklif",
-      "nextOffer": "Keyingi taklif",
       "trust": [
         {
           "title": "Rasmiy import",
@@ -238,55 +218,16 @@
         "all": "Barcha aksiyalar"
       },
       "brand": {
-        "eyebrow": "Shveytsariya",
-        "text": "Shveytsariyaning vitamin va shipuchi tabletkalari liniyasi. Rasmiy import qilinadi.",
-        "cta": "Brendga oʻtish",
-        "short": "Brend",
-        "next": "Keyingi mahsulotlar",
-        "prev": "Oldingi mahsulotlar",
         "pause": "Aylantirishni toʻxtatish",
         "play": "Aylantirishni davom ettirish"
       },
       "popular": {
-        "all": "Barchasi",
         "allProducts": "Barcha mahsulotlar"
-      },
-      "promo": {
-        "cta": "Mahsulotlarni koʻrish"
       },
       "audience": {
         "title": "Kim uchun tanlaysiz?",
         "quiz": "Vitamin tanlash testi",
         "short": "Test"
-      },
-      "services": [
-        {
-          "title": "Vitamin tanlash testi",
-          "text": "Savollarga javob bering — mos vitaminlarni tanlaymiz",
-          "short": "Mos vitaminlarni tanlang"
-        },
-        {
-          "title": "Obuna",
-          "text": "Bugun −{first}%, keyingi har bir yetkazishda −{recurring}%",
-          "short": "Bugun −{first}%, keyin −{recurring}%"
-        },
-        {
-          "title": "Yetkazib berish",
-          "text": "Toshkentga {hours} soatda, {free} soʻmdan bepul",
-          "short": "Toshkentga {hours} soatda"
-        },
-        {
-          "title": "Dorixonalar uchun",
-          "text": "Ulgurji narx, hudud va toʻlov muddati alohida shartnomada",
-          "short": "Ulgurji shartlar"
-        }
-      ],
-      "origin": {
-        "link": "Litsenziya va sertifikatlar"
-      },
-      "news": {
-        "all": "Barcha yangiliklar",
-        "tag": "# yangilik"
       },
       "help": {
         "title": "Tanlashda yordam kerakmi?",
@@ -304,9 +245,7 @@
       },
       "intro": {
         "title": "govita — vitaminlar va BAD internet-doʻkoni",
-        "lead": "Yevropa vitaminlari, BAD va tibbiy mahsulotlar — rasmiy import. Toshkent boʻylab {hours} soatda va butun Oʻzbekiston boʻylab yetkazib beramiz.",
-        "goals": "Maqsad boʻyicha tanlang",
-        "goalsAll": "Barcha maqsadlar"
+        "lead": "Yevropa vitaminlari, BAD va tibbiy mahsulotlar — rasmiy import. Toshkent boʻylab {hours} soatda va butun Oʻzbekiston boʻylab yetkazib beramiz."
       },
       "lp": {
         "eyebrowSale": "Aksiya",
@@ -323,22 +262,91 @@
         "details": "Mahsulot haqida batafsil"
       },
       "payDelivery": {
-        "label": "Toʻlov va yetkazib berish",
-        "payTitle": "Onlayn toʻlov",
-        "payText": "{providers} orqali bank kartasi bilan bir necha soniyada. Qabul qilganda naqd ham mumkin.",
-        "cards": "Qabul qilinadigan kartalar",
-        "cashTitle": "Qabul qilganda toʻlov",
-        "cashText": "Buyurtmani olganingizda kuryerga naqd pul bilan toʻlaysiz.",
-        "cash": "Naqd pul",
         "deliveryTitle": "Butun Oʻzbekiston boʻylab",
         "deliveryText": "Toshkentga {hours} soatda, viloyatlarga BTS Express orqali — {regions}. {free} soʻmdan bepul.",
         "regionsDefault": "1–3 kun",
-        "or": "yoki"
+        "deliveryKicker": "Yetkazish"
       },
       "articles": {
         "title": "Foydali maqolalar",
         "all": "Barcha maqolalar",
         "short": "Barchasi"
+      },
+      "kickers": {
+        "goals": "Maqsad boʻyicha",
+        "deals": "Aksiya",
+        "curated": "Tanlov",
+        "brands": "Brendlar",
+        "audience": "Kim uchun",
+        "categories": "Katalog",
+        "services": "Xizmatlar",
+        "articles": "Blog",
+        "faq": "Savol-javob",
+        "help": "Yordam"
+      },
+      "facts": {
+        "label": "Doʻkon haqida",
+        "official": "Rasmiy",
+        "officialText": "import — {importer}",
+        "brands": "rasmiy brend",
+        "hours": "{hours} soat",
+        "hoursText": "Toshkent boʻylab yetkazish",
+        "freeText": "soʻmdan yetkazish bepul"
+      },
+      "goals": {
+        "title": "Nimaga eʼtibor bermoqchisiz",
+        "all": "Barcha maqsadlar",
+        "allCount": "Barcha {n} maqsad"
+      },
+      "quizCard": {
+        "kicker": "Test · 3–5 savol",
+        "title": "Qaysi vitamin sizga mos?"
+      },
+      "curated": {
+        "all": "Hammasi",
+        "label": "Mahsulot turi"
+      },
+      "brands": {
+        "title": "Rasmiy distribyutordan",
+        "all": "Barcha brendlar",
+        "count": "{n} mahsulot"
+      },
+      "services": {
+        "club": {
+          "kicker": "Telegram klub",
+          "title": "Klubga qoʻshiling",
+          "items": [
+            "Buyurtma yoʻlga chiqdi — kuzatish havolasi",
+            "Vitamin qabul vaqti eslatmasi",
+            "Klub aʼzolari uchun taklif"
+          ],
+          "cta": "Botni ochish"
+        },
+        "subscription": {
+          "kicker": "Obuna",
+          "title": "Oʻzi yetib keladi",
+          "days": "{n} kun",
+          "today": "Bugun {price} · −{percent}%",
+          "next": "Keyingilari {price} · −{percent}%"
+        },
+        "delivery": {
+          "kicker": "Yetkazib berish",
+          "title": "{hours} soatda",
+          "text": "Toshkentga {hours} soatda, viloyatlarga BTS {regions}. {free} soʻmdan bepul."
+        },
+        "partners": {
+          "kicker": "Dorixonalar uchun",
+          "title": "Hamkorlik",
+          "text": "Ulgurji narx, hudud va toʻlov muddati shartnomada."
+        },
+        "title": "Doʻkondan koʻproq"
+      },
+      "promo": {
+        "pill": "Aksiya",
+        "cta": "Aksiyadagi mahsulotlar",
+        "receipt": "Chek",
+        "total": "Jami",
+        "gift": "sovgʻa"
       }
     }
   },

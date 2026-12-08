@@ -2,86 +2,84 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/lib/i18n/navigation";
-import { cn, formatDate, formatNumber } from "@/lib/utils";
+import { cn, formatMoney, formatNumber } from "@/lib/utils";
 import { COMMERCE } from "@/lib/config/commerce";
 import { getCommerceSettings } from "@/lib/commerce/server";
 import { BRAND } from "@/lib/brand";
 import { getQuizQuestions } from "@/lib/quiz/questions";
 import { AUDIENCE_PAGES, AUDIENCE_PHOTOS, audienceSubtitleKey } from "@/lib/content/audience";
-import { categoryCutout, productCutout } from "@/lib/content/product-cutouts";
+import { categoryCutout } from "@/lib/content/product-cutouts";
+import { cutoutOf } from "@/lib/catalog/product-facts";
+import { localizedOr } from "@/lib/commerce/settings";
+import { CLUB_BOT_USERNAME } from "@/lib/config/telegram-login";
+import { SUBSCRIPTION_INTERVALS, subscriptionPricing } from "@/lib/subscription/plans";
 import { JsonLd, faqLd } from "@/lib/seo/jsonld";
 import type { Locale } from "@/lib/i18n/routing";
 import type { Category, Product, Promotion } from "@/lib/shopflow/types";
 import { ProductCard } from "@/components/product/ProductCard";
 import { FaqAccordion } from "@/components/product/FaqAccordion";
-import { chipClass } from "@/components/ui/Chip";
 import { SALE_HREF } from "@/components/layout/nav-links";
 
 /*
-  The home page blocks of HomeV3 / HomeMobileV3 that need no state. Phones get
-  the mobile artboard's subset: trust row, origin cards and news are desktop
-  only there, as in the design.
+  The home page blocks that need no state (design v2: Main / HomeMobile).
+  Every section opens with SectionHead: a small kicker over the heading.
 */
 
 const ARROW_UP_RIGHT = "M7 17L17 7M9 7h8v8";
 
 export function SectionHead({
   id,
+  kicker,
   title,
+  lead,
   href,
   label,
   shortLabel,
 }: {
   id?: string;
+  kicker?: string;
   title: string;
+  lead?: string;
   href?: string;
   label?: string;
   shortLabel?: string;
 }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-      <h2 id={id} className="text-[22px] font-bold leading-7 lg:text-h-section lg:leading-9">
-        {title}
-      </h2>
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+      <div className="flex min-w-0 flex-col gap-1.5 lg:gap-2">
+        {kicker && <span className="text-xs font-bold uppercase tracking-[0.08em] text-muted lg:text-sm">{kicker}</span>}
+        <h2 id={id} className="text-[24px] font-extrabold leading-[30px] tracking-[-0.02em] lg:text-[40px] lg:leading-[46px] lg:tracking-[-0.025em]">
+          {title}
+        </h2>
+      </div>
+      {lead && <p className="max-w-[420px] text-[15px] leading-[22px] text-ink-2 lg:text-base lg:leading-6">{lead}</p>}
       {href && label && (
-        <Link href={href} className="inline-flex items-center gap-1.5 whitespace-nowrap text-[15px] font-semibold hover:underline lg:text-base">
+        <Link href={href} className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[15px] font-bold hover:underline">
           <span className="lg:hidden">{shortLabel ?? label}</span>
           <span className="hidden lg:inline">{label}</span>
-          <Icon d="M5 12h14M13 6l6 6-6 6" className="hidden h-[18px] w-[18px] lg:block" />
+          <Icon d="M5 12h14M13 6l6 6-6 6" className="h-4 w-4" />
         </Link>
       )}
     </div>
   );
 }
 
-/** Phones only: the shelves as a row of chips above the hero. */
-export function QuickChips({ categories, saleLabel, label }: { categories: Category[]; saleLabel: string; label: string }) {
-  return (
-    <nav aria-label={label} className="no-scrollbar flex gap-2 overflow-x-auto px-4 lg:hidden">
-      <Link href={SALE_HREF} className={cn(chipClass(), "font-semibold text-red")}>
-        {saleLabel}
-      </Link>
-      {categories.slice(0, 6).map((c) => (
-        <Link key={c.id} href={`/products/${c.slug}`} className={chipClass()}>
-          {c.name}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
 export async function HomeCategories({ categories }: { categories: Category[] }) {
   const t = await getTranslations("home");
   // Shelves with a pack shot first, so the tiles read as products, not icons.
-  const tiles = [...categories].sort((a, b) => Number(!categoryCutout(a.slug)) - Number(!categoryCutout(b.slug))).slice(0, 9);
+  const tiles = [...categories].sort((a, b) => Number(!categoryCutout(a.slug)) - Number(!categoryCutout(b.slug))).slice(0, 8);
 
   return (
-    <section aria-labelledby="home-categories" className="wrap flex flex-col gap-3.5 lg:-mt-6">
-      <div className="lg:hidden">
-        <SectionHead id="home-categories" title={t("categories.title")} href="/products" label={t("v3.all")} />
-      </div>
-      <h2 className="sr-only max-lg:hidden">{t("categories.title")}</h2>
-      <div className="grid grid-cols-3 gap-2 lg:grid-cols-5 lg:gap-4">
+    <section aria-labelledby="home-categories" className="wrap flex flex-col gap-4 lg:gap-7">
+      <SectionHead
+        id="home-categories"
+        kicker={t("v3.kickers.categories")}
+        title={t("categories.title")}
+        href="/products"
+        label={t("categories.viewAll")}
+        shortLabel={t("v3.all")}
+      />
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
         {tiles.map((c, i) => {
           const img = categoryCutout(c.slug);
           return (
@@ -89,27 +87,20 @@ export async function HomeCategories({ categories }: { categories: Category[] })
               key={c.id}
               href={`/products/${c.slug}`}
               className={cn(
-                "relative flex h-[132px] flex-col overflow-hidden rounded-[18px] bg-tile p-3 pb-0 transition-colors hover:bg-tile-hover lg:h-[210px] lg:rounded-3xl lg:p-[22px] lg:pb-0",
+                "relative flex h-[120px] flex-col justify-between overflow-hidden rounded-[20px] bg-tile p-4 transition-colors hover:bg-tile-hover lg:h-[150px] lg:p-5",
                 i >= 6 && "max-lg:hidden",
               )}
             >
-              <span className="relative z-10 hyphens-auto break-words text-sm font-semibold leading-[17px] lg:text-[17px] lg:leading-[22px] xl:text-[19px] xl:leading-6">{c.name}</span>
-              {/* In the flow, so a two-line name shrinks the pack shot instead of disappearing under it. */}
+              <span className="relative z-[1] text-[15px] font-bold leading-5 lg:max-w-[60%] lg:text-lg lg:leading-[23px]">{c.name}</span>
+              <Icon d="M5 12h14M13 6l6 6-6 6" className="relative z-[1] h-4 w-4" />
               {img && (
-                <span className="relative -mr-2.5 mb-0.5 mt-auto max-h-[82px] min-h-0 w-[82px] flex-1 self-end lg:-mr-3.5 lg:mb-1.5 lg:max-h-[150px] lg:w-[150px]">
-                  <Image src={img} alt="" fill sizes="(max-width: 1023px) 82px, 150px" className="object-contain" />
+                <span className="absolute bottom-3 right-2 h-[64px] w-[64px] lg:h-[100px] lg:w-[110px]">
+                  <Image src={img} alt="" fill sizes="(max-width: 1023px) 72px, 110px" className="object-contain object-bottom" />
                 </span>
               )}
             </Link>
           );
         })}
-        <Link
-          href="/products"
-          className="hidden h-[210px] flex-col justify-between rounded-3xl bg-tile p-[22px] transition-colors hover:bg-tile-hover lg:flex"
-        >
-          <span className="text-[19px] font-semibold leading-6">{t("categories.viewAll")}</span>
-          <ArrowCircle className="self-end bg-bg" />
-        </Link>
       </div>
     </section>
   );
@@ -191,27 +182,65 @@ export function ProductGrid({ products, mobileLimit, fullRows = false }: { produ
 /*
   The buy-two-get-one banner, drawn only while the catalogue actually runs a
   buy_x_get_y promotion — its title and wording come from that promotion.
+  The receipt beside it is the promotion worked out on one real product it
+  applies to, at that product's current price.
 */
-export async function PromoBanner({ promo }: { promo: Promotion | undefined }) {
+export async function PromoBanner({ promo, product, name, locale }: { promo: Promotion | undefined; product?: Product; name: string; locale: Locale }) {
   if (!promo) return null;
   const t = await getTranslations("home.v3.promo");
+  const image = product ? cutoutOf(product) : undefined;
   return (
-    <section className="wrap">
-      <Link
-        href="/products"
-        className="flex items-center gap-4 rounded-3xl bg-yellow-banner p-5 lg:gap-9 lg:rounded-[28px] lg:px-11 lg:py-8"
-      >
-        <span aria-hidden className="shrink-0 text-5xl font-bold leading-[46px] tracking-[-0.03em] lg:text-[96px] lg:leading-[90px] lg:tracking-[-0.04em]">
-          2+1
-        </span>
-        <span className="flex flex-1 flex-col gap-1 lg:gap-1.5">
-          <span className="text-lg font-bold lg:text-h-section">{promo.title}</span>
-          <span className="text-sm leading-[19px] text-ink-2 lg:text-[17px] lg:leading-[25px]">{promo.description}</span>
-        </span>
-        <span className="hidden h-14 shrink-0 items-center rounded-input bg-ink px-8 text-[17px] font-semibold text-white lg:inline-flex">
-          {t("cta")}
-        </span>
-      </Link>
+    <section aria-labelledby="home-promo" className="wrap">
+      <div className="grid items-center gap-6 rounded-[28px] bg-tint-flame p-6 md:grid-cols-[minmax(0,1fr)_280px] lg:rounded-[32px] lg:p-11 xl:grid-cols-[minmax(0,1fr)_300px_280px]">
+        <div className="flex flex-col items-start">
+          <span className="rounded-pill bg-red px-3 py-1.5 text-xs font-extrabold uppercase tracking-[0.06em] text-white">{t("pill")}</span>
+          <h2 id="home-promo" className="mt-4 text-[30px] font-extrabold leading-[34px] tracking-[-0.03em] lg:text-[52px] lg:leading-[54px] lg:tracking-[-0.035em]">
+            {promo.title}
+          </h2>
+          <p className="mt-2.5 max-w-[380px] text-[15px] leading-[22px] text-ink-2 lg:text-base lg:leading-6">{promo.description}</p>
+          <Link href={SALE_HREF} className="mt-5 inline-flex h-12 items-center gap-2 rounded-input bg-ink px-6 text-[15px] font-bold text-white lg:h-[54px] lg:text-base">
+            {t("cta")}
+            <Icon d="M5 12h14M13 6l6 6-6 6" className="h-4 w-4" />
+          </Link>
+        </div>
+        {product && image && (
+          <>
+            <div aria-hidden className="hidden items-end justify-between pt-4 xl:flex">
+              {[1, 2, 3].map((n) => (
+                <span key={n} className="relative h-[220px] w-[84px]">
+                  <Image src={image} alt="" fill sizes="84px" className="object-cover object-bottom" />
+                  <span
+                    className={cn(
+                      "absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-pill px-2.5 py-1 text-xs font-extrabold",
+                      n === 3 ? "bg-red text-white" : "bg-bg",
+                    )}
+                  >
+                    {n === 3 ? `3 · ${t("gift")}` : n}
+                  </span>
+                </span>
+              ))}
+            </div>
+            <div className="hidden rounded-[20px] bg-bg p-5 shadow-float md:block">
+              <div className="mb-2.5 flex justify-between text-xs font-bold uppercase tracking-[0.08em] text-muted">
+                <span>{t("receipt")}</span>
+                <span>{BRAND.name}</span>
+              </div>
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="flex justify-between gap-3 border-b border-dashed border-line py-2 text-[15px]">
+                  <span className="truncate">
+                    {name} · {n}
+                  </span>
+                  <span className={cn("shrink-0", n === 3 && "font-bold text-red")}>{n === 3 ? formatMoney(0, locale) : formatNumber(product.price)}</span>
+                </div>
+              ))}
+              <div className="flex items-baseline justify-between pt-3 font-extrabold">
+                <span>{t("total")}</span>
+                <span className="text-[22px]">{formatMoney(product.price * 2, locale)}</span>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
     </section>
   );
 }
@@ -225,34 +254,39 @@ export async function HomeAudience({ locale }: { locale: Locale }) {
   const who = getQuizQuestions(locale).find((q) => q.id === "who");
   if (!who) return null;
   return (
-    <section aria-labelledby="home-audience" className="wrap flex flex-col gap-3.5 lg:gap-6">
-      <SectionHead id="home-audience" title={t("v3.audience.title")} href="/quiz" label={t("v3.audience.quiz")} shortLabel={t("v3.audience.short")} />
-      <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible lg:px-0">
+    <section aria-labelledby="home-audience" className="wrap flex flex-col gap-4 lg:gap-7">
+      <SectionHead
+        id="home-audience"
+        kicker={t("v3.kickers.audience")}
+        title={t("v3.audience.title")}
+        href="/quiz"
+        label={t("v3.audience.quiz")}
+        shortLabel={t("v3.audience.short")}
+      />
+      <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-3.5 lg:overflow-visible lg:px-0">
         {who.options.map((o) => {
           const photo = AUDIENCE_PHOTOS[o.id];
           return (
             <Link
               key={o.id}
               href={AUDIENCE_PAGES[o.id] ?? { pathname: "/quiz", query: { who: o.id } }}
-              className="flex w-[136px] shrink-0 flex-col gap-2 lg:w-auto lg:gap-2.5"
+              className="group flex w-[150px] shrink-0 flex-col gap-2.5 lg:w-auto lg:gap-3"
             >
-              <span className="relative block h-[170px] overflow-hidden rounded-[18px] bg-tile lg:aspect-[4/5] lg:h-auto lg:rounded-[20px]">
+              <span className="relative block h-[190px] overflow-hidden rounded-[20px] bg-tile lg:h-[260px] lg:rounded-3xl">
                 {photo && (
                   <Image
                     src={photo.src}
                     alt=""
                     fill
-                    sizes="(max-width: 1023px) 136px, 200px"
-                    className="object-cover"
+                    sizes="(max-width: 1023px) 150px, 210px"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     style={{ objectPosition: photo.position }}
                   />
                 )}
               </span>
               <span className="flex flex-col gap-0.5">
-                <span className="text-[15px] font-bold lg:text-lg">{o.label}</span>
-                <span className="hidden text-sm leading-[19px] text-ink-2 lg:block">
-                  {t(`audience.${audienceSubtitleKey(o.id)}`)}
-                </span>
+                <span className="text-base font-bold leading-[21px] lg:text-[19px] lg:leading-6">{o.label}</span>
+                <span className="text-[13px] leading-[18px] text-muted lg:text-sm lg:leading-5">{t(`audience.${audienceSubtitleKey(o.id)}`)}</span>
               </span>
             </Link>
           );
@@ -262,107 +296,102 @@ export async function HomeAudience({ locale }: { locale: Locale }) {
   );
 }
 
-export async function HomeServices() {
+const KICKER = "text-xs font-bold uppercase tracking-[0.08em] lg:text-[13px]";
+const SERVICE_CARD =
+  "flex w-[280px] shrink-0 snap-start flex-col overflow-hidden rounded-3xl transition-colors md:w-auto lg:min-h-[320px] lg:rounded-[28px]";
+const SERVICE_TITLE = "text-[21px] font-extrabold leading-[26px] tracking-[-0.02em] lg:text-2xl lg:leading-[29px]";
+
+/*
+  Four doors past the shelf: the Telegram club, Subscribe & Save worked out on
+  one real product at today's percentages, delivery, and the pharmacy desk.
+*/
+export async function HomeServices({ locale, sample }: { locale: Locale; sample?: Product }) {
   const t = await getTranslations("home.v3");
-  const copy = t.raw("services") as { title: string; text: string; short: string }[];
   const commerce = await getCommerceSettings();
-  const values: Record<string, string> = {
-    "{first}": String(commerce.subscription.firstPercent),
-    "{recurring}": String(commerce.subscription.recurringPercent),
-    "{hours}": String(COMMERCE.delivery.tashkent.hours),
-    "{free}": formatNumber(commerce.delivery.freeShippingOver),
-  };
-  const fill = (s: string) => s.replace(/\{\w+\}/g, (k) => values[k] ?? k);
-  const tiles = [
-    { href: "/quiz", image: "/images/bank/phone-hand-colorful.webp", pack: false },
-    { href: "/loyalty", image: productCutout("swiss-energy-immunovit-30") ?? null, pack: true },
-    { href: "/delivery", image: "/images/bank/courier-delivery.webp", pack: false },
-    { href: "/where-to-buy", image: "/images/bank/pharmacist-counter-smile.webp", pack: false },
-  ];
+  const clubHref = CLUB_BOT_USERNAME ? `https://t.me/${CLUB_BOT_USERNAME}` : BRAND.social.telegram;
+  const club = t.raw("services.club.items") as string[];
+  const pricing = sample ? subscriptionPricing(sample.price, commerce.subscription) : null;
+  const sampleImage = sample ? cutoutOf(sample) : undefined;
+  const regions = localizedOr(commerce.delivery.regionsNote, locale, t("payDelivery.regionsDefault"));
+  const hours = commerce.delivery.tashkentHours;
 
   return (
-    <section className="wrap grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-4">
-      {tiles.map((tile, i) => {
-        const c = copy[i];
-        if (!c) return null;
-        return (
-          <Link
-            key={tile.href}
-            href={tile.href}
-            className="relative flex min-h-[168px] flex-col gap-1.5 overflow-hidden rounded-[20px] bg-tile p-4 transition-colors hover:bg-tile-hover lg:min-h-[280px] lg:gap-3 lg:rounded-3xl lg:p-7"
-          >
-            <span className="relative z-10 text-[17px] font-bold leading-[21px] lg:text-[26px] lg:leading-[31px]">{c.title}</span>
-            <span className="relative z-10 text-caption text-ink-2 lg:hidden">{fill(c.short)}</span>
-            <span className="relative z-10 hidden max-w-[260px] text-base leading-[23px] text-ink-2 lg:block">{fill(c.text)}</span>
-            {/* Picture in the flow, under the text: an absolutely placed one sat on top of a long description. */}
-            <span className="mt-auto flex items-end justify-between gap-2">
-              <ArrowCircle className="relative z-10 h-10 w-10 shrink-0 bg-bg lg:h-12 lg:w-12 lg:bg-chip-strong" />
-              {tile.image &&
-                (tile.pack ? (
-                  <span className="relative -mb-5 -mr-5 hidden h-[180px] w-[180px] min-w-0 shrink lg:block">
-                    <Image src={tile.image} alt="" fill sizes="180px" className="object-contain" />
+    <section aria-labelledby="home-services" className="wrap flex flex-col gap-4 lg:gap-7">
+      <SectionHead id="home-services" kicker={t("kickers.services")} title={t("services.title")} />
+      <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 lg:grid-cols-4 lg:gap-4">
+        <a href={clubHref} target="_blank" rel="noopener noreferrer" className={cn(SERVICE_CARD, "bg-tint-peri")}>
+          <span className="flex flex-1 flex-col gap-2.5 p-5 lg:p-6">
+            <span className={cn(KICKER, "text-on-tint-peri")}>{t("services.club.kicker")}</span>
+            <span className={SERVICE_TITLE}>{t("services.club.title")}</span>
+            <span className="mt-1 flex flex-col gap-2">
+              {club.map((item) => (
+                <span key={item} className="rounded-sm bg-bg px-3 py-2 text-sm font-semibold leading-[18px]">
+                  {item}
+                </span>
+              ))}
+            </span>
+            <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-[15px] font-bold">
+              {t("services.club.cta")}
+              <Icon d="M5 12h14M13 6l6 6-6 6" className="h-4 w-4" />
+            </span>
+          </span>
+        </a>
+
+        <Link href={sample ? `/product/${sample.slug}` : "/products"} className={cn(SERVICE_CARD, "bg-tint-peach")}>
+          <span className="flex flex-1 flex-col gap-2.5 p-5 lg:p-6">
+            <span className={cn(KICKER, "text-on-tint-peach")}>{t("services.subscription.kicker")}</span>
+            <span className={SERVICE_TITLE}>{t("services.subscription.title")}</span>
+            <span className="flex flex-wrap gap-1.5" aria-hidden>
+              {SUBSCRIPTION_INTERVALS.map((d, i) => (
+                <span key={d} className={cn("rounded-[10px] px-2.5 py-1.5 text-[13px] font-bold", i === 0 ? "bg-ink text-white" : "bg-bg")}>
+                  {i === 0 ? t("services.subscription.days", { n: d }) : d}
+                </span>
+              ))}
+            </span>
+            {sample && pricing && (
+              <span className="mt-auto flex items-center gap-2.5 rounded-2xl bg-bg p-3">
+                {sampleImage && (
+                  <span className="relative h-[54px] w-[54px] shrink-0">
+                    <Image src={sampleImage} alt="" fill sizes="54px" className="object-contain" />
                   </span>
-                ) : (
-                  <span className="relative -mb-7 -mr-7 hidden h-[150px] w-[210px] min-w-0 shrink overflow-hidden rounded-tl-[20px] lg:block">
-                    <Image src={tile.image} alt="" fill sizes="210px" className="object-cover" />
+                )}
+                <span className="flex min-w-0 flex-col text-[13px] leading-[18px]">
+                  <span className="font-bold">{sample.name}</span>
+                  <span className="text-ink-2">
+                    {t("services.subscription.today", { price: formatMoney(pricing.firstPrice, locale), percent: pricing.firstPercent })}
                   </span>
-                ))}
-            </span>
-          </Link>
-        );
-      })}
-    </section>
-  );
-}
+                  <span className="text-ink-2">
+                    {t("services.subscription.next", { price: formatMoney(pricing.recurringPrice, locale), percent: pricing.recurringPercent })}
+                  </span>
+                </span>
+              </span>
+            )}
+          </span>
+        </Link>
 
-export async function HomeOrigin() {
-  const t = await getTranslations("home");
-  const keys = ["absorb", "tested", "transparent"] as const;
-  return (
-    <section aria-labelledby="home-origin" className="wrap hidden flex-col gap-6 lg:flex">
-      <SectionHead id="home-origin" title={t("science.title")} href="/licenses" label={t("v3.origin.link")} />
-      <div className="grid grid-cols-3 gap-4">
-        {keys.map((k, i) => (
-          <div key={k} className="flex flex-col gap-3 rounded-[20px] border border-line p-7">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-base font-bold text-white">{i + 1}</span>
-            <span className="mt-1.5 text-title font-bold">{t(`science.points.${k}.title`)}</span>
-            <span className="text-body text-ink-2">{t(`science.points.${k}.description`)}</span>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-const NEWS_IMAGES = [
-  "/images/bank/lemon-capsules-yellow.webp",
-  "/images/bank/pharmacy-shelf-worker.webp",
-  "/images/bank/man-bp-living-room.webp",
-];
-
-export async function HomeNews({ locale }: { locale: Locale }) {
-  const t = await getTranslations("home.v3.news");
-  const nav = await getTranslations("nav");
-  const news = await getTranslations("pages.news");
-  const items = (news.raw("items") as { title: string; text: string; meta: string }[]).slice(0, 3);
-  if (items.length === 0) return null;
-  return (
-    <section aria-labelledby="home-news" className="wrap hidden flex-col gap-6 lg:flex">
-      <SectionHead id="home-news" title={nav("news")} href="/news" label={t("all")} />
-      <div className="grid grid-cols-3 gap-5">
-        {items.map((n, i) => (
-          <Link key={n.title} href="/news" className="flex flex-col gap-3">
-            <span className="relative block aspect-[3/2] overflow-hidden rounded-[20px] bg-tile">
-              <Image src={NEWS_IMAGES[i % NEWS_IMAGES.length]} alt="" fill sizes="400px" className="object-cover" />
+        <Link href="/delivery" className={cn(SERVICE_CARD, "bg-tile hover:bg-tile-hover")}>
+          <span className="relative block h-[130px] shrink-0 lg:h-[150px]">
+            <Image src="/images/bank/courier-delivery.webp" alt="" fill sizes="(max-width: 767px) 280px, 320px" className="object-cover" />
+          </span>
+          <span className="flex flex-1 flex-col gap-2.5 p-5 lg:p-6">
+            <span className={cn(KICKER, "text-muted")}>{t("services.delivery.kicker")}</span>
+            <span className={SERVICE_TITLE}>{t("services.delivery.title", { hours })}</span>
+            <span className="text-sm leading-[21px] text-ink-2">
+              {t("services.delivery.text", { hours, regions, free: formatNumber(commerce.delivery.freeShippingOver) })}
             </span>
-            <span className="flex items-center justify-between">
-              <span className="inline-flex h-[26px] items-center rounded-pill bg-chip-strong px-2.5 text-[13px] font-semibold">{t("tag")}</span>
-              <span className="text-[13px] text-muted">{formatDate(n.meta, locale)}</span>
-            </span>
-            <span className="text-[21px] font-bold leading-[27px]">{n.title}</span>
-            <span className="text-body text-ink-2">{n.text}</span>
-          </Link>
-        ))}
+          </span>
+        </Link>
+
+        <Link href="/partners" className={cn(SERVICE_CARD, "bg-tile hover:bg-tile-hover")}>
+          <span className="relative block h-[130px] shrink-0 lg:h-[150px]">
+            <Image src="/images/bank/pharmacist-counter-smile.webp" alt="" fill sizes="(max-width: 767px) 280px, 320px" className="object-cover" />
+          </span>
+          <span className="flex flex-1 flex-col gap-2.5 p-5 lg:p-6">
+            <span className={cn(KICKER, "text-muted")}>{t("services.partners.kicker")}</span>
+            <span className={SERVICE_TITLE}>{t("services.partners.title")}</span>
+            <span className="text-sm leading-[21px] text-ink-2">{t("services.partners.text")}</span>
+          </span>
+        </Link>
       </div>
     </section>
   );
@@ -373,32 +402,33 @@ export async function HomeFaqHelp() {
   const footer = await getTranslations("footer");
   const items = t.raw("faq.items") as { question: string; answer: string }[];
   return (
-    <section className="wrap grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-10">
+    <section className="wrap grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-10">
       {Array.isArray(items) && items.length > 0 && (
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-2 lg:gap-4">
           <JsonLd data={faqLd(items)} />
-          <h2 className="mb-1.5 text-[22px] font-bold leading-7 lg:mb-3 lg:text-h-section lg:leading-9">{t("faq.title")}</h2>
+          <SectionHead id="home-faq" kicker={t("v3.kickers.faq")} title={t("faq.title")} />
           <FaqAccordion items={items} defaultOpen={null} />
         </div>
       )}
-      <div className="flex flex-col gap-2.5 rounded-3xl bg-dark-panel p-5 text-white lg:gap-3.5 lg:rounded-[28px] lg:p-8">
-        <span className="text-xl font-bold lg:text-[26px] lg:leading-8">{t("v3.help.title")}</span>
-        <span className="hidden text-base leading-6 text-on-dark-2 lg:block">{t("v3.help.text")}</span>
-        <a href={`tel:${BRAND.contact.phoneHref}`} className="text-2xl font-bold lg:mt-1 lg:text-[28px]">
+      <div className="flex flex-col gap-3 rounded-3xl bg-ink p-6 text-white lg:gap-3.5 lg:rounded-[28px] lg:p-8">
+        <span className="text-xs font-bold uppercase tracking-[0.08em] text-on-dark-2 lg:text-[13px]">{t("v3.kickers.help")}</span>
+        <span className="text-[22px] font-extrabold leading-7 lg:text-[28px] lg:leading-[34px]">{t("v3.help.title")}</span>
+        <span className="text-[15px] leading-[23px] text-on-dark-2">{t("v3.help.text")}</span>
+        <a href={`tel:${BRAND.contact.phoneHref}`} className="text-2xl font-extrabold tracking-[-0.02em] lg:text-[30px]">
           {BRAND.contact.phone}
         </a>
-        <div className="flex flex-wrap gap-2.5">
+        <div className="grid gap-2.5 sm:flex sm:flex-wrap">
           <a
             href={BRAND.social.telegram}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-12 flex-1 items-center justify-center rounded-input bg-bg px-6 text-base font-semibold text-ink lg:h-[52px] lg:flex-none lg:text-[17px]"
+            className="inline-flex h-12 flex-1 items-center justify-center rounded-input bg-bg px-5 text-[15px] font-bold text-ink lg:flex-none lg:text-base"
           >
             {footer("writeTelegram")}
           </a>
           <Link
             href="/quiz"
-            className="hidden h-[52px] items-center justify-center rounded-input bg-ink-2 px-6 text-[17px] font-semibold text-white lg:inline-flex"
+            className="inline-flex h-12 flex-1 items-center justify-center rounded-input border border-white/30 px-5 text-[15px] font-bold text-white transition-colors hover:bg-white/10 lg:flex-none lg:text-base"
           >
             {t("v3.help.quiz")}
           </Link>
@@ -418,9 +448,9 @@ export async function HomeSeo() {
     .replace("{free}", formatNumber(commerce.delivery.freeShippingOver));
   return (
     <section className="wrap">
-      <div className="flex max-w-[1000px] flex-col gap-2.5">
-        <h2 className="text-title font-bold">{t("title")}</h2>
-        <p className="text-body text-ink-2">{text}</p>
+      <div className="flex max-w-[820px] flex-col gap-2">
+        <h2 className="text-[17px] font-bold leading-6">{t("title")}</h2>
+        <p className="text-sm leading-[22px] text-muted">{text}</p>
       </div>
     </section>
   );

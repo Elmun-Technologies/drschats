@@ -20,6 +20,17 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Dizayn v2 — 2-bosqich: bosh sahifa (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)
+
+`Main.dc.html` (desktop) va `HomeMobile.dc.html` (mobil) boʻyicha `/uz` va `/ru` qayta chizildi. 1-bosqich #238 da merge qilingan.
+
+- **Tartib:** hero (slayder + xl da oʻngda quiz va yetkazish kartalari) → intro (H1 + 4 fakt: rasmiy import, brendlar soni, Toshkent soati, bepul chegarasi — hammasi haqiqiy, `getCommerceSettings`) → maqsadlar (6 ta foto karta, tusli, ingredient teglari) → quiz kartasi (xl dan past) → Ona va bola (40 hafta / 36 oy) → bugungi taklif → shaxsiy rail → aksiyadagilar → «Sara mahsulotlar» (tablar, `CuratedTabs`) → brendlar (Swiss Energy paneli + plitkalar, `HomeBrands`) → 2+1 banner (chek kartasi) → auditoriya → kategoriyalar → xizmatlar (klub, obuna, yetkazish, hamkorlar) → maqolalar → FAQ + yordam → SEO matn.
+- **Hero:** foto + suzuvchi mahsulot kartasi yoki kesma + sariq nuqta; tus `peach/peri/blue`; hisoblagich «01 / 03», nuqtalar. Banner/fallback mantigʻi oʻzgarmagan (boʻsh hero yoʻq).
+- **Olib tashlandi:** `BrandPanel`, `WeeklyDeal`, `HomePayDelivery`, `QuickChips`, `HomeOrigin`, `HomeNews` (+ ularning i18n kalitlari). `HomePartners.tsx` → `HomeArticles.tsx`. `HomeTrust` qoldi (Care va LP ishlatadi).
+- **Tokenlar:** `--color-tint-flame`, `--color-on-tint-peri`, `--shadow-float` (faqat hero mahsulot kartasi va 2+1 chek kartasi).
+- **Dizayndan farqlar (atayin):** hero'da «Savatga» yoʻq (slayd — banner havolasi); auditoriya kartalarida mahsulot stikeri yoʻq; brendlar 6 ta (katalogdagi haqiqiy son); deals rail, DealOfDay va PersonalizedRail saqlandi; «Xit» oʻrniga «Sara mahsulotlar» (sotuv reytingi yoʻq); quiz kartasi xl dan past — maqsadlardan keyin.
+- Biznes-logika, reco tracking (`home_deals`, `home_popular`, `home_brand`), SEO/JSON-LD oʻzgarmagan.
+
 ## Dizayn v2 — 1-bosqich: mahsulot va savat (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)
 
 v2 artboardlari (claude.ai artifact «govita v2», 38 board) koddagi saytga bosqichma-bosqich koʻchiriladi:
