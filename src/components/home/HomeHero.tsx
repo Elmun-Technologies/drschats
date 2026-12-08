@@ -104,7 +104,8 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
 
   return (
     <div
-      className="relative min-w-0 overflow-x-clip"
+      // A photo slide's controls sit over the photo: the ink under them is what they read against.
+      className={cn("relative min-w-0 overflow-x-clip", slide.photo && "rounded-3xl bg-ink lg:rounded-[32px]")}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
