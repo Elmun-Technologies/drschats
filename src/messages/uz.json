@@ -1333,13 +1333,9 @@
       "delivery": {
         "lead": "Toshkent va butun Oʻzbekiston boʻylab tez va ishonchli yetkazib berish.",
         "leadShort": "Toshkent va butun Oʻzbekiston boʻylab.",
-        "heroTitle": "{amount} soʻmdan ortiq xaridga — bepul yetkazib berish",
         "heroShort": "{amount} soʻmdan ortiq xaridga — bepul",
         "heroText": "Toshkent va viloyatlar uchun bir xil shart.",
-        "courierTitle": "Toshkent boʻylab — Yandex Dostavka",
-        "courierTime": "{hours} soat ichida",
         "feeNote": "{amount} soʻmdan ortiq xaridga bepul. Aks holda — {fee} soʻm.",
-        "postTitle": "Viloyatlarga — BTS",
         "postTime": "1–3 kun",
         "pickupTitle": "Oʻzi olib ketish",
         "pickupText": "Toshkent shahridagi omborimizdan.",
@@ -1351,7 +1347,18 @@
         "rowPost": "BTS, viloyatlar",
         "rowPickup": "Oʻzi olib ketish",
         "noteOnline": "Onlayn toʻlov provayder tomonidan tasdiqlanadi; operator yetkazish tafsilotlarini aniqlashtiradi.",
-        "noteCall": "Buyurtmadan keyin operator tasdiqlash uchun qoʻngʻiroq qiladi va aniq yetkazish vaqtini aytadi."
+        "noteCall": "Buyurtmadan keyin operator tasdiqlash uchun qoʻngʻiroq qiladi va aniq yetkazish vaqtini aytadi.",
+        "courierKicker": "Toshkent",
+        "regionsKicker": "Viloyatlar",
+        "hoursValue": "{hours} soat",
+        "courierSub": "Yandex Dostavka kuryeri, uyingizgacha",
+        "pricesEyebrow": "Tariflar",
+        "payTitle": "Qanday toʻlash mumkin",
+        "trackKicker": "Kuzatish",
+        "trackTitle": "Buyurtma qayerdaligini oʻzingiz koʻrasiz",
+        "trackText": "Buyurtma raqami va telefon bilan holatini kuzating — sahifada shaxsiy maʼlumot koʻrsatilmaydi.",
+        "trackCta": "Buyurtmani kuzatish",
+        "faqTitle": "Yetkazish haqida"
       },
       "payment": {
         "lead": "Hozircha buyurtma yetkazilganda naqd pul bilan toʻlanadi. Onlayn toʻlov mavjud emas.",
