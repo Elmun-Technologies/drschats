@@ -1534,7 +1534,14 @@
         "reqPhone": "Telefon",
         "reqEmail": "Email",
         "pending": "Maʼlumot tayyorlanmoqda — telefon orqali soʻrang",
-        "reqAll": "Barcha rekvizitlar"
+        "reqAll": "Barcha rekvizitlar",
+        "title": "{name} haqida",
+        "valuesEyebrow": "Qoidalar",
+        "valuesTitle": "Nimaga amal qilamiz",
+        "pathEyebrow": "Yoʻl",
+        "brandsEyebrow": "Brendlar",
+        "brandsTitle": "Katalogdagi {count} ta brend",
+        "reqHead": "Rasmiy maʼlumotlar"
       },
       "licenses": {
         "lead": "Faoliyatimiz hujjatlari va ularni qanday soʻrash mumkinligi.",

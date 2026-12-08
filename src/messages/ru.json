@@ -1534,7 +1534,14 @@
         "reqPhone": "Телефон",
         "reqEmail": "Email",
         "pending": "Данные готовятся — уточните по телефону",
-        "reqAll": "Все реквизиты"
+        "reqAll": "Все реквизиты",
+        "title": "О {name}",
+        "valuesEyebrow": "Правила",
+        "valuesTitle": "Чего мы придерживаемся",
+        "pathEyebrow": "Путь",
+        "brandsEyebrow": "Бренды",
+        "brandsTitle": "{count, plural, one {# бренд} few {# бренда} many {# брендов} other {# бренда}} в каталоге",
+        "reqHead": "Официальные данные"
       },
       "licenses": {
         "lead": "Документы о нашей деятельности и как их запросить.",
