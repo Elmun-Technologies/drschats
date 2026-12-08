@@ -1953,7 +1953,13 @@
       "pausedNote": "Siz toʻxtatgansiz. Davom ettirsangiz, keyingi yetkazish rejalashtiriladi.",
       "cancelledNote": "Obuna bekor qilingan.",
       "newSubTitle": "Yangi obuna qoʻshish",
-      "newSubText": "Mahsulot sahifasida «Obuna bilan — arzonroq» variantini tanlang."
+      "newSubText": "Mahsulot sahifasida «Obuna bilan — arzonroq» variantini tanlang.",
+      "perksEyebrow": "Kabinet",
+      "recentOrders": "Soʻnggi buyurtmalar",
+      "colNumber": "Raqam",
+      "colDate": "Sana",
+      "colItems": "Mahsulotlar",
+      "colStatus": "Holat"
     },
     "tg": {
       "title": "Kirish",
