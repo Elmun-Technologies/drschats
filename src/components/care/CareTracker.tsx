@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import type { CareTrackerCopy } from "@/lib/care/content";
+import type { CareStageTile, CareTrackerCopy, CareV2Copy } from "@/lib/care/content";
 import {
   CHILD_MAX_MONTHS,
   CHILD_STAGES,
@@ -18,20 +18,56 @@ import { MAX_CHILDREN, readCare, writeCare, type CareChild, type CareStore } fro
 const DEMO_WEEK = 24;
 const DEMO_MONTHS = 8;
 
+/* Roadmap geometry. Pregnancy: 40 weeks, then 6 weeks after birth and the
+   rest of the first year (56 "weeks" of scale). Child: seven equal stages. */
+const MOM_WEIGHTS = [13, 14, 13, 6, 10];
+const MOM_SCALE = 56;
+const MOM_TICKS = [0, 13, 27, 40, 46, 56];
+const TRIMESTER_START = [1, 14, 28];
+const MOM_TONE = ["bg-tint-peach", "bg-pantone-peach/60", "bg-pantone-peach", "bg-tint-peri", "bg-pantone-peri/30"];
+const MOM_EDGE = ["border-pantone-peach/40", "border-pantone-peach/70", "border-pantone-peach", "border-pantone-peri/30", "border-pantone-peri/50"];
+const BABY_TONE = [
+  "bg-pantone-peri/10",
+  "bg-pantone-peri/15",
+  "bg-pantone-peri/25",
+  "bg-pantone-peri/35",
+  "bg-pantone-peri/45",
+  "bg-pantone-peri/55",
+  "bg-pantone-peri/65",
+];
+const BABY_EDGE = [
+  "border-pantone-peri/20",
+  "border-pantone-peri/25",
+  "border-pantone-peri/35",
+  "border-pantone-peri/45",
+  "border-pantone-peri/55",
+  "border-pantone-peri/65",
+  "border-pantone-peri/75",
+];
+
+const KICKER = "text-xs font-bold uppercase tracking-[0.08em] lg:text-sm";
+const H2 = "text-[24px] font-extrabold leading-[28px] tracking-[-0.02em] lg:text-[40px] lg:leading-[46px]";
+
 /*
-  The interactive heart of /care/mom and /care/baby. Until the visitor types a
-  date it shows a labelled sample; afterwards it shows their own week or age.
-  The first render is always the sample, and the stored date is read in an
-  effect, so the server HTML and the first client render match.
+  The interactive heart of /care/mom and /care/baby: the roadmap over all
+  stages and the week / month panel. Until the visitor types a date it shows
+  a labelled sample; afterwards it shows their own week or age. The first
+  render is always the sample, and the stored date is read in an effect, so
+  the server HTML and the first client render match.
 */
 export function CareTracker({
   mode,
   copy,
+  v2,
+  legend,
   clubHref,
   clubLabel,
 }: {
   mode: "pregnancy" | "child";
   copy: CareTrackerCopy;
+  v2: Pick<CareV2Copy, "roadmap" | "trackerKicker" | "savedLabel">;
+  /** The roadmap's stages, in order: five for pregnancy, seven for a child. */
+  legend: CareStageTile[];
   clubHref?: string;
   clubLabel?: string;
 }) {
@@ -39,7 +75,9 @@ export function CareTracker({
   const [view, setView] = useState(mode === "pregnancy" ? DEMO_WEEK : DEMO_MONTHS);
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const ids = { date: useId(), name: useId(), range: useId() };
+  const ids = { date: useId(), name: useId(), range: useId(), map: useId(), title: useId() };
+  const nameRef = useRef<HTMLInputElement>(null);
+  const pregnancy = mode === "pregnancy";
 
   useEffect(() => {
     const s = readCare();
@@ -62,25 +100,50 @@ export function CareTracker({
     writeCare(next);
   };
 
-  const max = mode === "pregnancy" ? PREGNANCY_WEEKS : CHILD_MAX_MONTHS - 1;
-  const min = mode === "pregnancy" ? 1 : 0;
+  const max = pregnancy ? PREGNANCY_WEEKS : CHILD_MAX_MONTHS - 1;
+  const min = pregnancy ? 1 : 0;
   const clamp = (n: number) => Math.max(min, Math.min(max, n));
 
-  const own =
-    mode === "pregnancy"
-      ? Boolean(store.due)
-      : Boolean(store.children?.some((c) => c.id === selected));
+  const children = store.children ?? [];
+  const child = children.find((c) => c.id === selected);
+  const own = pregnancy ? Boolean(store.due) : Boolean(child);
 
-  const stageIdx = mode === "pregnancy" ? trimesterOf(view) - 1 : (childStageIndex(view) ?? CHILD_STAGES.length - 1);
+  const stageIdx = pregnancy ? trimesterOf(view) - 1 : (childStageIndex(view) ?? CHILD_STAGES.length - 1);
   const checklist = copy.checklist[stageIdx] ?? [];
 
-  const bigNumber = mode === "pregnancy" ? String(view) : view < 12 ? String(view) : String(Math.floor(view / 12));
-  const unitLabel =
-    mode === "pregnancy"
+  const bigNumber = pregnancy ? String(view) : view < 12 ? String(view) : String(Math.floor(view / 12));
+  const unitLabel = pregnancy
+    ? copy.unit
+    : view < 12
       ? copy.unit
-      : view < 12
-        ? copy.unit
-        : `${copy.unitYears ?? ""}${view % 12 ? ` ${view % 12} ${copy.unitMonths ?? ""}` : ""}`;
+      : `${copy.unitYears ?? ""}${view % 12 ? ` ${view % 12} ${copy.unitMonths ?? ""}` : ""}`;
+  const stepLabel = (n: number) => (pregnancy ? String(n) : shortAge(n, copy));
+
+  /* Where the marker sits on the roadmap, 0..1. */
+  const pos = pregnancy
+    ? (view - 0.5) / MOM_SCALE
+    : (() => {
+        const s = CHILD_STAGES[stageIdx];
+        return (stageIdx + Math.min(1, (view + 0.5 - s.from) / (s.to - s.from))) / CHILD_STAGES.length;
+      })();
+  const markerLabel = `${own ? (pregnancy ? v2.roadmap.here : child?.name || v2.roadmap.here) : v2.roadmap.sample} · ${
+    pregnancy ? v2.roadmap.at.replace("{n}", String(view)) : shortAge(view, copy)
+  }`;
+  const weights = pregnancy ? MOM_WEIGHTS : legend.map(() => 1);
+  const total = weights.reduce((a, b) => a + b, 0);
+  const ticks = pregnancy ? MOM_TICKS.map((t) => t / MOM_SCALE) : v2.roadmap.ticks.map((_, i) => i / CHILD_STAGES.length);
+  const tone = pregnancy ? MOM_TONE : BABY_TONE;
+  const edge = pregnancy ? MOM_EDGE : BABY_EDGE;
+  const panelTint = pregnancy ? "bg-tint-peach" : "bg-tint-peri";
+  const onTint = pregnancy ? "text-on-tint-peach" : "text-on-tint-peri";
+
+  function pickStage(i: number) {
+    if (pregnancy) {
+      if (i < TRIMESTER_START.length) setView(TRIMESTER_START[i]);
+    } else {
+      setView(CHILD_STAGES[i].from);
+    }
+  }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -90,7 +153,7 @@ export function CareTracker({
     const now = new Date();
     if (!parsed) return setError(copy.outOfRange);
 
-    if (mode === "pregnancy") {
+    if (pregnancy) {
       const w = weekFromDueDate(parsed, now);
       if (!w) return setError(copy.outOfRange);
       setError(null);
@@ -101,13 +164,12 @@ export function CareTracker({
 
     const m = ageInMonths(parsed, now);
     if (m === null || m >= CHILD_MAX_MONTHS) return setError(copy.outOfRange);
-    const children = store.children ?? [];
     if (children.length >= MAX_CHILDREN) return;
     const name = String(form.get("name") ?? "").trim().slice(0, 40);
-    const child: CareChild = { id: `c${Date.now().toString(36)}`, name, birth: date };
+    const next: CareChild = { id: `c${Date.now().toString(36)}`, name, birth: date };
     setError(null);
-    save({ ...store, children: [...children, child] });
-    setSelected(child.id);
+    save({ ...store, children: [...children, next] });
+    setSelected(next.id);
     setView(m);
     e.currentTarget.reset();
   }
@@ -120,7 +182,7 @@ export function CareTracker({
 
   function clearAll() {
     setError(null);
-    if (mode === "pregnancy") {
+    if (pregnancy) {
       const { due: _due, ...rest } = store;
       void _due;
       save(rest);
@@ -134,208 +196,303 @@ export function CareTracker({
     }
   }
 
-  const children = store.children ?? [];
+  const showForm = pregnancy ? !store.due : children.length < MAX_CHILDREN;
 
   return (
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-4">
-      <div className="flex min-w-0 flex-col gap-4 rounded-[20px] border border-line p-4 lg:gap-5 lg:rounded-3xl lg:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-[44px] font-extrabold leading-[44px] tracking-[-0.03em] lg:text-[56px] lg:leading-[56px]">{bigNumber}</span>
-            <span className="text-[15px] text-ink-2 lg:text-[17px]">
-              {unitLabel} · {copy.stageNames[stageIdx]}
-            </span>
+    <>
+      <section aria-labelledby={ids.map} className="flex flex-col gap-4 lg:gap-7">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <div className="flex flex-col gap-1.5 lg:gap-2">
+            <span className={cn(KICKER, "text-muted")}>{v2.roadmap.kicker}</span>
+            <h2 id={ids.map} className={H2}>{v2.roadmap.title}</h2>
           </div>
-          <div className="flex items-center gap-2">
-            {!own && <span className="rounded-full bg-chip-strong px-2.5 py-1 text-xs font-semibold">{copy.demo}</span>}
-            <button
-              type="button"
-              onClick={() => setView((v) => clamp(v - 1))}
-              aria-label={copy.prev}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-chip-strong transition-colors hover:bg-tile-hover"
-            >
-              <Chevron className="-scale-x-100" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setView((v) => clamp(v + 1))}
-              aria-label={copy.next}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-chip-strong transition-colors hover:bg-tile-hover"
-            >
-              <Chevron />
-            </button>
-          </div>
+          <p className="max-w-[420px] text-[15px] leading-[22px] text-ink-2 lg:text-base lg:leading-6">{v2.roadmap.lead}</p>
         </div>
 
-        <label htmlFor={ids.range} className="sr-only">
-          {copy.title}
-        </label>
-        <input
-          id={ids.range}
-          type="range"
-          min={min}
-          max={max}
-          step={1}
-          value={view}
-          onChange={(e) => setView(clamp(Number(e.target.value)))}
-          className="h-7 w-full accent-ink"
-        />
-
-        {mode === "pregnancy" ? (
-          <>
-            <div aria-hidden className="grid grid-cols-[repeat(40,minmax(0,1fr))] gap-[2px] lg:gap-[3px]">
-              {Array.from({ length: PREGNANCY_WEEKS }, (_, i) => (
-                <span key={i} className={cn("h-2 rounded-[3px] lg:h-2.5", i < view ? "bg-ink" : "bg-chip-strong")} />
-              ))}
-            </div>
-            <div aria-hidden className="grid grid-cols-[13fr_14fr_13fr] text-xs text-muted">
-              {copy.stageNames.map((n) => (
-                <span key={n}>{n}</span>
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 lg:grid lg:grid-cols-7">
-            {copy.stageNames.map((n, i) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setView(CHILD_STAGES[i].from)}
-                aria-pressed={i === stageIdx}
-                className={cn(
-                  "min-h-11 shrink-0 rounded-sm px-3 text-[13px] font-semibold transition-colors",
-                  i === stageIdx ? "bg-ink text-white" : "bg-tile text-ink-2 hover:bg-tile-hover",
-                )}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <ul className="grid gap-2.5 md:grid-cols-3 lg:gap-3">
-          {checklist.map(([tag, text]) => (
-            <li key={text} className="flex flex-col gap-1.5 rounded-2xl bg-tile p-4">
-              <span className="text-xs font-bold text-muted">{tag}</span>
-              <span className="text-[15px] leading-[22px]">{text}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="text-[13px] leading-[18px] text-muted">{copy.note}</p>
-      </div>
-
-      <div className="flex flex-col gap-4 rounded-[20px] bg-tile p-4 lg:rounded-3xl lg:p-6">
-        {mode === "child" && children.length > 0 && (
-          <div className="flex flex-col gap-2">
-            <span className="text-[15px] font-bold">{copy.childrenTitle}</span>
-            {children.map((c) => {
-              const m = ageInMonths(parseIsoDate(c.birth)!, new Date());
+        <div className="rounded-[24px] border border-line px-4 pb-5 pt-4 lg:rounded-[32px] lg:px-10 lg:pb-8 lg:pt-10">
+          <div aria-hidden className="relative h-[84px] lg:h-[104px]">
+            {weights.map((w, i) => {
+              const left = weights.slice(0, i).reduce((a, b) => a + b, 0) / total;
               return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => pickChild(c)}
-                  aria-pressed={c.id === selected}
+                <span
+                  key={i}
                   className={cn(
-                    "flex min-h-[56px] items-center gap-3 rounded-2xl bg-bg px-3 text-left transition-colors",
-                    c.id === selected ? "ring-2 ring-ink" : "hover:bg-tile-hover",
+                    "absolute top-[44px] h-4 lg:h-5",
+                    tone[i],
+                    i === 0 && "rounded-l-full",
+                    i === weights.length - 1 && "rounded-r-full",
                   )}
-                >
-                  <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yellow-banner font-extrabold">
-                    {(c.name || copy.childDefault || "?").slice(0, 1).toUpperCase()}
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="text-[15px] font-semibold">{c.name || copy.childDefault}</span>
-                    {m !== null && <span className="text-[13px] text-muted">{ageLabel(m, copy)}</span>}
-                  </span>
-                </button>
+                  style={{ left: `${left * 100}%`, width: `calc(${(w / total) * 100}% - 3px)` }}
+                />
               );
             })}
+            {v2.roadmap.ticks.map((label, i) => (
+              <span
+                key={label}
+                className="absolute top-[72px] hidden whitespace-nowrap text-xs text-muted lg:block"
+                style={{ left: `${ticks[i] * 100}%`, transform: `translateX(${i === 0 ? "0" : i === ticks.length - 1 ? "-100%" : "-50%"})` }}
+              >
+                {label}
+              </span>
+            ))}
+            <span className="absolute top-0 flex flex-col items-center" style={{ left: `${pos * 100}%`, transform: "translateX(-50%)" }}>
+              <span className="h-[30px]" />
+              <span className="h-2.5 w-0.5 bg-ink" />
+              <span className="-mt-0.5 h-6 w-6 rounded-full border-[5px] border-ink bg-bg lg:h-7 lg:w-7 lg:border-[6px]" />
+            </span>
+            <span
+              className="absolute top-0 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[13px] font-bold leading-[18px] text-white"
+              style={{ left: `${pos * 100}%`, transform: `translateX(-${pos * 100}%)` }}
+            >
+              {markerLabel}
+            </span>
           </div>
-        )}
+          <p className="sr-only" aria-live="polite">{markerLabel}</p>
 
-        {(mode === "child" ? children.length < MAX_CHILDREN : !store.due) && (
-          <form onSubmit={onSubmit} className="flex flex-col gap-3">
-            {mode === "child" && (
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor={ids.name} className="text-sm font-semibold">
-                  {copy.nameLabel}
-                </label>
-                <input
-                  id={ids.name}
-                  name="name"
-                  type="text"
-                  maxLength={40}
-                  autoComplete="off"
-                  className="h-12 rounded-sm border border-line-strong bg-bg px-4 text-base outline-none focus-visible:border-ink"
-                />
+          <ol
+            className="mt-1 grid grid-cols-2 gap-x-3 gap-y-4 lg:mt-0 lg:gap-x-0 lg:[grid-template-columns:var(--cols)]"
+            style={{ "--cols": weights.map((w) => `${w}fr`).join(" ") } as CSSProperties}
+          >
+            {legend.map((s, i) => {
+              const pickable = !pregnancy || i < TRIMESTER_START.length;
+              const active = pickable && i === stageIdx;
+              const body = (
+                <>
+                  <span className="text-[13px] font-bold">{`${s.big} ${s.small}`}</span>
+                  <span className="text-[15px] font-bold leading-5 lg:text-[17px] lg:leading-[22px]">{s.title}</span>
+                  <span className="text-[13px] leading-[18px] text-ink-2 lg:text-sm lg:leading-5">{s.sub}</span>
+                </>
+              );
+              return (
+                <li key={s.title} className={cn("border-t-2 pt-3 lg:pr-4 lg:pt-4", edge[i])}>
+                  {pickable ? (
+                    <button
+                      type="button"
+                      onClick={() => pickStage(i)}
+                      aria-pressed={active}
+                      className={cn(
+                        "-mx-2 flex min-h-11 w-[calc(100%+16px)] flex-col items-start gap-1 rounded-sm px-2 py-1 text-left transition-colors hover:bg-tile",
+                        active && "bg-tile",
+                      )}
+                    >
+                      {body}
+                    </button>
+                  ) : (
+                    <span className="flex flex-col gap-1 py-1">{body}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
+
+      <section id="kuzatuv" aria-labelledby={ids.title} className="flex scroll-mt-[calc(var(--header-sticky)+16px)] flex-col gap-4 lg:gap-7">
+        <div className="flex flex-col gap-1.5 lg:gap-2">
+          <span className={cn(KICKER, "text-muted")}>{v2.trackerKicker}</span>
+          <h2 id={ids.title} className={H2}>{copy.title}</h2>
+          <p className="text-[15px] leading-[22px] text-ink-2">{copy.lead}</p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-5">
+          <div className="flex flex-col gap-4 rounded-[24px] border border-line p-4 lg:rounded-[28px] lg:p-7">
+            {!pregnancy && children.length > 0 && (
+              <div className="flex flex-col gap-2.5">
+                <span className="text-sm font-bold">{copy.childrenTitle}</span>
+                <div className="flex flex-wrap gap-2">
+                  {children.map((c) => {
+                    const m = ageInMonths(parseIsoDate(c.birth)!, new Date());
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => pickChild(c)}
+                        aria-pressed={c.id === selected}
+                        className={cn(
+                          "flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold transition-colors",
+                          c.id === selected ? "bg-ink text-white" : "bg-tile hover:bg-tile-hover",
+                        )}
+                      >
+                        {c.name || copy.childDefault}
+                        {m !== null && ` · ${shortAge(m, copy)}`}
+                      </button>
+                    );
+                  })}
+                  {showForm && (
+                    <button
+                      type="button"
+                      onClick={() => nameRef.current?.focus()}
+                      className="flex min-h-11 items-center rounded-full border border-line-strong px-4 text-[15px] font-semibold transition-colors hover:bg-tile"
+                    >
+                      + {copy.addChild}
+                    </button>
+                  )}
+                </div>
               </div>
             )}
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={ids.date} className="text-sm font-semibold">
-                {copy.dateLabel}
+
+            {pregnancy && store.due && (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-sm font-bold">{v2.savedLabel}</span>
+                <span className="flex h-12 items-center rounded-sm bg-tile px-4 text-base font-semibold">{dotted(store.due)}</span>
+              </div>
+            )}
+
+            {showForm && (
+              <form onSubmit={onSubmit} className="flex flex-col gap-3">
+                {!pregnancy && (
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor={ids.name} className="text-sm font-bold">
+                      {copy.nameLabel}
+                    </label>
+                    <input
+                      ref={nameRef}
+                      id={ids.name}
+                      name="name"
+                      type="text"
+                      maxLength={40}
+                      autoComplete="off"
+                      className="h-12 rounded-sm border border-line-strong bg-bg px-4 text-base outline-none focus-visible:border-ink"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={ids.date} className="text-sm font-bold">
+                    {copy.dateLabel}
+                  </label>
+                  <input
+                    id={ids.date}
+                    name="date"
+                    type="date"
+                    required
+                    aria-describedby={`${ids.date}-hint`}
+                    className="h-12 rounded-sm border border-line-strong bg-bg px-4 text-base outline-none focus-visible:border-ink"
+                  />
+                  <span id={`${ids.date}-hint`} className="text-[13px] text-muted">
+                    {copy.dateHint}
+                  </span>
+                </div>
+                {error && (
+                  <p role="alert" className="text-sm font-medium text-ink">
+                    {error}
+                  </p>
+                )}
+                <button type="submit" className="h-12 rounded-sm bg-ink px-5 text-base font-semibold text-white transition-opacity hover:opacity-90">
+                  {pregnancy ? copy.save : copy.addChild}
+                </button>
+              </form>
+            )}
+
+            {own && (
+              <button
+                type="button"
+                onClick={clearAll}
+                className="min-h-11 self-start text-[15px] font-semibold underline underline-offset-2 hover:no-underline"
+              >
+                {copy.clear}
+              </button>
+            )}
+
+            <p className="flex gap-3 rounded-2xl bg-tile p-4 text-[13px] leading-[18px] text-ink-2">
+              <LockIcon className="mt-px h-[18px] w-[18px] shrink-0" />
+              {copy.stored}
+            </p>
+
+            {clubHref && clubLabel && (
+              <a
+                href={clubHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-semibold hover:underline"
+              >
+                {clubLabel}
+                <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </a>
+            )}
+          </div>
+
+          <div className={cn("grid gap-6 rounded-[24px] p-5 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-10 lg:rounded-[32px] lg:p-10", panelTint)}>
+            <div className="flex flex-col gap-3">
+              <span className={cn(KICKER, onTint)}>{copy.stageNames[stageIdx]}</span>
+              <p className="flex flex-col">
+                <span className="text-[96px] font-extrabold leading-[88px] tracking-[-0.05em] lg:text-[150px] lg:leading-[132px]">{bigNumber}</span>
+                <span className="text-lg font-bold lg:text-xl">{unitLabel}</span>
+              </p>
+              {!own && <span className="self-start rounded-full bg-bg px-3 py-1.5 text-xs font-semibold">{copy.demo}</span>}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setView((v) => clamp(v - 1))}
+                  disabled={view <= min}
+                  className="flex h-11 min-w-11 items-center justify-center gap-1 rounded-sm bg-bg px-3.5 text-[15px] font-bold transition-colors hover:bg-tile disabled:opacity-40"
+                >
+                  <span className="sr-only">{copy.prev}: </span>
+                  <span aria-hidden>‹</span>
+                  {view > min ? stepLabel(view - 1) : ""}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView((v) => clamp(v + 1))}
+                  disabled={view >= max}
+                  className="flex h-11 min-w-11 items-center justify-center gap-1 rounded-sm bg-bg px-3.5 text-[15px] font-bold transition-colors hover:bg-tile disabled:opacity-40"
+                >
+                  <span className="sr-only">{copy.next}: </span>
+                  {view < max ? stepLabel(view + 1) : ""}
+                  <span aria-hidden>›</span>
+                </button>
+              </div>
+              <label htmlFor={ids.range} className="sr-only">
+                {copy.title}
               </label>
               <input
-                id={ids.date}
-                name="date"
-                type="date"
-                required
-                aria-describedby={`${ids.date}-hint`}
-                className="h-12 rounded-sm border border-line-strong bg-bg px-4 text-base outline-none focus-visible:border-ink"
+                id={ids.range}
+                type="range"
+                min={min}
+                max={max}
+                step={1}
+                value={view}
+                onChange={(e) => setView(clamp(Number(e.target.value)))}
+                className="h-7 w-full accent-ink"
               />
-              <span id={`${ids.date}-hint`} className="text-[13px] text-muted">
-                {copy.dateHint}
-              </span>
             </div>
-            {error && (
-              <p role="alert" className="text-sm font-medium text-ink">
-                {error}
-              </p>
-            )}
-            <button type="submit" className="h-12 rounded-sm bg-ink px-5 text-base font-semibold text-white transition-opacity hover:opacity-90">
-              {mode === "child" ? copy.addChild : copy.save}
-            </button>
-          </form>
-        )}
 
-        <p className="text-[13px] leading-[18px] text-ink-2">{copy.stored}</p>
-
-        {own && (
-          <button
-            type="button"
-            onClick={clearAll}
-            className="min-h-11 self-start text-[15px] font-semibold underline underline-offset-2 hover:no-underline"
-          >
-            {copy.clear}
-          </button>
-        )}
-
-        {clubHref && clubLabel && (
-          <a
-            href={clubHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-auto flex h-12 items-center justify-center rounded-sm bg-ink px-5 text-base font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            {clubLabel}
-          </a>
-        )}
-      </div>
-    </div>
+            <div className="flex flex-col">
+              <ol className="flex flex-col">
+                {checklist.map(([tag, text]) => (
+                  <li key={text} className="grid grid-cols-1 gap-1 border-t border-ink/10 py-4 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-4 lg:py-5">
+                    <span className="pt-0.5 text-xs font-bold uppercase tracking-[0.06em]">{tag}</span>
+                    <span className="text-base font-semibold leading-6 lg:text-[17px]">{text}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="border-t border-ink/10 pt-4 text-[13px] leading-[18px] text-ink-2">{copy.note}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 
-function ageLabel(m: number, copy: CareTrackerCopy): string {
-  if (m < 12) return `${m} ${copy.unit}`;
+function shortAge(m: number, copy: CareTrackerCopy): string {
+  if (m < 12) return `${m} ${copy.unitMonths ?? copy.unit}`;
   const y = Math.floor(m / 12);
   const rest = m % 12;
   return `${y} ${copy.unitYears ?? ""}${rest ? ` ${rest} ${copy.unitMonths ?? ""}` : ""}`;
 }
 
-function Chevron({ className }: { className?: string }) {
+function dotted(iso: string): string {
+  const [y, m, d] = iso.split("-");
+  return y && m && d ? `${d}.${m}.${y}` : iso;
+}
+
+function LockIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden className={cn("h-[18px] w-[18px]", className)} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 6l6 6-6 6" />
+    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </svg>
   );
 }
