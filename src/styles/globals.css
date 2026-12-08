@@ -74,6 +74,15 @@
   --color-pantone-mocha: #a47864; /* 17-1230 Mocha Mousse */
   --color-pantone-blue: #0f4c81; /* 19-4052 Classic Blue */
   --color-pantone-flame: #f2552c; /* 17-1462 Flame */
+  /* v2 product and cart (2026-12): light Pantone tints behind ingredient tiles and
+     cart pictures, with a dark partner for big numbers; small text on them stays ink. */
+  --color-tint-blue: #dbe4ed;
+  --color-tint-peri: #e6e6f2;
+  --color-tint-peach: #ffede2;
+  --color-tint-magenta: #f6dee3;
+  --color-tint-mocha: #efe6e1;
+  --color-on-tint-peach: #a24f1c;
+  --color-on-tint-mocha: #6b4f42;
   --color-yellow-banner: #ffe58a;
 
   --font-onest: "Onest", "Onest Fallback", "Segoe UI", Arial, sans-serif;

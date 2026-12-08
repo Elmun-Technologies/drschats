@@ -43,18 +43,19 @@ export function CartLines({
   const tc = useTranslations("checkout");
 
   return (
-    <div className={cn("flex flex-col", !compact && "lg:rounded-[20px] lg:border lg:border-line lg:px-6 lg:py-1")}>
-      <ul>
-        {lines.map((l) => (
-          <Line key={l.lineId} line={l} compact={compact} onNavigate={onNavigate} />
+    <div className="flex flex-col">
+      <ul className={cn(!compact && "lg:rounded-[20px] lg:border lg:border-line lg:px-6 lg:py-1")}>
+        {lines.map((l, i) => (
+          <Line key={l.lineId} line={l} tint={TINTS[i % TINTS.length]} compact={compact} onNavigate={onNavigate} />
         ))}
       </ul>
       {upsells.length > 0 && (
-        <div className="flex flex-col gap-2.5 pt-4 lg:gap-3.5 lg:pb-6 lg:pt-[22px]">
+        /* v2: on the cart page (desktop) the offers sit on their own Very Peri card under the lines. */
+        <div className={cn("flex flex-col gap-2.5 pt-4", !compact && "lg:mt-4 lg:gap-3.5 lg:rounded-[20px] lg:bg-tint-peri lg:p-6")}>
           <h2 className="text-[17px] font-bold lg:text-lg">{tc("upsellTitle")}</h2>
-          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-2.5 lg:px-0">
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] lg:gap-2.5 lg:px-0">
             {upsells.map((step) => (
-              <UpsellOffer key={step.product.id} step={step} label={t("addFor", { name: step.product.name })} />
+              <UpsellOffer key={step.product.id} step={step} onTint={!compact} label={t("addFor", { name: step.product.name })} />
             ))}
           </div>
         </div>
@@ -63,7 +64,10 @@ export function CartLines({
   );
 }
 
-function Line({ line: l, compact, onNavigate }: { line: CartLine; compact: boolean; onNavigate?: () => void }) {
+/* Pantone tints behind the pack shots (v2), one per row in turn. */
+const TINTS = ["bg-tint-magenta", "bg-tint-mocha", "bg-tint-blue", "bg-tint-peri", "bg-tint-peach", "bg-tile"];
+
+function Line({ line: l, tint, compact, onNavigate }: { line: CartLine; tint: string; compact: boolean; onNavigate?: () => void }) {
   const locale = useLocale() as Locale;
   const tashkentHours = useCommerce().delivery.tashkentHours;
   const t = useTranslations("cart.v3");
@@ -96,11 +100,11 @@ function Line({ line: l, compact, onNavigate }: { line: CartLine; compact: boole
     <li
       className={cn(
         "grid grid-cols-[92px_minmax(0,1fr)] gap-3.5 border-b border-line py-4",
-        compact ? "last:border-b-0" : "lg:grid-cols-[112px_minmax(0,1fr)_132px_150px] lg:items-start lg:gap-[18px] lg:py-[22px]",
+        compact ? "last:border-b-0" : "lg:grid-cols-[112px_minmax(0,1fr)_132px_150px] lg:last:border-b-0 lg:items-start lg:gap-[18px] lg:py-[22px]",
       )}
     >
       {/* Out of the tab order: the name link below goes to the same page. */}
-      <Link href={`/product/${l.slug}`} onClick={onNavigate} aria-label={l.name} tabIndex={-1} className={cn("relative h-[92px] w-[92px] rounded-[16px] bg-tile", !compact && "lg:h-28 lg:w-28")}>
+      <Link href={`/product/${l.slug}`} onClick={onNavigate} aria-label={l.name} tabIndex={-1} className={cn("relative h-[92px] w-[92px] rounded-[16px]", tint, !compact && "lg:h-28 lg:w-28")}>
         {image && <Image src={image} alt="" fill sizes={compact ? "92px" : "112px"} className="object-contain p-2" />}
       </Link>
 
@@ -202,7 +206,7 @@ function Stepper({ line, small = false }: { line: CartLine; small?: boolean }) {
   );
 }
 
-function UpsellOffer({ step, label }: { step: UpsellStep; label: string }) {
+function UpsellOffer({ step, label, onTint = false }: { step: UpsellStep; label: string; onTint?: boolean }) {
   const locale = useLocale() as Locale;
   const tc = useTranslations("checkout");
   const add = useCart((s) => s.add);
@@ -210,8 +214,8 @@ function UpsellOffer({ step, label }: { step: UpsellStep; label: string }) {
   const free = step.stepType === "free_gift";
 
   return (
-    <div className="flex w-60 shrink-0 items-center gap-2.5 rounded-[16px] bg-tile p-2.5 lg:w-auto lg:gap-3 lg:p-3">
-      <span className="relative h-14 w-14 shrink-0 rounded-[12px] bg-bg lg:h-[60px] lg:w-[60px]">
+    <div className={cn("flex w-60 shrink-0 items-center gap-2.5 rounded-[16px] bg-tile p-2.5 lg:w-auto lg:gap-3 lg:p-3", onTint && "lg:bg-bg")}>
+      <span className={cn("relative h-14 w-14 shrink-0 rounded-[12px] bg-bg lg:h-[60px] lg:w-[60px]", onTint && "lg:bg-tile")}>
         {image && <Image src={image} alt="" fill sizes="60px" className="object-contain p-1.5" />}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">

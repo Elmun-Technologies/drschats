@@ -36,9 +36,9 @@ export function SubscribeToSave({ product }: { product: Product }) {
     <div role="radiogroup" aria-label={t("chooseMode")} className="flex flex-col gap-2">
       <label className={optionClass(!isSub)}>
         <input type="radio" name={name} checked={!isSub} onChange={() => setMode("one-time")} className={RADIO} />
-        <span className="flex flex-1 flex-col gap-0.5">
+        <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
           <span className="text-base font-semibold">{t("oneTime")}</span>
-          <span className="text-sm text-muted">{formatMoney(product.price, locale)}</span>
+          <span className="text-base font-bold tabular-nums">{formatMoney(product.price, locale)}</span>
         </span>
       </label>
 
@@ -46,9 +46,10 @@ export function SubscribeToSave({ product }: { product: Product }) {
         <label className="flex cursor-pointer items-start gap-3">
           <input type="radio" name={name} checked={isSub} onChange={() => setMode("subscription")} className={RADIO} />
           <span className="flex flex-1 flex-col gap-0.5">
-            <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="text-base font-semibold">{t("subscribe")}</span>
               <Badge tone="hit" className="h-[22px] px-2 text-xs">{t("bestValue")}</Badge>
+              <span className="ml-auto text-base font-bold tabular-nums">{formatMoney(pricing.firstPrice, locale)}</span>
             </span>
             <span className="text-sm leading-5 text-muted">
               {tv("subOffer", {
@@ -82,10 +83,11 @@ export function SubscribeToSave({ product }: { product: Product }) {
   );
 }
 
+/* v2: the chosen way to buy is a white card with an ink edge, the other one sits on the tile. */
 function optionClass(on: boolean) {
   return cn(
-    "flex cursor-pointer items-start gap-3 rounded-input border-[1.5px] bg-bg p-4 transition-colors",
-    on ? "border-ink" : "border-line hover:border-line-strong",
+    "flex cursor-pointer items-start gap-3 rounded-[16px] border-[1.5px] p-4 transition-colors",
+    on ? "border-ink bg-bg" : "border-transparent bg-tile hover:bg-tile-hover",
   );
 }
 

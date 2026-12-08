@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
   section is in the upper part of the screen is marked; a click is a plain
   anchor jump, so it works before hydration too.
 */
-export function SectionNav({ label, items }: { label: string; items: { id: string; label: string }[] }) {
+export function SectionNav({ label, items, aside }: { label: string; items: { id: string; label: string }[]; aside?: ReactNode }) {
   const [active, setActive] = useState(items[0]?.id);
 
   useEffect(() => {
@@ -31,21 +31,24 @@ export function SectionNav({ label, items }: { label: string; items: { id: strin
 
   return (
     <div className="sticky top-[var(--header-sticky)] z-20 hidden border-b border-line bg-bg lg:block">
-      <nav aria-label={label} className="wrap no-scrollbar flex gap-9 overflow-x-auto">
-        {items.map((item) => (
-          <a
-            key={item.id}
-            href={`#${item.id}`}
-            aria-current={item.id === active ? "location" : undefined}
-            className={cn(
-              "shrink-0 whitespace-nowrap border-b-2 py-4 text-base transition-colors hover:text-ink",
-              item.id === active ? "border-ink font-semibold text-ink" : "border-transparent font-medium text-muted",
-            )}
-          >
-            {item.label}
-          </a>
-        ))}
-      </nav>
+      <div className="wrap flex items-center gap-6">
+        <nav aria-label={label} className="no-scrollbar flex min-w-0 flex-1 gap-8 overflow-x-auto">
+          {items.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              aria-current={item.id === active ? "location" : undefined}
+              className={cn(
+                "shrink-0 whitespace-nowrap border-b-2 py-4 text-base transition-colors hover:text-ink",
+                item.id === active ? "border-ink font-semibold text-ink" : "border-transparent font-medium text-muted",
+              )}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        {aside}
+      </div>
     </div>
   );
 }
