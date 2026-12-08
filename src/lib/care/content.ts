@@ -32,8 +32,6 @@ export const KIT_SLUGS = [
 /** Pre-ticked in the kit builder: the two things every home with a baby needs first. */
 export const KIT_DEFAULT = ["dr-frei-thermometer-t30", "hiew-cooling-plaster-16"] as const;
 
-export const CARE_PHOTO_FIT: Record<CareKind, "contain" | "cover"> = { mom: "cover", baby: "cover" };
-
 export const CARE_PHOTO: Record<CareKind, string> = {
   mom: "/images/bank/ultrasound-pregnant.webp",
   baby: "/images/bank/baby-crawling.webp",
@@ -81,9 +79,7 @@ export interface CareTrackerCopy {
 export interface CareCopy {
   breadcrumb: string;
   h1: string;
-  lead: string;
   heroBadge: string;
-  heroTitle: string;
   heroText: string;
   heroCta: string;
   heroCta2: string;
@@ -95,9 +91,8 @@ export interface CareCopy {
   sections: CareProductSection[];
   allProducts: string;
   waitlist?: { title: string; text: string; cta: string };
-  panel: { eyebrow: string; title: string; text: string; cta: string; href: string };
+  panel: { eyebrow: string; href: string };
   box?: {
-    eyebrow: string;
     title: string;
     steps: [string, string][];
     interval: string;
@@ -116,6 +111,7 @@ export interface CareCopy {
   faq: FaqItem[];
   seoTitle: string;
   seoText: string;
+  v2: CareV2Copy;
 }
 
 const MOM_PRODUCTS: CareProductSection[] = [
@@ -160,14 +156,12 @@ function withText(sections: CareProductSection[], text: [string, string][]): Car
   return sections.map((s, i) => ({ ...s, title: text[i][0], lead: text[i][1] }));
 }
 
-const COPY: Record<CareKind, Record<Locale, CareCopy>> = {
+const COPY: Record<CareKind, Record<Locale, Omit<CareCopy, "v2">>> = {
   mom: {
     uz: {
       breadcrumb: "Onalar uchun",
       h1: "Onalar uchun: homiladorlik va tugʻruqdan keyin",
-      lead: "Bepul haftalik kuzatuv, bosqichga mos eslatmalar va oylik quti.",
       heroBadge: "Yangi · bepul kuzatuv",
-      heroTitle: "40 hafta — har birida oʻz rejangiz",
       heroText: "Taxminiy tugʻilish sanasini kiriting: hafta va trimester oʻzi hisoblanadi, shu haftada eʼtibor beriladigan narsalar koʻrinadi.",
       heroCta: "Kuzatuvni boshlash",
       heroCta2: "Oylik quti",
@@ -221,13 +215,9 @@ const COPY: Record<CareKind, Record<Locale, CareCopy>> = {
       allProducts: "Katalog",
       panel: {
         eyebrow: "Oylik quti · podpiska",
-        title: "Homiladorlik qutisi",
-        text: "Prenatal Forte har oy uyingizga. Oraliqni oʻzingiz tanlaysiz.",
-        cta: "Qutini sozlash",
         href: "#quti",
       },
       box: {
-        eyebrow: "Podpiska",
         title: "Oylik quti — boshqaruv sizda",
         steps: [
           ["Oraliqni tanlang", "30, 45, 60 yoki 90 kunda bir marta yetkaziladi."],
@@ -275,9 +265,7 @@ const COPY: Record<CareKind, Record<Locale, CareCopy>> = {
     ru: {
       breadcrumb: "Мамам",
       h1: "Мамам: беременность и после родов",
-      lead: "Бесплатный календарь по неделям, подсказки по срокам и ежемесячная коробка.",
       heroBadge: "Новое · бесплатный календарь",
-      heroTitle: "40 недель — свой план на каждую",
       heroText: "Укажите предполагаемую дату родов: неделя и триместр посчитаются сами, а на странице появится то, на что стоит обратить внимание.",
       heroCta: "Начать календарь",
       heroCta2: "Ежемесячная коробка",
@@ -331,13 +319,9 @@ const COPY: Record<CareKind, Record<Locale, CareCopy>> = {
       allProducts: "Каталог",
       panel: {
         eyebrow: "Ежемесячная коробка · подписка",
-        title: "Коробка для беременных",
-        text: "Prenatal Forte каждый месяц к вам домой. Интервал выбираете сами.",
-        cta: "Настроить коробку",
         href: "#quti",
       },
       box: {
-        eyebrow: "Подписка",
         title: "Ежемесячная коробка — управляете вы",
         steps: [
           ["Выберите интервал", "Доставка раз в 30, 45, 60 или 90 дней."],
@@ -387,9 +371,7 @@ const COPY: Record<CareKind, Record<Locale, CareCopy>> = {
     uz: {
       breadcrumb: "Bola 0–3 yosh",
       h1: "Bolalar uchun: 0–3 yosh kuzatuvi va uy aptechkasi",
-      lead: "Oyma-oy bosqichlar, pediatr koʻrigi eslatmalari va bolalar uchun jihozlar.",
       heroBadge: "Yangi · bepul kuzatuv",
-      heroTitle: "Birinchi 3 yil — oyma-oy",
       heroText: "Bolaning tugʻilgan sanasini kiriting: yosh oyda hisoblanadi, shu bosqichda eʼtibor beriladigan narsalar koʻrinadi.",
       heroCta: "Kuzatuvni boshlash",
       heroCta2: "Uy aptechkasi",
@@ -447,9 +429,6 @@ const COPY: Record<CareKind, Record<Locale, CareCopy>> = {
       },
       panel: {
         eyebrow: "Toʻplam",
-        title: "Bola uchun uy aptechkasi",
-        text: "Termometr, sovutuvchi plastir va ingalyator — keraklisini belgilang, jami oʻzi hisoblanadi.",
-        cta: "Toʻplamni yigʻish",
         href: "#aptechka",
       },
       kit: {
@@ -493,9 +472,7 @@ const COPY: Record<CareKind, Record<Locale, CareCopy>> = {
     ru: {
       breadcrumb: "Малыши 0–3",
       h1: "Детям: календарь от 0 до 3 лет и домашняя аптечка",
-      lead: "Этапы по месяцам, подсказки о плановых осмотрах и приборы для детей.",
       heroBadge: "Новое · бесплатный календарь",
-      heroTitle: "Первые 3 года — месяц за месяцем",
       heroText: "Укажите дату рождения малыша: возраст посчитается в месяцах, а на странице появится то, на что стоит обратить внимание на этом этапе.",
       heroCta: "Начать календарь",
       heroCta2: "Домашняя аптечка",
@@ -553,9 +530,6 @@ const COPY: Record<CareKind, Record<Locale, CareCopy>> = {
       },
       panel: {
         eyebrow: "Набор",
-        title: "Домашняя аптечка для малыша",
-        text: "Термометр, охлаждающий пластырь и ингалятор — отметьте нужное, сумма посчитается сама.",
-        cta: "Собрать набор",
         href: "#aptechka",
       },
       kit: {
@@ -599,14 +573,150 @@ const COPY: Record<CareKind, Record<Locale, CareCopy>> = {
   },
 };
 
+/*
+  Copy the v2 layout adds (design: CareMom / CareBaby boards): the hero's big
+  number, the figures row, the roadmap over the stages and the kickers. The
+  roadmap ticks and stage widths follow the tracker's own ranges (stages.ts).
+*/
+export interface CareV2Copy {
+  heroBig: string;
+  facts: [string, string][];
+  roadmap: { kicker: string; title: string; lead: string; ticks: string[]; here: string; sample: string; at: string };
+  trackerKicker: string;
+  savedLabel: string;
+  sectionKickers: string[];
+  bannerAlt: string;
+  crossKicker: string;
+  crossAlt: string;
+  guideKinds: Record<HealthTopicKind, string>;
+}
+
+const GUIDE_KINDS: Record<Locale, Record<HealthTopicKind, string>> = {
+  uz: { goal: "Maqsad", vitamin: "Vitamin", symptom: "Alomat" },
+  ru: { goal: "Цель", vitamin: "Витамин", symptom: "Симптом" },
+};
+
+const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
+  mom: {
+    uz: {
+      heroBig: "40 hafta",
+      facts: [
+        ["40", "hafta · 3 trimestr"],
+        ["Bepul", "roʻyxatdan oʻtmasdan"],
+        ["Qurilmada", "sana serverga yuborilmaydi"],
+        ["−{first}% / −{recurring}%", "oylik qutida"],
+      ],
+      roadmap: {
+        kicker: "Yoʻl xaritasi",
+        title: "Homiladorlikdan bola tugʻilgunicha",
+        lead: "Bosqich har safar sanadan qayta hisoblanadi — sana oʻzgarsa, hammasi oʻzi toʻgʻrilanadi.",
+        ticks: ["1", "13", "27", "40 · tugʻilish", "+6 hafta", "12 oy"],
+        here: "Siz shu yerdasiz",
+        sample: "Namuna",
+        at: "{n}-hafta",
+      },
+      trackerKicker: "Bu hafta",
+      savedLabel: "Kiritilgan sana",
+      sectionKickers: ["Homiladorlik davri", "Tugʻruqdan keyin"],
+      bannerAlt: "Ona chaqalogʻini oʻpmoqda",
+      crossKicker: "Keyingi bosqich · 0→3 yosh",
+      crossAlt: "Emaklayotgan chaqaloq",
+      guideKinds: GUIDE_KINDS.uz,
+    },
+    ru: {
+      heroBig: "40 недель",
+      facts: [
+        ["40", "недель · 3 триместра"],
+        ["Бесплатно", "без регистрации"],
+        ["На устройстве", "дата не уходит на сервер"],
+        ["−{first}% / −{recurring}%", "в ежемесячной коробке"],
+      ],
+      roadmap: {
+        kicker: "Дорожная карта",
+        title: "От беременности до рождения малыша",
+        lead: "Этап каждый раз пересчитывается от даты — изменится дата, всё поправится само.",
+        ticks: ["1", "13", "27", "40 · роды", "+6 нед.", "12 мес."],
+        here: "Вы здесь",
+        sample: "Пример",
+        at: "{n}-я неделя",
+      },
+      trackerKicker: "Эта неделя",
+      savedLabel: "Указанная дата",
+      sectionKickers: ["Беременность", "После родов"],
+      bannerAlt: "Мама целует малыша",
+      crossKicker: "Следующий этап · 0→3 года",
+      crossAlt: "Ползающий малыш",
+      guideKinds: GUIDE_KINDS.ru,
+    },
+  },
+  baby: {
+    uz: {
+      heroBig: "36 oy",
+      facts: [
+        ["7", "bosqich · 0 dan 3 yoshgacha"],
+        ["Bir nechta", "bola — har biri oʻz bosqichida"],
+        ["Qurilmada", "maʼlumot serverga yuborilmaydi"],
+        ["Pediatr", "har savol — shifokor bilan"],
+      ],
+      roadmap: {
+        kicker: "Yoʻl xaritasi",
+        title: "Yangi tugʻilgandan bogʻchagacha",
+        lead: "Shkala bosqichlar boʻyicha: birinchi yil tez oʻzgaradi, shuning uchun oylar mayda boʻlingan.",
+        ticks: ["0", "1 oy", "3 oy", "6 oy", "9 oy", "1 yosh", "2 yosh", "3 yosh"],
+        here: "Bola",
+        sample: "Namuna",
+        at: "{n}",
+      },
+      trackerKicker: "Bu oy",
+      savedLabel: "Tugʻilgan sana",
+      sectionKickers: ["Uy uchun"],
+      bannerAlt: "Pediatr chaqaloqni koʻrikdan oʻtkazmoqda",
+      crossKicker: "Oldingi bosqich · 40 hafta",
+      crossAlt: "Deraza yonida homilador ayol",
+      guideKinds: GUIDE_KINDS.uz,
+    },
+    ru: {
+      heroBig: "36 месяцев",
+      facts: [
+        ["7", "этапов · от 0 до 3 лет"],
+        ["Несколько", "детей — у каждого свой этап"],
+        ["На устройстве", "данные не уходят на сервер"],
+        ["Педиатр", "любой вопрос — с врачом"],
+      ],
+      roadmap: {
+        kicker: "Дорожная карта",
+        title: "От рождения до детского сада",
+        lead: "Шкала по этапам: первый год меняется быстро, поэтому месяцы разбиты мельче.",
+        ticks: ["0", "1 мес.", "3 мес.", "6 мес.", "9 мес.", "1 год", "2 года", "3 года"],
+        here: "Ребёнок",
+        sample: "Пример",
+        at: "{n}",
+      },
+      trackerKicker: "Этот месяц",
+      savedLabel: "Дата рождения",
+      sectionKickers: ["Для дома"],
+      bannerAlt: "Педиатр осматривает малыша",
+      crossKicker: "Предыдущий этап · 40 недель",
+      crossAlt: "Беременная женщина у окна",
+      guideKinds: GUIDE_KINDS.ru,
+    },
+  },
+};
+
+/** The second picture on each page: the after-birth banner (mom) or the kit panel (baby), and the cross-link photo. */
+export const CARE_PHOTO_V2: Record<CareKind, { banner: string; cross: string }> = {
+  mom: { banner: "/images/bank/mother-kiss-baby.webp", cross: "/images/bank/baby-crawling.webp" },
+  baby: { banner: "/images/bank/pediatrician-baby.webp", cross: "/images/bank/pregnant-window.webp" },
+};
+
 export function careCopy(kind: CareKind, locale: Locale): CareCopy {
-  return COPY[kind][locale];
+  return { ...COPY[kind][locale], v2: V2[kind][locale] };
 }
 
 /** Every string of both pages, for the claim and apostrophe tests. */
 export function allCareCopy(): { path: string; locale: Locale; value: unknown }[] {
   return (Object.keys(COPY) as CareKind[]).flatMap((kind) =>
-    (Object.keys(COPY[kind]) as Locale[]).map((locale) => ({ path: `${kind}.${locale}`, locale, value: COPY[kind][locale] })),
+    (Object.keys(COPY[kind]) as Locale[]).map((locale) => ({ path: `${kind}.${locale}`, locale, value: careCopy(kind, locale) })),
   );
 }
 

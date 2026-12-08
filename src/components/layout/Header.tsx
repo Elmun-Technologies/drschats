@@ -110,10 +110,9 @@ export function Header({
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "inline-flex h-9 shrink-0 items-center gap-1.5 self-center whitespace-nowrap rounded-full px-3.5 text-[15px] font-semibold transition-colors",
-                  active ? "bg-ink text-white" : "bg-yellow-banner text-ink hover:bg-yellow",
+                  active ? "bg-ink text-white" : "bg-tint-peach text-ink hover:bg-tint-flame",
                 )}
               >
-                <span aria-hidden className={cn("h-2 w-2 rounded-full", active ? "bg-yellow" : "bg-ink")} />
                 {nav(l.key)}
               </Link>
             );

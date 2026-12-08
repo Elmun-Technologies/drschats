@@ -69,6 +69,7 @@ export default async function BlogCategoryPage({
       <BlogIndex
         locale={locale}
         articles={inCategory}
+        all={articles}
         categories={usedCategoryKeys(articles)}
         active={slug}
         title={label}

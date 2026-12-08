@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "h-12 w-full rounded-[12px] border border-line-strong bg-bg px-4 text-base text-ink placeholder:text-muted focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/30";
+  "h-14 w-full rounded-[14px] border border-line-strong bg-bg px-4 text-[17px] font-semibold text-ink placeholder:font-normal placeholder:text-muted focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/30";
 
 export function TrackForm() {
   const t = useTranslations("track");
@@ -43,26 +43,26 @@ export function TrackForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-[20px] border border-line p-5 lg:p-8">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label htmlFor={`${id}-number`} className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold text-ink">{t("number")}</span>
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
+        <label htmlFor={`${id}-number`} className="flex flex-col gap-2">
+          <span className="text-[15px] font-bold text-ink">{t("number")}</span>
           <input id={`${id}-number`} name="number" required autoComplete="off" autoCapitalize="characters" placeholder={t("numberPh")} className={inputClass} />
         </label>
-        <label htmlFor={`${id}-phone`} className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold text-ink">{t("phone")}</span>
+        <label htmlFor={`${id}-phone`} className="flex flex-col gap-2">
+          <span className="text-[15px] font-bold text-ink">{t("phone")}</span>
           <input id={`${id}-phone`} name="phone" type="tel" inputMode="tel" required autoComplete="tel" placeholder={t("phonePh")} className={inputClass} />
         </label>
       </div>
-      <p className="text-sm leading-5 text-muted">{t("whereNumber")}</p>
       {error && (
         <p role="alert" className={cn("rounded-[12px] bg-red/10 px-4 py-3 text-[15px] font-medium text-red")}>
           {error}
         </p>
       )}
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" disabled={pending} className="mt-1 h-14 w-full text-[17px] font-bold">
         {t("submit")}
       </Button>
+      <p className="text-sm leading-[21px] text-ink-2">{t("whereNumber")}</p>
     </form>
   );
 }

@@ -11,6 +11,8 @@ export interface AgeGateText {
   text: string;
   yes: string;
   no: string;
+  /** How long the answer is remembered, under the buttons. */
+  remember?: string;
 }
 
 /*
@@ -62,20 +64,20 @@ export function AgeGate({
           {children}
         </div>
         {ok === false && (
-          <div className="absolute inset-0 z-10 flex justify-center px-4">
+          <div className="absolute inset-0 z-10 flex justify-center bg-ink/25 px-4">
             <section
               aria-labelledby="age-gate-title"
-              className="sticky top-6 mt-8 flex h-fit w-full max-w-[420px] flex-col items-center gap-4 rounded-[28px] bg-white p-6 text-center shadow-[0_24px_64px_rgba(23,25,27,0.28)] lg:top-[calc(var(--header-sticky)+32px)] lg:mt-16 lg:p-8"
+              className="sticky top-6 mt-10 flex h-fit w-full max-w-[532px] flex-col items-center gap-4 rounded-[28px] bg-white p-6 text-center shadow-pop lg:top-[calc(var(--header-sticky)+64px)] lg:mt-[140px] lg:p-9"
             >
               <span
                 aria-hidden
-                className="flex h-20 w-20 items-center justify-center rounded-full bg-pantone-magenta text-[28px] font-extrabold text-white"
+                className="flex h-16 w-16 items-center justify-center rounded-full bg-pantone-magenta text-[22px] font-extrabold text-white"
               >
                 18+
               </span>
               <h2
                 id="age-gate-title"
-                className="text-[24px] font-extrabold leading-[30px]"
+                className="text-[24px] font-bold leading-[30px] lg:text-[26px] lg:leading-8"
               >
                 {text.title}
               </h2>
@@ -98,6 +100,7 @@ export function AgeGate({
                   {text.no}
                 </button>
               </div>
+              {text.remember && <p className="text-[13px] text-muted">{text.remember}</p>}
             </section>
           </div>
         )}

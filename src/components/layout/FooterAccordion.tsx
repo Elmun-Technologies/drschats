@@ -20,7 +20,7 @@ export function FooterAccordion({
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <div className="border-b border-line-strong md:hidden">
+    <div className="border-b border-white/15 md:hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -37,7 +37,7 @@ export function FooterAccordion({
         <ul id={id} className="flex flex-col pb-3">
           {links.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="flex min-h-11 items-center text-[15px] text-ink-2">
+              <Link href={l.href} className="flex min-h-11 items-center text-[15px] text-on-dark-2">
                 {l.label}
               </Link>
             </li>

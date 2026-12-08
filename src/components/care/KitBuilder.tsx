@@ -69,7 +69,7 @@ export function KitBuilder({
   }
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-[20px] bg-bg p-4 text-ink lg:rounded-3xl lg:p-6">
+    <div className="flex flex-col gap-2.5 self-start rounded-[24px] bg-bg p-4 text-ink lg:rounded-[28px] lg:p-6">
       {items.map(({ product, image, note }) => {
         const on = picked.has(product.slug);
         return (
@@ -80,18 +80,10 @@ export function KitBuilder({
             disabled={!product.inStock}
             onClick={() => toggle(product.slug)}
             className={cn(
-              "flex min-h-[72px] items-center gap-3 rounded-2xl border-2 p-2.5 pr-3.5 text-left transition-colors disabled:opacity-50",
+              "flex min-h-[72px] items-center gap-3 rounded-2xl border-2 p-2.5 pl-3.5 pr-3.5 text-left transition-colors disabled:opacity-50",
               on ? "border-ink" : "border-line hover:border-line-strong",
             )}
           >
-            <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-sm bg-tile">
-              <Image src={image} alt="" fill sizes="56px" className="object-contain p-1" />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-[15px] font-semibold leading-5">{product.name}</span>
-              {note && <span className="text-[13px] text-muted">{note}</span>}
-            </span>
-            <span className="whitespace-nowrap text-[15px] font-bold lg:text-base">{formatMoney(product.price, locale)}</span>
             <span
               aria-hidden
               className={cn(
@@ -105,6 +97,15 @@ export function KitBuilder({
                 </svg>
               )}
             </span>
+            <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-sm bg-tile sm:h-14 sm:w-14">
+              <Image src={image} alt="" fill sizes="56px" className="object-contain p-1" />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[15px] font-semibold leading-5">{product.name}</span>
+              {note && <span className="text-[13px] text-muted">{note}</span>}
+              <span className="whitespace-nowrap text-[15px] font-bold sm:hidden">{formatMoney(product.price, locale)}</span>
+            </span>
+            <span className="hidden whitespace-nowrap text-[15px] font-bold sm:block lg:text-base">{formatMoney(product.price, locale)}</span>
           </button>
         );
       })}

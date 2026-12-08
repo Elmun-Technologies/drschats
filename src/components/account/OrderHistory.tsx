@@ -11,6 +11,7 @@ import { productCutout } from "@/lib/content/product-cutouts";
 import { isOrderActive, KNOWN_ORDER_STATUSES } from "@/lib/account/orders";
 import { buttonVariants } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
+import { SectionHead2 } from "@/components/editorial/Editorial";
 import type { Locale } from "@/lib/i18n/routing";
 
 type State =
@@ -47,7 +48,7 @@ export function useMyOrders(): State {
   return state;
 }
 
-/* Design: AccountV3 "Buyurtmalarim" — filter chips and one card per order. */
+/* Design: the v2 Account board "Soʻnggi buyurtmalar" — filter chips and one table row per order. */
 export function OrderHistory() {
   const t = useTranslations("account");
   const tv = useTranslations("account.v3");
@@ -58,22 +59,26 @@ export function OrderHistory() {
   const shown = orders.filter((o) => (filter === "all" ? true : filter === "active" ? isOrderActive(o.status) : o.status === "delivered"));
 
   return (
-    <section aria-labelledby="account-orders" className="flex flex-col gap-3 lg:gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="account-orders" className="text-[21px] font-bold lg:text-[26px]">{t("orders")}</h2>
-        {orders.length > 1 && (
-          <div role="group" aria-label={t("orders")} className="flex gap-1.5">
-            <Chip active={filter === "all"} onClick={() => setFilter("all")} className="h-11 lg:h-9">{tv("filterAll")}</Chip>
-            <Chip active={filter === "active"} onClick={() => setFilter("active")} className="h-11 lg:h-9">{tv("filterActive")}</Chip>
-            <Chip active={filter === "done"} onClick={() => setFilter("done")} className="h-11 lg:h-9">{tv("filterDone")}</Chip>
-          </div>
-        )}
-      </div>
+    <section aria-labelledby="account-orders" className="flex flex-col gap-4 lg:gap-6">
+      <SectionHead2
+        id="account-orders"
+        eyebrow={t("orders")}
+        title={tv("recentOrders")}
+        aside={
+          orders.length > 1 ? (
+            <div role="group" aria-label={t("orders")} className="flex gap-1.5">
+              <Chip active={filter === "all"} onClick={() => setFilter("all")} className="h-11">{tv("filterAll")}</Chip>
+              <Chip active={filter === "active"} onClick={() => setFilter("active")} className="h-11">{tv("filterActive")}</Chip>
+              <Chip active={filter === "done"} onClick={() => setFilter("done")} className="h-11">{tv("filterDone")}</Chip>
+            </div>
+          ) : null
+        }
+      />
 
       {state.phase === "loading" && (
         <div aria-busy="true" className="flex flex-col gap-3">
           {[0, 1].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-[20px] bg-tile" />
+            <div key={i} className="h-20 animate-pulse rounded-[20px] bg-tile" />
           ))}
         </div>
       )}
@@ -81,19 +86,34 @@ export function OrderHistory() {
         <p role="alert" className="rounded-[20px] bg-red/10 px-4 py-3 text-sm font-medium text-red">{state.message}</p>
       )}
       {state.phase === "ready" && orders.length === 0 && (
-        <div className="flex flex-col items-center gap-4 rounded-[20px] bg-tile px-6 py-10 text-center">
-          <p className="text-base text-ink-2">{t("noOrders")}</p>
+        <div className="flex flex-col items-start gap-4 rounded-[24px] bg-tile p-6 lg:p-10">
+          <p className="text-lg font-bold">{t("noOrders")}</p>
           <Link href="/products" className={buttonVariants("primary")}>{t("noOrdersCta")}</Link>
         </div>
       )}
-      {shown.map((order) => (
-        <OrderCard key={order.orderId} order={order} />
-      ))}
+      {shown.length > 0 && (
+        <div className="overflow-hidden rounded-[24px] border border-line">
+          <div aria-hidden className="hidden grid-cols-[150px_150px_minmax(0,1fr)_130px_170px] gap-4 bg-tile px-6 py-3.5 text-[13px] font-bold uppercase tracking-[0.06em] text-muted lg:grid">
+            <span>{tv("colNumber")}</span>
+            <span>{tv("colDate")}</span>
+            <span>{tv("colItems")}</span>
+            <span>{tv("colStatus")}</span>
+            <span className="text-right">{tv("total")}</span>
+          </div>
+          <ul>
+            {shown.map((order) => (
+              <li key={order.orderId} className="border-t border-line first:border-t-0 lg:first:border-t">
+                <OrderRow order={order} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }
 
-function OrderCard({ order }: { order: AccountOrder }) {
+function OrderRow({ order }: { order: AccountOrder }) {
   const tv = useTranslations("account.v3");
   const locale = useLocale() as Locale;
   const images = order.items.map((i) => productCutout(i.slug)).filter((s): s is string => Boolean(s)).slice(0, 4);
@@ -101,37 +121,29 @@ function OrderCard({ order }: { order: AccountOrder }) {
   return (
     <Link
       href={`/account/orders/${encodeURIComponent(order.orderId)}`}
-      className="flex flex-col gap-2.5 rounded-[20px] border border-line p-4 transition-colors hover:border-ink lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-4 lg:px-6 lg:py-[22px]"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 px-4 py-4 transition-colors hover:bg-tile/60 lg:grid-cols-[150px_150px_minmax(0,1fr)_130px_170px] lg:gap-4 lg:px-6 lg:py-5"
     >
-      <div className="flex flex-col gap-2.5 lg:gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-3.5 gap-y-1 lg:justify-start">
-          <span className="text-base font-bold lg:text-lg">№ {order.orderId}</span>
-          <span className="hidden text-sm text-muted lg:inline">{formatDate(order.createdAt, locale)}</span>
-          <StatusBadge status={order.status} />
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-1.5 lg:gap-2">
-            {images.map((src) => (
-              <span key={src} className="relative h-12 w-12 rounded-[10px] bg-tile lg:h-14 lg:w-14 lg:rounded-sm">
-                <Image src={src} alt="" fill sizes="56px" className="object-contain p-1" />
-              </span>
-            ))}
-          </div>
-          <span className="flex flex-col items-end lg:hidden">
-            <span className="text-[17px] font-bold">{formatMoney(order.total, locale)}</span>
-            <span className="text-[13px] text-muted">{formatDate(order.createdAt, locale)}</span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-base font-bold">№ {order.orderId}</span>
+        <span className="text-[13px] text-muted lg:hidden">{formatDate(order.createdAt, locale)}</span>
+      </span>
+      <span className="hidden text-[15px] lg:block">{formatDate(order.createdAt, locale)}</span>
+      <span className="order-last col-span-2 flex gap-1.5 lg:order-none lg:col-span-1 lg:gap-2">
+        {images.map((src) => (
+          <span key={src} className="relative h-11 w-11 rounded-[10px] bg-tile lg:h-12 lg:w-12 lg:rounded-sm">
+            <Image src={src} alt="" fill sizes="48px" className="object-contain p-1" />
           </span>
-        </div>
-      </div>
-      <div className="hidden flex-col items-end gap-2 lg:flex">
-        <span className="text-xl font-bold">{formatMoney(order.total, locale)}</span>
-        <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold">
+        ))}
+      </span>
+      <span className="justify-self-end lg:justify-self-start">
+        <StatusBadge status={order.status} />
+      </span>
+      <span className="col-span-2 flex items-center justify-between gap-3 lg:col-span-1 lg:flex-col lg:items-end lg:gap-0.5">
+        <span className="text-[17px] font-bold lg:text-lg">{formatMoney(order.total, locale)}</span>
+        <span className="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4">
           {tv("details")}
-          <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 6l6 6-6 6" />
-          </svg>
         </span>
-      </div>
+      </span>
     </Link>
   );
 }
@@ -141,9 +153,9 @@ export function StatusBadge({ status, large = false }: { status: string; large?:
   return (
     <span
       className={cn(
-        "inline-flex items-center whitespace-nowrap rounded-pill font-semibold",
-        large ? "h-9 px-4 text-[15px]" : "h-[26px] px-2.5 text-[13px]",
-        status === "shipped" ? "bg-ink text-white" : status === "cancelled" ? "bg-red/10 text-red" : "bg-chip-strong text-ink",
+        "inline-flex items-center whitespace-nowrap rounded-pill font-bold",
+        large ? "h-9 px-4 text-[15px]" : "h-[28px] px-3 text-[13px]",
+        status === "shipped" ? "bg-tint-blue text-pantone-blue" : status === "cancelled" ? "bg-tile text-ink-2" : "bg-chip-strong text-ink",
       )}
     >
       {KNOWN_ORDER_STATUSES.has(status) ? t(status as "new") : status}

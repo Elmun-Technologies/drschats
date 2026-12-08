@@ -17,18 +17,22 @@ export function Disclaimer({
   const t = useTranslations("legal");
   const text = variant === "article" ? t("articleDisclaimer") : t("warning");
 
+  const cut = text.indexOf(". ");
+  const lead = cut > 0 ? text.slice(0, cut + 1) : text;
+  const rest = cut > 0 ? text.slice(cut + 1) : "";
+
   return (
     <div
       role="note"
-      className={cn(
-        "flex items-start gap-3 rounded-[16px] bg-tile p-4 text-sm leading-5 text-ink-2",
-        className,
-      )}
+      className={cn("flex items-center gap-3.5 rounded-[20px] bg-tile p-4 text-sm leading-5 text-ink-2 lg:px-6", className)}
     >
-      <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M12 9v4M12 17h.01M10.3 3.86l-8.5 14.7A1.5 1.5 0 003.1 21h17.8a1.5 1.5 0 001.3-2.44l-8.5-14.7a1.5 1.5 0 00-2.6 0z" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <p className="font-medium text-ink">{text}</p>
+      <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bg text-[15px] font-bold text-ink">
+        i
+      </span>
+      <p>
+        <b className="font-bold text-ink">{lead}</b>
+        {rest}
+      </p>
     </div>
   );
 }

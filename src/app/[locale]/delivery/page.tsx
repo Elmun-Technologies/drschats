@@ -3,7 +3,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n/routing";
 import { JsonLd, faqLd } from "@/lib/seo/jsonld";
 import Image from "next/image";
-import { formatMoney } from "@/lib/utils";
+import { cn, formatMoney } from "@/lib/utils";
+import { Link } from "@/lib/i18n/navigation";
+import { ONLINE_PROVIDER_LABELS } from "@/lib/config/payments";
+import { PAYMENT_BRANDS } from "@/lib/config/payment-brands";
+import { PaymentMark } from "@/components/ui/PaymentMarks";
+import { HeadLink, Kicker, NoteBand, SectionHead2, TONES } from "@/components/editorial/Editorial";
 import { thousands } from "@/lib/config/commerce";
 import { getCommerceSettings } from "@/lib/commerce/server";
 import { localizedOr } from "@/lib/commerce/settings";
@@ -19,18 +24,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return staticPageMetadata(locale, "delivery", "/delivery");
 }
 
-const ICONS = {
-  courier: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
-  post: "M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9",
-  pickup: "M4 10.5L12 4l8 6.5V20H4v-9.5zM9 20v-6h6v6",
-};
-
 export default async function DeliveryPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("pages.v3");
   const pg = await getTranslations("pages");
   const commerce = await getCommerceSettings();
+  const onlineProviders = await getOnlineProviders().catch(() => []);
 
   // One shipping rule: the admin's commerce rules (/admin/commerce).
   const vars = {
@@ -45,14 +45,19 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
     answer: item.answer.replaceAll("{amount}", vars.amount).replaceAll("{hours}", String(vars.hours)).replaceAll("{days}", regionsTime),
   }));
   const options = [
-    { icon: ICONS.courier, title: t("delivery.courierTitle"), value: t("delivery.courierTime", vars), text: t("delivery.feeNote", vars) },
-    { icon: ICONS.post, title: t("delivery.postTitle"), value: regionsTime, text: t("delivery.feeNote", vars), carrier: "bts" as const },
-    { icon: ICONS.pickup, title: t("delivery.pickupTitle"), value: t("free"), text: t("delivery.pickupText") },
+    { tone: "blue" as const, kicker: t("delivery.courierKicker"), value: t("delivery.hoursValue", vars), title: t("delivery.courierSub"), text: t("delivery.feeNote", vars) },
+    { tone: "peach" as const, kicker: t("delivery.regionsKicker"), value: regionsTime, title: "BTS Express", carrier: "bts" as const, text: t("delivery.feeNote", vars) },
+    { tone: "neutral" as const, kicker: t("delivery.pickupTitle"), value: t("free"), title: t("delivery.pickupText") },
   ];
   const rows = [
     { label: t("delivery.rowCourier"), below: formatMoney(commerce.delivery.courierFee, locale) },
     { label: t("delivery.rowPost"), below: formatMoney(commerce.delivery.courierFee, locale) },
     { label: t("delivery.rowPickup"), below: t("free") },
+  ];
+  // Only methods a customer can use today: the enabled online providers, then cash.
+  const methods = [
+    ...onlineProviders.map((id) => ({ id, title: ONLINE_PROVIDER_LABELS[id], text: t("payment.providerText", { name: ONLINE_PROVIDER_LABELS[id] }) })),
+    { id: null, title: t("payment.codTitle"), text: t("payment.codText") },
   ];
 
   return (
@@ -60,62 +65,101 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
       <JsonLd data={faqLd(faq)} />
       <InfoHeader title={t("nav.delivery")} lead={t("delivery.lead")} leadShort={t("delivery.leadShort")} />
 
-      <div className="flex flex-col overflow-hidden rounded-[20px] bg-dark-panel text-white lg:flex-row lg:items-center lg:gap-8 lg:rounded-[28px] lg:p-7 lg:pl-8">
-        <div className="relative h-40 w-full lg:order-2 lg:h-[172px] lg:w-[260px] lg:shrink-0 lg:overflow-hidden lg:rounded-[16px]">
-          <Image src="/images/bank/woman-unboxing-parcel.webp" alt="" fill sizes="(max-width: 1023px) 100vw, 260px" className="object-cover" />
-        </div>
-        <div className="flex flex-col gap-2 p-5 lg:flex-1 lg:p-0">
-          <p className="text-[22px] font-bold leading-7 lg:text-[32px] lg:leading-[38px]">
-            <span className="hidden lg:inline">{t("delivery.heroTitle", vars)}</span>
-            <span className="lg:hidden">{t("delivery.heroShort", vars)}</span>
-          </p>
-          <p className="text-[15px] text-on-dark-2">{t("delivery.heroText")}</p>
-        </div>
-      </div>
-
-      <div className="grid gap-3 lg:gap-4 xl:grid-cols-3">
-        {options.map((o) => (
-          <div key={o.title} className="flex gap-4 rounded-[20px] bg-tile p-4 lg:p-6 xl:flex-col xl:gap-0">
-            <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                <path d={o.icon} />
-              </svg>
-            </span>
-            <div className="flex flex-col gap-0.5 lg:gap-1 xl:mt-5 xl:gap-2">
-              <h2 className="text-[15px] font-bold lg:text-lg">{o.title}</h2>
-              {"carrier" in o && o.carrier ? <CarrierMark id={o.carrier} height={30} className="my-1 self-start" /> : null}
-              <p className="text-lg font-bold lg:text-[26px] lg:leading-8">{o.value}</p>
-              <p className="text-sm leading-5 text-ink-2">{o.text}</p>
+      <div className="-mt-2 flex flex-col gap-3 lg:-mt-6 lg:gap-4">
+        <div className="grid gap-3 md:grid-cols-3 lg:gap-4">
+          {options.map((o) => (
+            <div key={o.kicker} className={cn("flex flex-col rounded-[24px] p-5 lg:rounded-[28px] lg:p-7", TONES[o.tone].tint)}>
+              <Kicker tone={o.tone}>{o.kicker}</Kicker>
+              <p className={cn("mt-1.5 text-[34px] font-extrabold leading-[38px] tracking-[-0.03em] lg:text-[46px] lg:leading-[50px]", o.tone === "neutral" ? "text-ink" : TONES[o.tone].text)}>
+                {o.value}
+              </p>
+              <h2 className="mt-2 text-[17px] font-bold leading-6 lg:text-lg">{o.title}</h2>
+              {"carrier" in o && o.carrier ? <CarrierMark id={o.carrier} height={28} className="mt-2 self-start" /> : null}
+              {o.text && <p className="mt-auto pt-4 text-sm leading-[21px] text-ink-2 lg:pt-6 lg:text-[15px] lg:leading-[22px]">{o.text}</p>}
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
+
+        <div className="flex flex-col gap-1 rounded-[24px] bg-ink px-5 py-5 text-white lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:rounded-[28px] lg:px-7 lg:py-6">
+          <p className="text-[22px] font-extrabold leading-7 tracking-[-0.01em] lg:text-[26px] lg:leading-8">{t("delivery.heroShort", vars)}</p>
+          <p className="text-[15px] leading-[22px] text-on-dark-2">{t("delivery.heroText")}</p>
+        </div>
       </div>
 
-      <section aria-labelledby="delivery-prices" className="hidden rounded-[20px] border border-line p-7 lg:block">
-        <h2 id="delivery-prices" className="text-[22px] font-bold">{t("delivery.pricesTitle")}</h2>
-        <table className="mt-5 w-full text-left text-base">
-          <thead>
-            <tr className="border-b border-line text-sm text-ink-2">
-              <th scope="col" className="pb-3 font-medium">{t("delivery.colMethod")}</th>
-              <th scope="col" className="w-[25%] pb-3 font-medium">{t("delivery.colBelow", vars)}</th>
-              <th scope="col" className="w-[25%] pb-3 font-medium">{t("delivery.colAbove", vars)}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.label} className="border-b border-line">
-                <th scope="row" className="py-4 font-semibold">{r.label}</th>
-                <td className="py-4">{r.below}</td>
-                <td className="py-4 font-bold">{t("free")}</td>
+      <section aria-labelledby="delivery-prices" className="hidden flex-col gap-5 lg:flex">
+        <SectionHead2 id="delivery-prices" eyebrow={t("delivery.pricesEyebrow")} title={t("delivery.pricesTitle")} />
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[480px] border-t-2 border-ink text-left text-[15px] lg:text-base">
+            <thead>
+              <tr className="border-b border-line text-sm text-muted">
+                <th scope="col" className="py-3 pr-4 font-semibold">{t("delivery.colMethod")}</th>
+                <th scope="col" className="w-[28%] py-3 pr-4 font-semibold">{t("delivery.colBelow", vars)}</th>
+                <th scope="col" className="w-[28%] py-3 font-semibold">{t("delivery.colAbove", vars)}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.label} className="border-b border-line">
+                  <th scope="row" className="py-4 pr-4 font-bold">{r.label}</th>
+                  <td className="whitespace-nowrap py-4 pr-4">{r.below}</td>
+                  <td className="py-4 font-bold">{t("free")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <InfoFaq title={t("faqTitle")} items={faq} />
+      <section aria-labelledby="delivery-pay" className="flex flex-col gap-5 lg:gap-7">
+        <SectionHead2
+          id="delivery-pay"
+          eyebrow={t("nav.paymentShort")}
+          title={t("delivery.payTitle")}
+          aside={<HeadLink href="/payment">{t("nav.payment")}</HeadLink>}
+        />
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+          {methods.map((m) => (
+            <div key={m.title} className="flex flex-col gap-3 rounded-[24px] border border-line p-5 lg:p-6">
+              <div className="flex h-[76px] items-center justify-center rounded-[16px] border border-line">
+                {m.id && PAYMENT_BRANDS[m.id].src ? (
+                  <PaymentMark id={m.id} size="lg" className="bg-transparent" />
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2.5" y="6" width="19" height="12" rx="2" />
+                    <circle cx="12" cy="12" r="2.6" />
+                    <path d="M6 9.5v5M18 9.5v5" />
+                  </svg>
+                )}
+              </div>
+              <h3 className="mt-1 text-lg font-bold">{m.title}</h3>
+              <p className="text-[15px] leading-[22px] text-ink-2">{m.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      <p className="text-sm text-muted">{(await getOnlineProviders().catch(() => [])).length ? t("delivery.noteOnline") : t("delivery.noteCall")}</p>
+      <section aria-labelledby="delivery-track" className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+        <div className="relative hidden min-h-[340px] overflow-hidden rounded-[28px] lg:block">
+          <Image src="/images/bank/woman-unboxing-parcel.webp" alt="" fill sizes="(max-width: 1279px) 50vw, 520px" className="object-cover" />
+        </div>
+        <div className="flex flex-col justify-center gap-3 rounded-[24px] bg-tint-peach p-6 lg:rounded-[28px] lg:p-10">
+          <Kicker tone="peach">{t("delivery.trackKicker")}</Kicker>
+          <h2 id="delivery-track" className="text-[26px] font-extrabold leading-8 tracking-[-0.02em] lg:text-[34px] lg:leading-[40px]">
+            {t("delivery.trackTitle")}
+          </h2>
+          <p className="text-base leading-6 text-ink-2 lg:text-[17px] lg:leading-[26px]">{t("delivery.trackText")}</p>
+          <Link
+            href="/track"
+            className="mt-2 inline-flex h-[52px] items-center justify-center self-start rounded-sm bg-ink px-6 text-base font-bold text-white hover:bg-ink-2"
+          >
+            {t("delivery.trackCta")}
+          </Link>
+        </div>
+      </section>
+
+      <InfoFaq eyebrow={t("faqTitle")} title={t("delivery.faqTitle")} items={faq} />
+
+      <NoteBand>{onlineProviders.length ? t("delivery.noteOnline") : t("delivery.noteCall")}</NoteBand>
     </InfoShell>
   );
 }

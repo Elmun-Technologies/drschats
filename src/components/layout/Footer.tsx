@@ -92,7 +92,7 @@ export function Footer({
   ];
 
   return (
-    <footer className="bg-tile pb-[var(--bottom-nav)] text-ink">
+    <footer className="bg-ink pb-[var(--bottom-nav)] text-white">
       {/* pb-20 on phones clears the back-to-top button (44px, 0.75rem above the tab bar) with room
           to spare: when the legal links wrap differently (font, language) the last row still sits
           above it. Desktop has no tab bar and keeps pb-16. */}
@@ -100,28 +100,28 @@ export function Footer({
         <div className="grid gap-6 md:gap-12 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)]">
           <div className="flex flex-col gap-5">
             <Link href="/" aria-label={header("homeLabel")} className="self-start">
-              <Logo className="h-10 md:h-12" />
+              <Logo onDark className="h-10 md:h-12" />
             </Link>
-            <p className="hidden max-w-[340px] text-body text-ink-2 md:block">{t("about")}</p>
+            <p className="hidden max-w-[340px] text-body text-on-dark-2 md:block">{t("about")}</p>
             <div className="flex flex-col gap-1">
               <a href={`tel:${BRAND.contact.phoneHref}`} className="text-[26px] font-bold leading-8 md:text-[28px] md:leading-[34px]">
                 {BRAND.contact.phone}
               </a>
-              <span className="text-[15px] text-ink-2">{contact("workHours")}</span>
+              <span className="text-[15px] text-on-dark-2">{contact("workHours")}</span>
             </div>
             <div className="flex flex-wrap gap-2">
               <a
                 href={BRAND.social.telegram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-sm bg-ink px-6 text-button font-semibold text-white transition-colors hover:bg-black md:flex-none"
+                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-sm bg-bg px-6 text-button font-semibold text-ink transition-colors hover:bg-tile md:flex-none"
               >
                 <Icon d={ICONS.telegram} />
                 {t("writeTelegram")}
               </a>
               <Link
                 href="/contact"
-                className="hidden h-12 items-center justify-center rounded-sm border-[1.5px] border-line-strong px-[22px] text-button font-semibold transition-colors hover:border-ink md:inline-flex"
+                className="hidden h-12 items-center justify-center rounded-sm border-[1.5px] border-white/30 px-[22px] text-button font-semibold transition-colors hover:border-white md:inline-flex"
               >
                 {t("allContacts")}
               </Link>
@@ -144,12 +144,12 @@ export function Footer({
           </div>
         </div>
 
-        <div data-miniapp-hide className="flex flex-col gap-5 border-line-strong md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-10 md:border-t md:pt-7">
+        <div data-miniapp-hide className="flex flex-col gap-5 border-white/15 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-10 md:border-t md:pt-7">
           <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:gap-3">
             <span className="text-[15px] font-semibold md:mr-1">{t("paymentMethods")}</span>
             <div className="flex flex-wrap gap-2 md:gap-3">
               <PaymentMarks ids={paymentMarks(onlineProviders)} label={t("paymentMethods")} />
-              <span className="inline-flex h-10 items-center rounded-[10px] bg-bg px-3 text-[15px] font-bold">{t("cash")}</span>
+              <span className="inline-flex h-10 items-center rounded-[10px] bg-bg px-3 text-[15px] font-bold text-ink">{t("cash")}</span>
             </div>
             <span className="text-[15px] font-semibold md:ml-4 md:mr-1">{t("deliveryBy")}</span>
             <span className="inline-flex h-10 w-fit items-center rounded-[10px] bg-bg px-2.5">
@@ -164,7 +164,7 @@ export function Footer({
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 text-[13px] leading-[19px] text-ink-2 md:flex-row md:flex-wrap md:items-start md:justify-between md:gap-x-8 md:text-sm md:leading-5">
+        <div className="flex flex-col gap-3 text-[13px] leading-[19px] text-on-dark-2 md:flex-row md:flex-wrap md:items-start md:justify-between md:gap-x-8 md:text-sm md:leading-5">
           <p suppressHydrationWarning className="max-w-[760px] md:flex-[1_1_520px]">
             © {year} govita. {t("importer", { name: BRAND.legal.importer })} {legal("footer")}
           </p>
@@ -185,7 +185,7 @@ function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) 
       <nav aria-label={title} className="hidden flex-col gap-3.5 md:flex">
         <span className="text-[17px] font-bold">{title}</span>
         {links.map((l) => (
-          <Link key={l.href} href={l.href} className="text-[15px] leading-5 text-ink-2 hover:text-black hover:underline">
+          <Link key={l.href} href={l.href} className="text-[15px] leading-5 text-on-dark-2 hover:text-white hover:underline">
             {l.label}
           </Link>
         ))}
@@ -215,14 +215,14 @@ function ClubCard({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn("flex flex-col gap-2.5 self-start rounded-[20px] bg-ink p-5 text-white md:p-[22px]", className)}
+      className={cn("flex flex-col gap-2.5 self-start rounded-[20px] bg-tint-peri p-5 text-ink md:p-[22px]", className)}
     >
-      <span className="text-xs font-semibold uppercase tracking-[0.04em] text-on-dark-2 md:text-[13px]">
+      <span className="text-xs font-semibold uppercase tracking-[0.04em] text-on-tint-peri md:text-[13px]">
         {eyebrow}
       </span>
       <span className="text-lg font-bold leading-[23px] md:text-[19px] md:leading-6">{title}</span>
-      <span className="text-sm leading-5 text-on-dark-2">{text}</span>
-      <span className="mt-1 hidden h-11 items-center self-start whitespace-nowrap rounded-input bg-bg px-[18px] text-[15px] font-semibold text-ink md:inline-flex">
+      <span className="text-sm leading-5 text-ink-2">{text}</span>
+      <span className="mt-1 hidden h-11 items-center self-start whitespace-nowrap rounded-input bg-ink px-[18px] text-[15px] font-semibold text-white md:inline-flex">
         {cta}
       </span>
     </a>
@@ -236,7 +236,7 @@ function SocialLink({ href, label, d }: { href: string; label: string; d: string
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="flex h-12 w-12 items-center justify-center rounded-full bg-bg transition-colors hover:bg-ink hover:text-white"
+      className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-bg hover:text-ink"
     >
       <Icon d={d} />
     </a>

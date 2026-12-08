@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useWishlist } from "@/lib/wishlist/store";
 import { useTranslations } from "next-intl";
 import { track, trackAddToWishlist } from "@/lib/analytics/events";
@@ -18,7 +19,10 @@ export function WishlistButton({
 }) {
   const t = useTranslations("wishlist");
   const { toggle, has } = useWishlist();
-  const saved = has(productId);
+  // The store reads localStorage on load; the server never sees it, so the first client render must match the server's "not saved".
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const saved = mounted && has(productId);
 
   function handleClick(e: React.MouseEvent) {
     e.preventDefault();

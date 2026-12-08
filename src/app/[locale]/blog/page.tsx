@@ -27,6 +27,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: L
       <BlogIndex
         locale={locale}
         articles={articles}
+        all={articles}
         categories={usedCategoryKeys(articles)}
         title={t("title")}
         lead={t("subtitle")}
