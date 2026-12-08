@@ -1685,10 +1685,17 @@
     "add": "Sevimlilarga",
     "remove": "Sevimlilardan olib tashlash",
     "title": "Sevimlilar",
-    "count": "{count} ta mahsulot",
     "empty": "Sevimlilar roʻyxati hozircha boʻsh.",
     "emptyCta": "Katalogga oʻtish",
-    "metaDescription": "Saqlangan vitamin va BADlaringiz."
+    "metaDescription": "Saqlangan vitamin va BADlaringiz.",
+    "v2": {
+      "saved": "saqlangan",
+      "inCompare": "taqqoslashda",
+      "compareEyebrow": "Taqqoslash",
+      "compareTitle": "{count} ta mahsulot taqqoslashda",
+      "compareText": "Tanlangan mahsulotlarni bitta jadvalda yonma-yon koʻring.",
+      "compareCta": "Taqqoslashni ochish"
+    }
   },
   "exit": {
     "title": "Doʻkondan ketmoqchimisiz?",
