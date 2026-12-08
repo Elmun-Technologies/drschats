@@ -7,6 +7,7 @@ import { SITE_URL } from "@/lib/seo/metadata";
 import { JsonLd, breadcrumbLd } from "@/lib/seo/jsonld";
 import { QuizFlow } from "@/components/quiz/QuizFlow";
 import { Disclaimer } from "@/components/legal/Disclaimer";
+import { Link } from "@/lib/i18n/navigation";
 
 export const revalidate = 3600;
 
@@ -30,7 +31,7 @@ export default async function QuizPage({
   const { who } = await searchParams;
   setRequestLocale(locale);
   const questions = getQuizQuestions(locale);
-  const tn = await getTranslations("nav");
+  const [tn, tc, tp] = await Promise.all([getTranslations("nav"), getTranslations("common"), getTranslations("product")]);
 
   /* The home page offers the first question as its own set of cards, so
      arriving from one of those means it has already been answered — asking it
@@ -42,10 +43,15 @@ export default async function QuizPage({
       : undefined;
 
   return (
-    <div className="wrap pb-9 pt-2 lg:pb-20 lg:pt-10">
+    <div className="wrap pb-9 pt-2 lg:pb-20 lg:pt-[22px]">
       <JsonLd data={breadcrumbLd([{ name: tn("quiz"), url: `${SITE_URL}/${locale}/quiz` }])} />
+      <nav aria-label={tp("breadcrumb")} className="mb-5 hidden gap-2 text-sm text-muted lg:flex">
+        <Link href="/" className="hover:text-ink">{tn("home")}</Link>
+        <span aria-hidden>/</span>
+        <span aria-current="page" className="font-semibold text-ink">{tc("quiz")}</span>
+      </nav>
       <QuizFlow questions={questions} initialAnswers={preset} />
-      <Disclaimer variant="product" className="mx-auto mt-8 max-w-[1032px] lg:mt-12" />
+      <Disclaimer variant="product" className="mt-8 lg:mt-14" />
     </div>
   );
 }

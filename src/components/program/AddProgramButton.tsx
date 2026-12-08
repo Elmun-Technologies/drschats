@@ -17,11 +17,17 @@ export function AddProgramButton({
   slug,
   products,
   discountPercent,
+  label = "count",
+  tone = "ink",
   className,
 }: {
   slug: string;
   products: Product[];
   discountPercent: number;
+  /** "count": «Dasturni savatga (3)»; "short": «Toʻplamni savatga». */
+  label?: "count" | "short";
+  /** `light` — the white button on a dark panel. */
+  tone?: "ink" | "light";
   className?: string;
 }) {
   const t = useTranslations("programs");
@@ -54,8 +60,16 @@ export function AddProgramButton({
   }
 
   return (
-    <button type="button" onClick={addProgram} className={cn(buttonVariants("primary", "lg"), className)}>
-      {t("addProgram", { count: available.length })}
+    <button
+      type="button"
+      onClick={addProgram}
+      className={cn(
+        buttonVariants("primary", "lg"),
+        tone === "light" && "bg-bg text-ink hover:bg-tile hover:text-ink focus-visible:ring-white focus-visible:ring-offset-dark-panel",
+        className,
+      )}
+    >
+      {label === "short" ? t("v2.addShort") : t("addProgram", { count: available.length })}
     </button>
   );
 }

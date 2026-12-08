@@ -65,7 +65,7 @@ export function QuizAddOne({ product }: { product: Product }) {
       onClick={() => {
         add(line(product));
       }}
-      className={cn(buttonVariants("light"), "w-full disabled:opacity-100 disabled:text-muted")}
+      className={cn(buttonVariants("primary"), "w-full px-[22px] disabled:bg-tile disabled:text-muted disabled:opacity-100")}
     >
       {product.inStock ? t("addToCartShort") : t("outOfStock")}
     </button>

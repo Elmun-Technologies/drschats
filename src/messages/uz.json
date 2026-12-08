@@ -1758,6 +1758,23 @@
       "planNote": "Obuna bilan: birinchi yetkazish −{first}%, keyingilari −{next}%. {free}dan yuqori buyurtma bepul yetkaziladi.",
       "doctorGeneral": "Doimiy dori qabul qilish, homiladorlik yoki uzoq davom etgan charchoq boʻlsa — vitamin qabul qilishdan oldin mutaxassisga murojaat qiling.",
       "doctorContact": "Operator bilan bogʻlanish"
+    },
+    "v2": {
+      "steps": {
+        "who": "Kim uchun",
+        "age": "Yosh guruhi",
+        "concerns": "Nima bezovta qiladi",
+        "medication": "Doimiy dori",
+        "pregnancy": "Homiladorlik, emizish"
+      },
+      "picked": "{count} ta",
+      "selected": "{count} ta tanlandi",
+      "crumbResult": "Natija",
+      "total": "Toʻplam narxi",
+      "whyKicker": "Nega aynan shular",
+      "important": "Muhim",
+      "questionsKicker": "Savol boʻlsa",
+      "questionsBody": "Operator tarkib va qabul tartibi boʻyicha javob beradi."
     }
   },
   "programs": {
@@ -1767,15 +1784,61 @@
     "empty": "Hozircha dasturlar qoʻshilmagan.",
     "duration": "{days} kun",
     "forWhom": "Kimga moʻljallangan",
-    "whatsInside": "Toʻplam tarkibi",
     "howItWorks": "Qanday olib boriladi",
     "keyNutrients": "Asosiy nutriyentlar",
     "readMore": "Batafsil oʻqish",
-    "bundlePrice": "Toʻplam narxi",
     "youSave": "{amount} tejaysiz",
-    "includes": "{count} ta mahsulot · {days} kunlik miqdor",
     "addProgram": "Dasturni savatga ({count})",
-    "cancelNote": "Har bir mahsulotni savatchada alohida oʻzgartirishingiz mumkin"
+    "cancelNote": "Har bir mahsulotni savatchada alohida oʻzgartirishingiz mumkin",
+    "v2": {
+      "addShort": "Toʻplamni savatga",
+      "seePlan": "Reja bilan tanishish",
+      "products": "{count} ta mahsulot",
+      "statPrograms": "dastur",
+      "statDays": "kunlik reja",
+      "statDiscount": "toʻplam narxi",
+      "allKicker": "Barcha dasturlar",
+      "allTitle": "Maqsadingizni tanlang",
+      "quizKicker": "3–5 savol",
+      "quizTitle": "Qaysi dastur sizga mos — test aniqlaydi",
+      "quizText": "Yosh, maqsad va javoblaringizga qarab toʻplam tuzamiz.",
+      "quizCta": "Testdan oʻtish",
+      "howKicker": "Qanday ishlaydi",
+      "howTitle": "Dastur — bu toʻplam va reja",
+      "how": {
+        "one": {
+          "title": "Maqsadni tanlang",
+          "body": "Har dastur bitta maqsad atrofida tuzilgan — mahsulotlar qadoqdagi tarkib boʻyicha tanlangan."
+        },
+        "two": {
+          "title": "Toʻplamni oling",
+          "body": "Bitta bosishda savatga tushadi, alohida xariddan −{percent}%."
+        },
+        "three": {
+          "title": "Reja boʻyicha boring",
+          "body": "Dastur sahifasida {days} kunlik qadamlar. Kurs oxirida holatingizni shifokor bilan baholang."
+        }
+      },
+      "heroKicker": "Dastur",
+      "planLink": "{days} kunlik reja",
+      "stage": "{n}-bosqich",
+      "separately": "Alohida",
+      "inBundle": "Toʻplamda",
+      "bundleTitle": "{count} ta mahsulot — bitta savatda",
+      "kickers": {
+        "forWhom": "Kimga",
+        "steps": "{days} kun",
+        "bundle": "Toʻplam",
+        "nutrients": "Tarkibda",
+        "faq": "Savol-javob",
+        "related": "Bogʻliq"
+      },
+      "kind": {
+        "goal": "Maqsad",
+        "symptom": "Alomat",
+        "vitamin": "Vitamin"
+      }
+    }
   },
   "reviews": {
     "eyebrow": "Mijozlar tajribasi",
