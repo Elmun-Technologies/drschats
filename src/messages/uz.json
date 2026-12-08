@@ -540,7 +540,16 @@
       "orTelegram": "Yoki Telegramda yozing",
       "maybe": "Balki sizga kerakdir",
       "back": "Orqaga",
-      "didYouMean": "Balki siz qidirgan:"
+      "didYouMean": "Balki siz qidirgan:",
+      "v2": {
+        "submit": "Qidirish",
+        "catalog": "Katalogga oʻtish",
+        "alsoFound": "Saytda yana topildi",
+        "ingredients": "Tarkib",
+        "articles": "Maqolalar",
+        "program": "Dastur",
+        "inProducts": "{count} ta mahsulotda"
+      }
     },
     "sale": {
       "title": "Aksiyalar va chegirmalar",

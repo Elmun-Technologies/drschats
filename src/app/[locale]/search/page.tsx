@@ -9,8 +9,13 @@ import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buttonVariants } from "@/components/ui/Button";
-import { Chip, chipClass } from "@/components/ui/Chip";
 import { ProductGrid } from "@/components/home/HomeBlocks";
+import { ProductCard } from "@/components/product/ProductCard";
+import { Crumbs, HeadLink, Kicker, SectionHead2 } from "@/components/editorial/Editorial";
+import { getArticles } from "@/lib/content/blog.sanity";
+import { getIngredients } from "@/lib/content/ingredients.sanity";
+import { getPrograms } from "@/lib/content/programs";
+import { matchesQuery } from "@/lib/search/match";
 import { OutOfStockNotify } from "@/components/product/OutOfStockNotify";
 import { brandOf, cutoutOf } from "@/lib/catalog/product-facts";
 import { suggestTerms } from "@/lib/search/suggest";
@@ -21,13 +26,16 @@ type Params = Promise<{ locale: Locale }>;
 type Query = Promise<RawSearchParams>;
 
 /*
-  Design: SearchV3 / SearchEmptyV3. Results come from the catalogue's own
+  Design: Search (v2), SearchEmptyV3. Results come from the catalogue's own
   search (the same call /products?q= makes); the category chips count what the
   results contain, so every chip leads somewhere non-empty.
 
   "Qidirib koʻring" offers only terms that return something today — the
   design's "Mashhur soʻrovlar" would need search statistics the shop does not
   have, and a suggested query that finds nothing is worse than none.
+
+  The side column lists ingredients, articles and programmes whose own
+  names match the query (lib/search/match.ts) — shown only when one does.
 */
 const TRY_TERMS = ["Vitamin C", "Magniy", "Kalsiy", "Biotin", "Vitamin D", "Omega", "Kollagen", "Swiss Energy", "Dr. Frei", "Delical"];
 
@@ -44,7 +52,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
   setRequestLocale(locale);
   const q = firstParam(query.q)?.trim() ?? "";
 
-  const [t, tc, tp, common, home, categories, pool, found] = await Promise.all([
+  const [t, tc, tp, common, home, categories, pool, found, articles, ingredients] = await Promise.all([
     getTranslations("shop.search"),
     getTranslations("cart.v3"),
     getTranslations("product"),
@@ -53,6 +61,8 @@ export default async function SearchPage({ params, searchParams }: { params: Par
     shopflow.getCategories(locale).catch(() => []),
     getAllProducts({ locale, sort: "popular", assortment: "core" }).catch(() => ({ items: [] as Product[] })),
     q ? getAllProducts({ locale, search: q }).catch(() => ({ items: [] as Product[] })) : null,
+    q ? getArticles(locale).catch(() => []) : [],
+    q ? getIngredients(locale).catch(() => []) : [],
   ]);
 
   const results = found?.items ?? [];
@@ -75,20 +85,46 @@ export default async function SearchPage({ params, searchParams }: { params: Par
       ? suggestTerms(q, [...new Set(pool.items.map((p) => brandOf(p)?.name).filter((n): n is string => Boolean(n))), ...TRY_TERMS, ...pool.items.map((p) => p.name)])
       : [];
 
-  const crumbs = (
-    <nav aria-label={tp("breadcrumbHome")} className="hidden gap-2 text-sm text-muted lg:flex">
-      <Link href="/" className="hover:text-ink">{tp("breadcrumbHome")}</Link>
-      <span aria-hidden>/</span>
-      <span className="text-ink">{t("title")}</span>
-    </nav>
+  // The side column of the v2 board: what else on the site answers the same words.
+  const ingredientHits = q ? ingredients.filter((i) => matchesQuery([i.name], q)).slice(0, 3) : [];
+  const articleHits = q ? articles.filter((a) => matchesQuery([a.title], q)).slice(0, 4) : [];
+  const programHits = q ? getPrograms(locale).filter((p) => matchesQuery([p.name, p.headline], q)).slice(0, 2) : [];
+  const hasSide = ingredientHits.length + articleHits.length + programHits.length > 0;
+
+  const crumbs = <Crumbs label={tp("breadcrumbHome")} items={[{ href: "/", label: tp("breadcrumbHome") }, { label: t("title") }]} />;
+
+  const form = (
+    <form action={`/${locale}/search`} method="get" role="search" className="flex h-[60px] items-center gap-2 rounded-[16px] border-2 border-ink bg-bg pl-4 pr-1.5 lg:h-[76px] lg:gap-3 lg:rounded-[20px] lg:pl-6 lg:pr-2.5">
+      <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0 lg:h-6 lg:w-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-4-4" />
+      </svg>
+      <input
+        type="search"
+        name="q"
+        defaultValue={q}
+        aria-label={t("title")}
+        placeholder={t("startText")}
+        className="h-full min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none placeholder:font-normal placeholder:text-muted lg:text-2xl"
+      />
+      <button type="submit" className={cn(buttonVariants("primary"), "h-11 shrink-0 px-4 lg:h-[52px] lg:px-6")}>
+        {t("v2.submit")}
+      </button>
+    </form>
   );
 
+  const chip = (on: boolean) =>
+    cn(
+      "inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-[18px] text-[15px] font-semibold transition-colors",
+      on ? "bg-ink text-white" : "bg-tile text-ink hover:bg-tile-hover",
+    );
+
   const tryChips = tryTerms.length > 0 && (
-    <div className="flex flex-col gap-2.5">
-      <span className="text-base font-bold">{t("tryTitle")}</span>
+    <div className="flex flex-col gap-3">
+      <Kicker>{t("tryTitle")}</Kicker>
       <div className="flex flex-wrap gap-2">
         {tryTerms.map((term) => (
-          <Link key={term} href={{ pathname: "/search", query: { q: term } }} className={chipClass()}>
+          <Link key={term} href={{ pathname: "/search", query: { q: term } }} className={chip(false)}>
             {term}
           </Link>
         ))}
@@ -98,23 +134,24 @@ export default async function SearchPage({ params, searchParams }: { params: Par
 
   const rail = (title: string, products: Product[]) =>
     products.length > 0 && (
-      <section aria-labelledby="search-rail" className="flex flex-col gap-3.5 lg:gap-6">
-        <h2 id="search-rail" className="text-[22px] font-bold leading-7 lg:text-[26px] lg:leading-8">{title}</h2>
+      <section aria-labelledby="search-rail" className="mt-14 flex flex-col gap-6 lg:mt-24 lg:gap-7">
+        <SectionHead2 id="search-rail" title={title} aside={<HeadLink href="/products">{t("v2.catalog")}</HeadLink>} />
         <ProductGrid products={products} mobileLimit={4} />
       </section>
     );
 
   if (results.length === 0) {
     return (
-      <div className="wrap flex flex-col gap-8 pb-9 pt-3 lg:gap-10 lg:pb-[72px] lg:pt-5">
+      <div className="wrap flex flex-col pb-12 pt-3 lg:pb-20 lg:pt-[22px]">
         {crumbs}
         <TrackSearch term={q} />
-        <section className="grid items-start gap-6 lg:-mt-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-8">
+        <div className="mt-1 lg:mt-[18px]">{form}</div>
+        <section className="mt-8 grid items-start gap-6 lg:mt-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-10">
           <div className="flex flex-col gap-4">
-            <h1 className="text-[28px] font-extrabold leading-[34px] lg:text-h-page lg:leading-[42px]">
+            <h1 className="text-[32px] font-extrabold leading-[36px] tracking-[-0.03em] lg:text-[48px] lg:leading-[52px]">
               {q ? t("emptyTitle", { query: q }) : t("startTitle")}
             </h1>
-            <p className="text-base leading-6 text-ink-2 lg:text-[17px] lg:leading-[26px]">{q ? t("emptyText") : t("startText")}</p>
+            <p className="text-base leading-6 text-ink-2 lg:text-lg lg:leading-[27px]">{q ? t("emptyText") : t("startText")}</p>
             {suggestions.length > 0 && (
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base">
                 <span className="text-ink-2">{t("didYouMean")}</span>
@@ -128,12 +165,12 @@ export default async function SearchPage({ params, searchParams }: { params: Par
                 ))}
               </p>
             )}
-            <div className="mt-2">{tryChips}</div>
+            <div className="mt-3">{tryChips}</div>
           </div>
           {q && (
-            <div className="flex flex-col gap-3 rounded-[20px] bg-tile p-5 lg:p-7">
-              <h2 className="text-xl font-bold">{t("notifyTitle")}</h2>
-              <p className="text-base leading-6 text-ink-2">{t("notifyText")}</p>
+            <div className="flex flex-col gap-3 rounded-[24px] bg-tint-peri p-5 lg:p-7">
+              <h2 className="text-xl font-bold leading-7 lg:text-[22px]">{t("notifyTitle")}</h2>
+              <p className="text-[15px] leading-[23px] text-ink-2">{t("notifyText")}</p>
               <OutOfStockNotify
                 productId={`search:${q.slice(0, 100)}`}
                 productName={`Qidiruv: «${q.slice(0, 180)}»`}
@@ -154,46 +191,101 @@ export default async function SearchPage({ params, searchParams }: { params: Par
   }
 
   return (
-    <div className="wrap flex flex-col gap-5 pb-9 pt-3 lg:gap-6 lg:pb-[72px] lg:pt-5">
+    <div className="wrap flex flex-col pb-12 pt-3 lg:pb-20 lg:pt-[22px]">
       {crumbs}
       <TrackSearch term={q} />
-      <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 lg:-mt-1.5">
-        <h1 className="text-[28px] font-extrabold leading-[34px] lg:text-h-page lg:leading-[42px]">{t("resultsFor", { query: q })}</h1>
-        <span className="text-[15px] text-muted lg:text-[17px]">{t("count", { count: results.length })}</span>
-      </div>
+      <div className="mt-1 lg:mt-[18px]">{form}</div>
       {chips.length > 1 && (
-        <nav aria-label={t("categories")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
-          <Chip href={`/search?q=${encodeURIComponent(q)}`} active={!activeCategory} count={results.length}>
+        <nav aria-label={t("categories")} className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
+          <Link href={{ pathname: "/search", query: { q } }} aria-current={!activeCategory ? "page" : undefined} className={chip(!activeCategory)}>
             {t("all")}
-          </Chip>
-          {chips.map((c) => (
-            <Chip
-              key={c.id}
-              href={`/search?q=${encodeURIComponent(q)}&category=${c.slug}`}
-              active={activeCategory?.id === c.id}
-              count={byCategory.get(c.id)}
-            >
-              {c.name}
-            </Chip>
-          ))}
+            <span className={cn("font-medium", !activeCategory ? "text-on-dark-2" : "text-muted")}>{results.length}</span>
+          </Link>
+          {chips.map((c) => {
+            const on = activeCategory?.id === c.id;
+            return (
+              <Link key={c.id} href={{ pathname: "/search", query: { q, category: c.slug } }} aria-current={on ? "page" : undefined} className={chip(on)}>
+                {c.name}
+                <span className={cn("font-medium", on ? "text-on-dark-2" : "text-muted")}>{byCategory.get(c.id)}</span>
+              </Link>
+            );
+          })}
         </nav>
       )}
-      <ProductGrid products={shown} mobileLimit={shown.length} />
-      <div className="flex flex-wrap items-center justify-between gap-5 rounded-[20px] bg-tile p-5 lg:px-7 lg:py-6">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-[19px] font-bold">{t("helpTitle")}</h2>
-          <p className="text-base leading-6 text-ink-2">{t("helpText")}</p>
+
+      <div className={cn("mt-7 grid items-start gap-8 lg:mt-9", hasSide && "lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8")}>
+        <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
+          <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.025em] lg:text-[40px] lg:leading-[46px]">
+            {t("resultsFor", { query: q })} <span className="text-muted">· {t("count", { count: shown.length })}</span>
+          </h1>
+          <ul className={cn("grid grid-cols-2 gap-x-2.5 gap-y-5 md:gap-x-4 md:gap-y-6", hasSide ? "md:grid-cols-3" : "md:grid-cols-3 lg:grid-cols-4")}>
+            {shown.map((p, i) => (
+              <li key={p.id} className="h-full">
+                <ProductCard product={p} index={i} />
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center justify-between gap-5 rounded-[24px] border border-dashed border-line-strong p-5 lg:px-7 lg:py-6">
+            <div className="flex min-w-0 flex-col gap-1">
+              <h2 className="text-[19px] font-bold lg:text-xl">{t("helpTitle")}</h2>
+              <p className="text-[15px] leading-[23px] text-ink-2">{t("helpText")}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a href={BRAND.social.telegram} target="_blank" rel="noopener noreferrer" className={buttonVariants("primary")}>
+                {tc("telegram")}
+              </a>
+              <Link href="/quiz" className={cn(buttonVariants("secondary"), "bg-transparent")}>
+                {common("quiz")}
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <a href={BRAND.social.telegram} target="_blank" rel="noopener noreferrer" className={buttonVariants("primary")}>
-            {tc("telegram")}
-          </a>
-          <Link href="/quiz" className={cn(buttonVariants("secondary"), "bg-transparent")}>
-            {common("quiz")}
-          </Link>
-        </div>
+
+        {hasSide && (
+          <aside aria-label={t("v2.alsoFound")} className="flex flex-col gap-4">
+            {ingredientHits.length > 0 && (
+              <div className="flex flex-col gap-3 rounded-[24px] bg-tile p-5 lg:p-[22px]">
+                <Kicker>{t("v2.ingredients")}</Kicker>
+                <ul className="flex flex-col gap-1">
+                  {ingredientHits.map((i) => (
+                    <li key={i.slug}>
+                      <Link href="/ingredients" className="flex min-h-11 flex-col justify-center py-1 hover:underline">
+                        <span className="text-[15px] font-bold leading-5">{i.name}</span>
+                        <span className="text-[13px] leading-[18px] text-ink-2">
+                          {i.inProducts.length > 0 ? t("v2.inProducts", { count: i.inProducts.length }) : i.role}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {articleHits.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-[24px] bg-tile p-5 lg:p-[22px]">
+                <Kicker>{t("v2.articles")}</Kicker>
+                <ul className="flex flex-col">
+                  {articleHits.map((a) => (
+                    <li key={a.slug}>
+                      <Link href={`/blog/${a.slug}`} className="flex min-h-11 items-center py-1 text-[15px] font-semibold leading-5 hover:underline">
+                        {a.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {programHits.map((p) => (
+              <Link key={p.slug} href={`/programs/${p.slug}`} className="group flex flex-col gap-2 rounded-[24px] bg-tint-blue p-5 lg:p-[22px]">
+                <Kicker tone="blue">{t("v2.program")}</Kicker>
+                <span className="text-lg font-bold leading-6 group-hover:underline">{p.name}</span>
+                <span className="text-sm leading-5 text-ink-2">{p.headline}</span>
+              </Link>
+            ))}
+          </aside>
+        )}
       </div>
-      <div className="pt-4">{rail(home("catalog.title"), others)}</div>
+
+      {rail(home("catalog.title"), others)}
     </div>
   );
 }

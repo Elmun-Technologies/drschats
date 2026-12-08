@@ -540,7 +540,16 @@
       "orTelegram": "Или напишите в Telegram",
       "maybe": "Возможно, вам подойдёт",
       "back": "Назад",
-      "didYouMean": "Возможно, вы искали:"
+      "didYouMean": "Возможно, вы искали:",
+      "v2": {
+        "submit": "Найти",
+        "catalog": "Перейти в каталог",
+        "alsoFound": "Ещё на сайте",
+        "ingredients": "Состав",
+        "articles": "Статьи",
+        "program": "Программа",
+        "inProducts": "{count, plural, one {в # товаре} other {в # товарах}}"
+      }
     },
     "sale": {
       "title": "Акции и скидки",
