@@ -23,6 +23,7 @@ import { ONLINE_PROVIDER_LABELS, isOnlineProviderId } from "@/lib/config/payment
 import { paymentUrl } from "@/lib/payments/links";
 import { shipmentOf } from "@/lib/shipping/bts/server";
 import { CarrierMark } from "@/components/ui/CarrierMark";
+import { Kicker } from "@/components/editorial/Editorial";
 
 export const dynamic = "force-dynamic";
 
@@ -95,124 +96,135 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
             : t("payCod");
 
   return (
-    <div className="wrap flex max-w-[1080px] flex-col gap-5 pb-12 pt-6 lg:gap-7 lg:pb-20 lg:pt-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-[28px] font-bold leading-[34px] lg:text-[36px] lg:leading-[42px]">{tv("orderNo", { id: order.number })}</h1>
-          <span className="text-base text-ink-2">
-            {t("placed", { date: formatDate(order.createdAt, locale) })}
-            {order.updatedAt !== order.createdAt && ` · ${t("updated", { date: formatDate(order.updatedAt, locale) })}`}
-          </span>
-        </div>
-        <span className={cn("inline-flex h-9 items-center rounded-full px-4 text-[15px] font-semibold", cancelled ? "bg-tile text-ink-2" : "bg-ink text-white")}>
-          {known ? ts(known) : order.status}
-        </span>
-      </div>
-
-      {hint && <p className="rounded-[16px] bg-tile px-5 py-4 text-base leading-6 text-ink">{hint}</p>}
-
-      {courier && (
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[16px] border border-line px-5 py-4 text-base leading-6 text-ink">
-          <CarrierMark id="bts" height={28} />
-          <span>{t("courier", { barcode: courier.barcode ?? String(courier.providerOrderId) })}</span>
-          {courier.trackingUrl && (
-            <a href={courier.trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-              {t("courierTrack")}
-            </a>
-          )}
-        </p>
-      )}
-
-      {step >= 0 && (
-        <ol className="grid grid-cols-4 gap-1 rounded-[20px] border border-line p-4 lg:px-8 lg:py-7">
-          {ORDER_STEPS.map((s, i) => {
-            const done = i < step || (i === step && s === "delivered");
-            return (
-              <li key={s} aria-current={i === step ? "step" : undefined} className="relative flex flex-col gap-2 lg:gap-2.5">
-                {i < ORDER_STEPS.length - 1 && (
-                  <span aria-hidden className={cn("absolute left-[18px] right-[-4px] top-[16px] h-[3px] lg:top-[17px]", i < step ? "bg-ink" : "bg-chip-strong")} />
-                )}
-                <span
-                  aria-hidden
-                  className={cn(
-                    "relative z-[1] flex h-9 w-9 items-center justify-center rounded-full",
-                    done ? "bg-ink text-white" : i === step ? "border-[3px] border-ink bg-bg" : "bg-chip-strong",
-                  )}
-                >
-                  {done && (
-                    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12l5 5 9-10" />
-                    </svg>
-                  )}
-                </span>
-                <span className={cn("text-[13px] leading-4 lg:text-base lg:leading-5", i <= step ? "font-bold" : "text-muted")}>{ts(s)}</span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <ul className="rounded-[20px] border border-line px-4 py-1 lg:px-7 lg:py-2">
-          {order.items.map((line, i) => {
-            const product = products[i];
-            const image = product ? (cutoutOf(product) ?? product.images[0]?.url) : undefined;
-            return (
-              <li key={`${line.slug}-${i}`} className={cn("flex items-center gap-4 py-4 lg:py-[18px]", i < order.items.length - 1 && "border-b border-line")}>
-                <span className="relative h-16 w-16 shrink-0 rounded-[16px] bg-tile lg:h-[84px] lg:w-[84px]">
-                  {image && <Image src={image} alt="" fill sizes="84px" className="object-contain p-2" />}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  {product ? (
-                    <Link href={`/product/${line.slug}`} className="text-[15px] font-medium hover:underline lg:text-base">{line.name}</Link>
-                  ) : (
-                    <span className="text-[15px] font-medium lg:text-base">{line.name}</span>
-                  )}
-                  <span className="text-sm text-muted">× {line.quantity}</span>
-                </span>
-                <span className="whitespace-nowrap text-base font-bold lg:text-lg">{formatMoney(line.total, locale)}</span>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="flex flex-col gap-2.5 rounded-[20px] bg-tile p-5 text-[15px] lg:p-6">
-          <span className="flex justify-between gap-3">
-            <span className="text-ink-2">{tv("itemsSum")}</span>
-            <span>{formatMoney(order.subtotal, locale)}</span>
-          </span>
-          {order.discount > 0 && (
-            <span className="flex justify-between gap-3">
-              <span className="text-ink-2">{t("discount")}</span>
-              <span>−{formatMoney(order.discount, locale)}</span>
+    <div className="wrap flex max-w-[1180px] flex-col gap-4 pb-12 pt-4 lg:gap-5 lg:pb-24 lg:pt-6">
+      <section className="flex flex-col gap-6 rounded-[24px] border border-line p-5 lg:rounded-[32px] lg:p-10">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <Kicker>{t("v2.orderKicker")}</Kicker>
+            <h1 className="text-[30px] font-extrabold leading-9 tracking-[-0.02em] lg:text-[44px] lg:leading-[48px]">{tv("orderNo", { id: order.number })}</h1>
+            <span className="text-sm text-ink-2 lg:text-[15px]">
+              {t("placed", { date: formatDate(order.createdAt, locale) })}
+              {order.updatedAt !== order.createdAt && ` · ${t("updated", { date: formatDate(order.updatedAt, locale) })}`}
             </span>
-          )}
-          <span className="flex justify-between gap-3">
-            <span className="text-ink-2">{order.method === "pickup" ? t("pickup") : t("shipping")}</span>
-            <span>{order.shipping > 0 ? formatMoney(order.shipping, locale) : t("free")}</span>
+          </div>
+          <span
+            className={cn(
+              "inline-flex h-9 items-center rounded-full px-4 text-[15px] font-bold",
+              cancelled ? "bg-tile text-ink-2" : order.status === "delivered" ? "bg-ink text-white" : "bg-tint-blue text-pantone-blue",
+            )}
+          >
+            {known ? ts(known) : order.status}
           </span>
-          <span className="flex justify-between gap-3 border-t border-line-strong pt-2.5 text-[22px] font-bold">
-            <span>{tv("total")}</span>
-            <span>{formatMoney(order.total, locale)}</span>
-          </span>
-          <span className={cn("text-sm", order.paymentStatus === "paid" ? "font-semibold text-ink" : "text-ink-2")}>{paymentLine}</span>
-          {awaitingPayment && (
-            <>
-              {payLink && (
-                <a href={payLink} className={cn(buttonVariants("primary"), "mt-1 w-full")}>
-                  {t("payNow", { provider: providerLabel })}
-                </a>
-              )}
-              <span className="text-[13px] leading-[18px] text-muted">{t("payPendingHint")}</span>
-            </>
-          )}
         </div>
-      </div>
+
+        {step >= 0 && (
+          <ol className="grid grid-cols-4 gap-2 lg:gap-4">
+            {ORDER_STEPS.map((s, i) => {
+              const done = i < step || (i === step && s === "delivered");
+              const current = i === step && !done;
+              return (
+                <li key={s} aria-current={i === step ? "step" : undefined} className="flex min-w-0 flex-col gap-2.5 lg:gap-3">
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold lg:h-9 lg:w-9",
+                      done ? "bg-ink text-white" : current ? "bg-pantone-blue text-white" : "bg-tile text-ink-2",
+                    )}
+                  >
+                    {done ? (
+                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12l5 5 9-10" />
+                      </svg>
+                    ) : (
+                      i + 1
+                    )}
+                  </span>
+                  <span aria-hidden className={cn("h-[3px] rounded-full", done ? "bg-ink" : current ? "bg-pantone-blue" : "bg-chip-strong")} />
+                  <span className={cn("text-[13px] leading-4 lg:text-base lg:leading-5", i <= step ? "font-bold" : "text-muted")}>{ts(s)}</span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+
+        {hint && <p className="rounded-[16px] bg-tint-blue px-5 py-4 text-base font-semibold leading-6 text-ink">{hint}</p>}
+
+        {courier && (
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[16px] bg-tint-peach px-5 py-4 text-base leading-6 text-ink">
+            <CarrierMark id="bts" height={28} />
+            <span>{t("courier", { barcode: courier.barcode ?? String(courier.providerOrderId) })}</span>
+            {courier.trackingUrl && (
+              <a href={courier.trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+                {t("courierTrack")}
+              </a>
+            )}
+          </p>
+        )}
+
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+          <ul className="border-t border-line">
+            {order.items.map((line, i) => {
+              const product = products[i];
+              const image = product ? (cutoutOf(product) ?? product.images[0]?.url) : undefined;
+              return (
+                <li key={`${line.slug}-${i}`} className="flex items-center gap-4 border-b border-line py-4">
+                  <span className="relative h-16 w-16 shrink-0 rounded-[16px] bg-tile">
+                    {image && <Image src={image} alt="" fill sizes="64px" className="object-contain p-2" />}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    {product ? (
+                      <Link href={`/product/${line.slug}`} className="text-[15px] font-bold hover:underline lg:text-base">{line.name}</Link>
+                    ) : (
+                      <span className="text-[15px] font-bold lg:text-base">{line.name}</span>
+                    )}
+                    <span className="text-sm text-muted">× {line.quantity}</span>
+                  </span>
+                  <span className="whitespace-nowrap text-base font-bold lg:text-[17px]">{formatMoney(line.total, locale)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <div aria-label={t("v2.summary")} role="group" className="flex flex-col gap-2.5 rounded-[20px] bg-tile p-5 text-[15px] lg:p-6">
+            <span className="flex justify-between gap-3">
+              <span className="text-ink-2">{tv("itemsSum")}</span>
+              <span>{formatMoney(order.subtotal, locale)}</span>
+            </span>
+            {order.discount > 0 && (
+              <span className="flex justify-between gap-3">
+                <span className="text-ink-2">{t("discount")}</span>
+                <span>−{formatMoney(order.discount, locale)}</span>
+              </span>
+            )}
+            <span className="flex justify-between gap-3">
+              <span className="text-ink-2">{order.method === "pickup" ? t("pickup") : t("shipping")}</span>
+              <span>{order.shipping > 0 ? formatMoney(order.shipping, locale) : t("free")}</span>
+            </span>
+            <span className="flex justify-between gap-3 border-t border-line-strong pt-2.5 text-[22px] font-extrabold">
+              <span>{tv("total")}</span>
+              <span>{formatMoney(order.total, locale)}</span>
+            </span>
+            <span className={cn("text-sm", order.paymentStatus === "paid" ? "font-semibold text-ink" : "text-ink-2")}>{paymentLine}</span>
+            {awaitingPayment && (
+              <>
+                {payLink && (
+                  <a href={payLink} className={cn(buttonVariants("primary"), "mt-1 w-full")}>
+                    {t("payNow", { provider: providerLabel })}
+                  </a>
+                )}
+                <span className="text-[13px] leading-[18px] text-muted">{t("payPendingHint")}</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <p className="text-sm text-ink-2">{t("v2.privacy")}</p>
+      </section>
 
       {canCancel && <CancelOrder token={signed} />}
 
       {loyalty && (loyalty.balance != null || (loyalty.code && referralUrl)) && (
-        <section aria-labelledby="track-loyalty" className="flex flex-col gap-3 rounded-[20px] bg-tile p-5 lg:p-6">
-          <h2 id="track-loyalty" className="text-[19px] font-bold lg:text-[22px]">{t("loyaltyTitle")}</h2>
+        <section aria-labelledby="track-loyalty" className="flex flex-col gap-3 rounded-[24px] bg-tint-peri p-5 lg:rounded-[28px] lg:p-8">
+          <h2 id="track-loyalty" className="text-[20px] font-extrabold lg:text-2xl">{t("loyaltyTitle")}</h2>
           {loyalty.balance != null && <p className="text-base font-semibold">{t("balance", { points: formatNumber(loyalty.balance) })}</p>}
           {loyalty.code && referralUrl && (
             <>

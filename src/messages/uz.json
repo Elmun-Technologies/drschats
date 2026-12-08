@@ -2245,6 +2245,16 @@
       "profile": "Sogʻliq profilingiz va eslatmalar — <link>Profil</link> sahifasida."
     },
     "courier": "BTS Express orqali yetkaziladi · shtrix-kod {barcode}",
-    "courierTrack": "BTS saytida kuzatish"
+    "courierTrack": "BTS saytida kuzatish",
+    "v2": {
+      "kicker": "Kirishsiz",
+      "question": "Savol boʻlsa —",
+      "previewKicker": "Sahifada nima koʻrinadi",
+      "previewTitle": "Holat, tarkib va jami",
+      "previewText": "Buyurtma qaysi bosqichda ekani, mahsulotlar, yetkazish va toʻlov holati. Viloyat buyurtmasida — BTS shtrix-kodi, tayyor boʻlishi bilan.",
+      "privacy": "Sahifada shaxsiy maʼlumot koʻrsatilmaydi — faqat buyurtma holati.",
+      "orderKicker": "Buyurtma",
+      "summary": "Hisob"
+    }
   }
 }
