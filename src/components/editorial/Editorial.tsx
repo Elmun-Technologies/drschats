@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 export const TONES = {
   blue: { tint: "bg-tint-blue", text: "text-pantone-blue" },
   peach: { tint: "bg-tint-peach", text: "text-on-tint-peach" },
-  peri: { tint: "bg-tint-peri", text: "text-pantone-peri" },
+  peri: { tint: "bg-tint-peri", text: "text-on-tint-peri" },
   mocha: { tint: "bg-tint-mocha", text: "text-on-tint-mocha" },
   magenta: { tint: "bg-tint-magenta", text: "text-pantone-magenta" },
   neutral: { tint: "bg-tile", text: "text-ink-2" },
