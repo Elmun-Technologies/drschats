@@ -1763,13 +1763,10 @@
     "empty": "Hozircha dasturlar qoʻshilmagan.",
     "duration": "{days} kun",
     "forWhom": "Kimga moʻljallangan",
-    "whatsInside": "Toʻplam tarkibi",
     "howItWorks": "Qanday olib boriladi",
     "keyNutrients": "Asosiy nutriyentlar",
     "readMore": "Batafsil oʻqish",
-    "bundlePrice": "Toʻplam narxi",
     "youSave": "{amount} tejaysiz",
-    "includes": "{count} ta mahsulot · {days} kunlik miqdor",
     "addProgram": "Dasturni savatga ({count})",
     "cancelNote": "Har bir mahsulotni savatchada alohida oʻzgartirishingiz mumkin",
     "v2": {
@@ -1800,6 +1797,25 @@
           "title": "Reja boʻyicha boring",
           "body": "Dastur sahifasida {days} kunlik qadamlar. Kurs oxirida holatingizni shifokor bilan baholang."
         }
+      },
+      "heroKicker": "Dastur",
+      "planLink": "{days} kunlik reja",
+      "stage": "{n}-bosqich",
+      "separately": "Alohida",
+      "inBundle": "Toʻplamda",
+      "bundleTitle": "{count} ta mahsulot — bitta savatda",
+      "kickers": {
+        "forWhom": "Kimga",
+        "steps": "{days} kun",
+        "bundle": "Toʻplam",
+        "nutrients": "Tarkibda",
+        "faq": "Savol-javob",
+        "related": "Bogʻliq"
+      },
+      "kind": {
+        "goal": "Maqsad",
+        "symptom": "Alomat",
+        "vitamin": "Vitamin"
       }
     }
   },

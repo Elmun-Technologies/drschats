@@ -1763,13 +1763,10 @@
     "empty": "Программы пока не добавлены.",
     "duration": "{days} дней",
     "forWhom": "Для кого",
-    "whatsInside": "Состав набора",
     "howItWorks": "Как проходит",
     "keyNutrients": "Ключевые нутриенты",
     "readMore": "Читать подробнее",
-    "bundlePrice": "Цена набора",
     "youSave": "Вы экономите {amount}",
-    "includes": "{count, plural, one {# продукт} few {# продукта} many {# продуктов} other {# продукта}} · объём на {days, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
     "addProgram": "Программу в корзину ({count})",
     "cancelNote": "Каждый продукт можно изменить в корзине отдельно",
     "v2": {
@@ -1800,6 +1797,25 @@
           "title": "Следуйте плану",
           "body": "На странице программы — шаги на {days} дней. В конце курса оцените самочувствие вместе с врачом."
         }
+      },
+      "heroKicker": "Программа",
+      "planLink": "План на {days} дней",
+      "stage": "Этап {n}",
+      "separately": "По отдельности",
+      "inBundle": "В наборе",
+      "bundleTitle": "{count, plural, one {# продукт} few {# продукта} other {# продуктов}} — в одной корзине",
+      "kickers": {
+        "forWhom": "Кому",
+        "steps": "{days} дней",
+        "bundle": "Набор",
+        "nutrients": "В составе",
+        "faq": "Вопросы и ответы",
+        "related": "Связанное"
+      },
+      "kind": {
+        "goal": "Цель",
+        "symptom": "Симптом",
+        "vitamin": "Витамин"
       }
     }
   },
