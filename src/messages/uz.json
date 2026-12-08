@@ -94,6 +94,31 @@
       "label": "Savol berish — operatorga Telegramda yozish",
       "labelAbout": "Savol berish — {name} haqida operatorga Telegramda yozish",
       "hours": "Operator ish vaqtida javob beradi: {hours}"
+    },
+    "nf": {
+      "vitamins": {
+        "kicker": "Bilim",
+        "title": "Vitaminlar",
+        "text": "Nima uchun kerak va qancha"
+      },
+      "goals": {
+        "kicker": "Maqsad",
+        "title": "Maqsadlar",
+        "text": "Immunitet, uyqu, teri va boshqalar"
+      },
+      "quiz": {
+        "kicker": "3–5 savol",
+        "title": "Vitamin tanlash testi",
+        "text": "Javobga qarab toʻplam"
+      },
+      "programs": {
+        "kicker": "30 kun",
+        "title": "30 kunlik dasturlar",
+        "text": "Kurs uchun tayyor toʻplamlar"
+      },
+      "help": "Savol bormi?",
+      "telegram": "Telegramda yozing",
+      "popularEyebrow": "Katalogdan"
     }
   },
   "home": {
