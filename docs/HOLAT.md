@@ -20,6 +20,17 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Dizayn v2 — 4-bosqich: qolgan sahifalar (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)
+
+4 ta parallel ish (worktree) birlashtirildi. Hammasi faqat koʻrinish qatlami; maʼlumot, JSON-LD, metadata, tracking oʻzgarmagan.
+
+- **Quiz va dasturlar**: `QuizFlow` (desktopda yon panel + qadamlar roʻyxati, segmentli progress, foto kartalar), `QuizPlanView` (shifokor banneri, peach + qora hero, raqamlangan mahsulotlar), `/programs` (statistika, tanlangan dastur, «qanday ishlaydi»), `ProgramTemplate` (koʻk hero, bosqich kartalari, qora toʻplam paneli). `AddProgramButton` ga `label`/`tone`. Kalitlar `quiz.v2`, `programs.v2`
+- **Sogʻliq mavzulari**: `components/health/v2.tsx` (umumiy hero, statistika qatori, sarlavha, quiz banneri), `HealthTopicTemplate`, `TopicIndex`, `TopicWorldView`, `/ingredients`. Statistika — haqiqiy son (moddalar, mahsulotlar, FAQ, bogʻliq mavzu). Yangi token `--color-on-tint-flame`. Kalitlar `health.v2`
+- **Brendlar, Ona va bola, 18+**: `components/brands/BrandParts.tsx`, brend sahifalari (Swiss qizil panel — istisno), `CareTemplate`/`CareTracker` + `CareFeature`, `BoxPanel`, `KitBuilder` (matn `lib/care/content.ts`), `CouplesView`, `AgeGate` (cookie va qoidalar oʻzgarmagan). Kalitlar `shop.brands.v2`
+- **Blog va maʼlumot sahifalari**: `components/editorial/Editorial.tsx` (Crumbs, Kicker, SectionHead2, NoteBand, DarkBand), blog roʻyxati/maqola (`ArticleToc`), `/sale` (`SaleDeals`), `/search`, `InfoShell` (hamma info sahifalar), `/about`, `/track`, sevimlilar, 404, kabinet. Bekor qilingan buyurtma belgisi kulrang (qizil — faqat chegirma)
+- **Atayin chizilmagan** (maʼlumot yoʻq yoki oʻylab topilgan boʻlardi): quiz natijasida obuna/yetkazish qatorlari va ulashish havolasi, dastur kun tasmasi, mavsumiy «hozir» bloklari (katalogdan tashqari), D3 manbalari/taqqoslash, maqoladagi RDA jadvali va manbalar, aksiyadagi oʻylab topilgan summalar, sevimlilarni ulashish, kabinetdagi «Keyingi yetkazish» bloki
+- `WishlistButton` — birinchi render serverdagidek (`mounted`), saqlangan sevimlilar bilan hydration xatosi yoʻq
+
 ## Dizayn v2 — 3-bosqich: katalog, buyurtma qabul qilindi, umumiy qismlar (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)
 
 `Catalog`, `CatalogMobile`, `OrderSuccess` boardlari boʻyicha.

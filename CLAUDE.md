@@ -188,7 +188,10 @@ chaqirilgandan **keyin** chizing.
 | `account/` | AccountShell (AccountNavV3: desktopda yon menyu, telefonda sahifa oxirida ro'yxat), AccountView (kirish yoki bosh sahifa), AuthForm (OTP, 6 katak — bitta input), OrderHistory (+ `useMyOrders`, `StatusBadge`), OrderDetail, MySubscriptions (+ `SubscriptionsView`). Holatlar — `lib/account/orders.ts` |
 | `quiz/` | QuizFlow (V3: 3–5 savol — kim uchun, yosh, nima bezovta qiladi, dori, homiladorlik; turmush tarzi savollari 2026-11 da olib tashlandi: natijani o'zgartirmasdi, `questions.ts` izohi; savol = `h1`, segmentli progress, «Kim uchun» foto kartalari — `lib/content/audience.ts`; telefonda fixed «Keyingi» paneli), QuizPlanView (natija: qora toʻplam paneli, «Nega»/«Izoh» qatorlari, shifokor ogohlantirishi), QuizPlanActions (+ `QuizAddOne`). Logika — `lib/quiz/` |
 | `info/` | InfoShell (InfoNavV3: desktopda chap menyu + yordam kartasi, telefonda chip qatori; `InfoHeader`, `InfoFaq`), LeadForms (`PartnerForm`, `ContactForm` → `app/actions/leads.ts` → operator Telegram'i) |
-| `blog/` | BlogIndex (blog va kategoriya bitta komponent, `ArticleTile`), ShareRow |
+| `blog/` | BlogIndex (blog va kategoriya bitta komponent, `ArticleTile`), ShareRow, ArticleToc |
+| `editorial/` | v2 umumiy qismlar (blog, info, aksiya, qidiruv, kuzatish, 404): Crumbs, Kicker, SectionHead2, HeadLink, NoteBand, DarkBand, TONES |
+| `health/` | HealthTopicTemplate, TopicIndex, `world/TopicWorldView`; v2 umumiy qismlari — `v2.tsx` (hero, statistika qatori, quiz banneri) |
+| `brands/` | BrandParts (FactStrip, Kicker) — brend va Ona-bola sahifalari |
 | `checkout/` | CheckoutForm — `/cart` sahifasining o'zi: savat, 3 qadam, xulosa, mobil fixed panel; bitta `<form>` (react-hook-form + Zod, sxema va payload o'zgarmagan) |
 | `upsell/` | UpsellLadderModal (step-by-step, free gift), UpsellSavingsBar |
 | `personalization/` | ViewTracker, PurchaseTracker, PersonalizedRail, RecentlyViewed, SimilarProducts |
