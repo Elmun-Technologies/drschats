@@ -2,21 +2,39 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/lib/i18n/routing";
 import type { Article } from "@/lib/content/blog";
-import type { BlogCategoryKey } from "@/lib/content/blog-categories";
+import { articlesInCategory, isBlogCategoryKey, type BlogCategoryKey } from "@/lib/content/blog-categories";
 import { Link } from "@/lib/i18n/navigation";
 import { BRAND } from "@/lib/brand";
-import { buttonVariants } from "@/components/ui/Button";
 import { cn, formatDate } from "@/lib/utils";
+import { Crumbs, DarkBand, Kicker, NoteBand, ON_DARK_BUTTON, SectionHead2, TONES, type Tone } from "@/components/editorial/Editorial";
 
 /*
-  Design: BlogV3. The blog index and each category listing are the same page:
-  title, category chips (only categories that have articles), the newest
-  article as a large card, the rest in a three-column grid, and the note that
-  more is coming, pointing at the Telegram channel.
+  Design: BlogIndex (v2). The blog index and each category listing are the
+  same page: a big title with real counts, category chips with counts, the
+  newest article as a photo with a caption card and the next three beside it,
+  the rest in a three-column grid, the categories as tinted tiles (index only),
+  the Telegram band and the BAD note.
 */
+
+const CATEGORY_TONE: Record<BlogCategoryKey, Tone> = {
+  nutrition: "blue",
+  vitamins: "peach",
+  lifestyle: "peri",
+  science: "neutral",
+  research: "mocha",
+  kids: "mocha",
+  pregnancy: "magenta",
+  sports: "blue",
+};
+
+export function toneOf(article: Pick<Article, "categoryKey">): Tone {
+  return article.categoryKey && isBlogCategoryKey(article.categoryKey) ? CATEGORY_TONE[article.categoryKey] : "neutral";
+}
+
 export async function BlogIndex({
   locale,
   articles,
+  all,
   categories,
   active,
   title,
@@ -24,6 +42,8 @@ export async function BlogIndex({
 }: {
   locale: Locale;
   articles: Article[];
+  /** Every article, for the chip counts. */
+  all: Article[];
   categories: BlogCategoryKey[];
   active?: BlogCategoryKey;
   title: string;
@@ -31,112 +51,178 @@ export async function BlogIndex({
 }) {
   const t = await getTranslations("blog");
   const tp = await getTranslations("pages.v3");
-  const [featured, ...rest] = articles;
+  const legal = await getTranslations("legal");
+  const [featured, ...after] = articles;
+  const side = after.slice(0, 3);
+  const rest = after.slice(3);
+  const count = (key: BlogCategoryKey) => articlesInCategory(all, key).length;
+
+  const chip = (on: boolean) =>
+    cn(
+      "inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-[18px] text-[15px] font-semibold transition-colors",
+      on ? "bg-ink text-white" : "bg-tile text-ink hover:bg-tile-hover",
+    );
 
   return (
-    <div className="wrap flex flex-col gap-6 pb-10 pt-3 lg:gap-8 lg:pb-20 lg:pt-6">
-      <div className="flex flex-col gap-3">
-        <nav aria-label={t("title")} className="hidden text-sm text-ink-2 lg:block">
-          <ol className="flex items-center gap-2">
-            <li><Link href="/" className="hover:text-ink">{tp("nav.home")}</Link></li>
-            <li aria-hidden>/</li>
-            {active ? (
-              <>
-                <li><Link href="/blog" className="hover:text-ink">{t("title")}</Link></li>
-                <li aria-hidden>/</li>
-                <li aria-current="page" className="text-ink">{title}</li>
-              </>
-            ) : (
-              <li aria-current="page" className="text-ink">{t("title")}</li>
-            )}
-          </ol>
-        </nav>
-        <h1 className="text-[28px] font-bold leading-[34px] lg:text-[40px] lg:leading-[46px]">{title}</h1>
-        <p className="text-base leading-6 text-ink-2 lg:text-[17px] lg:leading-[26px]">{lead}</p>
+    <div className="wrap flex flex-col pb-12 pt-3 lg:pb-20 lg:pt-[22px]">
+      <Crumbs
+        label={t("title")}
+        items={
+          active
+            ? [{ href: "/", label: tp("nav.home") }, { href: "/blog", label: t("title") }, { label: title }]
+            : [{ href: "/", label: tp("nav.home") }, { label: t("title") }]
+        }
+      />
+
+      <div className="mt-1 grid items-end gap-6 lg:mt-3.5 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
+        <div className="min-w-0">
+          <h1 className="text-[40px] font-extrabold leading-[42px] tracking-[-0.04em] lg:text-[92px] lg:leading-[88px] lg:tracking-[-0.045em]">{title}</h1>
+          <p className="mt-3 max-w-[620px] text-base leading-6 text-ink-2 lg:mt-4 lg:text-lg lg:leading-[27px]">{lead}</p>
+        </div>
+        <div className="flex border-t-2 border-ink">
+          <Stat n={articles.length} label={t("v2.articles", { n: articles.length })} />
+          {!active && categories.length > 0 && (
+            <Stat n={categories.length} label={t("v2.sections", { n: categories.length })} className="ml-6 border-l border-line pl-6 lg:ml-7 lg:pl-7" />
+          )}
+        </div>
       </div>
 
       {categories.length > 0 && (
-        <nav aria-label={t("categoriesTitle")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
-          <Link
-            href="/blog"
-            aria-current={!active ? "page" : undefined}
-            className={cn("inline-flex h-11 shrink-0 items-center rounded-sm px-4 text-[15px] font-medium", !active ? "bg-ink text-white" : "bg-tile hover:bg-tile-hover")}
-          >
+        <nav aria-label={t("categoriesTitle")} className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:mt-8 lg:flex-wrap lg:px-0">
+          <Link href="/blog" aria-current={!active ? "page" : undefined} className={chip(!active)}>
             {t("v3.all")}
+            <span className={cn("font-medium", !active ? "text-on-dark-2" : "text-muted")}>{all.length}</span>
           </Link>
           {categories.map((key) => (
-            <Link
-              key={key}
-              href={`/blog/category/${key}`}
-              aria-current={key === active ? "page" : undefined}
-              className={cn("inline-flex h-11 shrink-0 items-center rounded-sm px-4 text-[15px] font-medium", key === active ? "bg-ink text-white" : "bg-tile hover:bg-tile-hover")}
-            >
+            <Link key={key} href={`/blog/category/${key}`} aria-current={key === active ? "page" : undefined} className={chip(key === active)}>
               {t(`categories.${key}`)}
+              <span className={cn("font-medium", key === active ? "text-on-dark-2" : "text-muted")}>{count(key)}</span>
             </Link>
           ))}
         </nav>
       )}
 
       {featured ? (
-        <Link href={`/blog/${featured.slug}`} className="group grid overflow-hidden rounded-[24px] bg-tile lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:rounded-[28px]">
-          <span className="relative block aspect-[16/10] lg:aspect-auto lg:min-h-[400px]">
-            <Image src={featured.image} alt="" fill priority sizes="(max-width: 1023px) 100vw, 660px" className="object-cover" />
-          </span>
-          <span className="flex flex-col items-start justify-center gap-3 p-5 lg:gap-4 lg:p-10">
-            <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-muted">
-              <span className="inline-flex h-7 items-center rounded-pill bg-bg px-2.5 font-semibold text-ink">{t("featuredLabel")}</span>
-              {featured.date && <time dateTime={featured.date}>{formatDate(featured.date, locale)}</time>}
-              <span>· {t("minRead", { min: featured.readingMinutes })}</span>
+        <div className={cn("mt-6 grid gap-4 lg:mt-9 lg:gap-5", side.length > 0 && "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]")}>
+          <Link
+            href={`/blog/${featured.slug}`}
+            className="group relative flex flex-col overflow-hidden rounded-[24px] bg-tile lg:min-h-[520px] lg:justify-end lg:rounded-[32px]"
+          >
+            <span className="relative block aspect-[4/3] lg:absolute lg:inset-0 lg:aspect-auto">
+              <Image src={featured.image} alt="" fill priority sizes="(max-width: 1023px) 100vw, 740px" className="object-cover" />
             </span>
-            <span className="text-2xl font-bold leading-8 group-hover:underline lg:text-[34px] lg:leading-10">{featured.title}</span>
-            <span className="text-base leading-6 text-ink-2 lg:text-[17px] lg:leading-[26px]">{featured.excerpt}</span>
-            <span className={cn(buttonVariants("primary"), "mt-2")}>{t("v3.read")}</span>
-          </span>
-        </Link>
+            <span className="relative flex flex-col gap-2.5 p-5 lg:m-6 lg:max-w-[560px] lg:rounded-[24px] lg:bg-bg lg:p-7">
+              <Kicker tone={toneOf(featured)}>
+                {t("v2.new")} · {featured.category}
+              </Kicker>
+              <span className="text-2xl font-extrabold leading-[30px] tracking-[-0.02em] group-hover:underline lg:text-[34px] lg:leading-10">{featured.title}</span>
+              <span className="text-[15px] leading-[23px] text-ink-2 lg:text-base lg:leading-6">{featured.excerpt}</span>
+              <span className="text-[13px] text-muted">
+                {featured.date && <time dateTime={featured.date}>{formatDate(featured.date, locale)}</time>}
+                {featured.date && " · "}
+                {t("minRead", { min: featured.readingMinutes })}
+              </span>
+            </span>
+          </Link>
+
+          {side.length > 0 && (
+            <ul className="flex flex-col gap-3">
+              {side.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/blog/${a.slug}`} className="group grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3.5 rounded-[20px] bg-tile p-2.5 transition-colors hover:bg-tile-hover lg:grid-cols-[150px_minmax(0,1fr)] lg:gap-4 lg:rounded-[24px] lg:p-3">
+                    <span className="relative block h-[96px] overflow-hidden rounded-[14px] lg:h-[120px] lg:rounded-[16px]">
+                      <Image src={a.image} alt="" fill sizes="(max-width: 1023px) 112px, 150px" className="object-cover" />
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-1.5 pr-1">
+                      <Kicker tone={toneOf(a)} className="truncate">{a.category}</Kicker>
+                      <span className="line-clamp-3 text-base font-bold leading-[21px] group-hover:underline lg:text-[17px] lg:leading-[23px]">{a.title}</span>
+                      <span className="text-[13px] text-muted">
+                        {a.date && <time dateTime={a.date}>{formatDate(a.date, locale)}</time>}
+                        {a.date && " · "}
+                        {t("minRead", { min: a.readingMinutes })}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       ) : (
-        <p className="rounded-[20px] bg-tile px-6 py-8 text-center text-base text-ink-2">{t("categoryEmpty")}</p>
+        <p className="mt-8 rounded-[20px] bg-tile px-6 py-8 text-center text-base text-ink-2">{t("categoryEmpty")}</p>
       )}
 
       {rest.length > 0 && (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {rest.map((a) => (
-            <li key={a.slug} className="h-full">
-              <ArticleTile article={a} locale={locale} />
-            </li>
-          ))}
-        </ul>
+        <section aria-labelledby="blog-latest" className="mt-14 flex flex-col gap-6 lg:mt-24 lg:gap-7">
+          <SectionHead2 id="blog-latest" eyebrow={t("v2.latestEyebrow")} title={t("v2.latestTitle")} />
+          <ul className="grid gap-x-4 gap-y-5 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-3 lg:gap-y-10">
+            {rest.map((a) => (
+              <li key={a.slug} className="h-full">
+                <ArticleTile article={a} />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      <div className="flex flex-col gap-5 rounded-[24px] bg-dark-panel p-6 text-white lg:flex-row lg:items-center lg:justify-between lg:px-10 lg:py-9">
-        <div className="flex flex-col gap-2">
-          <h2 className="text-xl font-bold leading-7 lg:text-[26px] lg:leading-8">{t("v3.soonTitle")}</h2>
-          <p className="max-w-[620px] text-[15px] leading-[22px] text-on-dark-2 lg:text-base lg:leading-6">{t("v3.soonText")}</p>
-        </div>
-        <a
-          href={BRAND.social.telegram}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(buttonVariants("primary", "lg"), "shrink-0 self-start bg-bg text-ink hover:bg-tile hover:text-ink focus-visible:ring-white focus-visible:ring-offset-dark-panel lg:self-center")}
-        >
-          {t("v3.joinTelegram")}
-        </a>
+      {!active && categories.length > 1 && (
+        <section aria-labelledby="blog-sections" className="mt-14 flex flex-col gap-6 lg:mt-24 lg:gap-7">
+          <SectionHead2 id="blog-sections" eyebrow={t("categoriesTitle")} title={t("v2.sectionsTitle")} />
+          <ul className={cn("grid grid-cols-2 gap-3 lg:gap-4", categories.length % 4 === 0 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+            {categories.map((key) => {
+              const tone = TONES[CATEGORY_TONE[key]];
+              return (
+                <li key={key} className="h-full">
+                  <Link href={`/blog/category/${key}`} className={cn("group flex h-full min-h-[132px] flex-col gap-1.5 rounded-[20px] p-4 lg:min-h-[150px] lg:rounded-[24px] lg:p-[22px]", tone.tint)}>
+                    <Kicker tone={CATEGORY_TONE[key]}>{t("v2.articlesCount", { n: count(key) })}</Kicker>
+                    <span className="mt-auto pt-4 text-lg font-bold leading-6 group-hover:underline lg:text-[22px] lg:leading-7">{t(`categories.${key}`)}</span>
+                    <span className="text-[13px] leading-[18px] text-ink-2 lg:text-sm">{t(`v2.notes.${key}`)}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <div className="mt-14 lg:mt-24">
+        <DarkBand id="blog-telegram" title={t("v2.telegramTitle")} text={t("v2.telegramText")} image="/images/bank/phone-hand-colorful.webp">
+          <a href={BRAND.social.telegram} target="_blank" rel="noopener noreferrer" className={ON_DARK_BUTTON}>
+            {t("v3.joinTelegram")}
+          </a>
+        </DarkBand>
       </div>
+
+      <NoteBand className="mt-8 lg:mt-14">
+        <span className="font-medium text-ink">{legal("warning")}</span>
+      </NoteBand>
     </div>
   );
 }
 
-export async function ArticleTile({ article, locale }: { article: Article; locale: Locale }) {
+/** Board `.zart`: photo, kicker, title, excerpt, reading time. */
+export async function ArticleTile({ article, excerpt = true }: { article: Article; excerpt?: boolean }) {
+  const t = await getTranslations("blog");
   return (
-    <Link href={`/blog/${article.slug}`} className="group flex h-full flex-col gap-3">
-      <span className="relative block aspect-[3/2] overflow-hidden rounded-[20px] bg-tile">
-        <Image src={article.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1023px) 50vw, 400px" className="object-cover" />
+    <Link href={`/blog/${article.slug}`} className="group grid h-full grid-cols-[112px_minmax(0,1fr)] items-start gap-3.5 sm:flex sm:flex-col">
+      <span className="relative block h-[96px] overflow-hidden rounded-[14px] bg-tile sm:h-[200px] sm:rounded-[20px] lg:h-[220px] lg:rounded-[24px]">
+        <Image src={article.image} alt="" fill sizes="(max-width: 640px) 112px, (max-width: 1023px) 50vw, 410px" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
       </span>
-      <span className="flex items-center justify-between gap-3">
-        <span className="inline-flex h-[26px] items-center rounded-pill bg-chip-strong px-2.5 text-[13px] font-semibold">#{article.category}</span>
-        {article.date && <time dateTime={article.date} className="text-[13px] text-muted">{formatDate(article.date, locale)}</time>}
+      <span className="flex min-w-0 flex-col gap-1.5 sm:gap-2">
+        <Kicker tone={toneOf(article)} className="truncate">{article.category}</Kicker>
+        <span className="text-base font-bold leading-[21px] tracking-[-0.01em] group-hover:underline sm:text-[19px] sm:leading-[25px] lg:text-[21px] lg:leading-[27px]">{article.title}</span>
+        {excerpt && <span className="hidden text-[15px] leading-[23px] text-ink-2 sm:line-clamp-3">{article.excerpt}</span>}
+        <span className="text-[13px] text-muted">{t("minRead", { min: article.readingMinutes })}</span>
       </span>
-      <span className="text-xl font-bold leading-[26px] group-hover:underline">{article.title}</span>
-      <span className="text-[15px] leading-[22px] text-ink-2">{article.excerpt}</span>
     </Link>
+  );
+}
+
+function Stat({ n, label, className }: { n: number; label: string; className?: string }) {
+  return (
+    <p className={cn("flex min-w-[110px] flex-col pt-3 lg:min-w-[130px] lg:pt-4", className)}>
+      <b className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] lg:text-[34px] lg:leading-[42px]">{n}</b>
+      <span className="text-sm text-muted">{label}</span>
+    </p>
   );
 }

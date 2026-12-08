@@ -885,18 +885,40 @@
       "pregnancy": "Homiladorlik",
       "sports": "Sport"
     },
-    "featuredLabel": "Tavsiya etilgan maqola",
     "v3": {
       "all": "Hammasi",
-      "read": "Oʻqish",
-      "soonTitle": "Yangi maqolalar tez orada qoʻshiladi",
-      "soonText": "Ovqatlanish, vitaminlar, homiladorlik va bolalar boʻlimlari tayyorlanmoqda. Chiqishi bilan Telegram kanalimizda xabar beramiz.",
       "joinTelegram": "Telegram kanalga oʻtish",
       "share": "Ulashish:",
       "copyLink": "Havolani nusxalash",
       "copied": "Havola nusxalandi",
       "more": "Boshqa maqolalar",
-      "allProducts": "Barcha mahsulotlar"
+      "copyShort": "Nusxalash"
+    },
+    "v2": {
+      "new": "Yangi",
+      "articles": "{n, plural, other {maqola}}",
+      "sections": "{n, plural, other {boʻlim}}",
+      "articlesCount": "{n} maqola",
+      "latestEyebrow": "Soʻnggi",
+      "latestTitle": "Yangi maqolalar",
+      "sectionsTitle": "Mavzu boʻyicha oʻqing",
+      "telegramTitle": "Yangi maqolalar Telegramda",
+      "telegramText": "Yangi maqola chiqishi bilan Telegram kanalimizda xabar beramiz.",
+      "notes": {
+        "nutrition": "Qaysi ovqatda nima bor",
+        "vitamins": "Nima uchun kerak, qancha",
+        "lifestyle": "Uyqu, teri, kundalik odatlar",
+        "science": "BAD nima, yorliqni oʻqish",
+        "research": "Tadqiqotlar nima deydi",
+        "kids": "Bolalar ovqatlanishi va vitaminlari",
+        "pregnancy": "Homiladorlik va emizish davri",
+        "sports": "Mashgʻulot va tiklanish"
+      },
+      "contents": "Maqola mundarijasi",
+      "moreEyebrow": "Davomi",
+      "quizTitle": "Qaysi biri sizga mos?",
+      "quizText": "Yorliq va shifokor maslahati belgilaydi. Test javoblaringizga qarab toʻplam tuzadi.",
+      "quizCta": "Testdan oʻtish"
     }
   },
   "meta": {
