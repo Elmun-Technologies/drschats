@@ -1737,6 +1737,23 @@
       "planNote": "Obuna bilan: birinchi yetkazish −{first}%, keyingilari −{next}%. {free}dan yuqori buyurtma bepul yetkaziladi.",
       "doctorGeneral": "Doimiy dori qabul qilish, homiladorlik yoki uzoq davom etgan charchoq boʻlsa — vitamin qabul qilishdan oldin mutaxassisga murojaat qiling.",
       "doctorContact": "Operator bilan bogʻlanish"
+    },
+    "v2": {
+      "steps": {
+        "who": "Kim uchun",
+        "age": "Yosh guruhi",
+        "concerns": "Nima bezovta qiladi",
+        "medication": "Doimiy dori",
+        "pregnancy": "Homiladorlik, emizish"
+      },
+      "picked": "{count} ta",
+      "selected": "{count} ta tanlandi",
+      "crumbResult": "Natija",
+      "total": "Toʻplam narxi",
+      "whyKicker": "Nega aynan shular",
+      "important": "Muhim",
+      "questionsKicker": "Savol boʻlsa",
+      "questionsBody": "Operator tarkib va qabul tartibi boʻyicha javob beradi."
     }
   },
   "programs": {
