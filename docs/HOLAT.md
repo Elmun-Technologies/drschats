@@ -20,6 +20,17 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Dizayn v2 — 3-bosqich: katalog, buyurtma qabul qilindi, umumiy qismlar (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)
+
+`Catalog`, `CatalogMobile`, `OrderSuccess` boardlari boʻyicha.
+
+- **Mahsulot kartasi** (`ProductCard`): brend qatori, nom 2 qator, narx + birlik narxi, chip (aksiya taymeri → «Omborda N ta» → «Obunada N soʻm», `subscriptionPricing` + `useCommerce().subscription`), 48px «Savatga» / stepper. «24 soatda yetkazish» qatori olib tashlandi (`common.delivery24` oʻchirildi)
+- **Katalog** (`ShopView`): katta H1 + lead + faktlar (sotuvdagi mahsulot, brend, Toshkent soati — hammasi haqiqiy son); «Hammasi» + rangli javon plitkalari (`SHELF_TINTS`); filtr paneli — «Tozalash», almashtirgichlar (Aksiyada / Sotuvda bor / Tez tugaydi), maqsadlar rangli nuqta bilan (6 ta + «Yana N ta»), narx «dan/gacha», shakl, mamlakat; quiz kartasi (peri) va operator kartasi; saralash — `SortMenu` (client, dropdown); mobil: qora «Filtrlar (n)», «Saralash: …», «Aksiyada» tezkor tugmasi
+- **Mavsumiy banner** (obuna banneri oʻrniga, faqat toza katalogda): oy → maqsad (dek–fev, sen–noy immunitet; mar–may energiya; iyun–avg goʻzallik), maqsad sahifasi fotosi va shu maqsadga mos 3 ta sotuvdagi mahsulot. Mos mahsulot boʻlmasa chiqmaydi
+- **Brendlar bloki** (faqat katalog/javon, qidiruvda emas) va SEO matni 2 ustun, oxirida BAD ogohlantirishi. `Disclaimer` v2: «i» belgisi, birinchi jumla qalin
+- **Buyurtma qabul qilindi**: pantone hero + kuryer fotosi, 4 qadam («Hozir»), oʻngda buyurtma tarkibi (brauzerdagi `OrderSummary`) va operator kartasi. Mijoz ismi, jami va toʻlov serverda yoʻq — dizayndagi «Rahmat, Dilnoza» / «Jami» / «Toʻlov» kartalari atayin chizilmadi; «Mahsulotlar kelgach» qabul qilish kartalari ham yoʻq (qadoqdagi koʻrsatma maʼlumoti yoʻq)
+- **Footer** toʻq (`bg-ink`), klub kartasi peri tusida; header «Onalar uchun» / «Bola 0–3 yosh» chiplari `tint-peach` (sariq oʻrniga — sariq faqat aksent)
+
 ## Dizayn v2 — 2-bosqich: bosh sahifa (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)
 
 `Main.dc.html` (desktop) va `HomeMobile.dc.html` (mobil) boʻyicha `/uz` va `/ru` qayta chizildi. 1-bosqich #238 da merge qilingan.
