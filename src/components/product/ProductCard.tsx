@@ -16,18 +16,18 @@ import { useCommerce } from "@/lib/commerce/context";
 import { cartLineId, lineQtyCap } from "@/lib/cart/pricing";
 import { lowStockLeft } from "@/lib/catalog/stock-rules";
 import { WishlistButton } from "@/components/product/WishlistButton";
-import { cutoutOf, unitPriceOf } from "@/lib/catalog/product-facts";
+import { brandOf, cutoutOf, unitPriceOf } from "@/lib/catalog/product-facts";
+import { subscriptionPricing } from "@/lib/subscription/plans";
 import { SaleCountdownChip } from "@/components/marketing/SaleCountdown";
 import { useLiveProduct } from "@/lib/shop/useLiveProduct";
 
 /*
-  The catalogue card (design: ProductCardV3).
+  The catalogue card (design v2 `.pc`).
 
-  Square tile-grey image block with the pack shot contained at 9% padding,
-  heart top-right, "−N%" and "Xit" pills bottom-left; price, the per-unit
-  price (its line is kept even when empty so a row of cards stays aligned),
-  a two-line name, the delivery promise and, at the bottom, "Savatga" — which
-  turns into a quantity stepper once the product is in the cart.
+  Tile-grey image block with the pack shot contained, heart top-right, "Xit" and
+  "−N%" pills top-left; brand, a two-line name, price with the per-unit price,
+  the real subscription price, and a dark "Savatga" — which turns into a
+  quantity stepper once the product is in the cart.
 
   "Xit" shows only when the catalogue itself says bestseller; the design's
   sample data is not a source of claims.
@@ -49,7 +49,7 @@ export function ProductCard({
 }) {
   const locale = useLocale() as Locale;
   const t = useTranslations("common");
-  const tashkentHours = useCommerce().delivery.tashkentHours;
+  const subscription = useCommerce().subscription;
   // Stepper labels name the product: a grid of 24 identical "Increase" buttons tells a screen reader nothing.
   const tco = useTranslations("checkout");
   const product = useLiveProduct(listed);
@@ -65,6 +65,7 @@ export function ProductCard({
   const discount = discountPercent(product.price, product.oldPrice);
   const hit = product.badges?.some((b) => HIT_BADGES.has(b));
   const perUnit = unitPriceOf(product);
+  const brand = brandOf(product);
   const inCart = mounted && qty > 0;
   const left = product.inStock ? lowStockLeft(product.stock) : null;
   const maxQty = lineQtyCap({ stockQty: product.stock?.qty });
@@ -89,7 +90,7 @@ export function ProductCard({
       data-slug={product.slug}
       index={index % 4}
       className={cn(
-        "group flex h-full flex-col gap-1.5 text-ink",
+        "group flex h-full flex-col gap-1.5 text-ink lg:gap-2",
         onCard && "rounded-[20px] bg-bg px-2.5 pb-3.5 pt-2.5",
       )}
     >
@@ -99,7 +100,7 @@ export function ProductCard({
           href={href}
           tabIndex={-1}
           aria-label={product.name}
-          className="relative block aspect-square overflow-hidden rounded-[16px] bg-tile"
+          className="relative block aspect-square overflow-hidden rounded-[16px] bg-tile md:aspect-[6/5] md:rounded-[20px]"
         >
           {image ? (
             <Image
@@ -107,8 +108,8 @@ export function ProductCard({
               alt={product.images[0]?.alt ?? product.name}
               fill
               priority={priority}
-              sizes="(max-width: 640px) 50vw, (max-width: 1023px) 33vw, 232px"
-              className="object-contain p-[9%] transition-transform duration-200 group-hover:scale-[1.03]"
+              sizes="(max-width: 640px) 50vw, (max-width: 1023px) 33vw, 310px"
+              className="object-contain p-[10%] transition-transform duration-200 group-hover:scale-[1.03]"
             />
           ) : (
             <span className="flex h-full w-full items-center justify-center p-4 text-center text-[13px] text-muted">
@@ -119,71 +120,70 @@ export function ProductCard({
 
         <WishlistButton
           productId={product.id}
-          className="absolute right-2 top-2 h-9 w-9 bg-bg shadow-[0_1px_4px_rgba(23,25,27,0.08)]"
+          className="absolute right-2 top-2 h-11 w-11 bg-bg md:right-2.5 md:top-2.5"
         />
 
         {(discount > 0 || hit || !product.inStock) && (
-          <div className="pointer-events-none absolute bottom-2 left-2 flex gap-1">
+          <div className="pointer-events-none absolute left-2 top-2 flex flex-wrap gap-1 pr-14 md:left-3 md:top-3">
+            {hit && <Badge tone="hit" className="h-6 px-2.5 text-xs font-extrabold">{t("hit")}</Badge>}
             <DiscountBadge percent={discount} />
-            {hit && <Badge tone="hit" className="h-6 px-[9px] text-[13px]">{t("hit")}</Badge>}
             {!product.inStock && <Badge className="h-6 px-[9px]">{t("outOfStock")}</Badge>}
           </div>
         )}
       </div>
 
-      <Price
-        amount={product.price}
-        oldAmount={product.oldPrice}
-        locale={locale}
-        layout="inline"
-        className="px-0.5 pt-1.5"
-      />
-      <span className="-mt-1 min-h-[17px] px-0.5 text-caption text-muted">
-        {perUnit &&
-          t("perUnit", {
-            price: formatMoney(perUnit.amount, locale),
-            unit: t(perUnit.unit === "tablet" ? "unitTablet" : "unitCapsule"),
-          })}
-      </span>
-      <Link href={href} className="line-clamp-2 min-h-10 px-0.5 text-card-title text-ink-2 hover:text-ink">
+      {brand && <span className="mt-1 px-0.5 text-[13px] font-semibold text-muted">{brand.name}</span>}
+      <Link
+        href={href}
+        className={cn(
+          "line-clamp-2 min-h-10 px-0.5 text-[15px] font-semibold leading-5 hover:underline md:min-h-[42px] md:text-base md:leading-[21px]",
+          !brand && "mt-1",
+        )}
+      >
         {product.name}
       </Link>
-      {/* A sale with a real end date takes the delivery line's slot, so cards keep one height. */}
+      <div className="flex flex-col gap-0.5 px-0.5 pt-1 md:flex-row md:flex-wrap md:items-baseline md:gap-x-1.5">
+        <Price amount={product.price} oldAmount={product.oldPrice} locale={locale} layout="inline" />
+        {perUnit && (
+          <span className="text-caption text-muted">
+            <span aria-hidden className="max-md:hidden">· </span>
+            {t("perUnit", {
+              price: formatMoney(perUnit.amount, locale),
+              unit: t(perUnit.unit === "tablet" ? "unitTablet" : "unitCapsule"),
+            })}
+          </span>
+        )}
+      </div>
+      {/* A real sale end or a real low stock count wins the chip slot; otherwise the subscription price. */}
       {product.saleEndsAt ? (
-        <span className="flex min-h-[17px] items-center px-0.5">
+        <span className="flex items-center px-0.5">
           <SaleCountdownChip endsAt={product.saleEndsAt} />
         </span>
       ) : left ? (
-        <span className="flex items-center gap-1.5 px-0.5 text-caption font-semibold text-ink">
-          <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4.5 7.7 12 12l7.5-4.3M12 12v9" />
-          </svg>
+        <span className="inline-flex items-center gap-1.5 self-start rounded-[9px] bg-tile px-2.5 py-1.5 text-caption font-semibold">
           {t("stockLeft", { count: left })}
         </span>
-      ) : !product.inStock ? (
-        // Nothing can be delivered from an empty shelf; the badge already says so. Kept for the card height.
-        <span aria-hidden className="block h-4" />
-      ) : (
-        <span className="flex items-center gap-1.5 px-0.5 text-caption text-muted">
-          <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
+      ) : product.inStock ? (
+        <span className="inline-flex items-center gap-1.5 self-start rounded-[9px] bg-tile px-2 py-1 text-xs text-ink-2 md:px-2.5 md:py-1.5 md:text-[13px]">
+          <svg viewBox="0 0 24 24" aria-hidden className="h-3.5 w-3.5 shrink-0 max-md:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" />
           </svg>
-          {t("delivery24", { hours: tashkentHours })}
+          {t("onSubscription", { price: formatMoney(subscriptionPricing(product.price, subscription).firstPrice, locale) })}
         </span>
-      )}
+      ) : null}
 
       <div className="mt-auto pt-1.5">
         {inCart ? (
-          <div className="flex h-11 items-center justify-between rounded-sm bg-ink text-white">
+          <div className="flex h-12 items-center justify-between rounded-sm border-2 border-ink">
             <button
               type="button"
               onClick={() => setQuantity(lineId, qty - 1)}
               aria-label={tco("decreaseFor", { name: product.name })}
-              className="flex h-11 w-11 items-center justify-center text-xl"
+              className="flex h-11 w-11 items-center justify-center"
             >
-              −
+              <span aria-hidden className="flex h-[34px] w-[34px] items-center justify-center rounded-[9px] bg-tile text-xl md:h-[38px] md:w-[38px]">−</span>
             </button>
-            <span className="text-[15px] font-semibold" aria-live="polite">
+            <span className="text-[15px] font-extrabold md:text-base" aria-live="polite">
               {t("inCartQty", { count: qty })}
             </span>
             <button
@@ -191,9 +191,9 @@ export function ProductCard({
               onClick={() => setQuantity(lineId, qty + 1)}
               disabled={qty >= maxQty}
               aria-label={tco("increaseFor", { name: product.name })}
-              className="flex h-11 w-11 items-center justify-center text-xl disabled:opacity-40"
+              className="flex h-11 w-11 items-center justify-center disabled:opacity-40"
             >
-              +
+              <span aria-hidden className="flex h-[34px] w-[34px] items-center justify-center rounded-[9px] bg-tile text-xl md:h-[38px] md:w-[38px]">+</span>
             </button>
           </div>
         ) : (
@@ -201,11 +201,8 @@ export function ProductCard({
             type="button"
             onClick={handleAdd}
             disabled={!product.inStock}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-sm bg-tile text-[15px] font-semibold text-ink transition-colors hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-tile"
+            className="flex h-12 w-full items-center justify-center rounded-sm bg-ink text-[15px] font-bold text-white transition-colors hover:bg-ink-2 disabled:cursor-not-allowed disabled:bg-tile disabled:text-muted"
           >
-            <svg viewBox="0 0 24 24" aria-hidden className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2" />
-            </svg>
             {product.inStock ? t("addToCartShort") : t("outOfStock")}
           </button>
         )}
