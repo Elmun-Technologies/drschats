@@ -82,6 +82,9 @@
   --color-tint-magenta: #f6dee3;
   --color-tint-mocha: #efe6e1;
   --color-tint-flame: #fde3db;
+  /* Home (approved 2026-12-07): the peach marker behind a heading's key words, and the big «2+1». */
+  --color-hl-peach: #ffdcc6;
+  --color-tint-flame-strong: #f9c3b2;
   --color-on-tint-peach: #a24f1c;
   --color-on-tint-peri: #55569a;
   --color-on-tint-mocha: #6b4f42;

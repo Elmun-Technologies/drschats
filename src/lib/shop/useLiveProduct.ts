@@ -12,7 +12,7 @@ import { saleOver } from "./sale";
  * countdown. The returned object is stable between renders, so effects keyed
  * on it (view tracking) run once per change, not once per render.
  */
-export function useLiveProduct(product: Product): Product {
+export function useLiveProduct<P extends Pick<Product, "price" | "oldPrice" | "saleEndsAt">>(product: P): P {
   const [over, setOver] = useState(() => saleOver(product));
   const endsAt = product.saleEndsAt ? Date.parse(product.saleEndsAt) : NaN;
 

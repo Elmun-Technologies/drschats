@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ProductCard } from "@/components/product/ProductCard";
-import type { Product } from "@/lib/shopflow/types";
+import type { CardProduct } from "@/components/product/card-product";
 import { getUserProfile } from "@/lib/personalization/tracker";
 import { useRecoTracking } from "./RecoTracking";
 
@@ -12,11 +12,11 @@ export function RecentlyViewed({
   title,
   excludeSlug,
 }: {
-  allProducts: Product[];
+  allProducts: CardProduct[];
   title: string;
   excludeSlug?: string;
 }) {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<CardProduct[]>([]);
   const tracking = useRecoTracking<HTMLDivElement>("pdp_recent", products);
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export function RecentlyViewed({
       .map((v) => v.slug)
       .filter((s, i, all) => s !== excludeSlug && all.indexOf(s) === i)
       .map((s) => bySlug.get(s))
-      .filter((p): p is Product => Boolean(p))
+      .filter((p): p is CardProduct => Boolean(p))
       .slice(0, 6);
     if (ordered.length >= 2) setProducts(ordered);
   }, [allProducts, excludeSlug]);

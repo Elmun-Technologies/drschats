@@ -3,6 +3,7 @@
 import { z } from "zod";
 import type { Locale } from "@/lib/i18n/routing";
 import type { Product } from "@/lib/shopflow/types";
+import { cardProduct, type CardProduct } from "@/components/product/card-product";
 import { shopflow } from "@/lib/shopflow";
 import { getIngredients } from "@/lib/content/ingredients.sanity";
 import { getHealthTopics } from "@/lib/content/health-topics.sanity";
@@ -27,7 +28,7 @@ const signalsSchema = z.object({
 });
 
 export interface PersonalOffer {
-  product: Product;
+  product: CardProduct;
   /** Why this product is here — topic and ingredient names, already localised. */
   reasons: string[];
 }
@@ -57,5 +58,5 @@ export async function getPersonalOffers(
     { topics: weightsFromRanking(goals), ingredients: weightsFromRanking(ingredients) },
   )
     .slice(0, MAX_OFFERS)
-    .map(({ product, reasons }) => ({ product, reasons }));
+    .map(({ product, reasons }) => ({ product: cardProduct(product), reasons }));
 }

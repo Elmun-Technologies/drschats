@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/lib/i18n/routing";
-import type { Product } from "@/lib/shopflow/types";
+import type { CardProduct } from "@/components/product/card-product";
 import { formatMoney } from "@/lib/utils";
 import { Link } from "@/lib/i18n/navigation";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -18,7 +18,7 @@ import { DiscountBadge } from "@/components/ui/Price";
   action prices with — and the countdown runs to the deal's real end, at
   which point the block leaves the page (the card's price reverts with it).
 */
-export function DealOfDay({ product, endsAt }: { product: Product; endsAt: string }) {
+export function DealOfDay({ product, endsAt }: { product: CardProduct; endsAt: string }) {
   const t = useTranslations("home.v3.dealOfDay");
   const locale = useLocale() as Locale;
   const items = useMemo(() => [{ endsAt }], [endsAt]);

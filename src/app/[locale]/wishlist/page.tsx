@@ -6,6 +6,7 @@ import { getAllProducts } from "@/lib/shop/all-products";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { WishlistView } from "@/components/wishlist/WishlistView";
 import { cutoutOf } from "@/lib/catalog/product-facts";
+import { cardProduct } from "@/components/product/card-product";
 
 export const revalidate = 300;
 
@@ -45,5 +46,5 @@ export default async function WishlistPage({
     .filter((p) => (p.assortment ?? "core") === "core" && !isAdult(p))
     .sort((a, b) => Number(!cutoutOf(a)) - Number(!cutoutOf(b)));
 
-  return <WishlistView allProducts={pool.items} recommended={recommended} />;
+  return <WishlistView allProducts={pool.items.map(cardProduct)} recommended={recommended.map(cardProduct)} />;
 }

@@ -9,6 +9,11 @@ import type { Locale } from "@/lib/i18n/routing";
 import { BannerLink, useUnexpired } from "@/components/marketing/BannerLink";
 import { SaleCountdown } from "@/components/marketing/SaleCountdown";
 import { AbSlot } from "@/components/marketing/AbSlot";
+import { Link } from "@/lib/i18n/navigation";
+import { useCart } from "@/lib/cart/store";
+import { useLiveProduct } from "@/lib/shop/useLiveProduct";
+import { cartLineOf, type CardProduct } from "@/components/product/card-product";
+import { Marked } from "./home-ui";
 
 export type HeroTone = "peach" | "peri" | "blue";
 
@@ -34,6 +39,10 @@ export interface HeroSlide {
   product?: { brand: string | null; name: string };
   /** Background tint of the text half (built-in slides). */
   tone?: HeroTone;
+  /** Built-in slides: the title's key words, painted yellow. */
+  hl?: string;
+  /** Built-in slides: the product the pill puts in the cart. */
+  buy?: CardProduct;
   /** Background-removed pack shot (built-in slides) or the banner's picture. */
   image: string | null;
   /** Phones only, when the banner has its own picture for them. */
@@ -95,7 +104,8 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
 
   return (
     <div
-      className="relative min-w-0 overflow-x-clip"
+      // A photo slide's controls sit over the photo: the ink under them is what they read against.
+      className={cn("relative min-w-0 overflow-x-clip", slide.photo && "rounded-3xl bg-ink lg:rounded-[32px]")}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -118,9 +128,87 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
           b={{ id: slide.variantB.bannerId, title: slide.variantB.title, node: <SlideCard slide={slide.variantB} priority={index === 0} animate={moved} /> }}
         />
       ) : (
-        <SlideCard key={slide.key} slide={slide} priority={index === 0} animate={moved} />
+        slide.photo ? (
+          <PhotoSlide key={slide.key} slide={slide} priority={index === 0} animate={moved} />
+        ) : (
+          <SlideCard key={slide.key} slide={slide} priority={index === 0} animate={moved} />
+        )
       )}
-      {count > 1 && (
+      {count > 1 && slide.photo ? (
+        <>
+          <div className="pointer-events-none absolute left-5 top-5 z-[3] hidden items-center gap-3 text-sm font-bold text-white md:flex lg:left-10 lg:top-8">
+            <span>
+              {pad(index + 1)} <span className="text-white/70">/ {pad(count)}</span>
+            </span>
+            {slide.eyebrow && <span className="rounded-full bg-ink/40 px-3 py-1 text-[13px] font-semibold">{slide.eyebrow}</span>}
+          </div>
+          <div className="absolute right-4 top-4 z-[3] hidden gap-2 md:flex lg:right-8 lg:top-7">
+            {!reduced && (
+              <button
+                type="button"
+                onClick={() => setPaused(!paused)}
+                aria-label={paused ? t("v3.brand.play") : t("v3.brand.pause")}
+                aria-pressed={paused}
+                className="flex h-12 w-12 items-center justify-center rounded-full text-white hover:bg-white/10"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
+                  <path d={paused ? "M8 5v14l11-7z" : "M7 5h4v14H7zM13 5h4v14h-4z"} />
+                </svg>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label={t("v3.prevSlide")}
+              className="flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] border-white/60 text-white transition-colors hover:bg-white/10"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+            </button>
+            <ArrowButton dir="next" size="sm" label={t("v3.nextSlide")} onClick={() => go(1)} className="h-12 w-12 shadow-none" />
+          </div>
+          <div className="absolute left-3 top-3 z-[3] flex items-center md:hidden" role="group" aria-label={t("v3.slides")}>
+            {!reduced && (
+              <button
+                type="button"
+                onClick={() => setPaused(!paused)}
+                aria-label={paused ? t("v3.brand.play") : t("v3.brand.pause")}
+                aria-pressed={paused}
+                className="flex h-11 w-9 items-center justify-center text-white"
+              >
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
+                  <path d={paused ? "M8 5v14l11-7z" : "M7 5h4v14H7zM13 5h4v14h-4z"} />
+                </svg>
+              </button>
+            )}
+            {slides.map((s, i) => (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() => {
+                  setMoved(true);
+                  setActive(i);
+                }}
+                aria-label={t("slideLabel", { number: i + 1 })}
+                aria-current={i === index}
+                className="flex h-11 items-center px-[3px]"
+              >
+                <span className={cn("relative h-1 overflow-hidden rounded-full bg-white/35 transition-all", i === index ? "w-10" : "w-5")}>
+                  {i === index && (
+                    <span
+                      key={`${slide.key}-${paused || reduced}`}
+                      className={cn("absolute inset-0 origin-left rounded-full bg-white", paused || reduced ? "" : "hero-progress")}
+                      style={{ animationPlayState: held ? "paused" : "running" }}
+                    />
+                  )}
+                </span>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        count > 1 && (
         <>
           {/* Over the text half, outside the link: buttons cannot live inside an <a>. */}
           <div className="pointer-events-none absolute left-8 top-7 hidden w-[calc(50%-64px)] items-center justify-between md:flex lg:left-10 lg:top-9 lg:w-[calc(50%-80px)]">
@@ -177,8 +265,78 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
             ))}
           </div>
         </>
+        )
       )}
     </div>
+  );
+}
+
+/*
+  A built-in slide (approved 2026-12-07): the photo fills the card under a dark
+  veil, the title's key words in yellow, the pack shot on a white square, and
+  the pill puts that product in the cart. The card is a link laid under the
+  text, so the pill can be a button of its own.
+*/
+function PhotoSlide({ slide, priority, animate }: { slide: HeroSlide; priority: boolean; animate: boolean }) {
+  const common = useTranslations("common");
+  if (!slide.photo) return null;
+  return (
+    <div
+      className={cn(
+        animate ? "hero-slide-in" : "hero-still",
+        "relative h-[480px] overflow-hidden rounded-3xl bg-ink text-white md:h-[500px] lg:h-[520px] lg:rounded-[32px]",
+      )}
+    >
+      <Image
+        src={slide.photo.src}
+        alt=""
+        fill
+        priority={priority}
+        sizes="(max-width: 1279px) 100vw, 860px"
+        className="object-cover"
+        style={{ objectPosition: slide.photo.position }}
+      />
+      <span aria-hidden className="absolute inset-0 bg-ink/50" />
+      <Link href={slide.href} aria-label={slide.title} className="absolute inset-0 z-[1]" />
+      {slide.image && (
+        <span className="pointer-events-none absolute right-4 top-14 z-[2] flex h-[104px] w-[104px] items-center justify-center rounded-[20px] bg-bg md:top-20 lg:bottom-8 lg:right-8 lg:top-auto lg:h-[210px] lg:w-[210px] lg:rounded-[28px]">
+          <span className="relative h-[86%] w-[86%]">
+            <Image src={slide.image} alt="" fill sizes="(max-width: 1023px) 104px, 190px" className="object-contain" />
+          </span>
+        </span>
+      )}
+      <span className="pointer-events-none absolute inset-x-5 bottom-5 z-[2] flex flex-col items-start md:inset-x-8 md:bottom-8 lg:bottom-10 lg:left-10 lg:right-[270px]">
+        <span className="max-w-[560px] text-[32px] font-bold leading-[34px] tracking-[-0.03em] md:text-[46px] md:leading-[48px] lg:text-[54px] lg:leading-[56px] lg:tracking-[-0.035em] xl:text-[58px] xl:leading-[58px]">
+          <Marked text={slide.title} part={slide.hl} className="text-yellow" />
+        </span>
+        {slide.subtitle && <span className="mt-3 max-w-[480px] text-[15px] leading-[22px] text-white lg:mt-4 lg:text-base lg:leading-6">{slide.subtitle}</span>}
+        <span className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 lg:mt-6">
+          {slide.buy ? <HeroBuy product={slide.buy} /> : null}
+          <Link href={slide.href} className="pointer-events-auto inline-flex min-h-11 items-center text-[15px] font-semibold underline underline-offset-4 hover:no-underline">
+            {common("learnMore")}
+          </Link>
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function HeroBuy({ product: listed }: { product: CardProduct }) {
+  const common = useTranslations("common");
+  const locale = useLocale() as Locale;
+  const product = useLiveProduct(listed);
+  const add = useCart((s) => s.add);
+  if (!product.inStock) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => add(cartLineOf(product))}
+      className="pointer-events-auto inline-flex h-12 items-center gap-3 rounded-full bg-bg px-5 text-ink transition-transform hover:-translate-y-0.5 lg:h-14 lg:px-7"
+    >
+      <span className="whitespace-nowrap text-base font-extrabold lg:text-[17px]">{formatMoney(product.price, locale)}</span>
+      <span aria-hidden className="h-[22px] w-px bg-line-strong" />
+      <span className="text-[15px] font-bold lg:text-base">{common("addToCartShort")}</span>
+    </button>
   );
 }
 

@@ -326,3 +326,16 @@ Yorqin, kontrastli kadrlar (sariq/rangli fon, makro, kuchli kompozitsiya) — bl
 | `eggs-yolk-blue.webp` | ingredient:vitamin-k2 | 419694965 | 1600×1067 | Koʻk fonda tuxum va tuxum sarigʻi |
 | `chickpea-seeds-bowl.webp` | ingredient:zinc | 677908998 | 1600×1067 | Noʻxat, urugʻlar va sabzavotli kosa |
 | `buttermilk-glass.webp` | ingredient:probiotics | 749578565 | 1067×1600 | Stakandagi qatiq ichimligi |
+
+## Bosh sahifa (2026-12-07, tasdiqlangan dizayn uchun)
+
+webp q82, 2000 px gacha.
+
+| Fayl | Mavzu | Adobe ID | Oʻlcham | Tavsif |
+|---|---|---|---|---|
+| `pregnant-bed-smile.webp` | home | 334103878 | 1688×1125 | Homilador ayol karavotda tabassum bilan |
+| `woman-window-sunlight.webp` | home | 1625121715 | 1688×1125 | Ayol deraza yonida, quyosh nuri |
+| `woman-portrait-light.webp` | home | 619997753 | 2000×823 | Ayol portreti, yorugʻ fon |
+| `man-gym-lunges.webp` | home | 1545208914 | 1688×1125 | Erkak sport zalida mashq qilmoqda |
+| `kids-hug-smile.webp` | home | 845510021 | 1687×1126 | Quchoqlashib kulayotgan bolalar |
+| `seniors-jogging-park.webp` | home | 357613659 | 1687×1126 | Keksa juftlik bogʻda yugurmoqda |

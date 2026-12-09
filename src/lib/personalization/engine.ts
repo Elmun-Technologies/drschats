@@ -4,12 +4,15 @@ import { getCategoryAffinities, getTypicalPrice } from "./tracker";
 import { audienceOf } from "@/lib/quiz/audience-fit";
 import { productKind } from "@/lib/catalog/kind";
 
+/** What the behavioural recommender reads — a rail can hand it slim products. */
+export type RecoFields = Pick<Product, "slug" | "categorySlug" | "price" | "rating" | "inStock" | "assortment">;
+
 /**
  * Score a product for a given user profile. Higher = more relevant.
  * Pure function — no side effects, no DOM access.
  */
 export function scoreProduct(
-  product: Product,
+  product: RecoFields,
   affinities: Record<string, number>,
   typicalPrice: number,
   seenSlugs: Set<string>,
@@ -43,12 +46,12 @@ export function scoreProduct(
  * Return up to `limit` personalized product recommendations for the given profile.
  * excludeSlugs are always excluded (e.g., current product or cart items).
  */
-export function getRecommendations(
-  products: Product[],
+export function getRecommendations<T extends RecoFields>(
+  products: T[],
   profile: UserProfile,
   excludeSlugs: string[] = [],
   limit = 8,
-): Product[] {
+): T[] {
   const affinities = getCategoryAffinities(profile);
   const typicalPrice = getTypicalPrice(profile);
   const seenSlugs = new Set(profile.views.map((v) => v.slug));
