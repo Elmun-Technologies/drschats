@@ -9,12 +9,14 @@ import { BRAND } from "@/lib/brand";
 import { brandOf, cutoutOf } from "@/lib/catalog/product-facts";
 import { Link } from "@/lib/i18n/navigation";
 import { cn, formatMoney } from "@/lib/utils";
+import { H2 as HOME_H2, MARK, Marked, MoreLink } from "@/components/home/home-ui";
 
 /*
   Shared parts of the v2 health pages (GoalTopic, SymptomTopic, VitaminTopic,
-  AudienceWorld, TopicsIndex, Ingredients boards): one light Pantone tint per
-  page with a dark partner for kickers and numbers, the big tinted hero, the
-  dark quiz banner. The figures row is `ui/FactTiles`.
+  AudienceWorld, TopicsIndex, Ingredients boards), in the home page's language:
+  a photo hero under a dark veil, headings with the peach marker and a round
+  arrow link, one light Pantone tint per page with a dark partner for kickers
+  and numbers, the dark quiz banner. The figures row is `ui/FactTiles`.
 */
 
 export interface Tint {
@@ -41,7 +43,13 @@ export const KIND_TINT: Record<HealthTopicKind, TintName> = { goal: "blue", symp
 export const WORLD_TINT: Record<WorldAccent, TintName> = { women: "magenta", kids: "peri", men: "blue", sport: "flame", seniors: "mocha" };
 
 export const KICKER = "text-xs font-bold uppercase tracking-[0.08em] lg:text-[13px]";
-export const H2 = "text-[24px] font-extrabold leading-[30px] tracking-[-0.02em] lg:text-[40px] lg:leading-[46px] lg:tracking-[-0.025em]";
+export const H2 = HOME_H2;
+
+/** A heading's last word — the part the peach marker sits behind. */
+export function lastWord(title: string): string | undefined {
+  const words = title.trim().split(/\s+/);
+  return words.length > 1 ? words[words.length - 1] : undefined;
+}
 
 /* Ingredient guide slug → the symbol a card shows in its tinted square. */
 const SYMBOLS: Record<string, string> = {
@@ -98,12 +106,13 @@ export function Breadcrumbs({ label, items }: { label: string; items: { name: st
   );
 }
 
-/** Kicker + heading (+ lead and link), as on every v2 board. */
+/** Kicker + heading (+ lead and link); `mark` puts the home page's peach marker behind the last word. */
 export function Head({
   id,
   kicker,
   kickerClass,
   title,
+  mark = false,
   lead,
   href,
   label,
@@ -112,6 +121,7 @@ export function Head({
   kicker?: string;
   kickerClass?: string;
   title: string;
+  mark?: boolean;
   lead?: string;
   href?: string;
   label?: string;
@@ -121,18 +131,13 @@ export function Head({
       <div className="flex min-w-0 max-w-[760px] flex-col gap-1.5 lg:gap-2">
         {kicker && <span className={cn(KICKER, kickerClass ?? "text-muted")}>{kicker}</span>}
         <h2 id={id} className={H2}>
-          {title}
+          <Marked text={title} part={mark ? lastWord(title) : undefined} className={MARK} />
         </h2>
       </div>
       {(lead || (href && label)) && (
         <div className="flex flex-wrap items-end gap-x-10 gap-y-2">
           {lead && <p className="max-w-[420px] text-[15px] leading-[22px] text-ink-2 lg:text-base lg:leading-6">{lead}</p>}
-          {href && label && (
-            <Link href={href} className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[15px] font-bold hover:underline">
-              {label}
-              <Arrow />
-            </Link>
-          )}
+          {href && label && <MoreLink href={href} label={label} />}
         </div>
       )}
     </div>
@@ -166,12 +171,14 @@ export function HeroProductCard({ product, locale, className }: { product: Produ
 }
 
 /*
-  An audience world opens like the home page: one photo edge to edge, the line
-  about the person in white with its key words in yellow, the page's own name
-  as the h1 above it, and the world's first product on a card. The section
-  paints ink, so the white text measures against a dark ground while the photo loads.
+  A topic opens like the home page: one photo edge to edge under a dark veil,
+  white text, the topic's first product on a card. An audience world adds the
+  line about the person (`feel`, its key words in yellow) and keeps the page's
+  own name as a small h1 above it; any other topic's name is the big line.
+  The section paints ink, so the white text measures against a dark ground
+  while the photo loads.
 */
-export function WorldHero({
+export function PhotoHero({
   kicker,
   title,
   feel,
@@ -184,15 +191,15 @@ export function WorldHero({
 }: {
   kicker: string;
   title: string;
-  feel: string;
-  feelHl: string;
+  feel?: string;
+  feelHl?: string;
   headline: string;
   image: { src: string; alt: string; position?: string };
   product?: Product;
   locale: Locale;
   actions: ReactNode;
 }) {
-  const at = feel.lastIndexOf(feelHl);
+  const BIG = "font-extrabold tracking-[-0.03em] text-[32px] leading-[36px] lg:text-[56px] lg:leading-[60px] xl:text-[64px] xl:leading-[68px]";
   return (
     <section className="relative isolate overflow-hidden rounded-[24px] bg-ink text-white lg:rounded-[32px]">
       <Image
@@ -205,22 +212,20 @@ export function WorldHero({
         style={image.position ? { objectPosition: image.position } : undefined}
       />
       <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-ink/50" />
-      <div className="flex min-h-[540px] flex-col p-5 lg:min-h-[600px] lg:p-[52px]">
+      <div className={cn("flex flex-col p-5 lg:p-[52px]", feel ? "min-h-[540px] lg:min-h-[600px]" : "min-h-[440px] lg:min-h-[520px]")}>
         <span className="self-start rounded-full bg-ink/40 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] lg:text-[13px]">{kicker}</span>
         <div className="mt-auto flex max-w-[760px] flex-col gap-3 pt-10 lg:gap-4">
-          <h1 className="text-[17px] font-bold leading-6 lg:text-[21px] lg:leading-7">{title}</h1>
-          <p className="text-[32px] font-extrabold leading-[36px] tracking-[-0.03em] lg:text-[56px] lg:leading-[60px] xl:text-[64px] xl:leading-[68px]">
-            {at < 0 ? (
-              feel
-            ) : (
-              <>
-                {feel.slice(0, at)}
-                <span className="text-yellow">{feelHl}</span>
-                {feel.slice(at + feelHl.length)}
-              </>
-            )}
-          </p>
-          <p className="max-w-[560px] text-[15px] leading-[22px] lg:text-[17px] lg:leading-[26px]">{headline}</p>
+          {feel ? (
+            <>
+              <h1 className="text-[17px] font-bold leading-6 lg:text-[21px] lg:leading-7">{title}</h1>
+              <p className={BIG}>
+                <Marked text={feel} part={feelHl} className="text-yellow" />
+              </p>
+            </>
+          ) : (
+            <h1 className={BIG}>{title}</h1>
+          )}
+          <p className={cn("max-w-[560px]", feel ? "text-[15px] leading-[22px] lg:text-[17px] lg:leading-[26px]" : "text-[17px] font-semibold leading-6 lg:text-[21px] lg:leading-[29px]")}>{headline}</p>
           <div className="flex flex-wrap gap-2.5 pt-2 lg:pt-3">{actions}</div>
         </div>
       </div>
@@ -229,16 +234,12 @@ export function WorldHero({
   );
 }
 
-/*
-  The tinted hero: text on the left, a full-height photo on the right with the
-  topic's first product floating on it.
-*/
+/* A topic that has no photo yet: the same opening on the page's tint, its first product on the right. */
 export function TopicHero({
   tint,
   kicker,
   title,
   headline,
-  image,
   product,
   locale,
   actions,
@@ -247,46 +248,19 @@ export function TopicHero({
   kicker: string;
   title: string;
   headline: string;
-  image?: { src: string; alt: string; position?: string } | null;
   product?: Product;
   locale: Locale;
   actions: ReactNode;
 }) {
-  const side = image || product;
   return (
     <section className={cn("relative overflow-hidden rounded-[24px] lg:rounded-[32px]", tint.bg)}>
-      <div className={cn("grid", side && "lg:min-h-[560px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")}>
-        <div className="relative z-10 order-2 flex flex-col gap-3 p-5 pb-6 lg:order-1 lg:gap-5 lg:px-[52px] lg:py-[52px]">
-          <span className={cn(KICKER, tint.fg)}>{kicker}</span>
-          <h1 className="text-[36px] font-extrabold leading-[40px] tracking-[-0.035em] lg:text-[64px] lg:leading-[66px] xl:text-[72px] xl:leading-[74px]">
-            {title}
-          </h1>
-          <p className="max-w-[520px] text-[17px] font-semibold leading-6 lg:text-[21px] lg:leading-[29px]">{headline}</p>
-          <div className="flex flex-wrap gap-2.5 pt-2 lg:mt-auto lg:pt-6">{actions}</div>
-        </div>
-        {side && (
-          <div className={cn("relative order-1 lg:order-2", image ? "aspect-[4/3] sm:aspect-[16/9] lg:aspect-auto" : "hidden lg:block")}>
-            {image && (
-              <Image
-                src={image.src}
-                alt={image.alt}
-                fill
-                priority
-                sizes="(min-width: 1296px) 624px, (min-width: 1024px) 48vw, calc(100vw - 32px)"
-                className="object-cover"
-                style={image.position ? { objectPosition: image.position } : undefined}
-              />
-            )}
-            {product && (
-              <HeroProductCard
-                product={product}
-                locale={locale}
-                className={cn("absolute bottom-7 right-7 hidden md:flex", !image && "lg:bottom-auto lg:right-auto lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2")}
-              />
-            )}
-          </div>
-        )}
+      <div className="flex flex-col gap-3 p-5 pb-6 lg:min-h-[440px] lg:gap-5 lg:p-[52px]">
+        <span className={cn(KICKER, tint.fg)}>{kicker}</span>
+        <h1 className="max-w-[760px] text-[32px] font-extrabold leading-[36px] tracking-[-0.03em] lg:text-[56px] lg:leading-[60px] xl:text-[64px] xl:leading-[68px]">{title}</h1>
+        <p className="max-w-[520px] text-[17px] font-semibold leading-6 lg:text-[21px] lg:leading-[29px]">{headline}</p>
+        <div className="flex flex-wrap gap-2.5 pt-2 lg:mt-auto lg:pt-6">{actions}</div>
       </div>
+      {product && <HeroProductCard product={product} locale={locale} className="absolute bottom-[52px] right-[52px] hidden xl:flex" />}
     </section>
   );
 }

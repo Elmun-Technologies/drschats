@@ -334,6 +334,9 @@
   :root {
     --tab-bar: 4.25rem;
   }
+  :root:has([data-no-tab-bar]) {
+    --tab-bar: 0px;
+  }
   :root:has([data-buy-bar]) {
     --buy-bar: 4.5rem;
   }

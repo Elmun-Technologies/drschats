@@ -149,8 +149,8 @@ const ANALYTICS_PROVIDERS = {
   ],
 } as const;
 
-/** Video embeds. See `src/lib/content/stories.sanity.ts`. */
-const FRAME_HOSTS = ["https://www.youtube-nocookie.com"];
+/** Video embeds (`src/lib/content/stories.sanity.ts`) and the courier-pin map preview at checkout (LocationPicker). */
+const FRAME_HOSTS = ["https://www.youtube-nocookie.com", "https://www.openstreetmap.org"];
 
 const MODES: readonly CspMode[] = ["off", "report-only", "enforce"];
 

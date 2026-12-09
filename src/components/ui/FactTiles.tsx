@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /* Soft Pantone tints in turn; the figure takes the tint's dark partner, the label stays ink. */
-const TONES = [
+export const TILE_TONES = [
   { bg: "bg-tint-peach", fg: "text-on-tint-peach" },
   { bg: "bg-tint-peri", fg: "text-on-tint-peri" },
   { bg: "bg-tint-blue", fg: "text-pantone-blue" },
@@ -19,7 +19,7 @@ export function FactTiles({ facts, large }: { facts: { value: string; label: str
   return (
     <ul className={cn("grid grid-cols-2 gap-2 lg:gap-3", cols)}>
       {facts.map((f, i) => {
-        const tone = TONES[i % TONES.length];
+        const tone = TILE_TONES[i % TILE_TONES.length];
         return (
           <li
             key={`${f.value}-${i}`}

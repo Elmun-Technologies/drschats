@@ -61,16 +61,49 @@ export function LocationPicker({
   }
 
   if (value) {
+    const span = 0.003;
+    const embed =
+      `https://www.openstreetmap.org/export/embed.html?bbox=${value.lng - span * 1.6},${value.lat - span},${value.lng + span * 1.6},${value.lat + span}` +
+      `&layer=mapnik&marker=${value.lat},${value.lng}`;
+    const rough = typeof value.accuracy === "number" && value.accuracy > 150;
     return (
-      <div className="flex flex-col gap-1 rounded-[14px] bg-tile px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-        <span className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
-          <PinIcon className="mt-px h-5 w-5 shrink-0 sm:mt-0" />
+      <div className="flex flex-col gap-3 rounded-[14px] bg-tile p-4">
+        <span className="flex items-start gap-3">
+          <PinIcon className="mt-px h-5 w-5 shrink-0" />
           <span className="text-sm leading-5 text-ink">
-            <span className="font-semibold">{t("added")}</span>{" "}
-            <span className="text-ink-2">{t("addedNote")}</span>
+            <span className="font-semibold">{t("added")}</span> <span className="text-ink-2">{t("addedNote")}</span>
           </span>
         </span>
-        <span className="-mx-3 flex items-center gap-1 sm:mx-0">
+        <iframe
+          title={t("mapTitle")}
+          src={embed}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          tabIndex={-1}
+          className="h-44 w-full rounded-[12px] border-0 bg-bg lg:h-56"
+        />
+        <p className="text-[13px] leading-[18px] text-ink-2" role={rough || status === "denied" || status === "failed" || status === "outside" ? "status" : undefined}>
+          {status === "denied"
+            ? t("denied")
+            : status === "outside"
+              ? t("outside")
+              : status === "failed"
+                ? t("failed")
+                : rough
+                  ? t("rough", { meters: Math.round(value.accuracy ?? 0) })
+                  : typeof value.accuracy === "number"
+                    ? t("accurate", { meters: Math.max(5, Math.round(value.accuracy)) })
+                    : t("confirm")}
+        </p>
+        <span className="-mx-3 -mb-2 flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            onClick={locate}
+            disabled={status === "locating"}
+            className="inline-flex min-h-11 items-center rounded-[10px] px-3 text-sm font-semibold underline underline-offset-4 hover:bg-tile-hover disabled:opacity-60"
+          >
+            {status === "locating" ? t("locating") : t("relocate")}
+          </button>
           <a
             href={googleMapsUrl(value)}
             target="_blank"

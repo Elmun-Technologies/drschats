@@ -54,6 +54,15 @@ export function MobileBottomNav({
   const accounts = cabinetAvailable(isApiConfigured());
   const cabinetHref = accounts ? "/account" : "/orders";
 
+  /*
+    Where the money is decided the tab bar steps aside (2026-12): the cart
+    and the product page already carry their own fixed bar (total + button),
+    and a second bar under it left the customer a third of a phone screen
+    of furniture. Header and back keep the way out; the marker zeroes
+    `--tab-bar` so every fixed element above it drops to the screen edge.
+  */
+  if (/^\/(cart|product\/)/.test(pathname)) return <span data-no-tab-bar hidden />;
+
   return (
     <>
       {menuOpen && (

@@ -211,7 +211,7 @@ export async function QuizPlanView({
               <p className="-mt-1 text-[15px] leading-[22px] text-ink-2 lg:-mt-3">
                 {t("productsSubtitle")}. {t("reviewedNote")}.
               </p>
-              <ol className="border-t-2 border-ink">
+              <ol className="flex flex-col gap-2.5 lg:gap-3">
                 {products.map(({ product, reasons }, i) => {
                   const image = cutoutOf(product) ?? product.images[0]?.url;
                   const perUnit = unitPriceOf(product);
@@ -219,16 +219,13 @@ export async function QuizPlanView({
                   return (
                     <li
                       key={product.id}
-                      className="grid grid-cols-[88px_minmax(0,1fr)] gap-x-4 gap-y-4 border-b border-line py-5 lg:grid-cols-[40px_150px_minmax(0,1fr)_auto] lg:items-center lg:gap-x-6 lg:py-[26px] xl:grid-cols-[48px_180px_minmax(0,1fr)_auto]"
+                      className="grid grid-cols-[88px_minmax(0,1fr)] gap-x-4 gap-y-4 rounded-[20px] bg-tile p-3.5 lg:grid-cols-[150px_minmax(0,1fr)_auto] lg:items-center lg:gap-x-6 lg:rounded-[28px] lg:p-4 xl:grid-cols-[180px_minmax(0,1fr)_auto]"
                     >
-                      <span aria-hidden className="hidden self-start pt-1.5 text-[15px] font-extrabold tabular-nums lg:block">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
                       <Link
                         href={`/product/${product.slug}`}
                         aria-label={product.name}
                         className={cn(
-                          "relative h-[88px] w-[88px] rounded-[16px] lg:h-[150px] lg:w-[150px] lg:rounded-[24px] xl:h-[180px] xl:w-[180px]",
+                          "relative h-[88px] w-[88px] rounded-[16px] lg:h-[150px] lg:w-[150px] lg:rounded-[22px] xl:h-[180px] xl:w-[180px]",
                           TINTS[i % TINTS.length],
                         )}
                       >
@@ -253,7 +250,7 @@ export async function QuizPlanView({
                           </p>
                         )}
                       </div>
-                      <div className="col-span-2 flex items-center gap-4 lg:col-span-1 lg:flex-col lg:items-end lg:gap-1.5">
+                      <div className="col-span-2 flex items-center gap-4 lg:col-span-1 lg:flex-col lg:items-end lg:gap-1.5 lg:pr-3">
                         <div className="flex flex-1 flex-col lg:items-end">
                           <span className="whitespace-nowrap text-[20px] font-extrabold leading-6 lg:text-[24px] lg:leading-[30px]">
                             {formatMoney(product.price, locale)}

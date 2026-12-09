@@ -12,7 +12,6 @@ import type { Category } from "@/lib/shopflow/types";
 import { HEALTH_LINKS, SALE_HREF } from "./nav-links";
 import { ICONS } from "./header-item";
 import { Logo } from "./Logo";
-import { FooterAccordion } from "./FooterAccordion";
 import { isStocked } from "@/lib/shop/categories";
 
 interface FooterLink {
@@ -21,7 +20,10 @@ interface FooterLink {
 }
 
 /*
-  Design: FooterV3 (md and up) and FooterMobileV3 (columns as an accordion).
+  Design: FooterV3 (md and up). On a phone the footer is deliberately short
+  (2026-12): contact, one row of the links a buyer needs and the legal line —
+  no accordions, club card, payment pills or social row, so nobody scrolls
+  through a footer while ordering. The full link columns stay on md and up.
 
   Payment pills list only providers that can take a payment today
   (lib/config/payments) plus cash on delivery, and the club card goes to
@@ -52,6 +54,13 @@ export function Footer({
 
   const bot = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.trim().replace(/^@/, "");
   const clubHref = bot ? `https://t.me/${bot}` : BRAND.social.telegram;
+
+  const quick: FooterLink[] = [
+    { href: "/delivery", label: t("delivery") },
+    { href: "/payment", label: t("paymentMethods") },
+    { href: "/track", label: track("cta") },
+    { href: "/contact", label: nav("contact") },
+  ];
 
   const columns: { title: string; links: FooterLink[] }[] = [
     {
@@ -109,6 +118,13 @@ export function Footer({
               </a>
               <span className="text-[15px] text-on-dark-2">{contact("workHours")}</span>
             </div>
+            <nav aria-label={t("customers")} className="-mx-2 flex flex-wrap gap-x-1 md:hidden">
+              {quick.map((l) => (
+                <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-[10px] px-2 text-[15px] text-on-dark-2 hover:text-white">
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
             <div className="flex flex-wrap gap-2">
               <a
                 href={BRAND.social.telegram}
@@ -128,8 +144,7 @@ export function Footer({
             </div>
           </div>
 
-          <div data-miniapp-hide className="grid gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.2fr)]">
-            {/* Mobile: the club card leads, then the columns fold. */}
+          <div data-miniapp-hide className="hidden gap-6 md:grid md:grid-cols-2 md:gap-8 lg:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.2fr)]">
             <ClubCard
               href={clubHref}
               eyebrow={t("clubEyebrow")}
@@ -144,7 +159,7 @@ export function Footer({
           </div>
         </div>
 
-        <div data-miniapp-hide className="flex flex-col gap-5 border-white/15 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-10 md:border-t md:pt-7">
+        <div data-miniapp-hide className="hidden flex-col gap-5 border-white/15 md:flex md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-10 md:border-t md:pt-7">
           <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:gap-3">
             <span className="text-[15px] font-semibold md:mr-1">{t("paymentMethods")}</span>
             <div className="flex flex-wrap gap-2 md:gap-3">
@@ -181,17 +196,14 @@ export function Footer({
 
 function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) {
   return (
-    <>
-      <nav aria-label={title} className="hidden flex-col gap-3.5 md:flex">
-        <span className="text-[17px] font-bold">{title}</span>
-        {links.map((l) => (
-          <Link key={l.href} href={l.href} className="text-[15px] leading-5 text-on-dark-2 hover:text-white hover:underline">
-            {l.label}
-          </Link>
-        ))}
-      </nav>
-      <FooterAccordion title={title} links={links} />
-    </>
+    <nav aria-label={title} className="hidden flex-col gap-3.5 md:flex">
+      <span className="text-[17px] font-bold">{title}</span>
+      {links.map((l) => (
+        <Link key={l.href} href={l.href} className="text-[15px] leading-5 text-on-dark-2 hover:text-white hover:underline">
+          {l.label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

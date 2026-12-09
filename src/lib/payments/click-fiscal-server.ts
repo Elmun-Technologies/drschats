@@ -38,6 +38,7 @@ async function sendOne(p: DueClickFiscal): Promise<boolean> {
     const answer = await res.json().catch(() => null);
     if (clickOfdAccepted(res.status, answer)) {
       await recordClickFiscal(p.id, "sent", null, true);
+      await import("@/lib/bot/store").then(({ announceOrderNotice }) => announceOrderNotice(p.orderNumber, "fiscal", "Click")).catch(() => false);
       return true;
     }
     const note = (answer as { error_note?: string; error_code?: number } | null) ?? {};
