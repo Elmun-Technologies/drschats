@@ -14,7 +14,7 @@ import { cn, formatMoney } from "@/lib/utils";
   Shared parts of the v2 health pages (GoalTopic, SymptomTopic, VitaminTopic,
   AudienceWorld, TopicsIndex, Ingredients boards): one light Pantone tint per
   page with a dark partner for kickers and numbers, the big tinted hero, the
-  bordered stats row, the dark quiz banner.
+  dark quiz banner. The figures row is `ui/FactTiles`.
 */
 
 export interface Tint {
@@ -288,30 +288,6 @@ export function TopicHero({
         )}
       </div>
     </section>
-  );
-}
-
-export function StatsRow({ stats, large }: { stats: { value: string; label: string }[]; large?: boolean }) {
-  if (stats.length === 0) return null;
-  const cols = stats.length >= 4 ? "lg:grid-cols-4" : stats.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2";
-  return (
-    <ul className={cn("grid grid-cols-2 border-y border-line", cols)}>
-      {stats.map((s, i) => (
-        <li
-          key={`${s.value}-${i}`}
-          className={cn(
-            "flex flex-col gap-1 py-4 pr-3 lg:px-6 lg:py-6",
-            i % 2 === 1 && "border-l border-line pl-4",
-            i >= 2 && "max-lg:border-t max-lg:border-line",
-            i > 0 && "lg:border-l lg:border-line",
-            i === 0 && "lg:pl-0",
-          )}
-        >
-          <span className="text-[24px] font-extrabold leading-[30px] tracking-[-0.02em] lg:text-[34px] lg:leading-10">{s.value}</span>
-          <span className={cn("text-muted", large ? "text-[15px] leading-[21px]" : "text-[13px] leading-[18px] lg:text-sm lg:leading-5")}>{s.label}</span>
-        </li>
-      ))}
-    </ul>
   );
 }
 

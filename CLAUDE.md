@@ -191,7 +191,7 @@ chaqirilgandan **keyin** chizing.
 | `blog/` | BlogIndex (blog va kategoriya bitta komponent, `ArticleTile`), ShareRow, ArticleToc |
 | `editorial/` | v2 umumiy qismlar (blog, info, aksiya, qidiruv, kuzatish, 404): Crumbs, Kicker, SectionHead2, HeadLink, NoteBand, DarkBand, TONES |
 | `health/` | HealthTopicTemplate, TopicIndex, `world/TopicWorldView`; v2 umumiy qismlari — `v2.tsx` (hero, statistika qatori, quiz banneri). Auditoriya «dunyosi» `WorldHero` bilan ochiladi (2026-12-09): toʻliq foto, `h1` — mavzu nomi, uning ostida odam haqidagi bitta jumla (`topic-worlds.ts` → `feel`, sariq urgʻu `hl`) |
-| `brands/` | BrandParts (FactStrip, Kicker) — brend va Ona-bola sahifalari |
+| `brands/` | BrandParts (Kicker, BrandShelf…) — brend va Ona-bola sahifalari. Sahifa boshi ostidagi raqamlar — `ui/FactTiles` (tusli plitkalar; chiziqli quruq qator ishlatilmaydi) |
 | `checkout/` | CheckoutForm — `/cart` sahifasining o'zi: savat, 3 qadam, xulosa, mobil fixed panel; bitta `<form>` (react-hook-form + Zod, sxema va payload o'zgarmagan) |
 | `upsell/` | UpsellLadderModal (step-by-step, free gift), UpsellSavingsBar |
 | `personalization/` | ViewTracker, PurchaseTracker, PersonalizedRail, RecentlyViewed, SimilarProducts |

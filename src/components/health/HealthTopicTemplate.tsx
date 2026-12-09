@@ -31,7 +31,6 @@ import {
   KICKER,
   KIND_TINT,
   QuizBanner,
-  StatsRow,
   TINTS,
   TopicHero,
   WORLD_TINT,
@@ -41,6 +40,7 @@ import {
   splitIngredientName,
   type Tint,
 } from "./v2";
+import { FactTiles } from "@/components/ui/FactTiles";
 
 const MAX_PRODUCTS = 8;
 
@@ -187,7 +187,7 @@ export async function HealthTopicTemplate({
             />
           )}
         </div>
-        <StatsRow stats={stats} large={world?.large} />
+        <FactTiles facts={stats} large={world?.large} />
         {reviewer && <ReviewedBy expert={reviewer} />}
       </div>
 

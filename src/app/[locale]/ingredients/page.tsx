@@ -14,7 +14,8 @@ import { JsonLd, breadcrumbLd } from "@/lib/seo/jsonld";
 import { Link } from "@/lib/i18n/navigation";
 import { Disclaimer } from "@/components/legal/Disclaimer";
 import { ingredientTopicSlug } from "@/components/health/topic-links";
-import { Breadcrumbs, H2, KICKER, QuizBanner, StatsRow, TINTS, ingredientSymbol, splitIngredientName, type Tint } from "@/components/health/v2";
+import { Breadcrumbs, H2, KICKER, QuizBanner, TINTS, ingredientSymbol, splitIngredientName, type Tint } from "@/components/health/v2";
+import { FactTiles } from "@/components/ui/FactTiles";
 import { cn } from "@/lib/utils";
 
 export const revalidate = 60;
@@ -83,9 +84,9 @@ export default async function IngredientsPage({
               <h1 className="text-[36px] font-extrabold leading-[40px] tracking-[-0.035em] lg:text-[64px] lg:leading-[68px]">{t("title")}</h1>
               <p className="max-w-[640px] text-base leading-6 text-ink-2 lg:text-lg lg:leading-7">{t("subtitle")}</p>
             </div>
-            <div className="lg:border-t-2 lg:border-ink">
-              <StatsRow
-                stats={[
+            <div>
+              <FactTiles
+                facts={[
                   { value: String(ingredients.length), label: t("stats.nutrients", { n: ingredients.length }) },
                   { value: String(inCatalog), label: t("stats.inCatalog") },
                 ]}

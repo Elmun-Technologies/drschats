@@ -13,7 +13,8 @@ import { Chip } from "@/components/ui/Chip";
 import { staticPageMetadata } from "@/lib/seo/page-meta";
 import { cutoutOf } from "@/lib/catalog/product-facts";
 import { cn } from "@/lib/utils";
-import { ArrowIcon, BrandMark, BrandShelf, FactStrip, Kicker, LEAD_BRAND, LineList, brandLines } from "@/components/brands/BrandParts";
+import { ArrowIcon, BrandMark, BrandShelf, Kicker, LEAD_BRAND, LineList, brandLines } from "@/components/brands/BrandParts";
+import { FactTiles } from "@/components/ui/FactTiles";
 
 export const revalidate = 300;
 
@@ -76,7 +77,7 @@ export default async function BrandsPage({
       </header>
 
       <div className="mt-6 lg:mt-7">
-        <FactStrip facts={facts} />
+        <FactTiles facts={facts} />
       </div>
 
       {lead && <LeadPanel brand={lead} lines={leadLines} cta={tb("v2.productsCount", { n: lead.products.length })} />}

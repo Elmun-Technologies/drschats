@@ -609,7 +609,7 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
       roadmap: {
         kicker: "Yoʻl xaritasi",
         title: "Homiladorlikdan bola tugʻilgunicha",
-        lead: "Bosqich har safar sanadan qayta hisoblanadi — sana oʻzgarsa, hammasi oʻzi toʻgʻrilanadi.",
+        lead: "Nuqtani suring — har haftada nimaga eʼtibor berishni koʻring. Sanani kiritsangiz, oʻz haftangiz oʻzi belgilanadi.",
         ticks: ["1", "13", "27", "40 · tugʻilish", "+6 hafta", "12 oy"],
         here: "Siz shu yerdasiz",
         sample: "Namuna",
@@ -634,7 +634,7 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
       roadmap: {
         kicker: "Дорожная карта",
         title: "От беременности до рождения малыша",
-        lead: "Этап каждый раз пересчитывается от даты — изменится дата, всё поправится само.",
+        lead: "Передвиньте точку — и посмотрите, на что обратить внимание на каждой неделе. Укажите дату — и ваша неделя отметится сама.",
         ticks: ["1", "13", "27", "40 · роды", "+6 нед.", "12 мес."],
         here: "Вы здесь",
         sample: "Пример",
@@ -661,7 +661,7 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
       roadmap: {
         kicker: "Yoʻl xaritasi",
         title: "Yangi tugʻilgandan bogʻchagacha",
-        lead: "Shkala bosqichlar boʻyicha: birinchi yil tez oʻzgaradi, shuning uchun oylar mayda boʻlingan.",
+        lead: "Nuqtani suring — har yoshda nimaga eʼtibor berishni koʻring. Birinchi yil tez oʻzgaradi, shuning uchun oylar mayda boʻlingan.",
         ticks: ["0", "1 oy", "3 oy", "6 oy", "9 oy", "1 yosh", "2 yosh", "3 yosh"],
         here: "Bola",
         sample: "Namuna",
@@ -686,7 +686,7 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
       roadmap: {
         kicker: "Дорожная карта",
         title: "От рождения до детского сада",
-        lead: "Шкала по этапам: первый год меняется быстро, поэтому месяцы разбиты мельче.",
+        lead: "Передвиньте точку — и посмотрите, на что обратить внимание в каждом возрасте. Первый год меняется быстро, поэтому месяцы разбиты мельче.",
         ticks: ["0", "1 мес.", "3 мес.", "6 мес.", "9 мес.", "1 год", "2 года", "3 года"],
         here: "Ребёнок",
         sample: "Пример",
