@@ -31,6 +31,7 @@ import { SITE_URL } from "@/lib/seo/metadata";
 import { JsonLd, breadcrumbLd, collectionLd } from "@/lib/seo/jsonld";
 import { categorySeoCopy } from "@/lib/content/category-seo";
 import { cutoutOf, brandOf } from "@/lib/catalog/product-facts";
+import { FactTiles } from "@/components/ui/FactTiles";
 import { getBanners } from "@/lib/merch/store";
 import { CategoryBanner } from "@/components/marketing/CategoryBanner";
 
@@ -192,18 +193,13 @@ export async function ShopView({
               <h1 className="text-[44px] font-extrabold leading-[44px] tracking-[-0.04em] lg:text-[72px] lg:leading-[72px] lg:tracking-[-0.045em]">{heading}</h1>
               <p className="max-w-[640px] text-[15px] leading-[22px] text-ink-2 lg:text-lg lg:leading-[27px]">{v3("lead")}</p>
             </div>
-            <dl className="grid grid-cols-3 border-t-2 border-ink">
-              {[
+            <FactTiles
+              facts={[
                 { value: formatNumber(inStock), label: v3("factProducts") },
                 { value: formatNumber(brandCount), label: v3("factBrands", { count: brandCount }) },
                 { value: v3("factHours", { hours }), label: v3("factHoursText") },
-              ].map((f, i) => (
-                <div key={f.label} className={cn("flex flex-col-reverse gap-1 pt-3 lg:pt-5", i > 0 && "border-l border-line pl-3 lg:pl-7")}>
-                  <dt className="text-xs text-muted lg:text-sm">{f.label}</dt>
-                  <dd className="text-[22px] font-extrabold leading-7 tracking-[-0.02em] lg:text-[34px] lg:leading-10">{f.value}</dd>
-                </div>
-              ))}
-            </dl>
+              ]}
+            />
           </div>
         )}
       </div>

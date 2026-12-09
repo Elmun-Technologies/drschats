@@ -30,27 +30,29 @@ import {
   Head,
   KICKER,
   KIND_TINT,
+  PhotoHero,
   QuizBanner,
   TINTS,
   TopicHero,
   WORLD_TINT,
-  WorldHero,
   highlightTerms,
   ingredientSymbol,
+  lastWord,
   splitIngredientName,
   type Tint,
 } from "./v2";
-import { FactTiles } from "@/components/ui/FactTiles";
+import { MARK, Marked } from "@/components/home/home-ui";
+import { FactTiles, TILE_TONES } from "@/components/ui/FactTiles";
 
 const MAX_PRODUCTS = 8;
 
 /*
-  A goal, symptom or vitamin page (64 of them) on the v2 boards (GoalTopic,
-  SymptomTopic, VitaminTopic, AudienceWorld). One light Pantone tint per
-  family — goals blue, symptoms flame, vitamins peach; an audience "world"
-  takes its own — carried by the hero, the kickers and the numbers. Every
-  block is drawn from the topic's own content: nothing on the boards that we
-  do not have (seasons, course lengths, sources lists) is invented.
+  A goal, symptom or vitamin page (64 of them), drawn in the home page's
+  language: a photo hero, marked headings, tinted tiles, photo rails on the
+  phone. One light Pantone tint per family — goals blue, symptoms flame,
+  vitamins peach; an audience "world" takes its own — carried by the kickers
+  and the numbers. Every block is drawn from the topic's own content: nothing
+  that we do not have (seasons, course lengths, sources lists) is invented.
 */
 export async function HealthTopicTemplate({
   topic,
@@ -82,12 +84,9 @@ export async function HealthTopicTemplate({
   const inBundle = new Set(bundle.map((p) => p.slug));
   const shown = products.filter((p) => !inBundle.has(p.slug)).slice(0, MAX_PRODUCTS);
 
+  // The hero is a wide crop of the topic's photo: unless the photo says otherwise, keep its upper third (faces) in frame.
   const photo = topicImage(topic.kind, topic.slug);
-  const heroImage = world
-    ? world.hero
-    : photo
-      ? { src: topicImageSrc(photo), alt: photo.alt[locale], position: photo.position }
-      : null;
+  const heroImage = world ? world.hero : photo ? { src: topicImageSrc(photo), alt: photo.alt[locale], position: photo.position ?? "50% 30%" } : null;
   const heroProduct = world
     ? (world.stickers.map((slug) => products.find((p) => p.slug === slug)).find((p): p is Product => !!p && !!cutoutOf(p)) ?? products[0])
     : products[0];
@@ -103,25 +102,16 @@ export async function HealthTopicTemplate({
   };
   const showAllVitamins = topic.kind !== "vitamin" && isNavigable("/vitamins", populatedPaths);
 
-  const shortNames = ingredients.map((i) => splitIngredientName(i.name).name);
   const highlightWords = ingredients.flatMap((i) => {
     const { name } = splitIngredientName(i.name);
     const symbol = ingredientSymbol(i.slug, name);
     return /\d/.test(symbol) ? [name, symbol] : [name];
   });
 
-  const stats = world
-    ? world.stats
-    : [
-        ingredients.length > 0 && { value: String(ingredients.length), label: t("v2.stats.ingredients", { n: ingredients.length, names: shortNames.join(", ") }) },
-        products.length > 0 && { value: String(products.length), label: t("v2.stats.products", { n: products.length }) },
-        topic.faq.length > 0 && { value: String(topic.faq.length), label: t("v2.stats.faq", { n: topic.faq.length }) },
-        related.length > 0 && { value: String(related.length), label: t("v2.stats.related", { n: related.length }) },
-      ].filter((s): s is { value: string; label: string } => Boolean(s));
-
-  // A world's hero is a photo: its buttons are white and outlined, not ink.
-  const ctaClass = world ? cn(buttonVariants("light", "lg"), "bg-bg hover:bg-tile") : buttonVariants("primary", "lg");
-  const ghostClass = world
+  // The hero is a photo: its buttons are white and outlined, not ink. Without a photo it is a tint, and they are ink and white.
+  const onPhoto = Boolean(heroImage);
+  const ctaClass = onPhoto ? cn(buttonVariants("light", "lg"), "bg-bg hover:bg-tile") : buttonVariants("primary", "lg");
+  const ghostClass = onPhoto
     ? cn(buttonVariants("light", "lg"), "border border-white/40 bg-transparent text-white hover:bg-white/10")
     : cn(buttonVariants("light", "lg"), "bg-bg hover:bg-bg/80");
   const actions = world ? (
@@ -162,14 +152,14 @@ export async function HealthTopicTemplate({
               { name: topic.name },
             ]}
           />
-          {world ? (
-            <WorldHero
-              kicker={world.eyebrow}
+          {heroImage ? (
+            <PhotoHero
+              kicker={world ? world.eyebrow : t(`${topic.kind}.singular`)}
               title={topic.name}
-              feel={world.feel}
-              feelHl={world.feelHl}
+              feel={world?.feel}
+              feelHl={world?.feelHl}
               headline={topic.headline}
-              image={world.hero}
+              image={heroImage}
               product={heroProduct}
               locale={locale}
               actions={actions}
@@ -180,21 +170,20 @@ export async function HealthTopicTemplate({
               kicker={t(`${topic.kind}.singular`)}
               title={topic.name}
               headline={topic.headline}
-              image={heroImage}
               product={heroProduct}
               locale={locale}
               actions={actions}
             />
           )}
         </div>
-        <FactTiles facts={stats} large={world?.large} />
+        {world && <FactTiles facts={world.stats} large={world.large} />}
         {reviewer && <ReviewedBy expert={reviewer} />}
       </div>
 
       {!world && (
         <section className="flex flex-col gap-3 lg:gap-5">
           <span className={cn(KICKER, "text-muted")}>{t("v2.leadKicker")}</span>
-          <p className="max-w-[1120px] text-[24px] font-bold leading-[31px] tracking-[-0.02em] lg:text-[44px] lg:leading-[56px] lg:tracking-[-0.025em]">
+          <p className="max-w-[1040px] text-[22px] font-bold leading-[30px] tracking-[-0.02em] lg:text-[34px] lg:leading-[46px] lg:tracking-[-0.025em]">
             {highlightTerms(topic.intro, highlightWords, tint.fg)}
           </p>
         </section>
@@ -223,15 +212,25 @@ export async function HealthTopicTemplate({
             </ol>
           </section>
         ) : (
-          <section aria-labelledby="topic-points" className="flex flex-col gap-5 lg:gap-8">
+          <section aria-labelledby="topic-points" className="flex flex-col gap-4 lg:gap-6">
             <Head id="topic-points" kicker={t("v2.points.kicker")} title={t("v2.points.title")} />
-            <ol className="grid border-t-2 border-ink md:grid-cols-2 md:gap-x-12">
-              {topic.bullets.map((b, i) => (
-                <li key={b} className="flex items-baseline gap-4 border-b border-line py-4 lg:gap-6 lg:py-6">
-                  <span className={cn("w-7 shrink-0 text-[15px] font-bold", tint.fg)}>{String(i + 1).padStart(2, "0")}</span>
-                  <span className="text-[17px] font-bold leading-6 lg:text-[22px] lg:leading-[29px]">{b}</span>
-                </li>
-              ))}
+            <ol
+              className={cn(
+                "grid gap-2 sm:grid-cols-2 lg:gap-3",
+                topic.bullets.length % 4 === 0 ? "lg:grid-cols-4" : topic.bullets.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-2",
+              )}
+            >
+              {topic.bullets.map((b, i) => {
+                const tone = TILE_TONES[i % TILE_TONES.length];
+                return (
+                  <li key={b} className={cn("flex items-center gap-3.5 rounded-[20px] p-4 lg:min-h-[200px] lg:flex-col lg:items-start lg:justify-between lg:gap-6 lg:rounded-3xl lg:p-6", tone.bg)}>
+                    <span aria-hidden className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg text-[15px] font-extrabold lg:h-11 lg:w-11", tone.fg)}>
+                      {i + 1}
+                    </span>
+                    <span className="text-[16px] font-bold leading-[22px] tracking-[-0.01em] lg:text-xl lg:leading-[26px]">{b}</span>
+                  </li>
+                );
+              })}
             </ol>
           </section>
         ))}
@@ -242,12 +241,18 @@ export async function HealthTopicTemplate({
             id="topic-ingredients"
             kicker={t("v2.ingredientsKicker", { n: ingredients.length })}
             title={t("keyIngredients")}
+            mark
             href={showAllVitamins ? "/vitamins" : undefined}
             label={t("allVitamins")}
           />
-          <ul className={cn("grid gap-3 sm:grid-cols-2 lg:gap-5", ingredients.length === 4 || ingredients.length >= 7 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+          <ul
+            className={cn(
+              "no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:gap-3",
+              ingredients.length === 4 || ingredients.length >= 7 ? "lg:grid-cols-4" : "lg:grid-cols-3",
+            )}
+          >
             {ingredients.map((ing) => (
-              <li key={ing.slug} className="h-full">
+              <li key={ing.slug} className="w-[280px] shrink-0 snap-start sm:w-auto">
                 <IngredientCard ing={ing} tint={tint} href={vitaminHref(ing)} products={products} locale={locale} label={t("v2.inProducts")} />
               </li>
             ))}
@@ -302,7 +307,7 @@ export async function HealthTopicTemplate({
             <div className="flex flex-col gap-1.5 lg:gap-2">
               <span className={cn(KICKER, "text-muted")}>{topic.faq.length > 0 ? t("v2.faqKicker") : t("v2.relatedKicker")}</span>
               <h2 id="topic-faq" className={H2}>
-                {topic.faq.length > 0 ? prod("faq") : t("relatedTopics")}
+                <Marked text={topic.faq.length > 0 ? prod("faq") : t("relatedTopics")} part={lastWord(topic.faq.length > 0 ? prod("faq") : t("relatedTopics"))} className={MARK} />
               </h2>
             </div>
             {related.length > 0 && (
@@ -352,14 +357,14 @@ function IngredientCard({
     .filter((p): p is Product => !!p && !!cutoutOf(p))
     .slice(0, 3);
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[24px] border border-line bg-bg">
+    <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-tile lg:rounded-[28px]">
       {image && (
-        <div className="relative aspect-[2/1] bg-tile sm:aspect-[16/10]">
+        <div className="relative aspect-[16/10]">
           <Image
             src={topicImageSrc(image)}
             alt={image.alt[locale]}
             fill
-            sizes="(min-width: 1296px) 300px, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, calc(100vw - 32px)"
+            sizes="(min-width: 1296px) 410px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 280px"
             className="object-cover"
             style={image.position ? { objectPosition: image.position } : undefined}
           />
@@ -369,8 +374,7 @@ function IngredientCard({
         <span
           aria-hidden
           className={cn(
-            "relative flex h-16 min-w-16 items-center justify-center self-start rounded-[18px] px-3 text-[28px] font-extrabold tracking-[-0.03em] lg:h-[84px] lg:min-w-[84px] lg:rounded-[22px] lg:text-[36px]",
-            tint.bg,
+            "relative flex h-16 min-w-16 items-center justify-center self-start rounded-[18px] bg-bg px-3 text-[28px] font-extrabold tracking-[-0.03em] lg:h-[76px] lg:min-w-[76px] lg:rounded-[22px] lg:text-[32px]",
             tint.fg,
             image ? "-mt-8 lg:-mt-10" : "",
           )}
@@ -389,9 +393,9 @@ function IngredientCard({
         </h3>
         <p className="text-[15px] leading-[22px] text-ink-2">{ing.description}</p>
         {inside.length > 0 && (
-          <div className="mt-auto flex items-center gap-2 border-t border-line pt-4">
+          <div className="mt-auto flex items-center gap-2 pt-3">
             {inside.map((p) => (
-              <Link key={p.id} href={`/product/${p.slug}`} aria-label={p.name} className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[12px] bg-tile transition-colors hover:bg-tile-hover">
+              <Link key={p.id} href={`/product/${p.slug}`} aria-label={p.name} className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[12px] bg-bg transition-opacity hover:opacity-80">
                 <Image src={cutoutOf(p)!} alt="" fill sizes="44px" className="object-contain p-1" />
               </Link>
             ))}

@@ -20,13 +20,40 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Mavzu sahifalari bosh sahifa tilida (2026-12-09, branch `claude/optimistic-hawking-t49pnb`)
+
+Egasi qoidasi: **har sahifa chizilganda oʻlchov — bosh sahifa** (2026-12-07 tasdiqlangan). 64 ta mavzu sahifasi
+(`/goals/…`, `/symptoms/…`, `/vitamins/…`, shu jumladan 5 ta auditoriya «dunyosi») shunga keltirildi:
+
+- **Hero** — hammasida `PhotoHero` (`components/health/v2.tsx`): toʻliq foto + qora parda, oq matn, oq/konturli tugmalar,
+  mahsulot kartasi. Auditoriyada `feel` jumlasi katta (sariq urgʻu), oddiy mavzuda `h1` — mavzu nomi. Yon rasmli
+  tusli panel (`TopicHero`) faqat fotosi yoʻq mavzu uchun zaxira (hozir hammasida foto bor). Foto oʻz `position` ini
+  aytmasa — `50% 30%` (yuzlar kadrda qoladi).
+- **Sarlavhalar** — `Head` endi bosh sahifa oʻlchamida (`home-ui` `H2`), `mark` bilan oxirgi soʻz ortida shaftoli
+  marker, havola — dumaloq strelkali `MoreLink`. `TopicIndex` va `/ingredients` ham shu `Head` dan.
+- **«Kun»/bosqichlar** (`WorldDay`) — nuqtali chiziq va ulkan «01…05» raqamlar olib tashlandi: bosh sahifadagi
+  auditoriya plitkalari kabi foto + parda, vaqt yorligʻi, nom foto ustida, mahsulot qadogʻi oq kvadratda. Telefonda — suriladigan qator.
+- **«Asosiy nuqtalar»** — chiziqli roʻyxat oʻrniga tusli plitkalar (`TILE_TONES`, `FactTiles` bilan bir xil navbat).
+- **Nutriyent kartalari** — ramkasiz `tile` kartalar, telefonda suriladigan qator (sahifa 390 da ~10 700 → ~7 400 px).
+- **Sanoq plitkalari** («3 mos mahsulot», «2 savolga javob»…) oddiy mavzulardan olib tashlandi — maʼnosiz raqam;
+  `health.v2.stats.*` kalitlari oʻchirildi. Auditoriyada qadoqdagi faktlar (`world.stats`) qoldi.
+
+- **Yalangʻoch raqamlar qatori yana ikki joyda bor edi** — `/products` boshi (mahsulot / brend / soat) va `/blog` boshi
+  (maqola / boʻlim): ikkalasi ham `FactTiles`. `/goals`, `/symptoms`, `/vitamins` roʻyxatidagi chiziqli, raqamli qatorlar —
+  rasmli `tile` qatorlar (`TopicIndex`).
+
+Tekshiruv: tsc, eslint, vitest, build, toʻliq audit (uz + ru).
+
+Hali bosh sahifa tilida emas (keyingi ish): `QuizPlanView` dagi chiziqli reja roʻyxati, `CareTracker` bosqich chiziqlari,
+`/ingredients` boshi.
+
 ## Matn, galereya, auditoriya sahifalari (2026-12-09, branch `claude/optimistic-hawking-t49pnb`, PR #244)
 
 Egasi fikri boʻyicha toʻrtta ish:
 
 - **Auditoriya yorliqlari «… uchun»**: test savoli («Kim uchun tanlayapsiz?») va bosh sahifa kartalari — «Ayollar uchun», «Erkaklar uchun», «Boʻlajak onalar uchun», «Bolalar uchun», «Ota-onalar uchun · 60+» (`lib/quiz/questions.ts`); «Xaridorlarga» → «Xaridorlar uchun». Bosh sahifa matnlari (hero slaydlari, karta taglavhalari, boʻlim sarlavhalari) odam haqida yozildi — tibbiy vaʼdasiz. Qoida `CLAUDE.md` da.
 - **Mahsulot galereyasi**: fotolar endi kesilmaydi (`object-contain`) — 150 fotoning 118 tasi 3:4 infografika, kvadrat katakda yuqorisi va pasti kesilib, matni oʻqilmasdi.
-- **Auditoriya sahifalari** (`/goals/women|men|kids|seniors|sport`): hero bosh sahifa uslubida (`WorldHero` — toʻliq foto, oq matn, sariq urgʻu, mahsulot kartasi); dumaloq ikkinchi foto olib tashlandi. **Qolgan qismi (bosqichlar lentasi, «Asosiy nuqtalar», nutriyent kartalari, matn bloklari) hali 2026-11-25 koʻrinishida** — keyingi ish.
+- **Auditoriya sahifalari** (`/goals/women|men|kids|seniors|sport`): hero bosh sahifa uslubida (`WorldHero` — toʻliq foto, oq matn, sariq urgʻu, mahsulot kartasi); dumaloq ikkinchi foto olib tashlandi. Qolgan qismi — yuqoridagi boʻlimda (keyingi PR).
 - **CI**: `main` ga dependabot (vitest 5, @hookform/resolvers 7) qoʻshilgach `vite` zaifligi yoʻqoldi, `audit:deps` roʻyxatidagi qator eskirib build yiqilardi — qator olib tashlandi. Testlar vitest 5 da oʻtadi (`--minWorkers` bayrogʻi endi yoʻq).
 - Hero ostidagi qora tasma (kontrast tuzatishidan qolgan) — shu PR dagi 7b165ef.
 - **Yoʻl xaritasi suriladi** (`/care/mom`, `/care/baby`, `CareTracker`): nuqta — haqiqiy slayder (`role="slider"`: surish, shkalani bosish, strelkalar/Home/End), pastdagi hafta paneli ergashadi; mijoz oʻzi surganda «Namuna» yorligʻi yoʻqoladi.

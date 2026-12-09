@@ -6,6 +6,7 @@ import { articlesInCategory, isBlogCategoryKey, type BlogCategoryKey } from "@/l
 import { Link } from "@/lib/i18n/navigation";
 import { BRAND } from "@/lib/brand";
 import { cn, formatDate } from "@/lib/utils";
+import { FactTiles } from "@/components/ui/FactTiles";
 import { Crumbs, DarkBand, Kicker, NoteBand, ON_DARK_BUTTON, SectionHead2, TONES, type Tone } from "@/components/editorial/Editorial";
 
 /*
@@ -79,11 +80,13 @@ export async function BlogIndex({
           <h1 className="text-[40px] font-extrabold leading-[42px] tracking-[-0.04em] lg:text-[92px] lg:leading-[88px] lg:tracking-[-0.045em]">{title}</h1>
           <p className="mt-3 max-w-[620px] text-base leading-6 text-ink-2 lg:mt-4 lg:text-lg lg:leading-[27px]">{lead}</p>
         </div>
-        <div className="flex border-t-2 border-ink">
-          <Stat n={articles.length} label={t("v2.articles", { n: articles.length })} />
-          {!active && categories.length > 0 && (
-            <Stat n={categories.length} label={t("v2.sections", { n: categories.length })} className="ml-6 border-l border-line pl-6 lg:ml-7 lg:pl-7" />
-          )}
+        <div className="lg:w-[380px]">
+          <FactTiles
+            facts={[
+              { value: String(articles.length), label: t("v2.articles", { n: articles.length }) },
+              ...(!active && categories.length > 0 ? [{ value: String(categories.length), label: t("v2.sections", { n: categories.length }) }] : []),
+            ]}
+          />
         </div>
       </div>
 
@@ -215,14 +218,5 @@ export async function ArticleTile({ article, excerpt = true }: { article: Articl
         <span className="text-[13px] text-muted">{t("minRead", { min: article.readingMinutes })}</span>
       </span>
     </Link>
-  );
-}
-
-function Stat({ n, label, className }: { n: number; label: string; className?: string }) {
-  return (
-    <p className={cn("flex min-w-[110px] flex-col pt-3 lg:min-w-[130px] lg:pt-4", className)}>
-      <b className="text-[28px] font-extrabold leading-9 tracking-[-0.02em] lg:text-[34px] lg:leading-[42px]">{n}</b>
-      <span className="text-sm text-muted">{label}</span>
-    </p>
   );
 }

@@ -9,6 +9,7 @@ import { topicImage, topicImageSrc } from "@/lib/content/topic-images";
 import { Link } from "@/lib/i18n/navigation";
 import { Disclaimer } from "@/components/legal/Disclaimer";
 import { cn } from "@/lib/utils";
+import { ArrowDot } from "@/components/home/home-ui";
 import { Arrow, Breadcrumbs, Head, KICKER, KIND_TINT, QuizBanner, TINTS, type TintName, splitIngredientName } from "./v2";
 
 /* The audience goals that open /goals as photo doors (TopicsIndex board, "Kim uchun"). */
@@ -54,7 +55,6 @@ export async function TopicIndex({
   const featured = rest.filter((t) => topicImage(t.kind, t.slug)).slice(0, FEATURED);
   const featuredSlugs = new Set(featured.map((t) => t.slug));
   const listed = rest.filter((t) => !featuredSlugs.has(t.slug));
-  const half = Math.ceil(listed.length / 2);
   const others = TOPIC_KINDS.filter((k) => k !== kind && byKind(k).length > 0);
 
   return (
@@ -178,33 +178,28 @@ export async function TopicIndex({
             </ul>
           )}
           {listed.length > 0 && (
-            <div className="grid md:grid-cols-2 md:gap-x-12">
-              {[listed.slice(0, half), listed.slice(half)].map((col, c) => (
-                <ol key={c} start={featured.length + c * half + 1} className={cn("flex flex-col", c === 0 ? "border-t-2 border-ink" : "md:border-t-2 md:border-ink")}>
-                  {col.map((topic, i) => {
-                    const image = topicImage(topic.kind, topic.slug);
-                    const names = tags(topic).slice(0, 4);
-                    return (
-                      <li key={topic.slug} className="border-b border-line">
-                        <Link href={href(topic)} className="group flex min-h-[76px] items-center gap-4 py-3 lg:gap-6 lg:py-4">
-                          <span className={cn("w-7 shrink-0 text-[15px] font-bold", tint.fg)}>{String(featured.length + c * half + i + 1).padStart(2, "0")}</span>
-                          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="text-[17px] font-bold leading-6 group-hover:underline lg:text-[20px] lg:leading-[26px]">{topic.name}</span>
-                            {names.length > 0 && <span className="text-[13px] leading-[18px] text-muted lg:text-sm">{names.join(" · ")}</span>}
-                          </span>
-                          {image && (
-                            <span className="relative hidden h-14 w-14 shrink-0 overflow-hidden rounded-[14px] bg-tile sm:block">
-                              <Image src={topicImageSrc(image)} alt="" fill sizes="56px" className="object-cover" style={image.position ? { objectPosition: image.position } : undefined} />
-                            </span>
-                          )}
-                          <Arrow className="h-5 w-5 shrink-0" />
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ol>
-              ))}
-            </div>
+            <ul className="grid gap-2 md:grid-cols-2 lg:gap-3">
+              {listed.map((topic) => {
+                const image = topicImage(topic.kind, topic.slug);
+                const names = tags(topic).slice(0, 4);
+                return (
+                  <li key={topic.slug}>
+                    <Link href={href(topic)} className="group flex h-full min-h-[76px] items-center gap-3.5 rounded-[20px] bg-tile p-2.5 pr-3.5 transition-colors hover:bg-tile-hover lg:gap-4 lg:rounded-3xl lg:p-3 lg:pr-4">
+                      {image && (
+                        <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[14px] bg-bg lg:h-[68px] lg:w-[68px] lg:rounded-[18px]">
+                          <Image src={topicImageSrc(image)} alt="" fill sizes="68px" className="object-cover" style={image.position ? { objectPosition: image.position } : undefined} />
+                        </span>
+                      )}
+                      <span className={cn("flex min-w-0 flex-1 flex-col gap-0.5", !image && "pl-2")}>
+                        <span className="text-[16px] font-bold leading-[22px] lg:text-[19px] lg:leading-[25px]">{topic.name}</span>
+                        {names.length > 0 && <span className="text-[13px] leading-[18px] text-ink-2 lg:text-sm">{names.join(" · ")}</span>}
+                      </span>
+                      <ArrowDot className="bg-bg" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </section>
       )}

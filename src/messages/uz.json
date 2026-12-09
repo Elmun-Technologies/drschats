@@ -1829,12 +1829,6 @@
     "v2": {
       "ctaProducts": "Mos mahsulotlar · {n} ta",
       "ctaQuiz": "Testdan oʻtish",
-      "stats": {
-        "ingredients": "asosiy modda: {names}",
-        "products": "mos mahsulot katalogda",
-        "faq": "savolga javob shu sahifada",
-        "related": "bogʻliq mavzu"
-      },
       "leadKicker": "Asosiysi",
       "points": {
         "kicker": "Qisqacha",
