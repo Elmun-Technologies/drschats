@@ -44,8 +44,7 @@ Egasi qoidasi: **har sahifa chizilganda oʻlchov — bosh sahifa** (2026-12-07 t
 
 Tekshiruv: tsc, eslint, vitest, build, toʻliq audit (uz + ru).
 
-Hali bosh sahifa tilida emas (keyingi ish): `QuizPlanView` dagi chiziqli reja roʻyxati, `CareTracker` bosqich chiziqlari,
-`/ingredients` boshi.
+`QuizPlanView` reja roʻyxati ham tusli kartalarda (`bg-tile`, raqamsiz). Hali bosh sahifa tilida emas (keyingi ish): `CareTracker` bosqich chiziqlari.
 
 ## Matn, galereya, auditoriya sahifalari (2026-12-09, branch `claude/optimistic-hawking-t49pnb`, PR #244)
 
