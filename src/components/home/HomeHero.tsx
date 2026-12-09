@@ -105,7 +105,7 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
   return (
     <div
       // A photo slide's controls sit over the photo: the ink under them is what they read against.
-      className={cn("relative min-w-0 overflow-x-clip", slide.photo && "rounded-3xl bg-ink lg:rounded-[32px]")}
+      className={cn("relative min-w-0 overflow-x-clip", slide.photo && "rounded-3xl bg-ink lg:rounded-[32px] xl:flex xl:flex-col")}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -284,7 +284,8 @@ function PhotoSlide({ slide, priority, animate }: { slide: HeroSlide; priority: 
     <div
       className={cn(
         animate ? "hero-slide-in" : "hero-still",
-        "relative h-[480px] overflow-hidden rounded-3xl bg-ink text-white md:h-[500px] lg:h-[520px] lg:rounded-[32px]",
+        // Beside the two side cards (xl) the slide takes their height, so no ink shows under the photo.
+        "relative h-[480px] overflow-hidden rounded-3xl bg-ink text-white md:h-[500px] lg:h-[520px] lg:rounded-[32px] xl:h-auto xl:min-h-[520px] xl:flex-1",
       )}
     >
       <Image
