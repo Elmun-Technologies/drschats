@@ -39,7 +39,7 @@ indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
 - **Hujjatlar**: distributor sertifikati va roʻyxatdan oʻtganlik guvohnomasi — `/licenses` va
   `/couples` dagi «Rasmiy distributor» blokiga.
 - **Yurist**: kontratseptiv reklamasi va 18+ onlayn savdo boʻyicha matnni koʻrib chiqsin.
-  Oferta hali chop etilmagan (`OFFER_PUBLISHED = false`); chop etilganda band kerak:
+  Oferta chop etilgan (2026-12-09); 18+ bandi 3.10 sifatida kiritilgan:
   «18+ mahsulotlar faqat 18 yoshga toʻlgan shaxslarga sotiladi; buyurtma berish orqali xaridor
   18 yoshdan kattaligini tasdiqlaydi. Bunday buyurtma maxfiy qadoqda yetkaziladi. Qaytarish va
   almashtirish amaldagi qonunchilikka muvofiq (shaxsiy gigiyena vositalari)».

@@ -59,6 +59,7 @@ const PATHS: [string, Permission][] = [
   ["/admin/orders", "orders"],
   ["/admin/customers", "customers"],
   ["/admin/waitlist", "waitlist"],
+  ["/admin/leads", "support"],
   ["/admin/subscriptions", "orders"],
   ["/admin/reviews", "marketing"],
   ["/admin/bot/tickets", "support"],

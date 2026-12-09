@@ -139,6 +139,27 @@ export const restockRequests = pgTable("restock_requests", {
   notifiedAt: timestamp("notified_at", { withTimezone: true }),
 });
 
+/* 0046: contact messages, partner applications, consultation requests (lib/leads/store.ts). */
+export const LEAD_KINDS = ["contact", "partner", "consultation"] as const;
+export type LeadKind = (typeof LEAD_KINDS)[number];
+export const LEAD_STATUSES = ["new", "done"] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+export const leads = pgTable("leads", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  kind: text("kind").$type<LeadKind>().notNull(),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  company: text("company"),
+  region: text("region"),
+  message: text("message"),
+  extra: jsonb("extra").$type<Record<string, string>>(),
+  locale: text("locale").$type<"uz" | "ru">().notNull().default("uz"),
+  status: text("status").$type<LeadStatus>().notNull().default("new"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  handledAt: timestamp("handled_at", { withTimezone: true }),
+});
+
 export const adminUsers = pgTable("admin_users", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),

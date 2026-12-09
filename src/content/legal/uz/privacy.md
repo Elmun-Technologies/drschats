@@ -2,7 +2,7 @@
 
 govita onlayn-doʻkoni (www.govita.uz)
 
-Toshkent sh. Tahrir: «___» __________ 2026 y.
+Toshkent sh. Tahrir: 2026-yil 9-dekabr
 
 ## 1. UMUMIY QOIDALAR
 
@@ -10,7 +10,7 @@ Toshkent sh. Tahrir: «___» __________ 2026 y.
 
 1.2. Shaxsiy maʼlumotlar bazasining egasi va operatori — «DR SCHATZ» masʼuliyati cheklangan jamiyati (STIR 307895851; manzil: Toshkent sh., Yakkasaroy tumani, Bobur koʻchasi, 77-uy; bundan buyon — Operator).
 
-1.3. Siyosat 2019-yil 2-iyuldagi «Shaxsiy maʼlumotlar toʻgʻrisida»gi ZRU-547-sonli Oʻzbekiston Respublikasi Qonuniga (bundan buyon — Qonun) va boshqa qonun hujjatlariga muvofiq ishlab chiqilgan.
+1.3. Siyosat 2019-yil 2-iyuldagi «Shaxsga doir maʼlumotlar toʻgʻrisida»gi ZRU-547-sonli Oʻzbekiston Respublikasi Qonuniga (bundan buyon — Qonun) va boshqa qonun hujjatlariga muvofiq ishlab chiqilgan.
 
 1.4. Shaxsiy maʼlumotlarni qayta ishlashni tashkil etish va himoya qilish uchun masʼul — Operator direktori. Shaxsiy maʼlumotlar boʻyicha murojaatlar info@govita.uz elektron pochtasiga va +998 71 200 70 80 telefoniga qabul qilinadi.
 
@@ -126,6 +126,7 @@ Toshkent sh. Tahrir: «___» __________ 2026 y.
 | Telegram orqali saytga kirish soʻrovlari | 7 kun |
 | Telegram orqali saytga kirish seansi | 60 kun |
 | Bannerlarni A/B koʻrsatish natijalari | 180 kun |
+| Aloqa shakllari va hamkorlik boʻyicha arizalar, konsultatsiya soʻrovlari | Yuborilgan kundan boshlab 1 yil |
 | Reklama xabarlariga rozilik va rad etish toʻgʻrisidagi maʼlumotlar | Rozilik amal qilgan davrda va uni qaytarib olgandan keyin 3 yil |
 | Sharhlar | Muallif oʻchirish toʻgʻrisida murojaat qilguncha |
 
@@ -181,4 +182,4 @@ Toshkent sh. Tahrir: «___» __________ 2026 y.
 
 12.2. Operatorning rekvizitlari: «DR SCHATZ» MChJ, STIR 307895851, Toshkent sh., Yakkasaroy tumani, Bobur koʻchasi, 77-uy; telefon +998 71 200 70 80; elektron pochta info@govita.uz.
 
-Direktor «DR SCHATZ» MChJ ______________________ D.Sh. Alimxanov
+Direktor «DR SCHATZ» MChJ D.Sh. Alimxanov

@@ -91,10 +91,13 @@ export function CheckoutForm({
   promoCodes = false,
   firstOrder = { mode: "operator", percent: COMMERCE.discounts.firstOrderPercent },
   loyalty = LOYALTY_OFF,
-  onlineProviders = [],
+  onlineProviders: allProviders = [],
+  noFiscalIds = [],
 }: {
   /** Payme / Click when switched on with keys in the admin (lib/payments/availability.ts). */
   onlineProviders?: OnlineProviderId[];
+  /** Products with no fiscal codes: a cart holding one is paid in cash only. */
+  noFiscalIds?: string[];
   recommended: Product[];
   prices: Record<string, { price: number; oldPrice?: number; saleEndsAt?: string; inStock: boolean }>;
   /** Promo codes are counted in our database; without it the field is not offered. */
@@ -117,6 +120,8 @@ export function CheckoutForm({
   const tcon = useTranslations("contact");
   const router = useRouter();
   const lines = useCart((s) => s.lines);
+  const cashOnlyCart = lines.some((l) => noFiscalIds.includes(l.productId));
+  const onlineProviders = cashOnlyCart ? [] : allProviders;
   useSaleClock();
   const clear = useCart((s) => s.clear);
   const removeLine = useCart((s) => s.remove);
@@ -383,6 +388,14 @@ export function CheckoutForm({
   const emailEntered = Boolean(watch("email"));
   const provider = watch("provider");
   const payment = watch("payment");
+
+  // A product without fiscal codes joined the cart while "online" was picked: back to cash.
+  useEffect(() => {
+    if (cashOnlyCart && payment === "online") {
+      setValue("payment", "cod");
+      setValue("provider", undefined);
+    }
+  }, [cashOnlyCart, payment, setValue]);
 
   if (!mounted) return <div className="min-h-[60vh]" />;
   if (lines.length === 0) return <EmptyCart recommended={recommended} />;
@@ -814,7 +827,7 @@ export function CheckoutForm({
                 {errors.provider.message}
               </p>
             )}
-            <p className="text-sm text-muted">{onlineProviders.length ? tv("gatewayNote") : t("payUnavailable")}</p>
+            <p className="text-sm text-muted">{onlineProviders.length ? tv("gatewayNote") : cashOnlyCart && allProviders.length ? t("payCashOnly") : t("payUnavailable")}</p>
           </Step>
         </div>
 
@@ -902,6 +915,7 @@ export function CheckoutForm({
                 payment: (chunks) => <Link href="/payment" className="underline">{chunks}</Link>,
                 guarantee: (chunks) => <Link href="/guarantee" className="underline">{chunks}</Link>,
                 privacy: (chunks) => <Link href="/privacy" className="underline">{chunks}</Link>,
+                offer: (chunks) => <Link href="/offer" className="underline">{chunks}</Link>,
               })}
             </p>
             <p className="text-[13px] leading-[18px] text-muted">

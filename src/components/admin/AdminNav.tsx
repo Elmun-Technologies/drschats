@@ -23,6 +23,7 @@ export const NAV_GROUPS = [
     items: [
       { href: "/admin/orders", label: "Buyurtmalar", icon: "orders" },
       { href: "/admin/customers", label: "Mijozlar", icon: "users" },
+      { href: "/admin/leads", label: "Arizalar", icon: "inbox" },
       { href: "/admin/subscriptions", label: "Obunalar", icon: "bell" },
       { href: "/admin/visitors", label: "Mijozlar yoʻli", icon: "route" },
       { href: "/admin/funnel", label: "Voronka", icon: "funnel" },

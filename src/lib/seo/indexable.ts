@@ -18,13 +18,6 @@ export function hasLicence(): boolean {
   return Boolean(BRAND.legal.licence);
 }
 
-/**
- * /offer shows a "being prepared by a lawyer" notice and links to the rules
- * the site applies. Set to true in the same change that puts the lawyer's
- * text on the page.
- */
-export const OFFER_PUBLISHED = false;
-
 /** /loyalty without points, referral or birthday is the first-order card the home page already shows. */
 export function loyaltyProgrammeLive(rules: {
   enabled: boolean;
