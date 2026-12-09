@@ -19,7 +19,7 @@ import {
 import { notifyOperator } from "@/lib/notifications/operator";
 import { redactPhone } from "@/lib/privacy";
 import { DEFAULT_CLUB, readClubConfig, type ClubConfig } from "./config";
-import { orderStatusMessage, statusLabel, ticketReplyMessage } from "./messages";
+import { orderNoticeMessage, orderStatusMessage, statusLabel, ticketReplyMessage, type OrderNotice } from "./messages";
 import { normalizeUzPhone, phoneTail } from "./phone";
 
 /*
@@ -298,6 +298,45 @@ export async function receipt(id: number, leaseToken: string, r: Receipt): Promi
 
 // ── Order status → customer ───────────────────────────────────────────────
 
+/** The Telegram chat an order's customer is reachable on (the verified Mini App chat, else the phone's link), or null — also when the club is off or the member blocked the bot. */
+async function chatOfOrder(db: ReturnType<typeof getDb>, o: typeof orders.$inferSelect): Promise<number | null> {
+  let chatId = o.telegramChatId;
+  if (!chatId) {
+    const tail = phoneTail(o.customer.phone);
+    const [link] = tail.length === 9
+      ? await db.select().from(telegramLinks).where(sql`${phone9Sql(sql`${telegramLinks.phone}`)} = ${tail}`).limit(1)
+      : [];
+    chatId = link?.chatId ?? null;
+  }
+  if (!chatId || !(await getClubConfig()).enabled) return null;
+  const [blocked] = await db.select({ at: botMembers.blockedAt }).from(botMembers).where(eq(botMembers.chatId, chatId)).limit(1);
+  return blocked?.at ? null : chatId;
+}
+
+/**
+ * «To'lov qabul qilindi» / «fiskal chek rasmiylashtirildi» to the customer's
+ * Telegram, once per order and kind. Telegram only: an SMS for a payment the
+ * payment system already confirmed on its own screen is not worth its cost.
+ */
+export async function announceOrderNotice(orderNumber: string, kind: OrderNotice, provider?: string): Promise<boolean> {
+  try {
+    const db = getDb();
+    const [o] = await db.select().from(orders).where(eq(orders.number, orderNumber)).limit(1);
+    if (!o) return false;
+    const chatId = await chatOfOrder(db, o);
+    if (!chatId) return false;
+    const locale = (await memberLocale(chatId)) ?? (o.locale === "ru" ? "ru" : "uz");
+    await enqueue(chatId, orderNoticeMessage(kind, { number: orderNumber, total: o.total, provider }, locale), {
+      kind: "order_status",
+      dedupeKey: `order:${o.id}:notice:${kind}`,
+    });
+    return true;
+  } catch (err) {
+    console.error("[bot] order notice not queued:", (err as Error).message);
+    return false;
+  }
+}
+
 /**
  * Records a status the order reached and tells the customer in Telegram when
  * they can be reached there: the order came from the Mini App, or its phone
@@ -316,17 +355,8 @@ export async function announceOrderStatus(
     if (!o) return false;
     await db.insert(botOrderEvents).values({ orderId: o.id, status });
 
-    let chatId = o.telegramChatId;
-    if (!chatId) {
-      const tail = phoneTail(o.customer.phone);
-      const [link] = tail.length === 9
-        ? await db.select().from(telegramLinks).where(sql`${phone9Sql(sql`${telegramLinks.phone}`)} = ${tail}`).limit(1)
-        : [];
-      chatId = link?.chatId ?? null;
-    }
-    if (!chatId || !(await getClubConfig()).enabled) return false;
-    const [blocked] = await db.select({ at: botMembers.blockedAt }).from(botMembers).where(eq(botMembers.chatId, chatId)).limit(1);
-    if (blocked?.at) return false;
+    const chatId = await chatOfOrder(db, o);
+    if (!chatId) return false;
 
     const locale = (await memberLocale(chatId)) ?? (o.locale === "ru" ? "ru" : "uz");
     const message = orderStatusMessage(status, { number: orderNumber, total: o.total }, locale);

@@ -381,3 +381,11 @@ da hamon «dengiz» deyiladi; egasidan tasdiq kerak.
 - 18 ta mahsulotga 34 ta yangi rakurs (orqa yorliq, tarkib, quti, ichidagisi): rasmiy saytlar + apteka911.ua (suv belgisiz). `public/products/<slug>-g<N>.webp`.
 - 0045: bazadagi `images` (faqat hammasi `/products/` bo'lsa) va #226 matnlari (faqat eski qiymat turgan maydon) ko'chiriladi. Calcivit/Visiovit tarkibi atayin ko'chirilmagan — javondagi formula tasdiqlanmagan.
 - Kutilmoqda: yangi ~20 mahsulot (prays-list 53 ta) — chakana narx kerak; retseptli dorilar (Nimdol, Rovatineks, Rovaxol, Chervujid) — yurist javobigacha qo'shilmaydi.
+
+## Kassa, footer va tab bar (2026-12-09)
+
+- **Qotib qolgan «Yuborilmoqda…»**: buyurtmadan keyingi qadamlar (operator Telegrami — 3 urinish × 4 s, email, bot kvitansiyasi) javobdan oldin kutilardi. Baza bo'lsa endi `after()` ichida (`checkout/actions.ts`); operator xabari yetmasa `retryOperatorPings` qayta yuboradi. Baza bo'lmasa (Telegram — yagona yozuv) avvalgidek kutiladi.
+- **Joylashuv**: nuqta qo'yilgach kassada OSM xaritasi (iframe, CSP `frame-src`), aniqlik (±m, 150 m dan past bo'lsa ogohlantirish), «Qayta aniqlash». Xarita tile'lari bu konteynerdan ochilmaydi — jonli saytda telefonda tekshirilsin.
+- **Telegram bilan tanishish**: kassada Step 1 ustida karta (`TelegramStart`), `WelcomeOffer` ichida «Telegram orqali tanishish» (popup sukut: o'chiq — `/admin/commerce` da yoqiladi). Majburiy emas.
+- **Tab bar** `/cart` va `/product/*` da yo'q; **footer** telefonda qisqa (aloqa + 4 havola + Telegram + huquqiy qator).
+- **To'lov va chek**: to'lov tushganda mijozga Telegram'da xabar; Click OFD qabul qilsa «fiskal chek rasmiylashtirildi». Ochiq: 9 SKU'da MXIK/qadoq kodi yo'q (chek ketmaydi); naqd to'lovda fiskal chek yo'q (virtual kassa/OFD provayderi kerak — qaror kutilmoqda); Payme/Click chekining havolasini Telegram'ga yuborish provayder API'sini tekshirishni talab qiladi.

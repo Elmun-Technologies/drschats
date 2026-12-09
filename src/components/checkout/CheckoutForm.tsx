@@ -50,7 +50,9 @@ import { usePoints } from "@/lib/loyalty/store";
 import { LOYALTY_OFF, earnFor, maxRedeemable, type PublicLoyalty } from "@/lib/loyalty/model";
 import { useMiniAppMainButton } from "@/components/telegram/useMiniAppMainButton";
 import { normalizeUzPhone } from "@/lib/phone";
-import { TELEGRAM_LOGIN_ON } from "@/lib/config/telegram-login";
+import { SESSION_EVENT, TELEGRAM_LOGIN_ON } from "@/lib/config/telegram-login";
+import { hasCustomerSessionHint } from "@/lib/customer/use-telegram-login";
+import { TelegramStart } from "@/components/customer/TelegramStart";
 import { signedInContact } from "@/app/actions/customer";
 import { rememberOrder, saveLastOrder } from "@/lib/orders/last-order";
 import { LocationPicker } from "./LocationPicker";
@@ -319,23 +321,34 @@ export function CheckoutForm({
     The display cookie only says whether to ask; the action reads the session.
   */
   const [sessionPhone9, setSessionPhone9] = useState<string | null>(null);
+  // Offered to a visitor who is not signed in; the card's own sign-in fires SESSION_EVENT and the form fills itself.
+  const [tgOffer, setTgOffer] = useState(false);
   useEffect(() => {
     if (!TELEGRAM_LOGIN_ON || telegramInitData()) return;
-    if (!document.cookie.split("; ").some((c) => c.startsWith("gv_cn="))) return;
     let alive = true;
-    signedInContact()
-      .then((contact) => {
-        if (!alive || !contact) return;
-        if (contact.name && !getValues("name")) setValue("name", contact.name);
-        if (!getValues("phone")) setValue("phone", contact.phone);
-        applySavedRef.current(toSavedAddress(contact.address));
-        setSessionPhone9(contact.phone.replace(/\D/g, "").slice(-9));
-      })
-      .catch(() => {
-        // Nothing prefilled; the form is the same.
-      });
+    const load = () => {
+      if (!hasCustomerSessionHint()) {
+        setTgOffer(true);
+        return;
+      }
+      setTgOffer(false);
+      signedInContact()
+        .then((contact) => {
+          if (!alive || !contact) return;
+          if (contact.name && !getValues("name")) setValue("name", contact.name);
+          if (!getValues("phone")) setValue("phone", contact.phone);
+          applySavedRef.current(toSavedAddress(contact.address));
+          setSessionPhone9(contact.phone.replace(/\D/g, "").slice(-9));
+        })
+        .catch(() => {
+          // Nothing prefilled; the form is the same.
+        });
+    };
+    load();
+    window.addEventListener(SESSION_EVENT, load);
     return () => {
       alive = false;
+      window.removeEventListener(SESSION_EVENT, load);
     };
   }, [getValues, setValue]);
 
@@ -633,6 +646,17 @@ export function CheckoutForm({
           <CartLines lines={lines} upsells={ladderSteps} />
 
           <Step n={1} title={t("contactSection")}>
+            {tgOffer && (
+              <div className="flex flex-col gap-3 rounded-[16px] bg-tile p-4 sm:flex-row sm:items-center sm:justify-between lg:p-5">
+                <span className="flex flex-col gap-1 sm:max-w-[60%]">
+                  <span className="text-[15px] font-semibold leading-5">{t("tg.title")}</span>
+                  <span className="text-[13px] leading-[18px] text-ink-2">
+                    {firstOrder.mode === "auto" && firstOrder.percent > 0 ? t("tg.textDiscount", { percent: firstOrder.percent }) : t("tg.text")}
+                  </span>
+                </span>
+                <TelegramStart className="sm:w-[260px] sm:shrink-0" />
+              </div>
+            )}
             <div className="grid gap-3.5 lg:grid-cols-2">
               <Field label={t("name")} error={errors.name?.message}>
                 <input className={inputClass} placeholder={t("namePlaceholder")} autoComplete="name" {...register("name")} />

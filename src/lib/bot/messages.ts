@@ -52,6 +52,32 @@ export function orderStatusMessage(
   return { text, buttons: [[{ text: DETAILS[locale], callback_data: `ord:${order.number}` }]] };
 }
 
+export type OrderNotice = "paid" | "fiscal";
+
+const NOTICE_TEXT: Record<Locale, Record<OrderNotice, string>> = {
+  uz: {
+    paid: "💳 Buyurtma <b>{n}</b> uchun toʻlov qabul qilindi · {total}\nRahmat! Buyurtmangiz tayyorlanmoqda.",
+    fiscal: "🧾 Buyurtma <b>{n}</b> uchun fiskal chek rasmiylashtirildi ({provider}).",
+  },
+  ru: {
+    paid: "💳 Оплата заказа <b>{n}</b> получена · {total}\nСпасибо! Заказ готовится.",
+    fiscal: "🧾 Фискальный чек по заказу <b>{n}</b> оформлен ({provider}).",
+  },
+};
+
+/** Payment and receipt notices: only facts the payment system has confirmed (callback performed, OFD accepted). */
+export function orderNoticeMessage(
+  kind: OrderNotice,
+  order: { number: string; total: number; provider?: string },
+  locale: Locale,
+): BotJobPayload {
+  const text = NOTICE_TEXT[locale][kind]
+    .replace("{n}", `№${escapeHtml(order.number)}`)
+    .replace("{total}", formatMoney(order.total, locale))
+    .replace("{provider}", escapeHtml(order.provider ?? ""));
+  return { text, buttons: [[{ text: DETAILS[locale], callback_data: `ord:${order.number}` }]] };
+}
+
 export function ticketReplyMessage(reply: string, locale: Locale): BotJobPayload {
   const head = locale === "ru" ? "💬 Ответ оператора govita:" : "💬 govita operatori javobi:";
   return { text: `${head}\n\n${escapeHtml(reply)}` };

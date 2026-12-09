@@ -925,8 +925,18 @@
       "failed": "Joylashuvni aniqlab boʻlmadi. Manzilni qoʻlda yozing.",
       "added": "Joylashuv qoʻshildi.",
       "addedNote": "Kuryer sizni xaritada topadi.",
-      "view": "Xaritada",
-      "remove": "Olib tashlash"
+      "view": "Google xaritada",
+      "remove": "Olib tashlash",
+      "mapTitle": "Kuryer boradigan nuqta xaritada",
+      "confirm": "Kuryer shu nuqtaga boradi. Notoʻgʻri boʻlsa — «Qayta aniqlash» ni bosing.",
+      "accurate": "Aniqlik taxminan {meters} m. Kuryer shu nuqtaga boradi — notoʻgʻri boʻlsa, «Qayta aniqlash» ni bosing.",
+      "rough": "Aniqlik past (taxminan {meters} m). Xaritada tekshiring yoki «Qayta aniqlash» ni bosing; manzilni pastda aniq yozing.",
+      "relocate": "Qayta aniqlash"
+    },
+    "tg": {
+      "title": "Telegram orqali bir bosishda",
+      "text": "Ism va telefon oʻzi toʻladi, buyurtma holati Telegramga keladi. Hisobsiz ham buyurtma berishingiz mumkin.",
+      "textDiscount": "Ism va telefon oʻzi toʻladi, birinchi buyurtmaga −{percent}% chegirma SMS kodsiz qoʻllanadi, holat Telegramga keladi."
     }
   },
   "footer": {
@@ -2350,7 +2360,9 @@
       "cta": "Katalogni koʻrish",
       "quiz": "2 daqiqalik vitamin testi",
       "note": "Har bir mijoz uchun bir marta.",
-      "bodyAuto": "govitaʼda birinchi marta buyurtma berayapsizmi? Chegirma savatda telefon raqamingiz boʻyicha avtomatik qoʻllanadi — kod kerak emas."
+      "bodyAuto": "govitaʼda birinchi marta buyurtma berayapsizmi? Chegirma savatda telefon raqamingiz boʻyicha avtomatik qoʻllanadi — kod kerak emas.",
+      "tgCta": "Telegram orqali tanishish",
+      "tgNote": "Telegramda tanishsangiz, kassada ism va telefon oʻzi toʻladi. Majburiy emas."
     },
     "quiz": {
       "title": "Qaysi vitamin sizga kerak?",

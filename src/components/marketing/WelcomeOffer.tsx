@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCommerce } from "@/lib/commerce/context";
 import { localizedOr } from "@/lib/commerce/settings";
@@ -9,6 +9,9 @@ import { isQuietPath, usePopups } from "@/lib/ui/popups";
 import { buttonVariants } from "@/components/ui/Button";
 import { DiscountBadge } from "@/components/ui/Price";
 import { PopupShell } from "./PopupShell";
+import { SESSION_EVENT, TELEGRAM_LOGIN_ON } from "@/lib/config/telegram-login";
+import { hasCustomerSessionHint } from "@/lib/customer/use-telegram-login";
+import { TelegramStart } from "@/components/customer/TelegramStart";
 import type { FirstOrderOffer } from "@/lib/promo/rules";
 
 /*
@@ -30,6 +33,14 @@ export function WelcomeOffer({ offer }: { offer: FirstOrderOffer }) {
   const hours = commerce.delivery.tashkentHours;
   const active = usePopups((s) => s.active === "welcome");
   const close = usePopups((s) => s.close);
+
+  // «Tanishamiz»: a visitor who is not signed in can meet the shop through Telegram right here; it is an offer, never a gate.
+  const [meet, setMeet] = useState(false);
+  useEffect(() => {
+    setMeet(TELEGRAM_LOGIN_ON && !hasCustomerSessionHint());
+    window.addEventListener(SESSION_EVENT, close);
+    return () => window.removeEventListener(SESSION_EVENT, close);
+  }, [close]);
 
   useEffect(() => {
     if (!rule.enabled || isQuietPath(pathname, "welcome")) return;
@@ -69,13 +80,17 @@ export function WelcomeOffer({ offer }: { offer: FirstOrderOffer }) {
         ))}
       </ul>
       <div className="mt-6 flex flex-col gap-2">
-        <Link href="/products" onClick={close} className={buttonVariants("primary", "lg") + " w-full"}>
+        {meet && <TelegramStart label={t("tgCta")} />}
+        <Link href="/products" onClick={close} className={buttonVariants(meet ? "light" : "primary", "lg") + " w-full"}>
           {t("cta")}
         </Link>
-        <Link href="/quiz" onClick={close} className={buttonVariants("light", "lg") + " w-full"}>
-          {t("quiz")}
-        </Link>
+        {!meet && (
+          <Link href="/quiz" onClick={close} className={buttonVariants("light", "lg") + " w-full"}>
+            {t("quiz")}
+          </Link>
+        )}
       </div>
+      {meet && <p className="mt-3 text-center text-[13px] text-muted">{t("tgNote")}</p>}
       <p className="mt-3 text-center text-[13px] text-muted">{t("note")}</p>
     </PopupShell>
   );

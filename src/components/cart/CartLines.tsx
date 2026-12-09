@@ -138,7 +138,8 @@ function Line({ line: l, tint, compact, onNavigate }: { line: CartLine; tint: st
           <Stepper line={l} small />
           <div className="flex text-ink-2">
             <IconButton label={t("favoriteFor", { name: l.name })} onClick={wish} pressed={saved} d={ICON.heart} filled={saved} />
-            <IconButton label={tc("removeFor", { name: l.name })} onClick={() => remove(l.lineId)} d={ICON.trash} />
+            {/* At quantity 1 the stepper's own trash removes the line; a second trash beside it looked like a bug. */}
+            {l.quantity > 1 && <IconButton label={tc("removeFor", { name: l.name })} onClick={() => remove(l.lineId)} d={ICON.trash} />}
           </div>
         </div>
 

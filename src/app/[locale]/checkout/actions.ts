@@ -2,6 +2,7 @@
 
 import { isAdult } from "@/lib/catalog/adult";
 import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 import { ORDERS_IN_DB, SHOPFLOW_IS_MOCK, shopflow } from "@/lib/shopflow";
 import { verifyInitData } from "@/lib/bot/webapp";
 import { sessionFromCookies } from "@/lib/customer/current";
@@ -327,61 +328,75 @@ export async function submitOrder(
     }
     if (result.ok && result.orderId) {
       /*
-        Everything awaited, not fire-and-forget: a serverless function is frozen
-        the moment the response is returned, so anything still in flight is
-        dropped.
-
         The operator goes first. When Telegram is the only record of the order
         (no real backend yet), a failed delivery means there is no order, so the
-        customer is told and no confirmation goes out. With the real backend the
-        order already exists and a missed notification cannot undo it. Email
-        and the opt-in swallow their own errors and never fail the order.
+        customer is told and no confirmation goes out — that path is awaited.
+
+        With our own database the order already exists and a missed ping is
+        retried by the worker (retryOperatorPings), so the ping and the other
+        side steps run after the response (next/server `after`): the customer
+        no longer waits out Telegram retries, e-mail and the bot before the
+        button answers. From here a failing step is logged, never returned as
+        "failed": the customer would submit again and the shop would get the
+        same order twice.
       */
-      const delivered = await notifyOperatorOfOrder(order, result.orderId);
-      if (telegramIsTheRecord && !delivered) {
-        console.error(`[checkout] order ${result.orderId} not delivered to the operator channel`);
-        return { ok: false, error: "failed" };
-      }
-      if (!delivered) {
-        // The order is saved and listed in /admin/orders; only the Telegram ping is missing.
-        console.error(`[checkout] order ${result.orderId} saved, but the operator channel did not take the notification`);
-      }
-      /*
-        From here the order exists. A side step that fails (visitor link,
-        receipt, email) is logged, never returned as "failed": the customer
-        would submit again and the shop would get the same order twice.
-      */
-      const sideSteps = await Promise.allSettled([
-        ORDERS_IN_DB
-          ? linkOrderToVisitor(visitorIdFrom((await cookies()).get(VISITOR_COOKIE)?.value), {
-              number: result.orderId,
-              total: order.totals.total,
-              phone: order.customer.phone,
-              name: order.customer.name,
-              // The journey never holds an 18+ product by name (lib/catalog/adult.ts); the order itself does.
-              items: order.items.map((i) => (adultSlugs.has(i.slug) ? { ...i, slug: "adult", name: "18+" } : i)),
-            })
-          : Promise.resolve(),
-        clubBotReceipt(result.orderId, telegramUser?.id ?? sessionChat, { earn: pointsEarn, spent: pointsSpent(order.totals.adjustments) }),
-        emailOrderConfirmation(order, result.orderId, adultSlugs),
-        ORDERS_IN_DB ? recordSubscriptions(result.orderId, order) : Promise.resolve(0),
-        order.customer.email && order.customer.marketingOptIn
-          ? requestEmailOptIn({
-              email: order.customer.email,
-              name: order.customer.name,
-              locale: order.locale,
-              source: "checkout",
-            })
-          : Promise.resolve(),
-        // The ticked SMS box is the prior consent an advertising SMS needs; unticked, nothing is recorded.
-        ORDERS_IN_DB && order.customer.smsOptIn && phone9Of(order.customer.phone)
-          ? recordSmsConsent(getDb(), phone9Of(order.customer.phone)!, "checkout")
-          : Promise.resolve(),
-      ]);
-      for (const step of sideSteps) {
-        if (step.status === "rejected") {
-          console.error(`[checkout] order ${result.orderId}: a post-order step failed`, step.reason instanceof Error ? step.reason.message : "unknown error");
+      const placedOrder = order;
+      const orderId = result.orderId;
+      const visitorId = ORDERS_IN_DB ? visitorIdFrom((await cookies()).get(VISITOR_COOKIE)?.value) : null;
+      const sideStepsFor = async () => {
+        const sideSteps = await Promise.allSettled([
+          ORDERS_IN_DB
+            ? linkOrderToVisitor(visitorId, {
+                number: orderId,
+                total: placedOrder.totals.total,
+                phone: placedOrder.customer.phone,
+                name: placedOrder.customer.name,
+                // The journey never holds an 18+ product by name (lib/catalog/adult.ts); the order itself does.
+                items: placedOrder.items.map((i) => (adultSlugs.has(i.slug) ? { ...i, slug: "adult", name: "18+" } : i)),
+              })
+            : Promise.resolve(),
+          clubBotReceipt(orderId, telegramUser?.id ?? sessionChat, { earn: pointsEarn, spent: pointsSpent(placedOrder.totals.adjustments) }),
+          emailOrderConfirmation(placedOrder, orderId, adultSlugs),
+          ORDERS_IN_DB ? recordSubscriptions(orderId, placedOrder) : Promise.resolve(0),
+          placedOrder.customer.email && placedOrder.customer.marketingOptIn
+            ? requestEmailOptIn({
+                email: placedOrder.customer.email,
+                name: placedOrder.customer.name,
+                locale: placedOrder.locale,
+                source: "checkout",
+              })
+            : Promise.resolve(),
+          // The ticked SMS box is the prior consent an advertising SMS needs; unticked, nothing is recorded.
+          ORDERS_IN_DB && placedOrder.customer.smsOptIn && phone9Of(placedOrder.customer.phone)
+            ? recordSmsConsent(getDb(), phone9Of(placedOrder.customer.phone)!, "checkout")
+            : Promise.resolve(),
+        ]);
+        for (const step of sideSteps) {
+          if (step.status === "rejected") {
+            console.error(`[checkout] order ${orderId}: a post-order step failed`, step.reason instanceof Error ? step.reason.message : "unknown error");
+          }
         }
+      };
+      if (ORDERS_IN_DB) {
+        after(async () => {
+          try {
+            const delivered = await notifyOperatorOfOrder(placedOrder, orderId);
+            if (!delivered) console.error(`[checkout] order ${orderId} saved, but the operator channel did not take the notification`);
+            await sideStepsFor();
+          } catch (err) {
+            console.error(`[checkout] order ${orderId}: post-order work failed`, err instanceof Error ? err.message : "unknown error");
+          }
+        });
+      } else {
+        const delivered = await notifyOperatorOfOrder(placedOrder, orderId);
+        if (telegramIsTheRecord && !delivered) {
+          console.error(`[checkout] order ${orderId} not delivered to the operator channel`);
+          return { ok: false, error: "failed" };
+        }
+        if (!delivered) {
+          console.error(`[checkout] order ${orderId} saved, but the operator channel did not take the notification`);
+        }
+        await sideStepsFor();
       }
       const adjustment = discountAdjustment(order.totals.adjustments);
       const receipt = ORDERS_IN_DB

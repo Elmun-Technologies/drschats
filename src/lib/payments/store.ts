@@ -223,6 +223,7 @@ export async function fiscalCodes(productIds: string[]): Promise<Map<string, { m
 const LABEL: Record<PaymentGateway, string> = { payme: "Payme", click: "Click" };
 
 async function announcePaid(row: PaymentRow) {
+  await import("@/lib/bot/store").then(({ announceOrderNotice }) => announceOrderNotice(row.orderNumber, "paid", LABEL[row.provider])).catch(() => false);
   await notifyOperator(`💳 #${row.orderNumber} toʻlandi — ${LABEL[row.provider]}, ${formatMoney(row.amount / 100, "uz")}. Kuryer naqd pul olmaydi.`).catch(() => false);
 }
 
