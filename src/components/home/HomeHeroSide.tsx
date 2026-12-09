@@ -42,12 +42,12 @@ export async function HomeQuizCard({ locale, id, className }: { locale: Locale; 
           <span className="text-xs text-muted">1 / {steps}</span>
         </span>
         <span className="mt-2.5 flex items-center gap-1.5">
-          {who.options.slice(0, 3).map((o, i) => (
+          {who.options.slice(0, 2).map((o, i) => (
             <Link
               key={o.id}
               href={{ pathname: "/quiz", query: { who: o.id } }}
               className={cn(
-                "inline-flex h-11 min-w-0 items-center rounded-[10px] px-3 text-[13px] transition-colors",
+                "inline-flex h-11 min-w-0 items-center rounded-[10px] px-3.5 text-[13px] transition-colors",
                 i === 0 ? "bg-tint-peri font-bold hover:bg-chip-strong" : "bg-tile font-semibold hover:bg-tile-hover",
               )}
             >

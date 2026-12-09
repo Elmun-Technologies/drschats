@@ -20,6 +20,18 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Matn, galereya, auditoriya sahifalari (2026-12-09, branch `claude/optimistic-hawking-t49pnb`, PR #244)
+
+Egasi fikri boʻyicha toʻrtta ish:
+
+- **Auditoriya yorliqlari «… uchun»**: test savoli («Kim uchun tanlayapsiz?») va bosh sahifa kartalari — «Ayollar uchun», «Erkaklar uchun», «Boʻlajak onalar uchun», «Bolalar uchun», «Ota-onalar uchun · 60+» (`lib/quiz/questions.ts`); «Xaridorlarga» → «Xaridorlar uchun». Bosh sahifa matnlari (hero slaydlari, karta taglavhalari, boʻlim sarlavhalari) odam haqida yozildi — tibbiy vaʼdasiz. Qoida `CLAUDE.md` da.
+- **Mahsulot galereyasi**: fotolar endi kesilmaydi (`object-contain`) — 150 fotoning 118 tasi 3:4 infografika, kvadrat katakda yuqorisi va pasti kesilib, matni oʻqilmasdi.
+- **Auditoriya sahifalari** (`/goals/women|men|kids|seniors|sport`): hero bosh sahifa uslubida (`WorldHero` — toʻliq foto, oq matn, sariq urgʻu, mahsulot kartasi); dumaloq ikkinchi foto olib tashlandi. **Qolgan qismi (bosqichlar lentasi, «Asosiy nuqtalar», nutriyent kartalari, matn bloklari) hali 2026-11-25 koʻrinishida** — keyingi ish.
+- **CI**: `main` ga dependabot (vitest 5, @hookform/resolvers 7) qoʻshilgach `vite` zaifligi yoʻqoldi, `audit:deps` roʻyxatidagi qator eskirib build yiqilardi — qator olib tashlandi. Testlar vitest 5 da oʻtadi (`--minWorkers` bayrogʻi endi yoʻq).
+- Hero ostidagi qora tasma (kontrast tuzatishidan qolgan) — shu PR dagi 7b165ef.
+- **Yoʻl xaritasi suriladi** (`/care/mom`, `/care/baby`, `CareTracker`): nuqta — haqiqiy slayder (`role="slider"`: surish, shkalani bosish, strelkalar/Home/End), pastdagi hafta paneli ergashadi; mijoz oʻzi surganda «Namuna» yorligʻi yoʻqoladi.
+- **Raqamlar qatori → tusli plitkalar** (`components/ui/FactTiles.tsx`): brend, Ona-bola, mavzu va ingredient sahifalaridagi chiziqli quruq qator (`FactStrip`, `StatsRow` — oʻchirildi) oʻrniga yumshoq Pantone tusli plitkalar. Egasi: «shunchaki raqamning oʻzini berish mumkin emas».
+
 ## Bosh sahifa — tasdiqlangan dizayn (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)
 
 Egasi 2026-12-07 da tasdiqlagan `Main` boardi boʻyicha qayta qurildi (faqat koʻrinish; maʼlumot, JSON-LD, tracking oʻzgarmagan).

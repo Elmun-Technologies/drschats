@@ -38,7 +38,7 @@ export async function QuizPlanView({
 }: {
   plan: QuizPlan;
   reviewer?: Expert | null;
-  /** "Ayolga, 18–35" — the visitor's own answers, as a chip. */
+  /** "Ayollar uchun, 18–35" — the visitor's own answers, as a chip. */
   audience?: string;
   locale: Locale;
 }) {

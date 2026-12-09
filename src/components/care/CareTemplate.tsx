@@ -15,7 +15,8 @@ import { formatMoney, cn } from "@/lib/utils";
 import { ProductCard } from "@/components/product/ProductCard";
 import { FaqAccordion } from "@/components/product/FaqAccordion";
 import { Disclaimer } from "@/components/legal/Disclaimer";
-import { ArrowIcon, FactStrip, Kicker } from "@/components/brands/BrandParts";
+import { ArrowIcon, Kicker } from "@/components/brands/BrandParts";
+import { FactTiles } from "@/components/ui/FactTiles";
 import { CareTracker } from "./CareTracker";
 import { CareFeature } from "./CareFeature";
 import { BoxPanel } from "./BoxPanel";
@@ -142,7 +143,7 @@ export async function CareTemplate({ kind, locale }: { kind: CareKind; locale: L
           </div>
         </section>
 
-        <FactStrip facts={facts} />
+        <FactTiles facts={facts} />
       </div>
 
       <CareTracker mode={kind === "mom" ? "pregnancy" : "child"} copy={copy.tracker} v2={v2} legend={legend} clubHref={clubHref} clubLabel={clubLabel} />

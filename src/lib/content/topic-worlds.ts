@@ -38,9 +38,9 @@ interface RawTopicWorld {
   /** Larger body text (older readers). */
   large?: boolean;
   eyebrow: L;
+  /** The line the hero opens with — about the person, not the product; `hl` is the part painted yellow. */
+  feel: { text: L; hl: L };
   hero: { file: string; alt: L; position?: string };
-  /** A second, round photo laid over the hero. */
-  inset: { file: string; alt: L };
   /** Products floating on the hero as stickers, by slug. */
   stickers: string[];
   stats: { value: L; label: L }[];
@@ -61,12 +61,15 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
     accent: "sport",
     heroStyle: "dark",
     eyebrow: { uz: "Sport · mashgʻulot kuni", ru: "Спорт · день тренировки" },
+    feel: {
+      text: { uz: "Har mashgʻulot — oʻzingizga bergan soʻzingiz", ru: "Каждая тренировка — слово, данное себе" },
+      hl: { uz: "oʻzingizga bergan soʻzingiz", ru: "слово, данное себе" },
+    },
     hero: {
       file: "woman-dumbbells-gym",
       alt: { uz: "Ayol sport zalida gantel bilan mashq qilmoqda", ru: "Женщина тренируется с гантелью в зале" },
       position: "50% 30%",
     },
-    inset: { file: "man-stretching-park", alt: { uz: "Erkak parkdagi yoʻlakda mashqdan oldin choʻzilmoqda", ru: "Мужчина разминается на дорожке в парке" } },
     stickers: ["dr-frei-antistress-magniy-20", "swiss-energy-vitamin-c-20"],
     stats: [
       { value: { uz: "150 mg", ru: "150 мг" }, label: { uz: "magniy + 1 mg B6 bitta tabletkada", ru: "магния + 1 мг B6 в одной таблетке" } },
@@ -150,11 +153,14 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
     heroStyle: "light",
     layout: "path",
     eyebrow: { uz: "Bolalar · yoshga qarab", ru: "Дети · по возрасту" },
+    feel: {
+      text: { uz: "Ular tez ulgʻayadi. Har kuni yonida boʻling", ru: "Они растут быстро. Будьте рядом каждый день" },
+      hl: { uz: "Har kuni yonida boʻling", ru: "Будьте рядом каждый день" },
+    },
     hero: {
       file: "father-son-football",
       alt: { uz: "Ota va oʻgʻil bogʻda futbol oʻynamoqda", ru: "Папа и сын играют в футбол в парке" },
     },
-    inset: { file: "kid-winter-running", alt: { uz: "Bola qishda qorli bogʻda yugurib kelmoqda", ru: "Мальчик бежит по зимнему парку" } },
     stickers: ["dr-frei-kids-multivitamins-20"],
     stats: [
       { value: { uz: "7+", ru: "7+" }, label: { uz: "yoshdan — Dr. Frei Kids multivitamini", ru: "лет — мультивитамин Dr. Frei Kids" } },
@@ -228,11 +234,14 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
     accent: "women",
     heroStyle: "light",
     eyebrow: { uz: "Ayollar · hayot bosqichlari", ru: "Женщины · этапы жизни" },
+    feel: {
+      text: { uz: "Hammaga yetishasiz. Endi navbat — oʻzingizga", ru: "Вы успеваете всё. Теперь — время для себя" },
+      hl: { uz: "Endi navbat — oʻzingizga", ru: "время для себя" },
+    },
     hero: {
       file: "pilates-women",
       alt: { uz: "Ayollar zalda pilates bilan shugʻullanmoqda", ru: "Женщины занимаются пилатесом в зале" },
     },
-    inset: { file: "woman-cycling", alt: { uz: "Ayol shahar yoʻlagida velosipedda tabassum qilmoqda", ru: "Женщина с улыбкой едет на велосипеде по городу" } },
     stickers: ["swiss-energy-hair-nail-skin-30", "swiss-energy-nature-collagen"],
     stats: [
       { value: { uz: "150 mkg", ru: "150 мкг" }, label: { uz: "biotin + 10 mg sink — Hair Nail & Skin", ru: "биотина + 10 мг цинка — Hair Nail & Skin" } },
@@ -318,12 +327,15 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
     accent: "men",
     heroStyle: "dark",
     eyebrow: { uz: "Erkaklar · kun ritmi", ru: "Мужчины · ритм дня" },
+    feel: {
+      text: { uz: "Kun uzun, masʼuliyat katta. Oʻzingizni ham unutmang", ru: "День длинный, ответственность большая. Не забывайте о себе" },
+      hl: { uz: "Oʻzingizni ham unutmang", ru: "Не забывайте о себе" },
+    },
     hero: {
       file: "man-drinking-water",
       alt: { uz: "Erkak oshxonada stakandan suv ichib tabassum qilmoqda", ru: "Мужчина с улыбкой пьёт воду на кухне" },
       position: "60% 40%",
     },
-    inset: { file: "protein-shake-man", alt: { uz: "Erkak oshxonada mashqdan keyin ichimlik ichmoqda", ru: "Мужчина пьёт напиток на кухне после тренировки" } },
     stickers: ["swiss-energy-potenton-30", "swiss-energy-immunovit-30"],
     stats: [
       { value: { uz: "10 mg", ru: "10 мг" }, label: { uz: "sink — ImmunoVit va Gold tarkibida", ru: "цинка — в составе ImmunoVit и Gold" } },
@@ -399,12 +411,15 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
     layout: "list",
     large: true,
     eyebrow: { uz: "Katta yosh · kun tartibi", ru: "Старший возраст · распорядок дня" },
+    feel: {
+      text: { uz: "Ular bizga gʻamxoʻrlik qilgan. Endi navbat bizniki", ru: "Они заботились о нас. Теперь наша очередь" },
+      hl: { uz: "Endi navbat bizniki", ru: "Теперь наша очередь" },
+    },
     hero: {
       file: "senior-man-sunny",
       alt: { uz: "Tabassum qilayotgan keksa erkak quyoshli koʻchada", ru: "Улыбающийся пожилой мужчина на солнечной улице" },
       position: "50% 30%",
     },
-    inset: { file: "grandparents-grandson", alt: { uz: "Buva va buvi nevarasi bilan kuzgi bogʻda", ru: "Бабушка и дедушка с внуком в осеннем парке" } },
     stickers: ["dr-frei-tonometr-a20", "swiss-energy-calcivit-30"],
     stats: [
       { value: { uz: "2 yil", ru: "2 года" }, label: { uz: "kafolat — Dr. Frei A20 tonometri", ru: "гарантии на тонометр Dr. Frei A20" } },
@@ -502,8 +517,9 @@ export interface TopicWorld {
   large: boolean;
   more: string;
   eyebrow: string;
+  feel: string;
+  feelHl: string;
   hero: { src: string; alt: string; position?: string };
-  inset: { src: string; alt: string };
   stickers: string[];
   stats: { value: string; label: string }[];
   dayTitle: string;
@@ -527,7 +543,8 @@ export function topicWorld(kind: HealthTopicKind, slug: string, locale: Locale):
     more: MORE[locale],
     eyebrow: raw.eyebrow[locale],
     hero: { src: bank(raw.hero.file), alt: raw.hero.alt[locale], position: raw.hero.position },
-    inset: { src: bank(raw.inset.file), alt: raw.inset.alt[locale] },
+    feel: raw.feel.text[locale],
+    feelHl: raw.feel.hl[locale],
     stickers: raw.stickers,
     stats: raw.stats.map((s) => ({ value: s.value[locale], label: s.label[locale] })),
     dayTitle: raw.dayTitle[locale],

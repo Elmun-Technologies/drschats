@@ -14,7 +14,7 @@ import { cn, formatMoney } from "@/lib/utils";
   Shared parts of the v2 health pages (GoalTopic, SymptomTopic, VitaminTopic,
   AudienceWorld, TopicsIndex, Ingredients boards): one light Pantone tint per
   page with a dark partner for kickers and numbers, the big tinted hero, the
-  bordered stats row, the dark quiz banner.
+  dark quiz banner. The figures row is `ui/FactTiles`.
 */
 
 export interface Tint {
@@ -166,33 +166,91 @@ export function HeroProductCard({ product, locale, className }: { product: Produ
 }
 
 /*
-  The tinted hero: text on the left, a full-height photo on the right with an
-  optional round inset and the topic's first product floating on it.
+  An audience world opens like the home page: one photo edge to edge, the line
+  about the person in white with its key words in yellow, the page's own name
+  as the h1 above it, and the world's first product on a card. The section
+  paints ink, so the white text measures against a dark ground while the photo loads.
+*/
+export function WorldHero({
+  kicker,
+  title,
+  feel,
+  feelHl,
+  headline,
+  image,
+  product,
+  locale,
+  actions,
+}: {
+  kicker: string;
+  title: string;
+  feel: string;
+  feelHl: string;
+  headline: string;
+  image: { src: string; alt: string; position?: string };
+  product?: Product;
+  locale: Locale;
+  actions: ReactNode;
+}) {
+  const at = feel.lastIndexOf(feelHl);
+  return (
+    <section className="relative isolate overflow-hidden rounded-[24px] bg-ink text-white lg:rounded-[32px]">
+      <Image
+        src={image.src}
+        alt={image.alt}
+        fill
+        priority
+        sizes="(min-width: 1296px) 1248px, calc(100vw - 32px)"
+        className="-z-10 object-cover"
+        style={image.position ? { objectPosition: image.position } : undefined}
+      />
+      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-ink/50" />
+      <div className="flex min-h-[540px] flex-col p-5 lg:min-h-[600px] lg:p-[52px]">
+        <span className="self-start rounded-full bg-ink/40 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] lg:text-[13px]">{kicker}</span>
+        <div className="mt-auto flex max-w-[760px] flex-col gap-3 pt-10 lg:gap-4">
+          <h1 className="text-[17px] font-bold leading-6 lg:text-[21px] lg:leading-7">{title}</h1>
+          <p className="text-[32px] font-extrabold leading-[36px] tracking-[-0.03em] lg:text-[56px] lg:leading-[60px] xl:text-[64px] xl:leading-[68px]">
+            {at < 0 ? (
+              feel
+            ) : (
+              <>
+                {feel.slice(0, at)}
+                <span className="text-yellow">{feelHl}</span>
+                {feel.slice(at + feelHl.length)}
+              </>
+            )}
+          </p>
+          <p className="max-w-[560px] text-[15px] leading-[22px] lg:text-[17px] lg:leading-[26px]">{headline}</p>
+          <div className="flex flex-wrap gap-2.5 pt-2 lg:pt-3">{actions}</div>
+        </div>
+      </div>
+      {product && <HeroProductCard product={product} locale={locale} className="absolute bottom-[52px] right-[52px] hidden xl:flex" />}
+    </section>
+  );
+}
+
+/*
+  The tinted hero: text on the left, a full-height photo on the right with the
+  topic's first product floating on it.
 */
 export function TopicHero({
   tint,
   kicker,
   title,
   headline,
-  intro,
   image,
-  inset,
   product,
   locale,
   actions,
-  large,
 }: {
   tint: Tint;
   kicker: string;
   title: string;
   headline: string;
-  intro?: string;
   image?: { src: string; alt: string; position?: string } | null;
-  inset?: { src: string; alt: string } | null;
   product?: Product;
   locale: Locale;
   actions: ReactNode;
-  large?: boolean;
 }) {
   const side = image || product;
   return (
@@ -204,11 +262,6 @@ export function TopicHero({
             {title}
           </h1>
           <p className="max-w-[520px] text-[17px] font-semibold leading-6 lg:text-[21px] lg:leading-[29px]">{headline}</p>
-          {intro && (
-            <p className={cn("max-w-[520px] text-ink-2", large ? "text-[17px] leading-[25px]" : "text-[15px] leading-[22px] lg:text-base lg:leading-[25px]")}>
-              {intro}
-            </p>
-          )}
           <div className="flex flex-wrap gap-2.5 pt-2 lg:mt-auto lg:pt-6">{actions}</div>
         </div>
         {side && (
@@ -224,11 +277,6 @@ export function TopicHero({
                 style={image.position ? { objectPosition: image.position } : undefined}
               />
             )}
-            {inset && (
-              <div className="absolute bottom-6 left-6 hidden h-[160px] w-[160px] overflow-hidden rounded-full border-[6px] border-bg shadow-float lg:block">
-                <Image src={inset.src} alt={inset.alt} fill sizes="160px" className="object-cover" />
-              </div>
-            )}
             {product && (
               <HeroProductCard
                 product={product}
@@ -240,30 +288,6 @@ export function TopicHero({
         )}
       </div>
     </section>
-  );
-}
-
-export function StatsRow({ stats, large }: { stats: { value: string; label: string }[]; large?: boolean }) {
-  if (stats.length === 0) return null;
-  const cols = stats.length >= 4 ? "lg:grid-cols-4" : stats.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2";
-  return (
-    <ul className={cn("grid grid-cols-2 border-y border-line", cols)}>
-      {stats.map((s, i) => (
-        <li
-          key={`${s.value}-${i}`}
-          className={cn(
-            "flex flex-col gap-1 py-4 pr-3 lg:px-6 lg:py-6",
-            i % 2 === 1 && "border-l border-line pl-4",
-            i >= 2 && "max-lg:border-t max-lg:border-line",
-            i > 0 && "lg:border-l lg:border-line",
-            i === 0 && "lg:pl-0",
-          )}
-        >
-          <span className="text-[24px] font-extrabold leading-[30px] tracking-[-0.02em] lg:text-[34px] lg:leading-10">{s.value}</span>
-          <span className={cn("text-muted", large ? "text-[15px] leading-[21px]" : "text-[13px] leading-[18px] lg:text-sm lg:leading-5")}>{s.label}</span>
-        </li>
-      ))}
-    </ul>
   );
 }
 

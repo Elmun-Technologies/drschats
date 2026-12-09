@@ -130,25 +130,25 @@
     "slides": [
       {
         "eyebrow": "Swiss Energy Prenatal Forte · 60 kapsula",
-        "title": "Homiladorlik davri uchun — vitamin va minerallar",
+        "title": "Eng hayajonli toʻqqiz oyingiz uchun — vitamin va minerallar",
         "hl": "vitamin va minerallar",
-        "subtitle": "20 vitamin va mineral, folat 400 mkg, temir 14 mg. Qabuldan oldin shifokor bilan maslahatlashing.",
+        "subtitle": "Prenatal Forte: 20 vitamin va mineral, folat 400 mkg, temir 14 mg. Qabuldan oldin shifokor bilan maslahatlashing.",
         "cta": "Prenatal Forte haqida",
         "href": "/product/swiss-energy-prenatal-forte-60"
       },
       {
         "eyebrow": "Swiss Energy ImmunoVit · 30 kapsula",
-        "title": "Echinacea, propolis, vitamin C va rux — bir kapsulada",
+        "title": "Sovuq mavsumga tayyorlaning — hammasi bir kapsulada",
         "hl": "bir kapsulada",
-        "subtitle": "Immunitet mavsumida kunlik ratsionni toʻldirish uchun. Rasmiy import, omborda mavjud.",
+        "subtitle": "Exinatseya, propolis, vitamin C va rux — kunlik ratsionni toʻldirish uchun. Rasmiy import, omborda mavjud.",
         "cta": "ImmunoVit haqida",
         "href": "/product/swiss-energy-immunovit-30"
       },
       {
         "eyebrow": "Swiss Energy Vitamin C 550 mg · 20 tabletka",
-        "title": "Apelsin taʼmli shipuchi vitamin C",
-        "hl": "vitamin C",
-        "subtitle": "550 mg askorbin kislotasi, kuniga bir tabletka. Suvda eritib ichiladi.",
+        "title": "Tongni apelsin taʼmi bilan boshlang — shipuchi vitamin C",
+        "hl": "vitamin C",
+        "subtitle": "Bir stakan suv, bir tabletka — 550 mg askorbin kislotasi. Kuniga bir marta.",
         "cta": "Vitamin C haqida",
         "href": "/product/swiss-energy-vitamin-c-20"
       }
@@ -207,17 +207,17 @@
       "subtitle": "Tanlang — test qolgan savollarni beradi va mos mahsulotlarni koʻrsatadi.",
       "cta": "Tanlash",
       "eyebrow": "Kimga tanlaymiz?",
-      "subtitleFallback": "Shaxsiy vitamin va mineral rejasi",
-      "subSelfWoman": "Kundalik vitamin va minerallar",
-      "subSelfMan": "Energiya va tiklanish uchun komplekslar",
-      "subChild": "Bolalar multivitaminlari",
+      "subtitleFallback": "Oʻzingiz va yaqinlaringiz uchun",
+      "subSelfWoman": "Hammaga yetishasiz — endi oʻzingizga ham vaqt ajrating",
+      "subSelfMan": "Ish, oila, sport — kun uzun boʻlganda yoningizda",
+      "subChild": "Tinib-tinchimas bolajonlar uchun — 7 yoshdan",
       "subParent": "Boʻgʻimlar, yurak & uzoq umr koʻrish",
-      "subExpectant": "Homiladorlik davri uchun komplekslar",
-      "subSenior": "60+ uchun vitamin va minerallar",
-      "subIllness": "Tiklanish davri uchun ovqatlanish"
+      "subExpectant": "Eng hayajonli toʻqqiz oyingiz uchun",
+      "subSenior": "Eng aziz insonlaringizga gʻamxoʻrlik",
+      "subIllness": "Tiklanish kunlarida yoningizda — tibbiy ovqatlanish"
     },
     "catalog": {
-      "title": "Sara mahsulotlar"
+      "title": "Siz uchun saralab qoʻydik"
     },
     "v3": {
       "all": "Hammasi",
@@ -257,10 +257,10 @@
         "titleHl": "tanlaysiz?"
       },
       "help": {
-        "title": "Tanlashda yordam kerakmi?",
-        "text": "Qaysi mahsulot mos kelishi, tarkib va qabul tartibi boʻyicha operator maslahat beradi.",
+        "title": "Ikkilanyapsizmi? Biz yordam beramiz",
+        "text": "Yozing yoki qoʻngʻiroq qiling — qaysi mahsulot sizga mos kelishini, tarkibi va qabul tartibini oddiy tilda tushuntirib beramiz.",
         "quiz": "Testdan oʻtish",
-        "titleHl": "yordam"
+        "titleHl": "yordam beramiz"
       },
       "seo": {
         "title": "govita — vitaminlar va BAD onlayn doʻkoni",
@@ -273,7 +273,7 @@
       },
       "intro": {
         "title": "govita — vitaminlar va BAD internet-doʻkoni",
-        "lead": "Yevropa vitaminlari, BAD va tibbiy mahsulotlar — rasmiy import. Toshkent boʻylab {hours} soatda va butun Oʻzbekiston boʻylab yetkazib beramiz.",
+        "lead": "Oʻzingiz va yaqinlaringiz uchun — Yevropa vitaminlari, BAD va tibbiy mahsulotlar. Rasmiy import, Toshkent boʻylab {hours} soatda va butun Oʻzbekiston boʻylab yetkazamiz.",
         "titleHl": "internet-doʻkoni"
       },
       "lp": {
@@ -297,19 +297,19 @@
         "deliveryHl": "Oʻzbekiston"
       },
       "articles": {
-        "title": "Foydali maqolalar",
+        "title": "Avval biling, keyin tanlang",
         "all": "Barcha maqolalar",
         "short": "Barchasi"
       },
       "goals": {
-        "title": "Maqsad boʻyicha tanlang",
+        "title": "Sizga hozir nima muhim?",
         "all": "Barcha maqsadlar",
         "allCount": "Barcha {n} maqsad"
       },
       "quizCard": {
         "kicker": "3–5 savol",
-        "title": "Qaysi vitamin sizga mos?",
-        "titleHl": "sizga mos?",
+        "title": "Qaysi vitamin aynan sizga mos?",
+        "titleHl": "aynan sizga mos?",
         "start": "Testni boshlash"
       },
       "curated": {
@@ -343,7 +343,7 @@
           "title": "Dorixonalar uchun",
           "text": "Ulgurji narx, hudud va toʻlov muddati shartnomada."
         },
-        "title": "Doʻkondan koʻproq"
+        "title": "Xariddan keyin ham yoningizdamiz"
       },
       "promo": {
         "pill": "Aksiya",
@@ -937,7 +937,7 @@
     "writeTelegram": "Telegramda yozish",
     "allContacts": "Barcha kontaktlar",
     "catalog": "Katalog",
-    "customers": "Xaridorlarga",
+    "customers": "Xaridorlar uchun",
     "paymentMethods": "Toʻlov usullari",
     "cash": "Naqd pul",
     "social": "Biz ijtimoiy tarmoqlarda",
@@ -1242,7 +1242,7 @@
     "cabinet": "Kabinet",
     "mainNav": "Asosiy navigatsiya",
     "quizSub": "Savollarga javob bering — mos vitaminlarni tanlaymiz",
-    "customers": "Xaridorlarga",
+    "customers": "Xaridorlar uchun",
     "switchLocale": "Русский язык",
     "closeSearch": "Qidiruvni yopish",
     "closeCatalog": "Katalogni yopish",
@@ -1364,7 +1364,7 @@
     },
     "v3": {
       "nav": {
-        "buyers": "Xaridorlarga",
+        "buyers": "Xaridorlar uchun",
         "company": "Kompaniya",
         "home": "Bosh sahifa",
         "sections": "Boʻlimlar",
@@ -1972,7 +1972,7 @@
       "inBundle": "Toʻplamda",
       "bundleTitle": "{count} ta mahsulot — bitta savatda",
       "kickers": {
-        "forWhom": "Kimga",
+        "forWhom": "Kim uchun",
         "steps": "{days} kun",
         "bundle": "Toʻplam",
         "nutrients": "Tarkibda",

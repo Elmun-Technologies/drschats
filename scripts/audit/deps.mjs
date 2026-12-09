@@ -55,9 +55,6 @@ const BASELINE = new Map(
     glob: "pulled in by the Sanity CLI chain — closed by sanity@6",
     // tar@7 is pinned by @sanity/export (dataset export from the CLI); every fix is tar@8.
     tar: "pulled in by @sanity/export (Sanity CLI) — fixes need tar@8; closed by sanity@6",
-    // vite@5 is pinned by sanity's Studio bundler and @vitejs/plugin-react; the advisories are
-    // in its dev server and launch-editor (Windows), which a production Next server never runs.
-    vite: "Sanity Studio bundler (dev server only) — closed by sanity@6",
     "@oclif/core": "via minimatch/picomatch chain — no patched release; Sanity CLI chain",
     postcss: "only fix is next@16 — major framework upgrade",
     // GHSA-mrhx-c7xc-m3w5 (memory on oversized bounded arrays). The site itself runs zod@4.6.7;

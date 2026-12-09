@@ -21,7 +21,8 @@ import { Chip } from "@/components/ui/Chip";
 import { ProductGrid } from "@/components/home/HomeBlocks";
 import { cutoutOf, unitOf } from "@/lib/catalog/product-facts";
 import { cn, formatMoney, formatNumber } from "@/lib/utils";
-import { ArrowIcon, BrandMark, BrandShelf, FactStrip, Kicker, LineList, brandLines, lineHref } from "@/components/brands/BrandParts";
+import { ArrowIcon, BrandMark, BrandShelf, Kicker, LineList, brandLines, lineHref } from "@/components/brands/BrandParts";
+import { FactTiles } from "@/components/ui/FactTiles";
 
 export const revalidate = 300;
 
@@ -148,7 +149,7 @@ export default async function BrandPage({ params, searchParams }: { params: Para
       </section>
 
       <div className="mt-6 lg:mt-7">
-        <FactStrip facts={facts} />
+        <FactTiles facts={facts} />
       </div>
 
       {lines.length > 1 && (

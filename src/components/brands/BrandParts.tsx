@@ -99,30 +99,6 @@ export function BrandShelf({ lines, className, footer }: { lines: BrandLine[]; c
   );
 }
 
-/** The ruled row of four figures under a page head. */
-export function FactStrip({ facts }: { facts: { value: string; label: string }[] }) {
-  return (
-    <ul className={cn("grid grid-cols-2 border-y border-line", facts.length === 4 ? "lg:grid-cols-4" : facts.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
-      {facts.map((f, i) => (
-        <li
-          key={f.label}
-          className={cn(
-            "flex flex-col gap-1 py-4 lg:px-6 lg:py-[22px]",
-            i % 2 === 1 ? "border-l border-line pl-4" : "pr-4",
-            i >= 2 && "border-t border-line lg:border-t-0",
-            i > 0 && "lg:border-l lg:pl-6",
-            i === 0 && "lg:pl-0",
-            i === 2 && "lg:pr-6",
-          )}
-        >
-          <span className="text-[24px] font-extrabold leading-7 tracking-[-0.02em] lg:text-[30px] lg:leading-9">{f.value}</span>
-          <span className="text-[13px] leading-[18px] text-muted lg:text-sm lg:leading-5">{f.label}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function Kicker({ children, className }: { children: ReactNode; className?: string }) {
   return <span className={cn("text-xs font-bold uppercase tracking-[0.08em] text-muted lg:text-sm", className)}>{children}</span>;
 }

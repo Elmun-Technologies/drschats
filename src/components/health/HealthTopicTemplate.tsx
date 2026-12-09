@@ -31,15 +31,16 @@ import {
   KICKER,
   KIND_TINT,
   QuizBanner,
-  StatsRow,
   TINTS,
   TopicHero,
   WORLD_TINT,
+  WorldHero,
   highlightTerms,
   ingredientSymbol,
   splitIngredientName,
   type Tint,
 } from "./v2";
+import { FactTiles } from "@/components/ui/FactTiles";
 
 const MAX_PRODUCTS = 8;
 
@@ -118,8 +119,11 @@ export async function HealthTopicTemplate({
         related.length > 0 && { value: String(related.length), label: t("v2.stats.related", { n: related.length }) },
       ].filter((s): s is { value: string; label: string } => Boolean(s));
 
-  const ctaClass = buttonVariants("primary", "lg");
-  const ghostClass = cn(buttonVariants("light", "lg"), "bg-bg hover:bg-bg/80");
+  // A world's hero is a photo: its buttons are white and outlined, not ink.
+  const ctaClass = world ? cn(buttonVariants("light", "lg"), "bg-bg hover:bg-tile") : buttonVariants("primary", "lg");
+  const ghostClass = world
+    ? cn(buttonVariants("light", "lg"), "border border-white/40 bg-transparent text-white hover:bg-white/10")
+    : cn(buttonVariants("light", "lg"), "bg-bg hover:bg-bg/80");
   const actions = world ? (
     <>
       {bundle.length > 0 && world.ctaBundle && (
@@ -158,21 +162,32 @@ export async function HealthTopicTemplate({
               { name: topic.name },
             ]}
           />
-          <TopicHero
-            tint={tint}
-            kicker={world ? world.eyebrow : t(`${topic.kind}.singular`)}
-            title={topic.name}
-            headline={topic.headline}
-            intro={world ? topic.intro : undefined}
-            image={heroImage}
-            inset={world?.inset}
-            product={heroProduct}
-            locale={locale}
-            actions={actions}
-            large={world?.large}
-          />
+          {world ? (
+            <WorldHero
+              kicker={world.eyebrow}
+              title={topic.name}
+              feel={world.feel}
+              feelHl={world.feelHl}
+              headline={topic.headline}
+              image={world.hero}
+              product={heroProduct}
+              locale={locale}
+              actions={actions}
+            />
+          ) : (
+            <TopicHero
+              tint={tint}
+              kicker={t(`${topic.kind}.singular`)}
+              title={topic.name}
+              headline={topic.headline}
+              image={heroImage}
+              product={heroProduct}
+              locale={locale}
+              actions={actions}
+            />
+          )}
         </div>
-        <StatsRow stats={stats} large={world?.large} />
+        <FactTiles facts={stats} large={world?.large} />
         {reviewer && <ReviewedBy expert={reviewer} />}
       </div>
 
