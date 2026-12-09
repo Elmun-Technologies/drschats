@@ -21,7 +21,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "1.14.0",
     "@aws-sdk/client-s3": "^3.1178.0",
-    "@hookform/resolvers": "^6.0.2",
+    "@hookform/resolvers": "^7.0.10",
     "@sanity/client": "^7.28.0",
     "@sanity/image-url": "^2.2.0",
     "@sanity/vision": "^3.99.0",
