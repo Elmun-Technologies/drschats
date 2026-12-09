@@ -12,7 +12,8 @@ import type { ProductImage } from "@/lib/shopflow/types";
   Design: ProductV3 gallery — 76px thumbnails on the left, the shot on a tile
   square. Phones (ProductMobileV3): a swipeable square with a "1 / 3" counter
   and dots. The first image is the cut-out pack shot when one exists, drawn at
-  80% like the cards; the photos after it fill the tile.
+  80% like the cards; the photos after it are shown whole (most are 3:4
+  pack infographics — cropping them to the square cut their text off).
 */
 export function ProductGallery({
   images,
@@ -129,7 +130,7 @@ export function ProductGallery({
                   priority={i === 0}
                   loading={i === 0 ? undefined : "lazy"}
                   sizes="(max-width: 1023px) 100vw, 40vw"
-                  className={isCutout(i) ? "object-contain p-[9%] lg:p-[10%]" : "object-cover"}
+                  className={isCutout(i) ? "object-contain p-[9%] lg:p-[10%]" : "object-contain"}
                 />
               </div>
             ))}

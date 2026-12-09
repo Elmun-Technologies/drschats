@@ -111,38 +111,38 @@ const raw: RawQuestion[] = [
     options: [
       {
         id: "self-woman",
-        label: { uz: "Ayolga", ru: "Женщине" },
+        label: { uz: "Ayollar uchun", ru: "Для женщин" },
         topics: { beauty: 1, immunity: 0.5 },
         ingredients: { collagen: 1, biotin: 1 },
       },
       {
         id: "self-man",
-        label: { uz: "Erkakka", ru: "Мужчине" },
+        label: { uz: "Erkaklar uchun", ru: "Для мужчин" },
         topics: { energy: 1, immunity: 0.5 },
         ingredients: { magnesium: 1 },
       },
       {
         id: "expectant",
-        label: { uz: "Boʻlajak onaga", ru: "Будущей маме" },
+        label: { uz: "Boʻlajak onalar uchun", ru: "Для будущих мам" },
         topics: { pregnancy: 3, immunity: 1 },
         ingredients: { "vitamin-d3": 1, iron: 1 },
         seeDoctor: true,
       },
       {
         id: "child",
-        label: { uz: "Bolaga", ru: "Ребёнку" },
+        label: { uz: "Bolalar uchun", ru: "Для детей" },
         topics: { kids: 2, immunity: 1 },
         ingredients: { "vitamin-d3": 1, "vitamin-c": 1 },
       },
       {
         id: "parent",
-        label: { uz: "60+ ota-onaga", ru: "Родителям 60+" },
+        label: { uz: "Ota-onalar uchun · 60+", ru: "Для родителей 60+" },
         topics: { bones: 2, heart: 1 },
         ingredients: { "vitamin-d3": 1, "vitamin-k2": 1, "epa-dha": 1 },
       },
       {
         id: "recovery",
-        label: { uz: "Kasallik yoki operatsiyadan keyin", ru: "После болезни или операции" },
+        label: { uz: "Kasallikdan keyin tiklanish uchun", ru: "Для восстановления после болезни" },
         topics: { fatigue: 2, immunity: 1 },
         ingredients: { "omega-3": 1, "vitamin-c": 1 },
         seeDoctor: true,
@@ -269,7 +269,7 @@ const raw: RawQuestion[] = [
       uz: "Nima uchun bu muhim? Homiladorlikda foliy kislotasi va temir preparatlari faqat shifokor nazorati ostida tayinlanadi.",
       ru: "Почему это важно? При беременности фолиевая кислота и железо назначаются только под контролем врача.",
     },
-    // "Boʻlajak onaga" has already answered this; only a woman buying for herself is asked.
+    // "Boʻlajak onalar uchun" has already answered this; only a woman buying for herself is asked.
     showIf: { question: "who", includesAny: ["self-woman"] },
     multiSelect: false,
     options: [

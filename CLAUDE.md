@@ -190,7 +190,7 @@ chaqirilgandan **keyin** chizing.
 | `info/` | InfoShell (InfoNavV3: desktopda chap menyu + yordam kartasi, telefonda chip qatori; `InfoHeader`, `InfoFaq`), LeadForms (`PartnerForm`, `ContactForm` → `app/actions/leads.ts` → operator Telegram'i) |
 | `blog/` | BlogIndex (blog va kategoriya bitta komponent, `ArticleTile`), ShareRow, ArticleToc |
 | `editorial/` | v2 umumiy qismlar (blog, info, aksiya, qidiruv, kuzatish, 404): Crumbs, Kicker, SectionHead2, HeadLink, NoteBand, DarkBand, TONES |
-| `health/` | HealthTopicTemplate, TopicIndex, `world/TopicWorldView`; v2 umumiy qismlari — `v2.tsx` (hero, statistika qatori, quiz banneri) |
+| `health/` | HealthTopicTemplate, TopicIndex, `world/TopicWorldView`; v2 umumiy qismlari — `v2.tsx` (hero, statistika qatori, quiz banneri). Auditoriya «dunyosi» `WorldHero` bilan ochiladi (2026-12-09): toʻliq foto, `h1` — mavzu nomi, uning ostida odam haqidagi bitta jumla (`topic-worlds.ts` → `feel`, sariq urgʻu `hl`) |
 | `brands/` | BrandParts (FactStrip, Kicker) — brend va Ona-bola sahifalari |
 | `checkout/` | CheckoutForm — `/cart` sahifasining o'zi: savat, 3 qadam, xulosa, mobil fixed panel; bitta `<form>` (react-hook-form + Zod, sxema va payload o'zgarmagan) |
 | `upsell/` | UpsellLadderModal (step-by-step, free gift), UpsellSavingsBar |
@@ -430,7 +430,7 @@ aloqa ma'lumotini saqlash uchun joy emas. Backend'dagi yagona istisno
 `OTP_DEBUG_ECHO` — `main.py` uni production'da rad etadi.
 
 **Dependency holati:** `npm run audit:deps` CI'da yuradi. Hozir tuzatishga
-mumkin bo'lgan high/critical **0 ta**. Qolgan 19 tasi `sanity` 3.x zanjiriga
+mumkin bo'lgan high/critical **0 ta**. Qolgan 12 tasi `sanity` 3.x zanjiriga
 teginadi (yagona tuzatish — `sanity@6` major migratsiyasi) va
 `scripts/audit/deps.mjs` dagi baseline'da sababi bilan yozilgan. Baseline
 **faqat bir tomonga** ishlaydi: qator eskirsa (paket tuzatilsa yoki daraxtdan
@@ -722,6 +722,7 @@ Manba: `design/` papkasi. Har bir UI ishi oldidan tegishli `design/pages/<Sahifa
 - **AI-generatsiya rasm ishlatilmaydi.** Mahsulot — haqiqiy packshotning fonidan ajratilgan PNG (`c-*.png`), `tile` (#F1F3F0) fonida `object-fit: contain`. Lifestyle — litsenziyali stok foto.
 - **BAD ogohlantirishi** mahsulot, test va maqola sahifalarida: «Biologik faol qoʻshimcha. Dori vositasi emas. Qabul qilishdan oldin mutaxassis bilan maslahatlashing.»
 - **Tibbiy vaʼda yoʻq:** «davolaydi», «stressni kamaytiradi», «100% natija» kabi soʻzlar ishlatilmaydi.
+- **Auditoriya nomi — «… uchun»** (egasi qarori, 2026-12-09): «Ayollar uchun», «Erkaklar uchun», «Bolalar uchun», «Xaridorlar uchun» — joʻnalish kelishigi («Ayolga», «Erkakka», «Xaridorlarga») yorliq sifatida yozilmaydi; ruschada «Для женщин». Sarlavha va kartadagi matn avval odam haqida (his, vaziyat), keyin tarkib — lekin tibbiy vaʼdasiz va oʻylab topilgan raqamsiz.
 - **Oʻzbek apostrofi** — `ʻ` (U+02BB): oʻ, gʻ, soʻm. Oddiy `'` emas. `uz.json` va kontent fayllari normallashtirilgan (oʻ/gʻ → `ʻ`, tutuq → `ʼ`). Qidiruv `lib/search/fold.ts` orqali barcha apostrof shakllarini bitta deb hisoblaydi — mijoz `go'zallik` yozsa ham topadi
 - **Narx formati:** `79 000 soʻm` (minglik boʻsh joy bilan). Birlik narxi kartada: `3 950 soʻm / tabletka`.
 - **Toʻlov logotiplari** — faqat `PaymentMark`/`PaymentMarks` (`components/ui/PaymentMarks.tsx`), roʻyxat `lib/config/payment-brands.ts`. Uzcard, Humo, Visa, Mastercard — rasmiy belgilar (`public/images/payments/`), onlayn toʻlov (Payme/Click/Uzum) orqali qabul qilinadi. **Yetkazib berishda toʻlov faqat naqd pul** (2026-10 qaror) — kuryer karta qabul qilmaydi. Payme va Click — rasmiy logotiplar (`payme.svg` — cdn.payme.uz, `click.svg` — docs.click.uz qora varianti, oq fon uchun); Uzum — hozircha nom. Yetkazish hamkori BTS Express — `CarrierMark` (`lib/config/carriers.ts`, `public/images/delivery/bts.svg`): bosh sahifa, footer, `/delivery`, kassa (viloyat tanlanganda), `/track`. Provayder va karta belgilari (`paymentMarks(providers)`, `lib/config/payments.ts`) faqat provayder `/admin/integrations` da yoqilib, kalitlari kiritilganda chiqadi — undan oldin faqat «Naqd pul»
