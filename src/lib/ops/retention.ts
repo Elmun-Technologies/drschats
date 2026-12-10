@@ -26,6 +26,9 @@ export const RETENTION: { table: string; where: SQL; label: string }[] = [
   { table: "loyalty_otps", label: "SMS codes, 7 days", where: sql`created_at < now() - interval '7 days'` },
   { table: "telegram_logins", label: "website sign-in requests, 7 days", where: sql`created_at < now() - interval '7 days'` },
   { table: "rate_limit_hits", label: "expired rate-limit counters", where: sql`reset_at < now() - interval '1 hour'` },
+  { table: "leads", label: "contact / partner / consultation requests, 365 days", where: sql`created_at < now() - interval '365 days'` },
+  // Policy 8.1: advertising consent is kept while it stands and 3 years after the person opted out. The opt-out row itself stays: it is what stops the messages.
+  { table: "sms_marketing_consents", label: "SMS consents, 3 years after opt-out", where: sql`phone9 in (select phone9 from marketing_optouts where channel in ('sms', 'all') and created_at < now() - interval '3 years')` },
   { table: "csp_reports", label: "CSP report counts, 90 days", where: sql`day < (now() - interval '90 days')::date` },
 ];
 

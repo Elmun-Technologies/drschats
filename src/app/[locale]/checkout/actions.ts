@@ -16,6 +16,7 @@ import { lineTotal } from "@/lib/cart/pricing";
 import { getPrograms } from "@/lib/content/programs";
 import { readOnlineProviders } from "@/lib/payments/availability";
 import { paymentUrl } from "@/lib/payments/links";
+import { productIdsWithoutFiscalCodes } from "@/lib/payments/store";
 import { isOnlineProviderId } from "@/lib/config/payments";
 import type { OrderRequest, OrderResult, Product } from "@/lib/shopflow/types";
 import { clientIp } from "@/lib/rate-limit";
@@ -294,6 +295,10 @@ export async function submitOrder(
     });
     if (!priced.ok) return { ok: false, error: priced.error, slug: priced.slug };
     let order = priced.order;
+    if (order.payment?.method === "online") {
+      const unfiscal = new Set(await productIdsWithoutFiscalCodes().catch(() => null as string[] | null) ?? found.map((p) => p.id));
+      if (found.some((p) => unfiscal.has(p.id))) return { ok: false, error: "payment_unavailable" };
+    }
     // 18+ (lib/catalog/adult.ts): the package is discreet, decided here and not by the browser.
     const adultSlugs = new Set(found.filter(isAdult).map((p) => p.slug));
     order = { ...order, delivery: { ...order.delivery, discreet: adultSlugs.size > 0 || undefined } };

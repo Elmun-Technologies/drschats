@@ -2,13 +2,13 @@
 
 govita onlayn-doʻkonida qoʻllaniladigan shakllar (www.govita.uz)
 
-Toshkent sh. Tahrir: «___» __________ 2026 y.
+Toshkent sh. Tahrir: 2026-yil 9-dekabr
 
 ## 1. UMUMIY QOIDALAR
 
 1.1. Ushbu hujjat «DR SCHATZ» MChJ (STIR 307895851; Toshkent sh., Yakkasaroy tumani, Bobur koʻchasi, 77-uy; bundan buyon — Operator) govita onlayn-doʻkoni (bundan buyon — Sayt) foydalanuvchilaridan olinadigan rozilik matnlarini va ularni olish tartibini belgilaydi.
 
-1.2. Rozilik elektron shaklda beriladi, uning olinganligini tasdiqlash imkonini beradi (Shaxsiy maʼlumotlar toʻgʻrisidagi Qonunning 21-moddasi): standart holatda oʻrnatilmagan belgini qoʻyish yoki tugmani bosish orqali. Operatorning axborot tizimi har bir rozilik uchun vaqtni, matnni va manbani saqlaydi.
+1.2. Rozilik elektron shaklda beriladi, uning olinganligini tasdiqlash imkonini beradi (Shaxsga doir maʼlumotlar toʻgʻrisidagi Qonunning 21-moddasi): standart holatda oʻrnatilmagan belgini qoʻyish yoki tugmani bosish orqali. Operatorning axborot tizimi har bir rozilik uchun vaqtni, matnni va manbani saqlaydi.
 
 1.3. Har bir qayta ishlash maqsadi uchun rozilik alohida beriladi. Reklama xabarlarini olish uchun rozilik buyurtma berish sharti emas.
 
@@ -96,4 +96,4 @@ Tugmalar: «Qabul qilish», «Rad etish».
 
 9.2. Reklamadan voz kechish avvalgi roziliklardan ustun turadi va subyektning yangi roziligi olinguncha amal qiladi.
 
-Direktor «DR SCHATZ» MChJ ______________________ D.Sh. Alimxanov
+Direktor «DR SCHATZ» MChJ D.Sh. Alimxanov

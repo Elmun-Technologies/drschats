@@ -719,7 +719,7 @@
       "codSub": "Yetkazishda",
       "gatewayNote": "Buyurtmani tasdiqlaganingizda tanlangan toʻlov tizimi sahifasiga oʻtasiz va kartangiz bilan toʻlaysiz. Karta maʼlumotlari govita saytida saqlanmaydi.",
       "itemsRow": "Mahsulotlar, {count} ta",
-      "consent": "Buyurtmani yuborish orqali <delivery>yetkazish</delivery>, <payment>toʻlov</payment> va <guarantee>qaytarish</guarantee> shartlari hamda <privacy>maxfiylik siyosati</privacy> bilan tanishganingizni tasdiqlaysiz.",
+      "consent": "Buyurtmani yuborish orqali <offer>ommaviy oferta</offer>, <delivery>yetkazish</delivery>, <payment>toʻlov</payment> va <guarantee>qaytarish</guarantee> shartlari hamda <privacy>maxfiylik siyosati</privacy> bilan tanishganingizni va ularni qabul qilishingizni tasdiqlaysiz.",
       "emptyTitle": "Savatchangiz boʻsh",
       "emptyText": "Mahsulotlarni koʻrib chiqing va keraklilarini savatga qoʻshing.",
       "emptyShop": "Doʻkonga oʻtish",
@@ -895,6 +895,7 @@
     "errorEmail": "Pochta manzili notoʻgʻri",
     "paymentTitle": "Toʻlov usuli",
     "payUnavailable": "Onlayn toʻlov hozircha mavjud emas — buyurtmani yetkazganda naqd pul bilan toʻlang.",
+    "payCashOnly": "Savatdagi baʼzi mahsulotlar uchun onlayn toʻlov hozircha mavjud emas — buyurtmani yetkazganda naqd pul bilan toʻlang.",
     "errors": {
       "rate_limited": "Juda koʻp urinish. Bir necha daqiqadan keyin qayta urinib koʻring.",
       "invalid": "Maʼlumotlarni tekshiring va qayta yuboring.",
@@ -1738,9 +1739,7 @@
         "certRequest": "«{product}» uchun sertifikat nusxasini yuboring.",
         "pickupAddress": "Olib ketish manzili",
         "pickupHint": "Olib ketish vaqtini operator qoʻngʻiroqda kelishadi · {hours}"
-      },
-      "offerPending": "Ommaviy oferta matni yurist tomonidan tayyorlanmoqda. Ungacha savdo shartlari quyidagi sahifalarda — ular saytda amalda ishlaydigan qoidalar:",
-      "offerLinks": "Shartlar"
+      }
     }
   },
   "socialProof": {

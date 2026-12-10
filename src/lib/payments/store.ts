@@ -220,6 +220,18 @@ export async function fiscalCodes(productIds: string[]): Promise<Map<string, { m
   return new Map(rows.map((r) => [r.id, { mxik: r.mxik_code, packageCode: r.package_code }]));
 }
 
+/*
+  Products that cannot go on a fiscal receipt (no MXIK or package code). A card payment
+  for them would be taken without the receipt the law requires, so the checkout offers
+  those carts cash only (the courier issues the receipt) and the action refuses online.
+*/
+export async function productIdsWithoutFiscalCodes(): Promise<string[]> {
+  const rows = (await getDb().execute(sql`
+    select id from products
+    where coalesce(mxik_code, '') !~ '^[0-9]{17}$' or coalesce(package_code, '') !~ '^[0-9]{1,20}$'`)) as unknown as { id: string }[];
+  return rows.map((r) => r.id);
+}
+
 const LABEL: Record<PaymentGateway, string> = { payme: "Payme", click: "Click" };
 
 async function announcePaid(row: PaymentRow) {

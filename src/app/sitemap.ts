@@ -16,7 +16,7 @@ import { getAllProducts } from "@/lib/shop/all-products";
 import type { Product } from "@/lib/shopflow/types";
 import { brandOf } from "@/lib/catalog/product-facts";
 import { getCustomerStories } from "@/lib/content/stories.sanity";
-import { OFFER_PUBLISHED, hasLicence, hasReviews, loyaltyProgrammeLive } from "@/lib/seo/indexable";
+import { hasLicence, hasReviews, loyaltyProgrammeLive } from "@/lib/seo/indexable";
 import { getLoyaltyRules } from "@/lib/loyalty/settings";
 
 /*
@@ -63,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const optional = [
     ...(hasLicence() ? ["/licenses"] : []),
     ...(hasReviews(allProducts.items, stories.length) ? ["/reviews"] : []),
-    ...(OFFER_PUBLISHED ? ["/offer"] : []),
+    "/offer",
     ...(loyaltyProgrammeLive(loyaltyRules) ? ["/loyalty"] : []),
     // The 18+ page is indexed once its shelf has products (owner's decision, 2026-11-25).
     ...(allProducts.items.some(isAdult) ? [COUPLES_HREF] : []),

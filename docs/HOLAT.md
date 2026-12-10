@@ -116,7 +116,9 @@ v2 artboardlari (claude.ai artifact «govita v2», 38 board) koddagi saytga bosq
 
 - **1-PR (merge qilindi, #227):** operator Telegram xabarida mijoz ism, telefon, manzil yoʻq (siyosat 7.4). Telegram marketing faqat mijoz roziligi bilan (0045, `bot_members.offers_consent_at`, bot «⚙️ Aksiya va takliflar»). AI yordamchi mijoz ismini bosh harfi bilan koʻradi.
 - **2-PR (`claude/legal-docs`):** huquqiy matnlar `src/content/legal/{ru,uz}/` da markdown (`privacy`, `consents`, `offer`). `/privacy` siyosat va rozilik matnlarini koʻrsatadi. Siyosat tuzatildi: 7.3 chet elda saqlash davlat roʻyxatiga (VMQ 415) asoslanadi; AI va joylashuv xizmatlari, avtomatik qarorlar boʻlimi, 6.3 (yoʻlda xabari), saqlash jadvali kodga mos.
-- **`/offer` yashirin** (`OFFER_PUBLISHED=false`): oferta uz tarjimasi (`src/content/legal/uz/offer.md`) va yuristning yakuniy tasdigʻi kerak. Bayroq yoqilishidan oldin tarjima qoʻshilmasa, sahifa ishlamaydi.
+- **`/offer` chop etildi (2026-12-09)**: uz tarjimasi qoʻshildi, sanalar qoʻyildi, imzo/muhr qatorlari olib tashlandi, 18+ band (3.10) va kassada oferta havolasi qoʻshildi. Yurist tasdigʻi **olinmadi** (egasi qarori) — yurist topilganda koʻrib chiqishi kerak.
+- **Formalar bazaga** (0046 `leads`, `/admin/leads`, 1 yil saqlanadi; Telegram guruhiga faqat «ariza keldi»). Rozilik 3 yillik saqlash vazifasi: `retention.ts`. 6.3 «yoʻlda» SMS shabloni siyosatga mos (raqam + havola).
+- **Fiskal kodi yoʻq mahsulotli savat faqat naqd** (kassa va server): chek chiqarilmaydigan onlayn toʻlov olinmaydi.
 - **Yuristga ochiq:** sana `«___»` (direktor tasdiqlaganda); 6.3 «yoʻlda» xabari — hozirgi SMS/Telegram shabloni buni qamraydi; rozilik 3 yillik saqlash (8.1) uchun hozircha oʻchirish vazifasi yoʻq; aloqa/hamkorlik formalari hali Telegram guruhiga ketadi (bazaga yozish keyingi PR).
 - **Keyingi kod ishlari:** aloqa formalarini bazaga yozish (PII Telegram'ga ketmasin), `/offer` uz tarjimasi, jonli sinov roʻyxati.
 

@@ -6,9 +6,8 @@ const { legalText } = await import("./load");
 
 describe("legal texts", () => {
   it("cuts the internal approval header: the public page starts at the title", () => {
-    // The Uzbek offer is not written yet: it must be before the offer page is switched on (OFFER_PUBLISHED).
     const pairs: [("ru" | "uz"), ("privacy" | "consents" | "offer")][] = [
-      ["ru", "privacy"], ["ru", "consents"], ["ru", "offer"], ["uz", "privacy"], ["uz", "consents"],
+      ["ru", "privacy"], ["ru", "consents"], ["ru", "offer"], ["uz", "privacy"], ["uz", "consents"], ["uz", "offer"],
     ];
     for (const [locale, doc] of pairs) {
       expect(legalText(locale, doc).startsWith("# ")).toBe(true);
@@ -17,7 +16,7 @@ describe("legal texts", () => {
   });
 
   it("keeps the Uzbek texts in Latin script (the state language)", () => {
-    for (const doc of ["privacy", "consents"] as const) {
+    for (const doc of ["privacy", "consents", "offer"] as const) {
       expect(legalText("uz", doc)).not.toMatch(/[Ѐ-ӿ]/);
     }
   });

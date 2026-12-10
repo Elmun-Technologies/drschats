@@ -185,6 +185,9 @@ check("forged tracking link is a 404", forged.status === 404, `status ${forged.s
 
 /* ---------- 3. Payme ---------- */
 
+// A fresh database is seeded after the migrations, so no product has fiscal codes yet; card payment is
+// offered only for products that do (payments/store.ts productIdsWithoutFiscalCodes), so give the test catalogue some.
+await sql`update products set mxik_code = '03304006007000000', package_code = '1343256' where mxik_code is null`;
 await sql`insert into site_settings (key, value) values ('payments.payme', 'on'), ('payments.payme.test', 'on'), ('payments.click', 'on')
           on conflict (key) do update set value = excluded.value`;
 // Cached pages revalidate on their own; the checkout reads the switch fresh.
