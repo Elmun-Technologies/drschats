@@ -182,10 +182,24 @@
   size-adjust: 105.2%;
 }
 
-/* The V3 content column: 1296px wide, 24px gutter on desktop, 16px on phones. */
+/* The V3 content column: 1296px wide, 24px gutter on desktop, 16px on phones.
+   Large monitors get a wider column (--wrap-max) so the page is not a narrow strip. */
+:root {
+  --wrap-max: 1296px;
+}
+@media (min-width: 1680px) {
+  :root {
+    --wrap-max: 1440px;
+  }
+}
+@media (min-width: 2100px) {
+  :root {
+    --wrap-max: 1680px;
+  }
+}
 @utility wrap {
   width: 100%;
-  max-width: 1296px;
+  max-width: var(--wrap-max);
   margin-inline: auto;
   padding-inline: 1rem;
   @media (min-width: 768px) {
