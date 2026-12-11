@@ -1,6 +1,6 @@
 /*
-  The 18+ part of the catalogue (Dolphi condoms — the shop is the official
-  distributor). Its products live in one category and stay out of every shared
+  The 18+ part of the catalogue (Dolphi intimate gels — official import,
+  migration 0048). Its products live in one category and stay out of every shared
   surface: catalogue, search, home and recommendation rails, upsells, the quiz,
   recently viewed, feeds and ad pixels. They are shown on their own page and
   their own product pages, behind the age gate, and in what the visitor already
