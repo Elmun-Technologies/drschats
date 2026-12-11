@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ADULT_CATEGORY, COUPLES_HREF } from "@/lib/catalog/adult";
+import { COUPLES_HREF } from "@/lib/catalog/adult";
 import "@/styles/globals.css";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
@@ -94,11 +94,7 @@ export default async function LocaleLayout({
     liveExperiments(locale as Locale),
     getOnlineProviders().catch(() => []),
   ]);
-  const adultShelf = await shopflow
-    .getProducts({ locale: locale as Locale, category: ADULT_CATEGORY, pageSize: 1 })
-    .then((r) => r.total > 0)
-    .catch(() => false);
-  const navPaths = adultShelf ? [...topicPaths, COUPLES_HREF] : topicPaths;
+  const navPaths = [...topicPaths, COUPLES_HREF];
   const weeklyDeal = toMenuDeal(deals?.items[0]);
 
   return (

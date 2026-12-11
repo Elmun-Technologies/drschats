@@ -7,6 +7,8 @@ import { getHealthTopics } from "@/lib/content/health-topics.sanity";
 import { getIngredients } from "@/lib/content/ingredients.sanity";
 import { topicImage, topicImageSrc } from "@/lib/content/topic-images";
 import { Link } from "@/lib/i18n/navigation";
+import { COUPLES_HREF } from "@/lib/catalog/adult";
+import { adultCopy } from "@/lib/content/adult";
 import { Disclaimer } from "@/components/legal/Disclaimer";
 import { cn } from "@/lib/utils";
 import { ArrowDot } from "@/components/home/home-ui";
@@ -49,6 +51,7 @@ export async function TopicIndex({
   const tint = TINTS[KIND_TINT[kind]];
   const href = (topic: HealthTopic) => `${TOPIC_BASE_PATH[topic.kind]}/${topic.slug}`;
 
+  const couples = adultCopy(locale as Locale);
   const doors = kind === "goal" ? AUDIENCE.map((slug) => topics.find((t) => t.slug === slug)).filter((t): t is HealthTopic => !!t && !!topicImage("goal", t.slug)) : [];
   const doorSlugs = new Set(doors.map((d) => d.slug));
   const rest = topics.filter((t) => !doorSlugs.has(t.slug));
@@ -128,6 +131,29 @@ export async function TopicIndex({
               );
             })}
           </ul>
+          <Link
+            href={COUPLES_HREF}
+            className="group relative block overflow-hidden rounded-[20px] bg-tile lg:rounded-[24px]"
+          >
+            <div className="relative aspect-[16/9] lg:aspect-[21/7]">
+              <Image
+                src="/images/bank/couple-sofa-coffee.webp"
+                alt=""
+                fill
+                sizes="(min-width: 1296px) 1248px, 100vw"
+                className="object-cover object-[50%_45%] transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+            </div>
+            <span className={cn("flex items-center justify-between gap-3 px-4 py-3.5 lg:px-6 lg:py-4", TINTS.magenta.bg)}>
+              <span className="min-w-0">
+                <span className="block text-[12px] font-bold uppercase tracking-wide">{couples.eyebrow}</span>
+                <span className="block text-[15px] font-bold leading-5 lg:text-lg lg:leading-6">{couples.title}</span>
+              </span>
+              <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bg">
+                <Arrow />
+              </span>
+            </span>
+          </Link>
         </section>
       )}
 

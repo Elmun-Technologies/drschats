@@ -66,14 +66,14 @@ const IMAGES: Record<string, string> = {
   "blog-calcium": "/images/bank/milk-glass-blue.webp",
   "blog-kids": "/images/bank/kid-orange-glasses.webp",
   "blog-pregnancy": "/images/bank/pregnant-heart-hands.webp",
-  "blog-collagen": "/images/bank/beauty-profile-yellow.webp",
+  "blog-collagen": "/images/bank/skin-portrait-light.webp",
   "blog-tonometer": "/images/bank/senior-bp-home.webp",
   "blog-inhaler": "/images/blog/inhaler-mother-son.webp",
   "blog-effervescent": "/images/bank/fizz-tablet-water.webp",
-  "blog-vitaminc": "/images/bank/lemon-capsules-yellow.webp",
+  "blog-vitaminc": "/images/bank/citrus-white.webp",
   "blog-eyes": "/images/blog/eyes-tired-laptop.webp",
   "blog-hair": "/images/blog/hair-curly-woman.webp",
-  "blog-men": "/images/bank/man-flex-yellow.webp",
+  "blog-men": "/images/bank/athlete-pushup-park.webp",
   "blog-immunity": "/images/bank/winter-girl-smile.webp",
   "blog-bp": "/images/bank/man-bp-living-room.webp",
   "blog-thermo": "/images/bank/woman-thermometer-bed.webp",
@@ -120,7 +120,7 @@ const IMAGES: Record<string, string> = {
   "bank5-insomnia": "/images/bank/insomnia-woman-bed.webp",
   "bank5-iron-food": "/images/bank/food-iron-rich.webp",
 };
-const img = (seed: string) => IMAGES[seed] ?? "/images/bank/pills-bottle-yellow.webp";
+const img = (seed: string) => IMAGES[seed] ?? "/images/bank/pills-bottle-white.webp";
 
 const rawArticles: RawArticle[] = [
   ...articlesNov2026,

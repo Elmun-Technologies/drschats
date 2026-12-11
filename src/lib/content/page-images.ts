@@ -8,17 +8,17 @@ import type { TopicImage } from "./topic-images";
  * a photo.
  */
 const PROGRAM_IMAGES: Record<string, TopicImage> = {
-  "immunity-30": { file: "woman-mask-off-yellow", alt: { uz: "Sariq fonda niqobini yechib kulayotgan ayol", ru: "Женщина снимает маску и смеётся на жёлтом фоне" } },
-  "stress-recovery": { file: "calm-woman-yellow", alt: { uz: "Sariq fonda koʻzini yumib xotirjam oʻtirgan ayol", ru: "Спокойная женщина с закрытыми глазами на жёлтом фоне" } },
-  "healthy-skin": { file: "serum-woman-yellow", alt: { uz: "Ayol yuziga pipetkadan zardob tomizmoqda", ru: "Женщина наносит сыворотку на лицо из пипетки" } },
+  "immunity-30": { file: "woman-winter-forest", alt: { uz: "Qishki oʻrmonda sharf va shapkadagi tabassum qilayotgan ayol", ru: "Улыбающаяся женщина в шапке и шарфе в зимнем лесу" } },
+  "stress-recovery": { file: "woman-couch-relax", alt: { uz: "Divanda koʻzini yumib xotirjam dam olayotgan ayol", ru: "Спокойная женщина отдыхает на диване с закрытыми глазами" } },
+  "healthy-skin": { file: "serum-woman-white", alt: { uz: "Ayol yuziga pipetkadan zardob tomizmoqda", ru: "Женщина наносит сыворотку на лицо из пипетки" } },
   "office-worker": { file: "office-stretch-woman", alt: { uz: "Ofisda noutbuk yonida choʻzilib dam olayotgan ayol", ru: "Женщина потягивается за рабочим столом в офисе" } },
-  "womens-health": { file: "woman-heart-yellow", alt: { uz: "Sariq fonda qoʻlini yuragiga qoʻyib kulayotgan ayol", ru: "Смеющаяся женщина держит руки у сердца на жёлтом фоне" } },
+  "womens-health": { file: "woman-white-tee-grey", alt: { uz: "Oq futbolkadagi tabassum qilayotgan ayol portreti", ru: "Портрет улыбающейся женщины в белой футболке" } },
   "kids-growth": { file: "child-height-measure", alt: { uz: "Ota-ona bolaning boʻyini devorda oʻlchamoqda", ru: "Родитель измеряет рост ребёнка у стены" }, position: "50% 30%" },
   "senior-health": { file: "elderly-couple-park", alt: { uz: "Keksa juftlik bogʻda sayr qilmoqda", ru: "Пожилая пара гуляет в парке" } },
 };
 
 const INGREDIENT_IMAGES: Record<string, TopicImage> = {
-  "epa-dha": { file: "omega-spoon-yellow", alt: { uz: "Sariq fonda yogʻoch qoshiqdagi omega-3 kapsulalari", ru: "Капсулы омега-3 в деревянной ложке на жёлтом фоне" } },
+  "epa-dha": { file: "omega-bowl-white", alt: { uz: "Oq kosadagi omega-3 kapsulalari", ru: "Капсулы омега-3 в белой чаше" } },
   "vitamin-d3": { file: "woman-sunlight-eyes-closed", alt: { uz: "Ayol koʻzini yumib quyosh nurida turibdi", ru: "Женщина с закрытыми глазами на солнце" } },
   "vitamin-k2": { file: "eggs-yolk-blue", alt: { uz: "Koʻk fonda tuxum va tuxum sarigʻi", ru: "Яйца и желток на синем фоне" } },
   magnesium: { file: "food-magnesium-2", alt: { uz: "Kosadagi qovoq urugʻlari", ru: "Тыквенные семечки в миске" } },
