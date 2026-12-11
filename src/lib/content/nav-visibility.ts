@@ -15,7 +15,7 @@ export const ALL_TOPIC_PATHS: string[] = TOPIC_KINDS.map((kind) => TOPIC_BASE_PA
  * topic families that have at least one page.
  */
 export function isNavigable(href: string, populated: string[]): boolean {
-  // The 18+ page follows the same rule: linked only once its shelf has products (layout adds it to `populated`).
+  // The 18+ page is always linked (owner decision, 2026-12-11): the layout adds it to `populated`; it shows an honest empty state until products arrive.
   if (!ALL_TOPIC_PATHS.includes(href) && href !== COUPLES_HREF) return true;
   return populated.includes(href);
 }

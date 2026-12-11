@@ -6,10 +6,10 @@
 export const AUDIENCE_PHOTOS: Record<string, { src: string; position: string }> = {
   "self-woman": { src: "/images/bank/asian-woman-smiling.webp", position: "center 25%" },
   "self-man": { src: "/images/bank/man-young-smiling.webp", position: "center 25%" },
-  child: { src: "/images/bank/girl-oranges-yellow.webp", position: "center 30%" },
+  child: { src: "/images/bank/girl-banana-thumbs-up.webp", position: "center 35%" },
   expectant: { src: "/images/bank/pregnant-window.webp", position: "center 35%" },
-  parent: { src: "/images/bank/senior-woman-yellow.webp", position: "center 25%" },
-  recovery: { src: "/images/bank/tea-lemon-honey.webp", position: "center" },
+  parent: { src: "/images/bank/mature-woman-smile.webp", position: "center 25%" },
+  recovery: { src: "/images/bank/woman-blanket-tea.webp", position: "center 40%" },
 };
 
 /*

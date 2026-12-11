@@ -278,5 +278,5 @@ const SEEDED_PLACEHOLDER = "/images/stock/st-cat-capsules.webp";
 
 function categoryImage(slug: string, stored: string | null): string {
   if (stored && stored !== SEEDED_PLACEHOLDER) return stored;
-  return categoryCutout(slug) ?? "/images/bank/pills-bottle-yellow.webp";
+  return categoryCutout(slug) ?? "/images/bank/pills-bottle-white.webp";
 }

@@ -19,7 +19,7 @@ export type L<T = string> = Record<Locale, T>;
   (BRAND.productImageOverrides, checked by photos-coverage.test.ts).
 */
 const img = (id: string, alt: string) => ({
-  url: categoryCutout(id.replace(/^cat-/, "")) ?? "/images/bank/pills-bottle-yellow.webp",
+  url: categoryCutout(id.replace(/^cat-/, "")) ?? "/images/bank/pills-bottle-white.webp",
   alt,
 });
 
@@ -156,7 +156,7 @@ export const rawCategories: RawCategory[] = [
       uz: "Prezervativlar — rasmiy distributordan, maxfiy qadoqda.",
       ru: "Презервативы — от официального дистрибьютора, в анонимной упаковке.",
     },
-    image: "/images/bank/pills-bottle-yellow.webp",
+    image: "/images/bank/pills-bottle-white.webp",
   },
 ];
 

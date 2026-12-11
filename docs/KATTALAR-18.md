@@ -3,6 +3,7 @@
 govita — Dolphi prezervativlarining Oʻzbekistondagi rasmiy hamkori va distributori.
 Egasi qarorlari (2026-11-25): havola faqat katalog menyusi va footerda, sahifa qidiruvda
 indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
+**2026-12-11 yangilanishi:** havola mahsulot boʻlmasa ham har doim koʻrinadi — menyu, footer va `/goals` dagi «18+ · Juftliklar uchun» eshigi (rasm — oddiy juftlik, ochiq-oydin emas). Sitemap va indekslash hamon faqat mahsulot boʻlsa.
 
 ## Qanday ishlaydi
 
@@ -20,7 +21,7 @@ indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
 - **Sahifa** `/couples` (`app/[locale]/couples`, `components/adult/CouplesView.tsx`, matn
   `lib/content/adult.ts`): Viva Magenta, qora qadoq kompozitsiyasi, assortiment (boʻsh boʻlsa —
   qoʻngʻiroq/Telegram), «Qop-qora qadoq» 3 qadam, FAQ. Mahsulot boʻlmaguncha `noindex`,
-  menyu va sitemap'da yoʻq (`nav-sections.ts` — `COUPLES_HREF`).
+  sitemap'da yoʻq (menyu/footer/`/goals` havolasi — doim; `layout.tsx`).
 - **Maxfiylik**
   - analytics: `itemOf` 18+ ni `item_id: "adult"`, `item_name: "18+"` qiladi; Meta Pixel'ga
     umuman yuborilmaydi (`forPixel`);

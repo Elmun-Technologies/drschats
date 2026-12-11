@@ -301,28 +301,17 @@ Yorqin, kontrastli kadrlar (sariq/rangli fon, makro, kuchli kompozitsiya) — bl
 | `man-breakfast-kitchen.webp` | audience:men | 281053952 | 1600×1067 | Oshxonada nonushta tayyorlayotgan erkak |
 | `woman-sunlight-eyes-closed.webp` | ingredient:vitamin-d3 | 483023918 | 1600×1067 | Quyosh nurida koʻzini yumgan ayol |
 | `mandarins-turquoise.webp` | ingredient:vitamin-c | 414799990 | 1600×939 | Feruza fonda mandarin boʻlaklari |
-| `omega-spoon-yellow.webp` | ingredient:epa-dha | 373515076 | 1600×1067 | Sariq fonda qoshiqdagi omega-3 kapsulalari |
 | `milk-splash-color.webp` | ingredient:calcium | 430520892 | 1600×1067 | Rangli fonda sut sachrayotgan stakan |
 | `iron-foods-bowls.webp` | ingredient:iron | 408323337 | 1600×1067 | Temirga boy mahsulotlar kosalarda |
 | `b12-animal-foods.webp` | ingredient:vitamin-b12 | 428722621 | 1600×1067 | Baliq, goʻsht, tuxum va pishloq |
-| `woman-mask-off-yellow.webp` | program:immunity | 376722898 | 1600×1067 | Sariq fonda niqobini yechib kulayotgan ayol |
-| `calm-woman-yellow.webp` | program:stress | 487564314 | 1600×1067 | Sariq fonda xotirjam meditatsiya qilayotgan ayol |
-| `serum-woman-yellow.webp` | program:skin | 350867716 | 1600×1066 | Sariq fonda yuziga zardob tomizayotgan ayol |
-| `woman-heart-yellow.webp` | program:women | 619168754 | 1600×1067 | Sariq fonda qoʻlini yuragiga qoʻyib kulayotgan ayol |
 | `milk-glass-blue.webp` | ingredient:calcium | 322834069 | 1067×1600 | Koʻk fonda sut sachrayotgan stakan |
 | `kid-orange-glasses.webp` | audience:kids | 506634240 | 1600×1600 | Apelsin boʻlaklarini koʻzoynakdek tutgan bola |
 | `pregnant-heart-hands.webp` | audience:pregnancy | 391539124 | 1600×984 | Qorniga qoʻllari bilan yurak yasagan homilador ayol |
-| `beauty-profile-yellow.webp` | goal:beauty | 327959202 | 1600×1067 | Sariq tonli goʻzallik portreti, koʻzlari yumuq |
 | `fizz-tablet-water.webp` | format:effervescent | 67985985 | 1339×1600 | Suvda eriyotgan shipuchi tabletka |
-| `lemon-capsules-yellow.webp` | ingredient:vitamin-c | 331531749 | 1600×1067 | Sariq fonda limon va kapsulalar |
-| `man-flex-yellow.webp` | audience:men | 300316257 | 1600×1067 | Sariq fonda muskullarini koʻrsatayotgan erkak |
 | `winter-girl-smile.webp` | goal:immunity | 239230341 | 1600×1067 | Qishki shapka va sharfda kulayotgan qiz |
-| `pills-bottle-yellow.webp` | format:assorted | 439156169 | 1600×1066 | Sariq fonda idishdan sochilgan tabletkalar |
 | `phone-hand-colorful.webp` | service:quiz | 364324743 | 1600×1067 | Rangli fonda qoʻlda smartfon |
 | `pharmacist-counter-smile.webp` | service:pharmacy | 176342421 | 1600×1068 | Dorixona peshtaxtasida tabassum qilayotgan farmatsevt |
 | `pharmacy-shelf-worker.webp` | service:partners | 548615304 | 1600×900 | Dorixona javonlari yonida xodim |
-| `girl-oranges-yellow.webp` | audience:kids | 732696872 | 1600×1066 | Sariq fonda apelsinlarni koʻziga tutgan qiz |
-| `senior-woman-yellow.webp` | audience:seniors | 405927997 | 1600×1020 | Sariq fonda kulayotgan keksa ayol |
 | `eggs-yolk-blue.webp` | ingredient:vitamin-k2 | 419694965 | 1600×1067 | Koʻk fonda tuxum va tuxum sarigʻi |
 | `chickpea-seeds-bowl.webp` | ingredient:zinc | 677908998 | 1600×1067 | Noʻxat, urugʻlar va sabzavotli kosa |
 | `buttermilk-glass.webp` | ingredient:probiotics | 749578565 | 1067×1600 | Stakandagi qatiq ichimligi |
@@ -339,3 +328,16 @@ webp q82, 2000 px gacha.
 | `man-gym-lunges.webp` | home | 1545208914 | 1688×1125 | Erkak sport zalida mashq qilmoqda |
 | `kids-hug-smile.webp` | home | 845510021 | 1687×1126 | Quchoqlashib kulayotgan bolalar |
 | `seniors-jogging-park.webp` | home | 357613659 | 1687×1126 | Keksa juftlik bogʻda yugurmoqda |
+| `couple-sofa-coffee.webp` | audience:couples (/goals) | 384553334 | 1600×969 | Divanda qahva bilan quchoqlashib oʻtirgan juftlik |
+| `girl-banana-thumbs-up.webp` | audience:kids (quiz) | 483032615 | 1600×1066 | Banan yeb, bosh barmogʻini koʻrsatayotgan qiz |
+| `mature-woman-smile.webp` | audience:seniors (quiz) | 456288711 | 1600×1066 | Kulayotgan yetuk ayol portreti |
+| `woman-blanket-tea.webp` | audience:recovery (quiz) | 614603587 | 1600×1066 | Pledga oʻralib choy ichayotgan ayol |
+| `woman-winter-forest.webp` | program:immunity | 562081886 | 1600×1066 | Qishki oʻrmonda sharf va shapkadagi ayol |
+| `woman-couch-relax.webp` | program:stress | 416010935 | 1600×1066 | Divanda koʻzini yumib dam olayotgan ayol |
+| `serum-woman-white.webp` | program:skin | 391109781 | 1600×1066 | Yuziga zardob tomizayotgan ayol, oq fon |
+| `woman-white-tee-grey.webp` | program:women | 391568684 | 1600×1066 | Oq futbolkadagi tabassum qilayotgan ayol |
+| `omega-bowl-white.webp` | ingredient:epa-dha | 501535127 | 1600×1066 | Oq kosadagi omega-3 kapsulalari |
+| `skin-portrait-light.webp` | goal:beauty | 453129335 | 1600×1066 | Toza teri, yorugʻ portret |
+| `citrus-white.webp` | ingredient:vitamin-c | 315668978 | 1600×1066 | Oq fonda sitrus mevalar |
+| `athlete-pushup-park.webp` | audience:men | 141426953 | 1600×1067 | Bogʻda turnikda/qoʻllarda turib mashq qilayotgan sportchi |
+| `pills-bottle-white.webp` | format:assorted | 397826292 | 1600×1067 | Oq idishdan sochilgan kapsulalar, och fon |
