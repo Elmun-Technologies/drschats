@@ -508,6 +508,7 @@ To'liq: **[`docs/ADMIN.md`](docs/ADMIN.md#promokodlar)**. Faqat baza bo'lsa
   kontakti); aks holda operator xabarida «tasdiqlanmagan — qo'ng'iroqda qo'llang». Rejim
   `auto` faqat SMS sozlangan bo'lsa, aks holda `operator`. Savat kodi: `sendPhoneCode` /
   `confirmPhoneCode` (`app/actions/loyalty.ts`). Matnlar `FirstOrderOffer` rejimiga qarab
+- **Kampaniya kodi — Yangi yil 2027** (0047, `lib/promo/campaign.ts`, `components/marketing/CampaignOffer.tsx`): `YANGIYIL` (uz) va `NOVYYGOD` (ru) — −10%, faqat vitamin/mineral/shipuchka/immunitet/bolalar mahsulotlariga (`product_slugs`), 31-dek 23:59 Toshkent gacha. Mijoz «Новый год», «novyy god», «Yangi yil» deb yozsa ham topiladi (`CODE_ALIASES`, `normalizePromoCode`). Kod bazada (`promo_codes`, `campaign_id='newyear-2027'`) — `getLiveCampaign()` uni oʻqib, **haqiqiy `ends_at` bilan** pop-up (`welcome` oʻrnida), chiqish pop-upi va banner/eʼlon qatoriga beradi; kod tugasa/oʻchirilsa hammasi oʻzi yoʻqoladi. `?promo=KOD` havolasi savat maydonini toʻldiradi (`ReferralCapture`). Yangi vitamin mahsuloti keyin qoʻshilsa kodga `/admin/promocodes` da qoʻlda qoʻshiladi
 - Avtomatik kod kerak bo'lsa (SMS, referal, tug'ilgan kun) — `issuePromoCode()` /
   `issuePromoCodeBatch()`; kodni o'zingiz yasamang
 

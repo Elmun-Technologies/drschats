@@ -7,6 +7,7 @@ import { SHOW_SAMPLE_SOCIAL_PROOF } from "@/lib/content/sample-social-proof";
 import { useCommerce } from "@/lib/commerce/context";
 import { isMiniApp } from "@/lib/telegram/mini-app";
 import type { FirstOrderOffer } from "@/lib/promo/rules";
+import type { LiveCampaign } from "@/lib/promo/campaign";
 
 /*
   These widgets sit in the layout but none of them can be seen on first paint:
@@ -34,6 +35,10 @@ const WelcomeOffer = dynamic(
   () => import("@/components/marketing/WelcomeOffer").then((m) => m.WelcomeOffer),
   { ssr: false },
 );
+const CampaignOffer = dynamic(
+  () => import("@/components/marketing/CampaignOffer").then((m) => m.CampaignOffer),
+  { ssr: false },
+);
 const QuizNudge = dynamic(
   () => import("@/components/marketing/QuizNudge").then((m) => m.QuizNudge),
   { ssr: false },
@@ -51,8 +56,11 @@ const LivePurchaseToast = dynamic(
   { ssr: false },
 );
 
-/** `firstOrder` — what the welcome card may promise (lib/promo/offer.ts); off means no card. */
-export function DeferredUi({ firstOrder }: { firstOrder: FirstOrderOffer }) {
+/**
+ * `firstOrder` — what the welcome card may promise (lib/promo/offer.ts); off means no card.
+ * `campaign` — the running campaign code (lib/promo/campaign-store.ts): its card takes the welcome slot, and the exit card repeats the code.
+ */
+export function DeferredUi({ firstOrder, campaign }: { firstOrder: FirstOrderOffer; campaign: LiveCampaign | null }) {
   const [ready, setReady] = useState(false);
   // Inside Telegram the shop has no cookie wall, no exit-intent popup and no
   // welcome modal: a Mini App is a session the customer started on purpose.
@@ -83,8 +91,9 @@ export function DeferredUi({ firstOrder }: { firstOrder: FirstOrderOffer }) {
       <CartDrawer />
       <Toaster />
       <BackToTop />
-      {!miniApp && popups.exit.enabled && <ExitIntentPopup />}
-      {!miniApp && popups.welcome.enabled && firstOrder.mode !== "off" && <WelcomeOffer offer={firstOrder} />}
+      {!miniApp && popups.exit.enabled && <ExitIntentPopup campaign={campaign} />}
+      {!miniApp && popups.welcome.enabled && campaign && <CampaignOffer campaign={campaign} />}
+      {!miniApp && popups.welcome.enabled && !campaign && firstOrder.mode !== "off" && <WelcomeOffer offer={firstOrder} />}
       {!miniApp && popups.quiz.enabled && <QuizNudge />}
       {/* The toast narrates purchases nobody made until the flag says a demo
           deployment wants to see it working. Kept out of the dynamic import

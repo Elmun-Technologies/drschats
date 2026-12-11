@@ -45,6 +45,13 @@ describe("normalizePromoCode", () => {
     expect(normalizePromoCode("gv – 7k3p9q")).toBe("GV-7K3P9Q");
     expect(normalizePromoCode("ｇｖ７")).toBe("GV7");
   });
+  it("maps the Russian and alternate spellings of the New Year codes to the stored ones", () => {
+    expect(normalizePromoCode("Новый год")).toBe("NOVYYGOD");
+    expect(normalizePromoCode("новый-год")).toBe("NOVYYGOD");
+    expect(normalizePromoCode("Noviy God")).toBe("NOVYYGOD");
+    expect(normalizePromoCode("Yangi yil")).toBe("YANGIYIL");
+    expect(normalizePromoCode("yangiyil")).toBe("YANGIYIL");
+  });
   it("rejects what cannot be a code", () => {
     expect(normalizePromoCode("")).toBeNull();
     expect(normalizePromoCode("ab")).toBeNull();

@@ -1786,7 +1786,8 @@
     "cartBody": "Buyurtmani hozir rasmiylashtiring — operator qoʻngʻiroq qilib tasdiqlaydi.",
     "cartTotal": "Jami",
     "cartFreeShipping": "Bepul yetkazib berishgacha yana {amount}",
-    "cartCta": "Buyurtmani rasmiylashtirish"
+    "cartCta": "Buyurtmani rasmiylashtirish",
+    "campaignLine": "Yangi yil kodi: {code} — vitaminlarga −{percent}%"
   },
   "outOfStock": {
     "notify": "Bu mahsulot hozirda sotuvda yoʻq. Telefon raqamingizni qoldiring — mahsulot kelganda xabar beramiz.",
@@ -2367,6 +2368,16 @@
       "title": "Qaysi vitamin sizga kerak?",
       "body": "Bir necha savolga javob bering — maqsadingizga mos toʻplamni tavsiya qilamiz.",
       "cta": "Testni boshlash"
+    },
+    "campaign": {
+      "title": "Yangi yil — vitaminlarga −{percent}%",
+      "body": "Promokodni savatda kiriting — yoki tugmani bosing, u oʻzi qoʻyiladi.",
+      "codeLabel": "Promokod",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi",
+      "apply": "Vitaminlarni koʻrish",
+      "later": "Keyinroq",
+      "note": "Chegirma vitamin va mineral mahsulotlarga amal qiladi. Boshqa chegirmalar bilan qoʻshilmaydi — kattasi qoʻllanadi."
     }
   },
   "track": {
