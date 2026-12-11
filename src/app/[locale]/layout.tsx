@@ -26,6 +26,7 @@ import { RouteAnalytics } from "@/components/analytics/RouteAnalytics";
 import { CartJourney } from "@/components/analytics/CartJourney";
 import { getPublicSettings } from "@/lib/integrations/site-settings";
 import { firstOrderOffer } from "@/lib/promo/offer";
+import { getLiveCampaign } from "@/lib/promo/campaign-store";
 import { getAnnouncements, getBanners, liveExperiments } from "@/lib/merch/store";
 import { abHeadScript } from "@/lib/merch/ab";
 import { CONSENT_HEAD_SCRIPT } from "@/lib/analytics/consent-head";
@@ -78,7 +79,7 @@ export default async function LocaleLayout({
 
   // Categories are layout data now that the header's catalogue menu lists
   // them; the read is cached and revalidated like the promotions beside it.
-  const [messages, promotions, categories, topicPaths, tc, deals, firstOrder, announcements, strips, commerce, experiments, onlineProviders] = await Promise.all([
+  const [messages, promotions, categories, topicPaths, tc, deals, firstOrder, announcements, strips, commerce, experiments, onlineProviders, campaign] = await Promise.all([
     getMessages(),
     shopflow.getPromotions(locale as Locale).catch(() => []),
     shopflow.getCategories(locale as Locale).catch(() => []),
@@ -93,6 +94,7 @@ export default async function LocaleLayout({
     getCommerceSettings(),
     liveExperiments(locale as Locale),
     getOnlineProviders().catch(() => []),
+    getLiveCampaign(locale as Locale),
   ]);
   const navPaths = [...topicPaths, COUPLES_HREF];
   const weeklyDeal = toMenuDeal(deals?.items[0]);
@@ -138,7 +140,7 @@ export default async function LocaleLayout({
               <Footer categories={categories} topicPaths={navPaths} onlineProviders={onlineProviders} />
               <CookieConsent />
               <MobileBottomNav categories={categories} topicPaths={navPaths} />
-              <DeferredUi firstOrder={firstOrder} />
+              <DeferredUi firstOrder={firstOrder} campaign={campaign} />
             </MotionPreferences>
           </CommerceProvider>
           </PromotionsProvider>

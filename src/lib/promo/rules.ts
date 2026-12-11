@@ -55,14 +55,32 @@ export type PromoCheck =
 
 const CODE_RE = /^[A-Z0-9][A-Z0-9-]{2,31}$/;
 
+/*
+  Codes are stored in Latin (the table's check). A campaign code that people
+  say in Russian — «Новый год» — is typed in Cyrillic or in several Latin
+  spellings; these map to the stored code so the field accepts all of them.
+*/
+const CODE_ALIASES: Record<string, string> = {
+  "НОВЫЙГОД": "NOVYYGOD",
+  "НОВЫЙ-ГОД": "NOVYYGOD",
+  "НОВЫЙГОД2027": "NOVYYGOD",
+  NOVIYGOD: "NOVYYGOD",
+  NOVYIGOD: "NOVYYGOD",
+  NOVYGOD: "NOVYYGOD",
+  "NOVYY-GOD": "NOVYYGOD",
+  "YANGI-YIL": "YANGIYIL",
+  YANGIYIL2027: "YANGIYIL",
+};
+
 /** What a customer typed, as stored: upper case, no spaces, any dash a hyphen. Null if it cannot be a code. */
 export function normalizePromoCode(raw: string | null | undefined): string | null {
   if (!raw) return null;
-  const code = raw
+  const typed = raw
     .normalize("NFKC")
     .replace(/[‐-―−]/g, "-")
     .replace(/\s+/g, "")
     .toUpperCase();
+  const code = CODE_ALIASES[typed] ?? typed;
   return CODE_RE.test(code) ? code : null;
 }
 

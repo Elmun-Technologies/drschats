@@ -14,6 +14,8 @@ import { isQuietPath, usePopups } from "@/lib/ui/popups";
 import { formatMoney } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/Button";
 import { PopupShell } from "@/components/marketing/PopupShell";
+import { usePromoCode } from "@/lib/promo/store";
+import type { LiveCampaign } from "@/lib/promo/campaign";
 
 /*
   The leaving-visitor card: on desktop when the pointer heads for the tab
@@ -26,8 +28,9 @@ import { PopupShell } from "@/components/marketing/PopupShell";
   field. Never on the order pages themselves; one marketing popup per visit
   (lib/ui/popups.ts).
 */
-export function ExitIntentPopup() {
+export function ExitIntentPopup({ campaign = null }: { campaign?: LiveCampaign | null }) {
   const t = useTranslations("exit");
+  const tcamp = useTranslations("popups.campaign");
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const lines = useCart((s) => s.lines);
@@ -94,7 +97,15 @@ export function ExitIntentPopup() {
               {t("cartFreeShipping", { amount: formatMoney(totals.freeShippingRemaining, locale) })}
             </p>
           )}
-          <Link href="/cart" onClick={close} className={buttonVariants("primary", "lg") + " mt-5 w-full"}>
+          {campaign && <p className="mt-3 rounded-[12px] bg-tile px-3.5 py-2.5 text-[15px] font-bold">{t("campaignLine", { code: campaign.display, percent: campaign.percent })}</p>}
+          <Link
+            href="/cart"
+            onClick={() => {
+              if (campaign && !usePromoCode.getState().code) usePromoCode.getState().setCode(campaign.code);
+              close();
+            }}
+            className={buttonVariants("primary", "lg") + " mt-5 w-full"}
+          >
             {t("cartCta")}
           </Link>
         </>
@@ -111,12 +122,27 @@ export function ExitIntentPopup() {
               </li>
             ))}
           </ul>
+          {campaign && (
+            <>
+              <p className="mt-4 rounded-[12px] bg-tile px-3.5 py-2.5 text-[15px] font-bold">{t("campaignLine", { code: campaign.display, percent: campaign.percent })}</p>
+              <Link
+                href={campaign.href}
+                onClick={() => {
+                  usePromoCode.getState().setCode(campaign.code);
+                  close();
+                }}
+                className={buttonVariants("primary", "lg") + " mt-3 w-full"}
+              >
+                {tcamp("apply")}
+              </Link>
+            </>
+          )}
           <a
             href={BRAND.social.telegram}
             target="_blank"
             rel="noopener noreferrer"
             onClick={close}
-            className={buttonVariants("primary", "lg") + " mt-5 w-full"}
+            className={buttonVariants(campaign ? "light" : "primary", "lg") + (campaign ? " mt-2 w-full" : " mt-5 w-full")}
           >
             {t("cta")}
           </a>

@@ -165,20 +165,25 @@ export default async function HomePage({
       ...(product ? { product: { brand: brandOf(product)?.name ?? null, name: withoutBrand(product) } } : {}),
     };
   });
-  const toSlide = (b: (typeof heroBanners)[number]): HeroSlide => ({
-    key: `banner-${b.id}`,
-    bannerId: b.id,
-    eyebrow: "",
-    title: b.title,
-    subtitle: b.subtitle,
-    cta: b.cta,
-    href: b.href,
-    image: b.image,
-    imageMobile: b.imageMobile,
-    theme: b.theme,
-    countdownTo: b.countdownTo,
-    endsAt: b.endsAt,
-  });
+  // A banner whose picture is a licensed photo from the image bank fills its side of the card; any other picture is a pack shot on the brand dot.
+  const toSlide = (b: (typeof heroBanners)[number]): HeroSlide => {
+    const photo = b.image?.startsWith("/images/bank/") ? b.image : null;
+    return {
+      key: `banner-${b.id}`,
+      bannerId: b.id,
+      eyebrow: "",
+      title: b.title,
+      subtitle: b.subtitle,
+      cta: b.cta,
+      href: b.href,
+      image: photo ? null : b.image,
+      ...(photo ? { photo: { src: photo, position: "center 40%" }, tone: "peach" as const } : {}),
+      imageMobile: photo ? null : b.imageMobile,
+      theme: b.theme,
+      countdownTo: b.countdownTo,
+      endsAt: b.endsAt,
+    };
+  };
   // An A/B test is one slide carrying both variants; the visitor's cookie picks one before paint (lib/merch/ab.ts).
   const bannerSlides: HeroSlide[] = heroBanners.map((b) => ({
     ...toSlide(b),
