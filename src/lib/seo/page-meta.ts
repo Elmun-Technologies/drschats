@@ -151,7 +151,8 @@ export async function listingMetadata({
   page = null,
 }: {
   locale: Locale;
-  kind: "category" | "brand";
+  /** "picot" — the brand landing with its own search title (meta.seo.picot). */
+  kind: "category" | "brand" | "picot";
   name: string;
   path: string;
   products: Product[];

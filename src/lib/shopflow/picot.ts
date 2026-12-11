@@ -43,7 +43,7 @@ const SPECIALIST_FAQ: L<{ question: string; answer: string }[]> = {
 
 const COMMON_FAQ: L<{ question: string; answer: string }[]> = {
   uz: [
-    { question: "Bu asl Picot mahsulotimi?", answer: "Ha. govita — Picot'ning Oʻzbekistondagi rasmiy dileri, mahsulot Fransiyadan rasmiy import qilinadi." },
+    { question: "Bu asl Picot mahsulotimi?", answer: "Ha. govita — Picotʼning Oʻzbekistondagi rasmiy dileri, mahsulot Fransiyadan rasmiy import qilinadi." },
     { question: "Ochilgan qutini qancha saqlash mumkin?", answer: "Qopqogʻini yopib, quruq va salqin joyda; muddati qadoqda yozilgan." },
   ],
   ru: [
@@ -204,17 +204,3 @@ const SPECS: Spec[] = [
 ];
 
 export const picotProducts: RawProduct[] = SPECS.map(picot);
-
-/** The pack-shot design each SKU shows (400 g and 800 g tins share one). */
-export const PICOT_ART: Record<string, string> = {
-  "picot-trilacta-1-400g": "picot-trilacta-1",
-  "picot-trilacta-1-800g": "picot-trilacta-1",
-  "picot-trilacta-2-800g": "picot-trilacta-2",
-  "picot-croissance-3-800g": "picot-croissance-3",
-  "picot-ar-1-400g": "picot-ar-1",
-  "picot-ar-1-800g": "picot-ar-1",
-  "picot-picogest-1-800g": "picot-picogest-1",
-  "picot-picogest-2-800g": "picot-picogest-2",
-  "picot-pepti-junior-caseine-400g": "picot-pepti-junior-caseine",
-  "picot-pepti-junior-riz-800g": "picot-pepti-junior-riz",
-};

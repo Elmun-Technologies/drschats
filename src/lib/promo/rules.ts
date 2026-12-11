@@ -1,5 +1,6 @@
 import type { OrderAdjustment, Promotion } from "@/lib/shopflow/types";
 import { computeTotals, promotionApplies, type CartLine, type PricingRules } from "@/lib/cart/pricing";
+import { isFormulaSlug } from "@/lib/catalog/formula";
 
 /*
   Promo codes and the first-order discount — the rules, with no I/O.
@@ -86,9 +87,9 @@ export function normalizePromoCode(raw: string | null | undefined): string | nul
 
 export { phone9Of } from "@/lib/phone9";
 
-/** A line the order-level discounts may count: no offer of its own, no subscription. */
+/** A line the order-level discounts may count: no offer of its own, no subscription, not infant formula. */
 export function discountableLine(l: PromoLine): boolean {
-  return !l.upsellDiscountPercent && !l.subscription;
+  return !l.upsellDiscountPercent && !l.subscription && !isFormulaSlug(l.slug);
 }
 
 /** What a line still costs after the site promotions that apply to it (percent off, 2+1). */

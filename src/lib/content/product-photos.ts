@@ -45,4 +45,15 @@ export const PRODUCT_PHOTOS: Record<string, string[]> = {
   "swiss-energy-visiovit-30": ["/products/swiss-energy-visiovit-30-2.jpg", "/products/swiss-energy-visiovit-30-g1.webp", "/products/swiss-energy-visiovit-30-3.jpg", "/products/swiss-energy-visiovit-30-1.jpg", "/products/swiss-energy-visiovit-30-4.webp"],
   // Tube front on white first; the label text shots follow.
   "swiss-energy-vitamin-c-20": ["/products/swiss-energy-vitamin-c-20-2.webp", "/products/swiss-energy-vitamin-c-20-4.webp", "/products/swiss-energy-vitamin-c-20-1.webp", "/products/swiss-energy-vitamin-c-20-3.webp"],
+  // Picot: the manufacturer's pack shots on white (pharma-gdd.com); 400 g and 800 g tins share one design.
+  "picot-trilacta-1-400g": ["/products/picot-trilacta-1.webp"],
+  "picot-trilacta-1-800g": ["/products/picot-trilacta-1.webp"],
+  "picot-trilacta-2-800g": ["/products/picot-trilacta-2.webp"],
+  "picot-croissance-3-800g": ["/products/picot-croissance-3.webp"],
+  "picot-ar-1-400g": ["/products/picot-ar-1.webp"],
+  "picot-ar-1-800g": ["/products/picot-ar-1.webp"],
+  "picot-picogest-1-800g": ["/products/picot-picogest-1.webp"],
+  "picot-picogest-2-800g": ["/products/picot-picogest-2.webp"],
+  "picot-pepti-junior-caseine-400g": ["/products/picot-pepti-junior-caseine.webp"],
+  "picot-pepti-junior-riz-800g": ["/products/picot-pepti-junior-riz.webp"],
 };

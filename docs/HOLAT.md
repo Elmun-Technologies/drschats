@@ -20,6 +20,12 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Picot bolalar sut aralashmalari (2026-12-11, branch `claude/nifty-heisenberg-8evf6a`, PR #252)
+
+10 SKU katalogda (`baby-formula` javoni), `/brands/picot` — alohida landing, `0048` migratsiya production bazasiga
+(faqat katalog seed qilingan bazada, insert-only). Qoidalar va ochiq masalalar: [`PICOT.md`](PICOT.md).
+**Qolgan**: fiskal paket kodi (tasnif.soliq.uz), Excel'dagi Picot 1 shtrix-kodi, yurist bilan reklama cheklovlari.
+
 ## Mavzu sahifalari bosh sahifa tilida (2026-12-09, branch `claude/optimistic-hawking-t49pnb`)
 
 Egasi qoidasi: **har sahifa chizilganda oʻlchov — bosh sahifa** (2026-12-07 tasdiqlangan). 64 ta mavzu sahifasi

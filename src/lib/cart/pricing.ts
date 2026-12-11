@@ -1,5 +1,6 @@
 import type { Promotion } from "@/lib/shopflow/types";
 import { DEFAULT_PRICING, type PricingRules } from "@/lib/commerce/settings";
+import { isFormulaSlug } from "@/lib/catalog/formula";
 
 export type { PricingRules } from "@/lib/commerce/settings";
 
@@ -110,7 +111,7 @@ export function promotionApplies(
   promo: Pick<Promotion, "productSlugs">,
   l: Pick<CartLine, "slug" | "upsellDiscountPercent" | "subscription">,
 ): boolean {
-  if (l.upsellDiscountPercent || l.subscription) return false;
+  if (l.upsellDiscountPercent || l.subscription || isFormulaSlug(l.slug)) return false;
   return !promo.productSlugs || promo.productSlugs.includes(l.slug);
 }
 

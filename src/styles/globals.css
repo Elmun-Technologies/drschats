@@ -64,6 +64,9 @@
   --color-red: #c8161d;
   /* Swiss Energy brand panel only (owner's decision, 2026-10) — not a sale colour. */
   --color-swiss: #d52b1e;
+  /* Picot landing only (/brands/picot, official dealer, 2026-12): the brand's label navy and its light tint. */
+  --color-picot: #1f3b6f;
+  --color-tint-picot: #eef2fa;
   --color-yellow: #ffd43b;
   /* Audience "worlds" (owner's decision, 2026-11-25): Pantone colours, only inside that audience page. */
   --color-pantone-cloud: #f0eee9; /* 11-4201 Cloud Dancer, colour of 2026 */
