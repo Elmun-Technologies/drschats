@@ -2,10 +2,11 @@ import type { Locale } from "@/lib/i18n/routing";
 
 /*
   Copy of the 18+ "for couples" page (/couples) and its age gate, uz + ru.
-  The page is about a couple's peace of mind, not about sex: no explicit
-  wording or imagery. Claims are only what the shop itself does (official
-  distributor, the black package, what it keeps out of ads and history);
-  product facts come from the pack. Checked by adult.test.ts.
+  The page sells Dolphi intimate gels (four, 100 ml) on mood and on the
+  black package — no explicit wording or imagery. Claims are only what the
+  shop itself does (official import, the parcel, what it keeps out of ads
+  and history) and what the pack says; no health promise. Checked by
+  adult.test.ts.
 */
 
 type L = Record<Locale, string>;
@@ -22,47 +23,105 @@ const COPY = {
     remember: { uz: "Tasdiq brauzeringizda 30 kun saqlanadi.", ru: "Подтверждение хранится в браузере 30 дней." },
   },
   breadcrumb: { uz: "Juftliklar uchun", ru: "Для пар" },
-  eyebrow: { uz: "18+ · Juftliklar uchun", ru: "18+ · Для пар" },
-  title: { uz: "Prezervativlar va juftlik xotirjamligi", ru: "Презервативы и спокойствие пары" },
+  eyebrow: { uz: "18+ · Dolphi intim gellari", ru: "18+ · Интимные гели Dolphi" },
+  /* h1 in three parts: the middle one glows. */
+  titleLead: { uz: "Yaqinlik —", ru: "Близость" },
+  titleAccent: { uz: "qulaylikdan", ru: "начинается" },
+  titleTail: { uz: "boshlanadi", ru: "с комфорта" },
   headline: {
-    uz: "Dolphi — Oʻzbekistondagi rasmiy distributordan. Ichida nima borligini hech kim bilmaydigan qora qadoqda yetkazamiz.",
-    ru: "Dolphi — от официального дистрибьютора в Узбекистане. Привозим в чёрной упаковке: никто не узнает, что внутри.",
+    uz: "Toʻrt xil kayfiyat, bitta qoida: hech kim bilmaydi. Qora qadoqda, nomsiz yetkazamiz.",
+    ru: "Четыре настроения, одно правило: никто не узнает. Привозим в чёрной упаковке, без названий.",
   },
-  intro: {
-    uz: "Ishonch, xotirjamlik va bir-biriga gʻamxoʻrlik — er-xotin munosabatlarining asosi. Toʻgʻri tanlangan himoya vositasi ham shu xotirjamlikning bir qismi.",
-    ru: "Доверие, спокойствие и забота друг о друге — основа отношений пары. Правильно выбранное средство защиты — тоже часть этого спокойствия.",
-  },
-  ctaShop: { uz: "Assortiment", ru: "Ассортимент" },
-  ctaPack: { uz: "Qanday yetkaziladi", ru: "Как доставляем" },
-  tags: [
+  priceFrom: { uz: "100 ml · {price}", ru: "100 мл · {price}" },
+  ctaShop: { uz: "Gelni tanlash", ru: "Выбрать гель" },
+  ticker: [
+    { uz: "18+", ru: "18+" },
+    { uz: "Qora qadoq", ru: "Чёрная упаковка" },
     { uz: "Yozuvsiz", ru: "Без надписей" },
-    { uz: "Shaffof emas", ru: "Непрозрачно" },
-    { uz: "Faqat siz ochasiz", ru: "Откроете только вы" },
+    { uz: "Rasmiy import", ru: "Официальный импорт" },
+    { uz: "Turkiyada ishlab chiqarilgan", ru: "Сделано в Турции" },
+    { uz: "100 ml", ru: "100 мл" },
+    { uz: "Toshkent boʻylab tez yetkazish", ru: "Быстрая доставка по Ташкенту" },
   ],
-  why: [
+  moodTitle: { uz: "Bugun kayfiyat qanday?", ru: "Какое сегодня настроение?" },
+  moodAll: { uz: "Hammasi", ru: "Все" },
+  factsTitle: { uz: "Nega aynan govita", ru: "Почему govita" },
+  ctaPack: { uz: "Qanday yetkaziladi", ru: "Как доставляем" },
+  /*
+    The four gels of the line. Mood words follow the names printed on the
+    pack (Mint, Ultra Comfort, Sensual Touch, Sweet Pleasure) and nothing more:
+    composition and use are on the pack and the product page.
+  */
+  variants: [
     {
-      title: { uz: "Rasmiy distributor", ru: "Официальный дистрибьютор" },
-      text: {
-        uz: "govita — Dolphi brendining Oʻzbekistondagi rasmiy hamkori. Mahsulot ishlab chiqaruvchidan toʻgʻridan-toʻgʻri keladi.",
-        ru: "govita — официальный партнёр бренда Dolphi в Узбекистане. Товар поступает напрямую от производителя.",
+      slug: "dolphi-mint-gel-100",
+      tone: "ice",
+      short: "Mint",
+      mood: { uz: "Salqin", ru: "Свежий" },
+      line: { uz: "Yalpiz notasi bilan — yangilikni yoqtiradiganlar uchun.", ru: "С нотой мяты — для тех, кто любит свежесть." },
+    },
+    {
+      slug: "dolphi-ultra-comfort-gel-100",
+      tone: "blue",
+      short: "Ultra Comfort",
+      mood: { uz: "Yumshoq", ru: "Мягкий" },
+      line: {
+        uz: "A va E vitaminlari, aloe vera va gialuron kislotasi — maksimal namlik va tabiiy his.",
+        ru: "Витамины A и E, алоэ вера и гиалуроновая кислота — максимум увлажнения и естественные ощущения.",
       },
     },
     {
-      title: { uz: "Qora qadoq", ru: "Чёрная упаковка" },
-      text: {
-        uz: "Buyurtma qora, shaffof boʻlmagan qadoqda keladi. Ustida mahsulot nomi ham, toifasi ham yozilmaydi.",
-        ru: "Заказ приходит в чёрной непрозрачной упаковке. На ней нет ни названия товара, ни категории.",
+      slug: "dolphi-sensual-touch-gel-100",
+      tone: "amber",
+      short: "Sensual Touch",
+      mood: { uz: "Isituvchi", ru: "Согревающий" },
+      line: {
+        uz: "Guarana ekstrakti bilan yengil iliqlik — ehtirosli kayfiyat uchun.",
+        ru: "Лёгкое тепло с экстрактом гуараны — для страстного настроения.",
       },
+    },
+    {
+      slug: "dolphi-sweet-pleasure-gel-100",
+      tone: "berry",
+      short: "Sweet Pleasure",
+      mood: { uz: "Qulupnay", ru: "Клубника" },
+      line: {
+        uz: "Qaymoqli qulupnay hidi va taʼmi — romantik kayfiyat uchun.",
+        ru: "Аромат и вкус клубники со сливками — для романтического настроения.",
+      },
+    },
+  ],
+  facts: [
+    {
+      title: { uz: "Rasmiy import", ru: "Официальный импорт" },
+      text: { uz: "Oʻzbekistonga qonuniy olib kiriladi, hujjatlari joyida.", ru: "Ввозится в Узбекистан официально, с документами." },
+    },
+    {
+      title: { uz: "Turkiyada ishlab chiqarilgan", ru: "Произведено в Турции" },
+      text: { uz: "Turkuaz Sağlık — Dolphi brendining ishlab chiqaruvchisi.", ru: "Turkuaz Sağlık — производитель бренда Dolphi." },
+    },
+    {
+      title: { uz: "Dorixonalarda ham bor", ru: "Есть и в аптеках" },
+      text: { uz: "Butun Oʻzbekiston boʻylab dorixonalarda sotiladi. Bizda — uydan chiqmasdan.", ru: "Продаётся в аптеках по всему Узбекистану. У нас — не выходя из дома." },
     },
     {
       title: { uz: "Iz qolmaydi", ru: "Без следов" },
-      text: {
-        uz: "Bu boʻlimda koʻrganlaringiz «yaqinda koʻrilgan» roʻyxatiga, tavsiyalarga va reklama auditoriyalariga tushmaydi.",
-        ru: "То, что вы смотрите здесь, не попадает в «недавно просмотренные», рекомендации и рекламные аудитории.",
-      },
+      text: { uz: "Bu yerda koʻrganlaringiz tavsiyalarga va reklamaga tushmaydi.", ru: "Что вы смотрите здесь, не попадает в рекомендации и рекламу." },
     },
   ],
-  shopTitle: { uz: "Dolphi assortimenti", ru: "Ассортимент Dolphi" },
+  shopTitle: { uz: "Kayfiyatingizga qarab tanlang", ru: "Выберите под настроение" },
+  shopIntro: {
+    uz: "Har biri 100 ml. Tarkib va qoʻllash yoʻriqnomasi — mahsulot sahifasida va qadoqda.",
+    ru: "Каждый — 100 мл. Состав и инструкция — на странице товара и на упаковке.",
+  },
+  more: { uz: "Batafsil", ru: "Подробнее" },
+  bundleTitle: { uz: "Toʻrttasini ham sinab koʻring", ru: "Попробуйте все четыре" },
+  bundleText: {
+    uz: "Bitta buyurtma, bitta qora qadoq — jami {total}.",
+    ru: "Один заказ, одна чёрная упаковка — всего {total}.",
+  },
+  bundleAdd: { uz: "Hammasini savatga", ru: "Все в корзину" },
+  bundleDone: { uz: "Hammasi savatda", ru: "Все в корзине" },
   shopEmpty: {
     uz: "Assortiment saytga qoʻshilmoqda. Hozir buyurtma berish uchun qoʻngʻiroq qiling yoki Telegramga yozing — xuddi shunday maxfiy qadoqda yetkazamiz.",
     ru: "Ассортимент добавляется на сайт. Чтобы заказать сейчас, позвоните или напишите в Telegram — доставим так же, в анонимной упаковке.",
@@ -74,6 +133,11 @@ const COPY = {
     uz: "Bunday mahsulotni ochiq qoʻlda yetkazib berish — noqulay. Shuning uchun biz boshqacha qilamiz.",
     ru: "Привозить такой товар в открытую — неловко. Поэтому мы делаем иначе.",
   },
+  packTags: [
+    { uz: "Yozuvsiz", ru: "Без надписей" },
+    { uz: "Shaffof emas", ru: "Непрозрачно" },
+    { uz: "Faqat siz ochasiz", ru: "Откроете только вы" },
+  ],
   packSteps: [
     {
       title: { uz: "Buyurtma", ru: "Заказ" },
@@ -107,17 +171,24 @@ const COPY = {
       },
     },
     {
-      q: { uz: "Oʻlchamni qanday tanlash kerak?", ru: "Как выбрать размер?" },
+      q: { uz: "Qaysi birini tanlay?", ru: "Какой выбрать?" },
       a: {
-        uz: "Har bir qadoqda nominal kenglik (mm) yozilgan — shunga qarab tanlang. Savol boʻlsa, operatorga yozing.",
-        ru: "На каждой упаковке указана номинальная ширина (мм) — ориентируйтесь на неё. Если есть вопросы, напишите оператору.",
+        uz: "Kayfiyatga qarab: Mint — salqin, Ultra Comfort — yumshoq va namlovchi, Sensual Touch — guarana bilan isituvchi, Sweet Pleasure — qaymoqli qulupnay hidi bilan. Bilmasangiz — toʻrttasini ham oling, hammasi bitta qadoqda keladi.",
+        ru: "По настроению: Mint — свежий, Ultra Comfort — мягкий и увлажняющий, Sensual Touch — согревающий, с гуараной, Sweet Pleasure — с ароматом клубники со сливками. Не знаете — возьмите все четыре, придут в одной упаковке.",
       },
     },
     {
-      q: { uz: "Lateksga allergiya boʻlsa-chi?", ru: "А если аллергия на латекс?" },
+      q: { uz: "Bu dori vositasimi?", ru: "Это лекарство?" },
       a: {
-        uz: "Tarkib qadoqda yozilgan. Allergiya boʻlsa, tanlashdan oldin shifokor bilan maslahatlashing.",
-        ru: "Состав указан на упаковке. При аллергии посоветуйтесь с врачом до выбора.",
+        uz: "Yoʻq. Bu intim gel — shaxsiy gigiyena vositasi. Tarkib va qoʻllash yoʻriqnomasi qadoqda yozilgan; sezgir teri yoki allergiya boʻlsa, avval yoʻriqnomani oʻqing.",
+        ru: "Нет. Это интимный гель — средство личной гигиены. Состав и инструкция указаны на упаковке; при чувствительной коже или аллергии сначала прочитайте инструкцию.",
+      },
+    },
+    {
+      q: { uz: "Qaytarib berish mumkinmi?", ru: "Можно ли вернуть?" },
+      a: {
+        uz: "Qaytarish va almashtirish — oferta (3.10-band) va amaldagi qonunchilik boʻyicha, shaxsiy gigiyena vositalari qoidasida. Savol boʻlsa, operatorga yozing.",
+        ru: "Возврат и обмен — по оферте (пункт 3.10) и действующему законодательству, по правилам для средств личной гигиены. Если есть вопрос, напишите оператору.",
       },
     },
     {
@@ -129,8 +200,8 @@ const COPY = {
     },
   ],
   note: {
-    uz: "Tibbiy buyum. Qoʻllashdan oldin qadoqdagi yoʻriqnomani oʻqing. 18 yoshgacha boʻlganlarga sotilmaydi.",
-    ru: "Медицинское изделие. Перед применением прочитайте инструкцию на упаковке. Лицам до 18 лет не продаётся.",
+    uz: "Shaxsiy gigiyena vositasi, dori emas. Qoʻllashdan oldin qadoqdagi yoʻriqnomani oʻqing. 18 yoshgacha boʻlganlarga sotilmaydi.",
+    ru: "Средство личной гигиены, не лекарство. Перед применением прочитайте инструкцию на упаковке. Лицам до 18 лет не продаётся.",
   },
 } as const;
 

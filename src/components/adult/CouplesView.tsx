@@ -1,157 +1,220 @@
-import { getTranslations } from "next-intl/server";
+import Image from "next/image";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { Product } from "@/lib/shopflow/types";
 import type { AdultCopy } from "@/lib/content/adult";
+import type { Locale } from "@/lib/i18n/routing";
 import { BRAND } from "@/lib/brand";
 import { Link } from "@/lib/i18n/navigation";
-import { ProductCard } from "@/components/product/ProductCard";
 import { FaqAccordion } from "@/components/product/FaqAccordion";
+import { cardProduct } from "@/components/product/card-product";
 import { buttonVariants } from "@/components/ui/Button";
-import { cn } from "@/lib/utils";
+import { cn, formatMoney } from "@/lib/utils";
 import { AgeGate } from "./AgeGate";
+import { CouplesShelf, type ShelfItem } from "./CouplesShelf";
+import { NightVideo } from "./NightVideo";
+import { couplesTone } from "./tones";
 
-const H2 = "text-[24px] font-extrabold leading-[30px] tracking-[-0.02em] lg:text-[30px] lg:leading-9";
+const H2 = "text-[26px] font-extrabold leading-8 tracking-[-0.02em] lg:text-[40px] lg:leading-[46px]";
 const SCROLL = "scroll-mt-[calc(var(--header-sticky)+16px)]";
 
-/* Why-card icons: official (shield), the parcel (box), no trace (eye crossed out). */
-const WHY_ICONS = [
+/* Fact badges, after the round «why choose» badges of the brand site: official import, made in Turkey, pharmacies, no trace. */
+const FACT_ICONS = [
   <>
     <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
     <path d="M9 12l2 2 4-4" />
   </>,
   <>
-    <path d="M3 7l9-4 9 4v10l-9 4-9-4z" />
-    <path d="M3 7l9 4 9-4M12 11v10" />
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+  </>,
+  <>
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <path d="M12 8v8M8 12h8" />
   </>,
   <>
     <path d="M3 3l18 18" />
     <path d="M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.2 7.6C4.2 9.1 3 12 3 12s4 6 9 6a9 9 0 0 0 3.4-.7" />
   </>,
 ];
+const FACT_RINGS = ["border-neon-magenta text-neon-magenta", "border-neon-ice text-neon-ice", "border-neon-amber text-neon-amber", "border-neon-berry text-neon-berry"];
 
 /*
-  /couples — the 18+ shelf, behind the age gate (design v2: Couples). Viva
-  Magenta and a plain black parcel: the page is sold on calm and on the
-  package, not on the product.
+  /couples — the 18+ shelf (Dolphi intimate gels), behind the age gate.
+  Its own night world (owner's decision 2026-12-11, after the Dolphi brand
+  site): a silent neon loop behind the hero, a ticker, the gels as neon cards
+  with a mood picker, the black parcel over a neon photo. Sold on mood and
+  discretion; nothing explicit in words, no health claim. FAQ and the note
+  return to the site's own light page.
 */
 export async function CouplesView({ copy, products }: { copy: AdultCopy; products: Product[] }) {
-  const prod = await getTranslations("product");
+  const [prod, locale] = await Promise.all([getTranslations("product"), getLocale() as Promise<Locale>]);
+
+  const variantOf = new Map<string, AdultCopy["variants"][number]>(copy.variants.map((v) => [v.slug, v]));
+  const order = new Map<string, number>(copy.variants.map((v, i) => [v.slug, i]));
+  const items: ShelfItem[] = [...products]
+    .sort((a, b) => (order.get(a.slug) ?? 99) - (order.get(b.slug) ?? 99))
+    .map((p) => {
+      const v = variantOf.get(p.slug);
+      return {
+        product: cardProduct(p),
+        tone: couplesTone(v?.tone),
+        short: v?.short ?? p.name,
+        size: p.servings != null ? String(p.servings) : undefined,
+        mood: v?.mood,
+        line: v?.line,
+      };
+    });
+  const minPrice = products.length ? Math.min(...products.map((p) => p.price)) : null;
+  const ticker = [...copy.ticker, ...copy.ticker];
+
   return (
     <AgeGate text={copy.gate}>
-      <div className="wrap flex flex-col gap-10 pb-9 pt-1 lg:gap-16 lg:pb-[72px] lg:pt-5">
-        <div className="flex flex-col gap-3 lg:gap-5">
-          <nav aria-label={prod("breadcrumb")} className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted lg:text-sm">
-            <Link href="/" className="inline-flex min-h-6 items-center hover:text-ink">{prod("breadcrumbHome")}</Link>
-            <span aria-hidden>/</span>
-            <span aria-current="page" className="font-semibold text-ink">{copy.breadcrumb}</span>
-          </nav>
-
-          <section className="grid overflow-hidden rounded-[24px] bg-tint-magenta lg:min-h-[460px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:rounded-[28px]">
-            <div className="flex flex-col gap-3.5 p-5 pb-7 lg:gap-[18px] lg:p-12">
-              <span className="inline-flex items-center gap-2 self-start rounded-full bg-bg px-3.5 py-1.5 text-[13px] font-bold">
-                <span aria-hidden className="h-[9px] w-[9px] rounded-full bg-pantone-magenta" />
+      <div className="bg-night text-white">
+        <section className="relative isolate overflow-hidden">
+          <NightVideo
+            src="/videos/bank/couples-neon.mp4"
+            poster="/images/bank/couples-neon-poster.webp"
+            className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_30%] lg:object-[center_30%]"
+          />
+          <span aria-hidden className="absolute inset-0 -z-10 bg-night/60 lg:bg-night/45" />
+          <span aria-hidden className="absolute -left-[15%] top-1/2 -z-10 hidden h-[130%] w-[75%] -translate-y-1/2 rounded-full bg-night/60 blur-3xl lg:block" />
+          <div className="wrap flex min-h-[600px] flex-col pb-10 pt-4 lg:min-h-[680px] lg:pb-16 lg:pt-6">
+            <nav aria-label={prod("breadcrumb")} className="flex flex-wrap items-center gap-x-2 text-[13px] text-white/70 lg:text-sm">
+              <Link href="/" className="inline-flex min-h-6 items-center hover:text-white">{prod("breadcrumbHome")}</Link>
+              <span aria-hidden>/</span>
+              <span aria-current="page" className="font-semibold text-white">{copy.breadcrumb}</span>
+            </nav>
+            <div className="mt-auto flex max-w-[640px] flex-col gap-4 pt-24 lg:gap-6">
+              <span className="inline-flex items-center gap-2 self-start rounded-full border border-white/20 bg-night/40 px-3.5 py-1.5 text-[13px] font-bold backdrop-blur">
+                <span aria-hidden className="couples-pulse h-[9px] w-[9px] rounded-full bg-neon-magenta" />
                 {copy.eyebrow}
               </span>
-              <h1 className="text-[32px] font-extrabold leading-9 tracking-[-0.02em] lg:text-[48px] lg:leading-[54px]">{copy.title}</h1>
-              <p className="text-[17px] font-semibold leading-6 lg:text-[19px] lg:leading-7">{copy.headline}</p>
-              <p className="text-[15px] leading-[23px] text-ink-2 lg:text-base lg:leading-[25px]">{copy.intro}</p>
-              <div className="flex flex-wrap gap-2.5 pt-1">
-                <a href="#couples-shop" className={buttonVariants("primary", "md")}>
+              <h1 className="text-[42px] font-extrabold leading-[44px] tracking-[-0.035em] lg:text-[76px] lg:leading-[76px]">
+                {copy.titleLead} <span className="couples-neon text-neon-magenta">{copy.titleAccent}</span> {copy.titleTail}
+              </h1>
+              <p className="max-w-[520px] text-[17px] leading-[26px] text-white/85 lg:text-[20px] lg:leading-[30px]">{copy.headline}</p>
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <a href="#couples-shop" className="inline-flex h-[52px] items-center justify-center rounded-sm bg-neon-magenta px-7 text-[17px] font-bold text-night transition-colors hover:bg-white">
                   {copy.ctaShop}
                 </a>
-                <a href="#couples-pack" className={cn(buttonVariants("primary", "md"), "bg-bg text-ink hover:bg-tile hover:text-ink")}>
+                <a href="#couples-pack" className="inline-flex h-[52px] items-center justify-center rounded-sm border-[1.5px] border-white/40 px-6 text-base font-semibold text-white transition-colors hover:bg-white/10">
                   {copy.ctaPack}
                 </a>
+                {minPrice != null && (
+                  <span className="pl-1 text-[15px] font-bold text-white/85 lg:pl-3 lg:text-[17px]">{copy.priceFrom.replace("{price}", formatMoney(minPrice, locale))}</span>
+                )}
               </div>
             </div>
+          </div>
+        </section>
 
-            {/* The parcel itself: black, opaque, nothing written on it. */}
-            <div className="relative flex min-h-[300px] items-center justify-center bg-pantone-magenta pb-16 lg:min-h-0 lg:pb-0">
-              <div aria-hidden className="relative h-[200px] w-[168px] lg:h-[300px] lg:w-[250px]">
-                <span className="absolute left-[38%] top-[34%] h-[70%] w-[90%] rotate-[8deg] rounded-[22px] bg-ink" />
-                <span className="absolute inset-0 overflow-hidden rounded-[18px_18px_26px_26px] bg-ink shadow-[0_24px_50px_rgba(23,25,27,0.35)]">
-                  <span className="absolute inset-x-0 top-0 h-7 bg-ink-1 lg:h-[38px]" />
-                  <span className="absolute left-1/2 top-2.5 h-1.5 w-12 -translate-x-1/2 rounded bg-ink lg:top-3.5 lg:h-2 lg:w-[70px]" />
+        <div aria-hidden className="overflow-hidden border-y border-white/10 py-3.5 lg:py-4">
+          <ul className="couples-ticker">
+            {ticker.map((t, i) => (
+              <li key={i} className="flex shrink-0 items-center gap-6 pr-6 text-[15px] font-bold uppercase tracking-[0.12em] text-white/80 lg:text-base">
+                {t}
+                <span className="h-1.5 w-1.5 rounded-full bg-neon-magenta" />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="wrap flex flex-col gap-14 py-12 lg:gap-24 lg:py-20">
+          <section id="couples-shop" aria-labelledby="couples-shop-title" className={cn("relative flex flex-col gap-5 lg:gap-8", SCROLL)}>
+            <div className="relative flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+              <h2 id="couples-shop-title" className={H2}>{copy.shopTitle}</h2>
+              <p className="max-w-[460px] text-[15px] leading-[22px] text-white/70">{copy.shopIntro}</p>
+            </div>
+            {items.length > 0 ? (
+              <CouplesShelf
+                items={items}
+                text={{
+                  moodTitle: copy.moodTitle,
+                  moodAll: copy.moodAll,
+                  more: copy.more,
+                  bundleTitle: copy.bundleTitle,
+                  bundleText: copy.bundleText,
+                  bundleAdd: copy.bundleAdd,
+                  bundleDone: copy.bundleDone,
+                }}
+              />
+            ) : (
+              <div className="flex flex-col gap-5 rounded-[24px] border border-white/10 bg-night-2 p-5 lg:flex-row lg:items-center lg:gap-7 lg:p-9">
+                <p className="max-w-[640px] text-base leading-6 text-white/80 lg:text-[17px] lg:leading-[26px]">{copy.shopEmpty}</p>
+                <div className="flex flex-wrap gap-2.5 lg:ml-auto lg:shrink-0">
+                  <a href={`tel:${BRAND.contact.phoneHref}`} className={cn(buttonVariants("light", "md"), "bg-white")}>
+                    {copy.call}
+                  </a>
+                  <a href={BRAND.social.telegram} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center justify-center rounded-sm border-[1.5px] border-white/40 px-6 font-semibold text-white hover:bg-white/10">
+                    {copy.telegram}
+                  </a>
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="couples-facts-title" className="flex flex-col gap-7 lg:gap-10">
+            <h2 id="couples-facts-title" className={cn(H2, "text-center")}>{copy.factsTitle}</h2>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-8">
+              {copy.facts.map((f, i) => (
+                <li key={f.title} className="flex flex-col items-center gap-3 text-center">
+                  <span aria-hidden className={cn("couples-float flex h-[76px] w-[76px] items-center justify-center rounded-full border-2 lg:h-[96px] lg:w-[96px]", FACT_RINGS[i % FACT_RINGS.length])} style={{ animationDelay: `${i * -1.4}s` }}>
+                    <svg viewBox="0 0 24 24" className="h-8 w-8 lg:h-10 lg:w-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      {FACT_ICONS[i % FACT_ICONS.length]}
+                    </svg>
+                  </span>
+                  <h3 className="text-[16px] font-bold leading-[22px] lg:text-[19px] lg:leading-6">{f.title}</h3>
+                  <p className="max-w-[260px] text-[14px] leading-[21px] text-white/70 lg:text-[15px] lg:leading-[23px]">{f.text}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section
+            id="couples-pack"
+            aria-labelledby="couples-pack-title"
+            className={cn("grid overflow-hidden rounded-[24px] border border-white/10 bg-night-2 lg:grid-cols-2 lg:rounded-[32px]", SCROLL)}
+          >
+            <div className="relative min-h-[260px] lg:min-h-0">
+              <Image src="/images/bank/couples-neon-close.webp" alt="" fill sizes="(max-width: 1023px) 100vw, 648px" className="object-cover" />
+              <span aria-hidden className="absolute inset-0 bg-night/25" />
+              {/* The parcel itself: black, opaque, nothing written on it. */}
+              <div aria-hidden className="couples-float absolute bottom-6 left-6 h-[120px] w-[100px] lg:bottom-10 lg:left-10 lg:h-[160px] lg:w-[132px]">
+                <span className="absolute inset-0 overflow-hidden rounded-[14px_14px_20px_20px] border border-white/15 bg-black shadow-[0_0_40px_-4px_var(--color-neon-magenta)]">
+                  <span className="absolute inset-x-0 top-0 h-5 bg-white/[0.06] lg:h-6" />
+                  <span className="absolute left-1/2 top-2 h-1.5 w-9 -translate-x-1/2 rounded bg-black" />
                 </span>
               </div>
-              <ul className="absolute bottom-5 left-5 right-5 flex flex-wrap gap-2 lg:bottom-7 lg:left-7">
-                {copy.tags.map((tag) => (
-                  <li key={tag} className="rounded-full bg-bg px-3.5 py-2 text-[13px] font-bold">
+            </div>
+            <div className="flex flex-col gap-5 p-5 lg:gap-6 lg:p-12">
+              <h2 id="couples-pack-title" className="text-[26px] font-extrabold leading-8 tracking-[-0.02em] lg:text-[36px] lg:leading-[42px]">{copy.packTitle}</h2>
+              <p className="text-base leading-6 text-white/75">{copy.packIntro}</p>
+              <ul className="flex flex-wrap gap-2">
+                {copy.packTags.map((tag) => (
+                  <li key={tag} className="rounded-full border border-white/20 px-3 py-1.5 text-[13px] font-bold">
                     {tag}
                   </li>
                 ))}
               </ul>
+              <ol className="flex flex-col gap-3">
+                {copy.packSteps.map((s, i) => (
+                  <li key={s.title} className="flex gap-4 rounded-[18px] bg-white/[0.05] px-5 py-[18px]">
+                    <span aria-hidden className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-neon-magenta font-extrabold text-night">{i + 1}</span>
+                    <div className="flex flex-col gap-1">
+                      <h3 className="text-[17px] font-bold leading-6">{s.title}</h3>
+                      <p className="text-sm leading-[21px] text-white/75">{s.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
           </section>
         </div>
+      </div>
 
-        <ul className="grid gap-3 md:grid-cols-3 lg:gap-4">
-          {copy.why.map((w, i) => (
-            <li key={w.title} className="flex flex-col gap-2.5 rounded-[22px] border border-line p-5 lg:p-[26px]">
-              <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-full bg-tint-magenta text-pantone-magenta">
-                <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  {WHY_ICONS[i % WHY_ICONS.length]}
-                </svg>
-              </span>
-              <h2 className="text-[19px] font-bold leading-6">{w.title}</h2>
-              <p className="text-[15px] leading-[23px] text-ink-2">{w.text}</p>
-            </li>
-          ))}
-        </ul>
-
-        <section id="couples-shop" aria-labelledby="couples-shop-title" className={cn("flex flex-col gap-4 lg:gap-6", SCROLL)}>
-          <h2 id="couples-shop-title" className={H2}>{copy.shopTitle}</h2>
-          {products.length > 0 ? (
-            <div className="grid grid-cols-2 gap-x-2.5 gap-y-5 md:grid-cols-3 md:gap-x-3 md:gap-y-6 xl:grid-cols-4">
-              {products.map((p, i) => (
-                <div key={p.id} className="h-full">
-                  <ProductCard product={p} index={i} />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-5 rounded-[24px] bg-tile p-5 lg:flex-row lg:items-center lg:gap-7 lg:p-9">
-              <span aria-hidden className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[20px] bg-bg lg:h-[120px] lg:w-[120px] lg:rounded-[24px]">
-                <svg viewBox="0 0 24 24" className="h-9 w-9 lg:h-12 lg:w-12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  {WHY_ICONS[1]}
-                </svg>
-              </span>
-              <p className="max-w-[640px] text-base leading-6 text-ink-2 lg:text-[17px] lg:leading-[26px]">{copy.shopEmpty}</p>
-              <div className="flex flex-wrap gap-2.5 lg:ml-auto lg:shrink-0">
-                <a href={`tel:${BRAND.contact.phoneHref}`} className={buttonVariants("primary", "md")}>
-                  {copy.call}
-                </a>
-                <a href={BRAND.social.telegram} target="_blank" rel="noopener noreferrer" className={buttonVariants("secondary", "md")}>
-                  {copy.telegram}
-                </a>
-              </div>
-            </div>
-          )}
-        </section>
-
-        <section
-          id="couples-pack"
-          aria-labelledby="couples-pack-title"
-          className={cn("grid gap-6 rounded-[24px] bg-ink p-5 text-white lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10 lg:rounded-[28px] lg:p-11", SCROLL)}
-        >
-          <div className="flex flex-col gap-3">
-            <h2 id="couples-pack-title" className="text-[26px] font-extrabold leading-8 tracking-[-0.02em] lg:text-[32px] lg:leading-[38px]">{copy.packTitle}</h2>
-            <p className="text-base leading-6 text-on-dark-2">{copy.packIntro}</p>
-          </div>
-          <ol className="flex flex-col gap-3">
-            {copy.packSteps.map((s, i) => (
-              <li key={s.title} className="flex gap-4 rounded-[18px] bg-white/[0.06] px-5 py-[18px]">
-                <span aria-hidden className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-pantone-magenta font-extrabold">{i + 1}</span>
-                <div className="flex flex-col gap-1">
-                  <h3 className="text-[17px] font-bold leading-6">{s.title}</h3>
-                  <p className="text-sm leading-[21px] text-on-dark-2">{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
+      <div className="wrap flex flex-col gap-10 py-10 lg:gap-14 lg:py-16">
         <section aria-labelledby="couples-faq-title" className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10">
-          <h2 id="couples-faq-title" className={H2}>{copy.faqTitle}</h2>
+          <h2 id="couples-faq-title" className="text-[24px] font-extrabold leading-[30px] tracking-[-0.02em] lg:text-[30px] lg:leading-9">{copy.faqTitle}</h2>
           <FaqAccordion items={copy.faq.map((f) => ({ question: f.q, answer: f.a }))} />
         </section>
 
