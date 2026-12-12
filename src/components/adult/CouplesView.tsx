@@ -65,6 +65,8 @@ export async function CouplesView({ copy, products }: { copy: AdultCopy; product
       };
     });
   const minPrice = products.length ? Math.min(...products.map((p) => p.price)) : null;
+  // The real tubes, floated over the video: up to two products that have their own pack shot.
+  const heroShots = products.filter((p) => p.images[0]?.url).slice(0, 2);
   const ticker = [...copy.ticker, ...copy.ticker];
 
   return (
@@ -78,6 +80,23 @@ export async function CouplesView({ copy, products }: { copy: AdultCopy; product
           />
           <span aria-hidden className="absolute inset-0 -z-10 bg-night/60 lg:bg-night/45" />
           <span aria-hidden className="absolute -left-[15%] top-1/2 -z-10 hidden h-[130%] w-[75%] -translate-y-1/2 rounded-full bg-night/60 blur-3xl lg:block" />
+          {heroShots.length > 0 && (
+            <div className="pointer-events-none absolute inset-y-0 right-[max(24px,calc((100vw-1296px)/2+24px))] hidden w-[440px] items-center xl:flex">
+              {heroShots.map((p, i) => (
+                <Link
+                  key={p.id}
+                  href={`/product/${p.slug}`}
+                  aria-label={p.name}
+                  className={cn(
+                    "pointer-events-auto absolute h-[300px] w-[240px] overflow-hidden rounded-[24px] bg-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] transition-transform duration-500 hover:rotate-0 hover:scale-[1.03]",
+                    i === 0 ? "left-0 top-[24%] -rotate-[7deg]" : "right-0 top-[38%] rotate-[6deg]",
+                  )}
+                >
+                  <Image src={p.images[0].url} alt={p.images[0].alt ?? p.name} fill sizes="240px" className="object-contain" priority={i === 0} />
+                </Link>
+              ))}
+            </div>
+          )}
           <div className="wrap flex min-h-[600px] flex-col pb-10 pt-4 lg:min-h-[680px] lg:pb-16 lg:pt-6">
             <nav aria-label={prod("breadcrumb")} className="flex flex-wrap items-center gap-x-2 text-[13px] text-white/70 lg:text-sm">
               <Link href="/" className="inline-flex min-h-6 items-center hover:text-white">{prod("breadcrumbHome")}</Link>

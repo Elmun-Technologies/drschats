@@ -47,7 +47,7 @@ indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
 ## Ochiq
 
 - **Mahsulotlar** — 0048 bilan bazada (faqat allaqachon toʻldirilgan katalogga yoziladi, toza bazada
-  autoSeed'ni toʻsmasligi uchun). **Packshot rasmlari yoʻq**: egasi 100 ml (INT) tubalarining rasmlarini
+  autoSeed'ni toʻsmasligi uchun). **Packshot** (2026-12-12): Sensual Touch va Sweet Pleasure — Dolphi'ning oʻz kartochka rasmlari (egasi yubordi, telefon skrinshotidan ~400 px; asl PNG kelsa almashtiriladi), `public/products/dolphi-*-gel-100-{1,2,3}.webp`, 0048 oxirida; kartada oq studiya plitkasi, bosh qismda ikkita qiyshaygan karta. Ultra Comfort va Mint — hali rasmsiz: egasi 100 ml (INT) tubalarining rasmlarini
   yuklasin — `/admin/products` (rasm yuklash). Egasi yuborgan rasmlar 50 g UA tubasi — 100 ml INT qadogʻi
   boshqacha boʻlishi mumkin, tekshirilsin. Mint gel tarkibi/hidi hali yoʻq (faqat nomi). dolphi.com.ua va
   tabletki.ua bu muhitdan oʻqilmadi (Cloudflare / ruxsat).

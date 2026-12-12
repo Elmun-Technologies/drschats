@@ -164,16 +164,19 @@ function ShelfCard({ item, locale, mounted, more, lit }: { item: ShelfItem; loca
         href={href}
         tabIndex={-1}
         aria-label={product.name}
-        className="relative block aspect-[4/5] overflow-hidden rounded-[16px] bg-night lg:rounded-[20px]"
+        className={cn("relative block aspect-[4/5] overflow-hidden rounded-[16px] lg:rounded-[20px]", image ? "bg-white" : "bg-night")}
       >
-        <span aria-hidden className={cn("absolute left-1/2 top-[38%] h-[46%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-[38px]", tone.bg)} />
+        {/* Dolphi's own pack shots: a white studio card with the tube's colour behind it. */}
+        {!image && (
+          <span aria-hidden className={cn("absolute left-1/2 top-[38%] h-[46%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-[38px]", tone.bg)} />
+        )}
         {image ? (
           <Image
             src={image}
             alt={product.images[0]?.alt ?? product.name}
             fill
             sizes="(max-width: 1023px) 50vw, 300px"
-            className="couples-pack-glow object-contain p-[12%] transition-transform duration-300 group-hover:scale-[1.04]"
+            className="object-contain transition-transform duration-500 group-hover:scale-[1.06]"
           />
         ) : (
           <span aria-hidden className="absolute inset-0 flex flex-col justify-between p-3.5 lg:p-5">
@@ -190,7 +193,12 @@ function ShelfCard({ item, locale, mounted, more, lit }: { item: ShelfItem; loca
           </span>
         )}
         {mood && (
-          <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[12px] font-bold text-white backdrop-blur lg:right-3.5 lg:top-3.5 lg:text-[13px]">
+          <span
+            className={cn(
+              "absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-bold text-white backdrop-blur lg:right-3.5 lg:top-3.5 lg:text-[13px]",
+              image ? "bg-night/85" : "bg-white/10",
+            )}
+          >
             <span aria-hidden className={cn("h-2 w-2 rounded-full", tone.bg)} />
             {mood}
           </span>

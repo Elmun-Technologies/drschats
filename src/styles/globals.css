@@ -635,9 +635,6 @@ html[data-consented] [data-cookie-bar] {
 @utility couples-glow {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 70%, transparent), 0 0 46px -6px var(--glow);
 }
-.couples-pack-glow {
-  filter: drop-shadow(0 0 26px var(--glow));
-}
 @media (prefers-reduced-motion: no-preference) {
   .couples-orb {
     animation: couples-drift 16s ease-in-out infinite alternate;

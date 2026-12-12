@@ -27,3 +27,10 @@ set description = '{"uz": "Dolphi intim gellari — rasmiy importdan, maxfiy qad
     updated_at = now()
 where slug = 'adult'
   and description->>'uz' = 'Prezervativlar — rasmiy distributordan, maxfiy qadoqda.';
+
+-- Pack shots from Dolphi's own product cards (sent by the owner, 2026-12-12). Ultra Comfort and Mint
+-- follow when their photos arrive; until then their cards draw the name in neon.
+update products set images = '["/products/dolphi-sweet-pleasure-gel-100-1.webp","/products/dolphi-sweet-pleasure-gel-100-2.webp","/products/dolphi-sweet-pleasure-gel-100-3.webp"]'::jsonb
+where slug = 'dolphi-sweet-pleasure-gel-100' and images = '[]'::jsonb;
+update products set images = '["/products/dolphi-sensual-touch-gel-100-1.webp","/products/dolphi-sensual-touch-gel-100-2.webp","/products/dolphi-sensual-touch-gel-100-3.webp"]'::jsonb
+where slug = 'dolphi-sensual-touch-gel-100' and images = '[]'::jsonb;

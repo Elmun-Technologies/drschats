@@ -3,7 +3,7 @@
   large type, rings and the glow around the chosen card (no green, owner's
   decision 2026-12-11); Ultra Comfort blue, Sensual Touch amber and Sweet
   Pleasure strawberry red follow their tubes. Literal classes so Tailwind sees them; `glow` feeds
-  the `--glow` custom property of `.couples-glow` / `.couples-pack-glow`.
+  the `--glow` custom property of `.couples-glow`.
 */
 export type CouplesTone = "ice" | "blue" | "amber" | "berry" | "magenta" | "neutral";
 
