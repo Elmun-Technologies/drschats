@@ -30,6 +30,7 @@ import { isStocked } from "@/lib/shop/categories";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { JsonLd, breadcrumbLd, collectionLd } from "@/lib/seo/jsonld";
 import { categorySeoCopy } from "@/lib/content/category-seo";
+import { FORMULA_CATEGORY } from "@/lib/catalog/formula";
 import { cutoutOf, brandOf } from "@/lib/catalog/product-facts";
 import { FactTiles } from "@/components/ui/FactTiles";
 import { getBanners } from "@/lib/merch/store";
@@ -379,7 +380,7 @@ export async function ShopView({
         </section>
       )}
 
-      <Disclaimer />
+      <Disclaimer variant={activeCategory === FORMULA_CATEGORY ? "formula" : "product"} />
     </div>
   );
 

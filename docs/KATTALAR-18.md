@@ -49,7 +49,7 @@ indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
 - **Mahsulotlar** — 0048 bilan bazada (faqat allaqachon toʻldirilgan katalogga yoziladi, toza bazada
   autoSeed'ni toʻsmasligi uchun). **Packshot** (2026-12-12): Sensual Touch va Sweet Pleasure — Dolphi'ning oʻz kartochka rasmlari (egasi yubordi, telefon skrinshotidan ~400 px; asl PNG kelsa almashtiriladi), `public/products/dolphi-*-gel-100-{1,2,3}.webp`, 0048 oxirida; kartada oq studiya plitkasi, bosh qismda ikkita qiyshaygan karta. Ultra Comfort va Mint — hali rasmsiz: egasi 100 ml (INT) tubalarining rasmlarini
   yuklasin — `/admin/products` (rasm yuklash). Egasi yuborgan rasmlar 50 g UA tubasi — 100 ml INT qadogʻi
-  boshqacha boʻlishi mumkin, tekshirilsin. 0049 (2026-12-12): narx roʻyxatidagi «MINT» — yashil Aloe Vera tubasi (egasi); nom, tarkib (aloe vera, propolis, A+E, moychechak hidi, massaj uchun ham) va 2 ta packshot qoʻyildi, slug oʻzgarmadi; «200 ml» yozuvli kompozitsiya atayin olinmadi. Ultra Comfort rasmi hali yoʻq. dolphi.com.ua va
+  boshqacha boʻlishi mumkin, tekshirilsin. 0050 (2026-12-12): narx roʻyxatidagi «MINT» — yashil Aloe Vera tubasi (egasi); nom, tarkib (aloe vera, propolis, A+E, moychechak hidi, massaj uchun ham) va 2 ta packshot qoʻyildi, slug oʻzgarmadi; «200 ml» yozuvli kompozitsiya atayin olinmadi. Ultra Comfort rasmi hali yoʻq. dolphi.com.ua va
   tabletki.ua bu muhitdan oʻqilmadi (Cloudflare / ruxsat).
 - **Hujjatlar**: distributor sertifikati va roʻyxatdan oʻtganlik guvohnomasi — `/licenses` va
   `/couples` dagi «Rasmiy distributor» blokiga.

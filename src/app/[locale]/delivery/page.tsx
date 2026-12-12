@@ -15,6 +15,7 @@ import { localizedOr } from "@/lib/commerce/settings";
 import { getOnlineProviders } from "@/lib/payments/availability";
 import { InfoFaq, InfoHeader, InfoShell } from "@/components/info/InfoShell";
 import { CarrierMark } from "@/components/ui/CarrierMark";
+import { RegionsDelivery } from "@/components/info/RegionsDelivery";
 import { staticPageMetadata } from "@/lib/seo/page-meta";
 
 export const revalidate = 3600;
@@ -156,6 +157,8 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
           </Link>
         </div>
       </section>
+
+      <RegionsDelivery locale={locale} id="delivery-regions" eyebrow={t("delivery.areaKicker")} title={t("delivery.areaTitle")} lead={t("delivery.areaLead")} />
 
       <InfoFaq eyebrow={t("faqTitle")} title={t("delivery.faqTitle")} items={faq} />
 

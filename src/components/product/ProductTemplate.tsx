@@ -37,6 +37,7 @@ import { TrackedRail } from "@/components/personalization/RecoTracking";
 import { recoItems } from "@/lib/reco/lists";
 import { splitAmount } from "@/lib/catalog/amount";
 import { cardProduct } from "@/components/product/card-product";
+import { isFormula } from "@/lib/catalog/formula";
 
 /*
   Design: v2 Product / ProductMobile (2026-12; earlier ProductV3).
@@ -241,7 +242,7 @@ export async function ProductTemplate({
           <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bg text-sm font-bold text-ink">
             i
           </span>
-          {legal("warning")}
+          {legal(isFormula(product) ? "formulaWarning" : "warning")}
         </p>
       </div>
 

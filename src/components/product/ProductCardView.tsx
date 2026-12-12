@@ -17,6 +17,7 @@ import { lowStockLeft } from "@/lib/catalog/stock-rules";
 import { WishlistButton } from "@/components/product/WishlistButton";
 import { brandOf, cutoutOf, unitPriceOf } from "@/lib/catalog/product-facts";
 import { subscriptionPricing } from "@/lib/subscription/plans";
+import { isFormula } from "@/lib/catalog/formula";
 import { SaleCountdownChip } from "@/components/marketing/SaleCountdown";
 import { useLiveProduct } from "@/lib/shop/useLiveProduct";
 
@@ -152,7 +153,7 @@ export function ProductCardView({
         <span className="inline-flex items-center gap-1.5 self-start rounded-[9px] bg-tile px-2.5 py-1.5 text-caption font-semibold">
           {t("stockLeft", { count: left })}
         </span>
-      ) : product.inStock ? (
+      ) : product.inStock && !isFormula(product) ? (
         <span className="inline-flex items-center gap-1.5 self-start rounded-[9px] bg-tile px-2 py-1 text-xs text-ink-2 md:px-2.5 md:py-1.5 md:text-[13px]">
           <svg viewBox="0 0 24 24" aria-hidden className="h-3.5 w-3.5 shrink-0 max-md:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" />

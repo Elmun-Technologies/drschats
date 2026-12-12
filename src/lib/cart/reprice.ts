@@ -1,6 +1,7 @@
 import type { OrderRequest, Product, Promotion } from "@/lib/shopflow/types";
 import { MAX_OFFER_QTY, cartLineId, computeTotals, freeGiftAllowed, type CartLine } from "./pricing";
 import { isIntervalDays } from "@/lib/subscription/plans";
+import { isFormula } from "@/lib/catalog/formula";
 import { DEFAULT_LADDER, DEFAULT_PRICING, ladderPercentsAccepted, type LadderRules, type PricingRules } from "@/lib/commerce/settings";
 
 /*
@@ -65,7 +66,8 @@ export function repriceOrder(
     if (!product || product.slug !== item.slug) return { ok: false, error: "unknown_product", slug: item.slug };
     // A withdrawn product keeps its page for old links, but is no longer sold.
     if (!product.inStock || product.assortment === "unlisted") return { ok: false, error: "out_of_stock", slug: item.slug };
-    if (item.subscription && !isIntervalDays(item.subscription.intervalDays)) {
+    // Infant formula sells at its list price only: no Subscribe & Save (lib/catalog/formula.ts).
+    if (item.subscription && (!isIntervalDays(item.subscription.intervalDays) || isFormula(product))) {
       return { ok: false, error: "invalid_offer", slug: item.slug };
     }
     const percent = item.upsellDiscountPercent;

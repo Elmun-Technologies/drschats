@@ -154,6 +154,8 @@ export function buildUpsellLadder(
 */
 export function relevantTo(offer: Product, inCart: Product[]): boolean {
   const kind = productKind(offer);
+  // Infant formula is never pushed (lib/catalog/formula.ts).
+  if (kind === "formula") return false;
   if (kind !== "supplement" && !inCart.some((p) => productKind(p) === kind)) return false;
   const audience = audienceOf(offer);
   return audience === null || inCart.some((p) => audienceOf(p) === audience);

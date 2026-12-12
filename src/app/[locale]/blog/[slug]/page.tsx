@@ -22,6 +22,7 @@ import { Crumbs, HeadLink, Kicker, SectionHead2 } from "@/components/editorial/E
 import { isBlogCategoryKey } from "@/lib/content/blog-categories";
 import { clampDescription, seoTitle } from "@/lib/seo/page-meta";
 import { cutoutOf } from "@/lib/catalog/product-facts";
+import { isFormulaSlug } from "@/lib/catalog/formula";
 import { relatedArticles } from "@/lib/content/related-articles";
 
 export const revalidate = 60;
@@ -147,7 +148,7 @@ export default async function ArticlePage({
               </section>
             ))}
 
-            <Disclaimer variant="article" className="mt-4 rounded-[20px]" />
+            <Disclaimer variant={article.relatedProductSlugs.some(isFormulaSlug) ? "formula" : "article"} className="mt-4 rounded-[20px]" />
             <div className="mt-6 border-t border-line pt-5 lg:hidden">
               <ShareRow url={url} title={article.title} />
             </div>

@@ -141,6 +141,27 @@ export const SUBJECTS: KeywordSubject[] = [
   { id: "goal-trimesters", kind: "goal", label: "Homiladorlik trimestrlari", ru: ["витамины по триместрам", "витамины в 1 триместре", "витамины во 2 триместре", "витамины в 3 триместре"], uz: ["homiladorlik trimestr vitamin"], site: { topic: "pregnancy-trimesters" } },
   { id: "goal-baby-first-aid", kind: "goal", label: "Bola uchun aptechka", ru: ["детская аптечка", "аптечка для новорожденного"], uz: ["bola uchun aptechka", "chaqaloq aptechkasi"], site: { topic: "baby-first-aid" } },
 
+  /* ---------- baby food and infant formula (Picot, 0049) ---------- */
+  { id: "baby-food", kind: "category", label: "Bolalar ovqati (umumiy)", ru: ["детское питание", "детское питание онлайн", "детское питание с доставкой", "детское питание ташкент", "магазин детского питания", "детское питание для новорожденных"], uz: ["bolalar ovqati", "chaqaloq ovqati", "bolalar oziq ovqati", "bolalar ovqati yetkazib berish"], uzCyr: ["болалар овқати"], site: { category: "baby-formula" } },
+  { id: "infant-formula", kind: "category", label: "Bolalar sut aralashmasi", ru: ["детская смесь", "детские смеси", "смесь для новорожденных", "молочная смесь", "сухая смесь для детей", "детская молочная смесь", "лучшая смесь для новорожденных", "какую смесь выбрать новорожденному"], uz: ["bolalar suti", "bolalar sut aralashmasi", "chaqaloq uchun sut aralashmasi", "quruq sut aralashmasi", "chaqaloq suti", "qaysi sut aralashmasi yaxshi"], uzCyr: ["болалар сути", "сут аралашмаси"], site: { terms: ["picot"], category: "baby-formula" } },
+  { id: "formula-stage-1", kind: "category", label: "Aralashma 0–6 oy (1-bosqich)", ru: ["смесь 1", "смесь с рождения", "смесь 0-6 месяцев", "начальная смесь"], uz: ["sut aralashmasi 0 6 oy", "1 bosqich sut aralashmasi"], site: { terms: ["trilacta 1", "ar 1", "picogest 1"], category: "baby-formula" } },
+  { id: "formula-stage-2", kind: "category", label: "Aralashma 6–12 oy (2-bosqich)", ru: ["смесь 2", "смесь с 6 месяцев", "последующая смесь"], uz: ["sut aralashmasi 6 oydan", "2 bosqich sut aralashmasi"], site: { terms: ["trilacta 2", "picogest 2"], category: "baby-formula" } },
+  { id: "formula-stage-3", kind: "category", label: "Oʻsish suti 1–3 yosh (3-bosqich)", ru: ["смесь 3", "детское молочко", "смесь с 12 месяцев", "молочко для детей от года"], uz: ["bolalar suti 1 yoshdan", "3 bosqich sut aralashmasi"], site: { terms: ["croissance"], category: "baby-formula" } },
+  { id: "formula-ar", kind: "category", label: "Antireflyuks aralashma (AR)", ru: ["антирефлюксная смесь", "смесь от срыгивания", "смесь ar", "смесь при срыгивании"], uz: ["qayt qilishga qarshi sut aralashmasi", "antireflyuks aralashma"], site: { terms: ["picot ar"], category: "baby-formula" } },
+  { id: "formula-ha", kind: "category", label: "Gipoallergen / gidrolizat aralashma", ru: ["гипоаллергенная смесь", "смесь при аллергии на белок коровьего молока", "смесь на гидролизате", "безлактозная смесь"], uz: ["gipoallergen sut aralashmasi", "allergiyada sut aralashmasi"], site: { terms: ["pepti-junior"], category: "baby-formula" } },
+  { id: "formula-colic", kind: "category", label: "Sanchiq va ich qotishida aralashma", ru: ["смесь от коликов", "смесь при запорах", "смесь комфорт"], uz: ["sanchiqqa qarshi sut aralashmasi", "ich qotishida sut aralashmasi"], site: { terms: ["picogest"], category: "baby-formula" } },
+  { id: "brand-picot-ru", kind: "brand", label: "Picot (ruscha yozilishi)", ru: ["пико смесь", "смесь пико", "пико трилакта", "picot смесь"], uz: ["picot sut aralashmasi", "piko sut"] },
+  { id: "brand-nutrilon", kind: "brand", label: "Nutrilon", ru: ["нутрилон"], uz: ["nutrilon"] },
+  { id: "brand-nan", kind: "brand", label: "NAN", ru: ["нан смесь", "nan смесь"], uz: ["nan sut aralashmasi"] },
+  { id: "brand-nestogen", kind: "brand", label: "Nestogen", ru: ["нестожен", "нестоген"], uz: ["nestogen"] },
+  { id: "brand-similac", kind: "brand", label: "Similac", ru: ["симилак"], uz: ["similac"] },
+  { id: "brand-kabrita", kind: "brand", label: "Kabrita", ru: ["кабрита"], uz: ["kabrita"] },
+  { id: "brand-hipp", kind: "brand", label: "HiPP", ru: ["хипп смесь"], uz: ["hipp"] },
+  { id: "brand-humana", kind: "brand", label: "Humana", ru: ["хумана смесь"], uz: ["humana"] },
+  { id: "brand-friso", kind: "brand", label: "Friso", ru: ["фрисо"], uz: ["friso"] },
+  { id: "brand-malyutka", kind: "brand", label: "Malyutka", ru: ["малютка смесь"], uz: ["malyutka"] },
+  { id: "brand-bellakt", kind: "brand", label: "Bellakt", ru: ["беллакт"], uz: ["bellakt"] },
+
   /* ---------- forms ---------- */
   { id: "form-effervescent", kind: "form", label: "Shipuchi tabletkalar", ru: ["шипучие витамины", "шипучие таблетки витамины"], uz: ["shipuchi vitamin", "eruvchan vitamin"], site: { terms: ["shipuchi", "шипуч", "effervescent", "eruvchan"], category: "shipuchi-tabletkalar" } },
   { id: "form-gummies", kind: "form", label: "Chaynaladigan / marmelad", ru: ["жевательные витамины", "мармеладные витамины", "витамины мишки"], uz: ["chaynaladigan vitamin", "marmelad vitamin"], site: { terms: ["chaynala", "жеват", "мармелад", "gummi"] } },
