@@ -89,6 +89,15 @@
   --color-on-tint-peri: #55569a;
   --color-on-tint-mocha: #6b4f42;
   --color-yellow-banner: #ffe58a;
+  /* 18+ «night» world (/couples only, owner's decision 2026-12-11, after the Dolphi brand site):
+     near-black ground and neon tones for large type, rings and glows. Not used elsewhere. */
+  --color-night: #0b0b10;
+  --color-night-2: #16161e;
+  --color-neon-magenta: #ff2e88;
+  --color-neon-ice: #5cc8ff;
+  --color-neon-blue: #4d8dff;
+  --color-neon-berry: #ff4a5e;
+  --color-neon-amber: #ff9a2e;
 
   --font-onest: "Onest", "Onest Fallback", "Segoe UI", Arial, sans-serif;
 
@@ -601,4 +610,61 @@ html.age-ok .age-gated {
 /* The cookie bar is server-rendered; a visitor who already answered never sees it (CONSENT_HEAD_SCRIPT). */
 html[data-consented] [data-cookie-bar] {
   display: none;
+}
+
+/*
+  /couples night world (owner's decision 2026-12-11). Slow neon glows drift
+  behind the content, a ticker runs, the chosen gel glows in its own colour.
+  All motion stops for reduced motion.
+*/
+.couples-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.45;
+  pointer-events: none;
+  transition: background-color 0.8s ease;
+}
+.couples-ticker {
+  display: flex;
+  width: max-content;
+}
+.couples-neon {
+  text-shadow: 0 0 18px currentColor, 0 0 42px color-mix(in srgb, currentColor 45%, transparent);
+}
+@utility couples-glow {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 70%, transparent), 0 0 46px -6px var(--glow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .couples-orb {
+    animation: couples-drift 16s ease-in-out infinite alternate;
+  }
+  .couples-orb + .couples-orb {
+    animation-duration: 21s;
+    animation-delay: -6s;
+  }
+  .couples-ticker {
+    animation: couples-ticker 38s linear infinite;
+  }
+  .couples-pulse {
+    animation: couples-pulse 3.2s ease-in-out infinite;
+  }
+  .couples-float {
+    animation: couples-float 6s ease-in-out infinite;
+  }
+}
+@keyframes couples-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(8%, -10%, 0) scale(1.15); }
+}
+@keyframes couples-ticker {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes couples-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+@keyframes couples-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
 }

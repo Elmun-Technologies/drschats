@@ -377,7 +377,8 @@ da hamon «dengiz» deyiladi; egasidan tasdiq kerak.
 ## 18+ «Juftliklar uchun» — Dolphi (2026-11-26)
 
 - Infratuzilma tayyor: `adult` kategoriyasi (0038), katalog izolyatsiyasi, yosh darvozasi, `/couples` sahifasi, maxfiy qadoq belgisi, analytics/pixel maskasi, maxfiylik siyosati §7, yetkazish FAQ. Batafsil va ochiq ishlar: `docs/KATTALAR-18.md`.
-- Kutilmoqda: Dolphi SKU roʻyxati, rasmlar, MXIK, distributor hujjatlari, yurist koʻrigi.
+- 2026-12-11: `/couples` qayta chizildi — «tungi dunyo» (neon, video, kayfiyat tanlagich); 4 ta gel 0048 bilan bazaga (92 000 soʻm).
+- Kutilmoqda: 100 ml gel packshotlari (admin orqali), Mint tarkibi, distributor hujjatlari, yurist koʻrigi.
 
 ## 2026-12-06 — Mahsulot galereyalari (0045)
 - 18 ta mahsulotga 34 ta yangi rakurs (orqa yorliq, tarkib, quti, ichidagisi): rasmiy saytlar + apteka911.ua (suv belgisiz). `public/products/<slug>-g<N>.webp`.
