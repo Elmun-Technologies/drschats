@@ -90,6 +90,7 @@ export async function CouplesView({ copy, products }: { copy: AdultCopy; product
                 {copy.eyebrow}
               </span>
               <h1 className="text-[42px] font-extrabold leading-[44px] tracking-[-0.035em] lg:text-[76px] lg:leading-[76px]">
+                <span className="mb-3 block text-[15px] font-bold leading-5 tracking-normal text-white/80 lg:mb-4 lg:text-[17px]">{copy.titleKeyword}</span>
                 {copy.titleLead} <span className="couples-neon text-neon-magenta">{copy.titleAccent}</span> {copy.titleTail}
               </h1>
               <p className="max-w-[520px] text-[17px] leading-[26px] text-white/85 lg:text-[20px] lg:leading-[30px]">{copy.headline}</p>
@@ -213,6 +214,17 @@ export async function CouplesView({ copy, products }: { copy: AdultCopy; product
       </div>
 
       <div className="wrap flex flex-col gap-10 py-10 lg:gap-14 lg:py-16">
+        {minPrice != null && (
+          <section aria-labelledby="couples-seo-title" className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10">
+            <h2 id="couples-seo-title" className="text-[24px] font-extrabold leading-[30px] tracking-[-0.02em] lg:text-[30px] lg:leading-9">{copy.seoTitle}</h2>
+            <div className="flex max-w-[760px] flex-col gap-4 text-base leading-[26px] text-ink-2 lg:text-[17px] lg:leading-7">
+              {copy.seoText.map((p) => (
+                <p key={p.slice(0, 24)}>{p.replace("{price}", formatMoney(minPrice, locale))}</p>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section aria-labelledby="couples-faq-title" className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-10">
           <h2 id="couples-faq-title" className="text-[24px] font-extrabold leading-[30px] tracking-[-0.02em] lg:text-[30px] lg:leading-9">{copy.faqTitle}</h2>
           <FaqAccordion items={copy.faq.map((f) => ({ question: f.q, answer: f.a }))} />

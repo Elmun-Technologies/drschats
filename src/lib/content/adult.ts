@@ -23,8 +23,9 @@ const COPY = {
     remember: { uz: "Tasdiq brauzeringizda 30 kun saqlanadi.", ru: "Подтверждение хранится в браузере 30 дней." },
   },
   breadcrumb: { uz: "Juftliklar uchun", ru: "Для пар" },
-  eyebrow: { uz: "18+ · Dolphi intim gellari", ru: "18+ · Интимные гели Dolphi" },
-  /* h1 in three parts: the middle one glows. */
+  eyebrow: { uz: "18+ · Faqat kattalar uchun", ru: "18+ · Только для взрослых" },
+  /* h1: the search phrase first (small line), then the slogan in three parts — the middle one glows. */
+  titleKeyword: { uz: "Dolphi intim gel-lubrikantlari, 100 ml", ru: "Интимные гели-смазки Dolphi, 100 мл" },
   titleLead: { uz: "Yaqinlik —", ru: "Близость" },
   titleAccent: { uz: "qulaylikdan", ru: "начинается" },
   titleTail: { uz: "boshlanadi", ru: "с комфорта" },
@@ -159,6 +160,21 @@ const COPY = {
         uz: "Buyurtma haqidagi SMS va Telegram xabarlarida mahsulot nomi yozilmaydi — faqat buyurtma raqami va holati.",
         ru: "В SMS и Telegram о заказе нет названия товара — только номер заказа и статус.",
       },
+    },
+  ],
+  seoTitle: { uz: "Intim gel-lubrikantni qanday tanlash", ru: "Как выбрать интимную гель-смазку" },
+  seoText: [
+    {
+      uz: "Intim gel (lubrikant, moylovchi gel) — yaqinlikda qulaylik uchun shaxsiy gigiyena vositasi. govitaʼda Dolphi brendining toʻrt xil 100 ml geli bor: hammasini Turkiyada Turkuaz Sağlık ishlab chiqaradi, Oʻzbekistonga rasmiy import qilinadi. Narxi — {price}.",
+      ru: "Интимный гель (лубрикант, гель-смазка) — средство личной гигиены для комфорта в близости. В govita четыре геля Dolphi по 100 мл: все производит Turkuaz Sağlık в Турции, в Узбекистан они ввозятся официально. Цена — {price}.",
+    },
+    {
+      uz: "Dolphi Ultra Comfort — A va E vitaminlari, aloe vera va gialuron kislotasi bilan, tabiiy his istaganlar uchun. Dolphi Sensual Touch — guarana ekstrakti bilan, ishlab chiqaruvchi maʼlumotiga koʻra yengil iliqlik beradi. Dolphi Sweet Pleasure — qaymoqli qulupnay hidi va taʼmi bilan. Dolphi Mint — yalpiz notasi bilan, salqinlikni yoqtiradiganlar uchun.",
+      ru: "Dolphi Ultra Comfort — с витаминами A и E, алоэ вера и гиалуроновой кислотой, для естественных ощущений. Dolphi Sensual Touch — с экстрактом гуараны, по данным производителя даёт лёгкое тепло. Dolphi Sweet Pleasure — с ароматом и вкусом клубники со сливками. Dolphi Mint — с мятной ноткой, для тех, кто любит свежесть.",
+    },
+    {
+      uz: "Buyurtma qora, shaffof boʻlmagan qadoqda keladi: ustida mahsulot nomi yoʻq, SMS va Telegram xabarlarida ham faqat buyurtma raqami. Toshkent boʻylab kuryer, viloyatlarga BTS Express orqali yetkazamiz. Qoʻllashdan oldin qadoqdagi yoʻriqnomani oʻqing.",
+      ru: "Заказ приходит в чёрной непрозрачной упаковке: на ней нет названия товара, в SMS и Telegram — только номер заказа. По Ташкенту доставляет курьер, в регионы — BTS Express. Перед применением прочитайте инструкцию на упаковке.",
     },
   ],
   faqTitle: { uz: "Koʻp soʻraladigan savollar", ru: "Частые вопросы" },

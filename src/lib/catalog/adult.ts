@@ -8,6 +8,14 @@
 */
 export const ADULT_CATEGORY = "adult";
 
+/** The Dolphi gels seeded by migration 0048 (db-only: not in the built-in catalogue). */
+export const DOLPHI_SLUGS = [
+  "dolphi-mint-gel-100",
+  "dolphi-ultra-comfort-gel-100",
+  "dolphi-sensual-touch-gel-100",
+  "dolphi-sweet-pleasure-gel-100",
+] as const;
+
 /** The 18+ page; linked from the catalogue menu and footer only while the shelf has products. */
 export const COUPLES_HREF = "/couples";
 

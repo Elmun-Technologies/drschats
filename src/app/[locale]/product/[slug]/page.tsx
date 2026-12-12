@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { isAdult } from "@/lib/catalog/adult";
+import { ADULT_CATEGORY, COUPLES_HREF, isAdult } from "@/lib/catalog/adult";
 import { adultCopy } from "@/lib/content/adult";
 import { AgeGate } from "@/components/adult/AgeGate";
 import { notFound } from "next/navigation";
@@ -69,8 +69,11 @@ export default async function ProductPage({
     category record instead: it carries the translated name and the canonical
     slug the link should use.
   */
-  const category = categories.find((c) => c.id === product.categoryId)
-    ?? categories.find((c) => c.slug === product.categorySlug);
+  // The 18+ shelf is not in the shared category list; its crumb is the /couples page.
+  const category = adult
+    ? { id: ADULT_CATEGORY, slug: ADULT_CATEGORY, name: adultCopy(locale).breadcrumb }
+    : categories.find((c) => c.id === product.categoryId)
+      ?? categories.find((c) => c.slug === product.categorySlug);
 
   const topics = topicsForProduct(product, allTopics);
   const articles = (await getArticles(locale))
@@ -100,7 +103,7 @@ export default async function ProductPage({
         data={breadcrumbLd([
           { name: t("breadcrumbHome"), url: `${SITE_URL}/${locale}` },
           ...(category
-            ? [{ name: category.name, url: `${SITE_URL}/${locale}/products/${category.slug}` }]
+            ? [{ name: category.name, url: `${SITE_URL}/${locale}${adult ? COUPLES_HREF : `/products/${category.slug}`}` }]
             : []),
           { name: product.name, url: `${SITE_URL}/${locale}/product/${slug}` },
         ])}

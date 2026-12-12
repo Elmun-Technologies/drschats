@@ -6,6 +6,8 @@ import { shopflow } from "@/lib/shopflow";
 import { ADULT_CATEGORY } from "@/lib/catalog/adult";
 import { adultCopy } from "@/lib/content/adult";
 import { CouplesView } from "@/components/adult/CouplesView";
+import { JsonLd, breadcrumbLd, collectionLd, faqLd } from "@/lib/seo/jsonld";
+import { SITE_URL } from "@/lib/seo/metadata";
 
 export const revalidate = 3600;
 
@@ -27,5 +29,18 @@ export default async function CouplesPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const products = await adultProducts(locale);
-  return <CouplesView copy={adultCopy(locale)} products={products} />;
+  const copy = adultCopy(locale);
+  const url = `${SITE_URL}/${locale}/couples`;
+  return (
+    <>
+      {products.length > 0 && (
+        <>
+          <JsonLd data={breadcrumbLd([{ name: copy.breadcrumb, url }])} />
+          <JsonLd data={collectionLd({ name: copy.titleKeyword, url, products })} />
+          <JsonLd data={faqLd(copy.faq.map((f) => ({ question: f.q, answer: f.a })))} />
+        </>
+      )}
+      <CouplesView copy={copy} products={products} />
+    </>
+  );
 }

@@ -26,6 +26,11 @@ indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
   yuguruvchi qator, kayfiyat tanlagichli vitrina (tanlangan gel porlaydi), «Toʻrttasini ham» (haqiqiy
   narxlar yigʻindisi, oʻylab topilgan chegirma yoʻq), dumaloq neon belgilar, qora qadoq + foto, FAQ (oq).
   Packshot yuklanmaguncha karta gel nomini neon harf bilan chizadi (qadoq chizilmaydi).
+  **SEO** (2026-12-12): H1 kalit soʻz bilan boshlanadi («Dolphi intim gel-lubrikantlari, 100 ml» / «Интимные гели-смазки
+  Dolphi»), title/description «gel-lubrikant / гель-смазка», JSON-LD — BreadcrumbList + CollectionPage (ItemList) + FAQPage,
+  pastda «Intim gel-lubrikantni qanday tanlash» matni (narx — haqiqiy minimal narxdan). Mahsulot nomlari qisqa va maxfiy
+  («Dolphi Sensual Touch, 100 ml»), qidiruv soʻzi — `PRODUCT_KEYWORDS` (title, H1), breadcrumb `/couples` orqali
+  (`/products/adult` 404 edi). Google Ads Planner'da bu mavzu boʻyicha maʼlumot yoʻq (eksportda 0 soʻz).
   Glow/blur va neon — faqat shu sahifada; umumiy sayt qoidalari (gradient yoʻq, qizil — chegirma) oʻzgarmaydi. Mahsulot boʻlmaguncha `noindex`,
   sitemap'da yoʻq (menyu/footer/`/goals` havolasi — doim; `layout.tsx`).
 - **Maxfiylik**
