@@ -54,7 +54,7 @@ export const PRODUCT_KEYWORDS: Record<string, { uz: string; ru: string }> = {
   "picot-pepti-junior-caseine-400g": { uz: "Gidrolizat aralashma, kazein", ru: "Гидролизатная смесь, казеин" },
   "picot-pepti-junior-riz-800g": { uz: "Gidrolizat aralashma, guruch", ru: "Гидролизатная смесь, рис" },
   // 18+, migration 0048: shown only on their own pages (title, H1, alt), never in shared search.
-  "dolphi-mint-gel-100": { uz: "Intim gel-lubrikant, yalpizli", ru: "Интимная гель-смазка с мятой" },
+  "dolphi-mint-gel-100": { uz: "Intim gel va massaj geli", ru: "Гель-смазка и массажный гель" },
   "dolphi-ultra-comfort-gel-100": { uz: "Gel-lubrikant aloe vera bilan", ru: "Гель-смазка с алоэ вера" },
   "dolphi-sensual-touch-gel-100": { uz: "Isituvchi intim gel-lubrikant", ru: "Согревающая гель-смазка" },
   "dolphi-sweet-pleasure-gel-100": { uz: "Gel-lubrikant, qulupnayli", ru: "Гель-смазка клубничная" },

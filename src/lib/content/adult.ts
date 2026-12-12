@@ -50,16 +50,19 @@ const COPY = {
   ctaPack: { uz: "Qanday yetkaziladi", ru: "Как доставляем" },
   /*
     The four gels of the line. Mood words follow the names printed on the
-    pack (Mint, Ultra Comfort, Sensual Touch, Sweet Pleasure) and nothing more:
+    pack (Aloe Vera, Ultra Comfort, Sensual Touch, Sweet Pleasure) and nothing more:
     composition and use are on the pack and the product page.
   */
   variants: [
     {
       slug: "dolphi-mint-gel-100",
       tone: "ice",
-      short: "Mint",
-      mood: { uz: "Salqin", ru: "Свежий" },
-      line: { uz: "Yalpiz notasi bilan — yangilikni yoqtiradiganlar uchun.", ru: "С нотой мяты — для тех, кто любит свежесть." },
+      short: "Aloe Vera",
+      mood: { uz: "Universal", ru: "Универсальный" },
+      line: {
+        uz: "Aloe vera, propolis, A va E vitaminlari, moychechak hidi — intim gel va tana massaji uchun.",
+        ru: "Алоэ вера, прополис, витамины A и E, аромат ромашки — для интима и массажа тела.",
+      },
     },
     {
       slug: "dolphi-ultra-comfort-gel-100",
@@ -169,8 +172,8 @@ const COPY = {
       ru: "Интимный гель (лубрикант, гель-смазка) — средство личной гигиены для комфорта в близости. В govita четыре геля Dolphi по 100 мл: все производит Turkuaz Sağlık в Турции, в Узбекистан они ввозятся официально. Цена — {price}.",
     },
     {
-      uz: "Dolphi Ultra Comfort — A va E vitaminlari, aloe vera va gialuron kislotasi bilan, tabiiy his istaganlar uchun. Dolphi Sensual Touch — guarana ekstrakti bilan, ishlab chiqaruvchi maʼlumotiga koʻra yengil iliqlik beradi. Dolphi Sweet Pleasure — qaymoqli qulupnay hidi va taʼmi bilan. Dolphi Mint — yalpiz notasi bilan, salqinlikni yoqtiradiganlar uchun.",
-      ru: "Dolphi Ultra Comfort — с витаминами A и E, алоэ вера и гиалуроновой кислотой, для естественных ощущений. Dolphi Sensual Touch — с экстрактом гуараны, по данным производителя даёт лёгкое тепло. Dolphi Sweet Pleasure — с ароматом и вкусом клубники со сливками. Dolphi Mint — с мятной ноткой, для тех, кто любит свежесть.",
+      uz: "Dolphi Ultra Comfort — A va E vitaminlari, aloe vera va gialuron kislotasi bilan, tabiiy his istaganlar uchun. Dolphi Sensual Touch — guarana ekstrakti bilan, ishlab chiqaruvchi maʼlumotiga koʻra yengil iliqlik beradi. Dolphi Sweet Pleasure — qaymoqli qulupnay hidi va taʼmi bilan. Dolphi Aloe Vera — universal gel: aloe vera va propolis ekstraktlari, A va E vitaminlari, moychechak hidi; tana massaji uchun ham.",
+      ru: "Dolphi Ultra Comfort — с витаминами A и E, алоэ вера и гиалуроновой кислотой, для естественных ощущений. Dolphi Sensual Touch — с экстрактом гуараны, по данным производителя даёт лёгкое тепло. Dolphi Sweet Pleasure — с ароматом и вкусом клубники со сливками. Dolphi Aloe Vera — универсальный гель: экстракты алоэ вера и прополиса, витамины A и E, аромат ромашки; подходит и для массажа тела.",
     },
     {
       uz: "Buyurtma qora, shaffof boʻlmagan qadoqda keladi: ustida mahsulot nomi yoʻq, SMS va Telegram xabarlarida ham faqat buyurtma raqami. Toshkent boʻylab kuryer, viloyatlarga BTS Express orqali yetkazamiz. Qoʻllashdan oldin qadoqdagi yoʻriqnomani oʻqing.",
@@ -189,8 +192,8 @@ const COPY = {
     {
       q: { uz: "Qaysi birini tanlay?", ru: "Какой выбрать?" },
       a: {
-        uz: "Kayfiyatga qarab: Mint — salqin, Ultra Comfort — yumshoq va namlovchi, Sensual Touch — guarana bilan isituvchi, Sweet Pleasure — qaymoqli qulupnay hidi bilan. Bilmasangiz — toʻrttasini ham oling, hammasi bitta qadoqda keladi.",
-        ru: "По настроению: Mint — свежий, Ultra Comfort — мягкий и увлажняющий, Sensual Touch — согревающий, с гуараной, Sweet Pleasure — с ароматом клубники со сливками. Не знаете — возьмите все четыре, придут в одной упаковке.",
+        uz: "Kayfiyatga qarab: Aloe Vera — universal, massaj uchun ham, Ultra Comfort — yumshoq va namlovchi, Sensual Touch — guarana bilan isituvchi, Sweet Pleasure — qaymoqli qulupnay hidi bilan. Bilmasangiz — toʻrttasini ham oling, hammasi bitta qadoqda keladi.",
+        ru: "По настроению: Aloe Vera — универсальный, и для массажа, Ultra Comfort — мягкий и увлажняющий, Sensual Touch — согревающий, с гуараной, Sweet Pleasure — с ароматом клубники со сливками. Не знаете — возьмите все четыре, придут в одной упаковке.",
       },
     },
     {
