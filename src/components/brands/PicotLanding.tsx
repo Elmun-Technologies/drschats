@@ -42,7 +42,7 @@ const HERO_TRIO = ["picot-ar-1-800g", "picot-trilacta-1-800g", "picot-picogest-1
 
 const H2 = "text-[26px] font-extrabold leading-8 tracking-[-0.02em] lg:text-[40px] lg:leading-[46px] lg:tracking-[-0.025em]";
 
-/** The infant formula guides (blog-articles-2026-12-12.ts). */
+/** The infant formula guides (blog-articles-2026-12-12-formula.ts). */
 const PICOT_ARTICLES = [
   "bolalar-sut-aralashmasini-qanday-tanlash",
   "sut-aralashmasini-qanday-tayyorlash",

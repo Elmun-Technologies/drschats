@@ -1,101 +1,131 @@
 import type { RawArticle } from "./blog";
 
 /*
-  Infant formula batch, 2026-12-12 (Picot, docs/PICOT.md). The "детское питание / детская смесь"
-  search cluster: choosing, preparing, spitting up, cow's milk protein allergy.
-
-  Formula is not a supplement, so the closing line is the breastfeeding notice, not the BAD one,
-  and the article page shows the formula disclaimer (any related product is a formula). Sources:
-  WHO/FAO "Safe preparation, storage and handling of powdered infant formula" (2007); WHO —
-  exclusive breastfeeding for six months; NASPGHAN/ESPGHAN infant reflux guideline (2018);
-  ESPGHAN cow's milk protein allergy guideline (2012). Product facts are the Picot labels only.
+  SEO batch, 2026-12-12. General guidance only, no promise of effect (blog.test.ts runs the
+  claim checks). Sources: NIH Office of Dietary Supplements fact sheets (zinc, iodine, vitamin C);
+  figures are rounded. The zinc and vitamin C sheets give no rule on time of day, so the articles
+  say so instead of inventing one. Demand: docs/KEYWORDS-2026-11-19.md (sink 10 170, vitamin C 8 050,
+  yod 3 510 — the last has no dedicated article yet) and the "qachon / qanday ichiladi" intent that the
+  existing "nima uchun" and "qaysi mahsulotlarda" pieces do not answer.
+  Series: "qachon va qanday ichiladi" (continues 2026-12-11).
 */
-const NOTE_UZ =
-  "Ona suti — chaqaloq uchun eng yaxshi ozuqa. Sut aralashmasini tanlash, boshlash yoki almashtirishdan oldin pediatr bilan maslahatlashing. Bu maqola umumiy maʼlumot; tashxis qoʻymaydi va shifokor tavsiyasini almashtirmaydi.";
-const NOTE_RU =
-  "Грудное молоко — лучшее питание для ребёнка. Перед выбором, началом или сменой смеси проконсультируйтесь с педиатром. Статья носит общий информационный характер, не ставит диагноз и не заменяет рекомендаций врача.";
-
-const RELATED = [
-  "bolalar-sut-aralashmasini-qanday-tanlash",
-  "sut-aralashmasini-qanday-tayyorlash",
-  "chaqaloq-qayt-qilishi-ar-aralashma",
-  "sigir-suti-oqsiliga-allergiya-aralashma",
-];
-const others = (slug: string) => RELATED.filter((s) => s !== slug);
+const DISCLAIMER_UZ =
+  "Biologik faol qoʻshimcha. Dori vositasi emas. Qabul qilishdan oldin mutaxassis bilan maslahatlashing. Bu maqola umumiy maʼlumot; tashxis qoʻymaydi va shifokor tayinlovini almashtirmaydi.";
+const DISCLAIMER_RU =
+  "Биологически активная добавка. Не является лекарственным средством. Перед приёмом проконсультируйтесь со специалистом. Статья носит общий информационный характер, не ставит диагноз и не заменяет назначения врача.";
 
 export const articlesDec2026g: RawArticle[] = [
   {
-    slug: "bolalar-sut-aralashmasini-qanday-tanlash",
+    slug: "sink-qachon-ichiladi-ovqat-bilan-yoki-bosh-qoringa",
     date: "2026-12-12",
-    imageSeed: "bank-newborn-finger",
-    category: { uz: "Bolalar", ru: "Дети" },
-    categoryKey: "kids",
+    imageSeed: "bank-pumpkin-seeds-zinc",
+    category: { uz: "Vitaminlar", ru: "Витамины" },
+    categoryKey: "nutrition",
     title: {
-      uz: "Bolalar ovqati: qaysi sut aralashmasini tanlash",
-      ru: "Детское питание: как выбрать смесь для малыша",
+      uz: "Sink qachon ichiladi: ovqat bilan yoki boʻsh qoringa",
+      ru: "Когда пить цинк: с едой или натощак",
     },
     excerpt: {
-      uz: "Sut aralashmasi bolaning yoshiga qarab bosqichlarga boʻlinadi: 0–6 oy, 6–12 oy va 1 yoshdan keyin. Oddiy aralashma qachon yetadi, maxsus aralashmalar (AR, hazm qilish qulayligi, gidrolizat) kimga kerak va qadoqda nimani oʻqish kerak.",
-      ru: "Детские смеси делятся по возрасту: 0–6 месяцев, 6–12 месяцев и после года. Когда достаточно обычной смеси, кому нужны специальные (AR, для комфортного пищеварения, на гидролизате) и что читать на банке.",
+      uz: "Sink qoʻshimchasini odatda ovqat bilan ichish qulay: boʻsh qoringa ichilganda koʻngil aynishi mumkin. Meʼyor, yuqori chegara, temir va antibiotiklar bilan oraliq: NIH maʼlumotlari.",
+      ru: "Добавки цинка обычно удобнее принимать с едой: натощак возможна тошнота. Норма, верхняя граница, интервал с железом и антибиотиками: данные NIH.",
     },
     sections: [
       {
-        heading: { uz: "Avval — ona suti", ru: "Сначала — грудное молоко" },
+        heading: { uz: "Qisqa javob: sinkni qachon ichish kerak", ru: "Коротко: когда принимать цинк" },
         paragraphs: {
           uz: [
-            "Jahon sogʻliqni saqlash tashkiloti (JSST) birinchi olti oyda chaqaloqni faqat ona suti bilan boqishni, keyin qoʻshimcha ovqat bilan birga emizishni davom ettirishni tavsiya qiladi. Sut aralashmasi ona suti yetmaganda, emizish imkoni boʻlmaganda yoki shifokor tavsiya qilganda kerak boʻladi.",
-            "Aralashma — chaqaloq uchun maxsus tarkibli toʻliq ovqat, uni oddiy sut yoki «kattalar» mahsulotlari bilan almashtirib boʻlmaydi. Shuning uchun tanlov bolaning yoshi va ehtiyojiga qarab, pediatr bilan birga qilinadi.",
+            "Sink qoʻshimchasini kunning istalgan vaqtida ichish mumkin, lekin koʻpchilik uchun ovqat bilan yoki ovqatdan keyin ichish qulayroq. NIH Dietary Supplements ofisi (NIH ODS) sink maʼlumotnomasida ertalab yoki kechqurun ichish haqida alohida qoida bermaydi, ovqat bilan yoki boʻsh qoringa ichish haqida ham aniq koʻrsatma yoʻq. Lekin ortiqcha sink koʻngil aynishi, qorin noqulayligi va ishtaha pasayishiga olib kelishi mumkinligi qayd etilgan, shu sabab sezgir oshqozonli odamlar uchun ovqat bilan ichish amaliy tanlov.",
+            "Eng muhim narsa — yorliqdagi miqdorga amal qilish va uni har kuni bir vaqtda ichish. Sink bir nechta mahsulotda boʻlishi mumkin: multivitamin, immunitetga moʻljallangan kompleks va alohida sink tabletkasi. Ularning yigʻindisi yuqori chegaradan oshib ketmasligi kerak.",
+            "Quyida kunlik meʼyor, yuqori chegara, oʻzlashishni kamaytiradigan omillar va dorilar bilan oraliq yoritilgan. Raqamlar NIH ODS maʼlumotnomasidan olingan.",
           ],
           ru: [
-            "Всемирная организация здравоохранения (ВОЗ) рекомендует первые шесть месяцев кормить ребёнка только грудным молоком, а затем продолжать грудное вскармливание вместе с прикормом. Смесь нужна, когда молока не хватает, кормить грудью невозможно или её рекомендовал врач.",
-            "Смесь — это полноценное питание специального состава для младенца, её нельзя заменить обычным молоком или «взрослыми» продуктами. Поэтому выбирают её по возрасту и потребностям ребёнка вместе с педиатром.",
+            "Добавку цинка можно принимать в любое время суток, но многим удобнее во время еды или после неё. Управление пищевых добавок NIH (NIH ODS) в справочнике по цинку не даёт отдельного правила про утро или вечер и не даёт чёткой инструкции «с едой или натощак». Зато отмечено, что избыток цинка может вызывать тошноту, дискомфорт в желудке и снижение аппетита, поэтому людям с чувствительным желудком практичнее принимать его с едой.",
+            "Главное — придерживаться дозы на упаковке и принимать её каждый день в одно время. Цинк может входить в состав нескольких продуктов: мультивитаминов, комплексов для иммунитета и отдельных таблеток цинка. Их сумма не должна превышать верхнюю границу.",
+            "Ниже — суточная норма, верхняя граница, факторы, снижающие усвоение, и интервалы с лекарствами. Цифры взяты из справочника NIH ODS.",
           ],
         },
       },
       {
-        heading: { uz: "Bosqichlar: qutidagi raqam nimani bildiradi", ru: "Ступени: что значит цифра на банке" },
+        heading: { uz: "Ovqat bilan yoki boʻsh qoringa: nimaga eʼtibor berish kerak", ru: "С едой или натощак: на что обратить внимание" },
         paragraphs: {
           uz: [
-            "1-bosqich — boshlangʻich aralashma, tugʻilgandan 6 oygacha. Bu davrda u chaqaloqning yagona ovqati boʻlishi mumkin, shuning uchun tarkibi shunga moslangan.",
-            "2-bosqich — keyingi aralashma, 6 oydan 12 oygacha. Bu yoshda bola qoʻshimcha ovqat ham oladi, aralashma ratsionning bir qismi boʻladi.",
-            "3-bosqich — oʻsish suti (masalan, Picot Croissance — 10 oydan 3 yoshgacha). Bu sutning oʻrnini bosadigan ichimlik; ratsionning asosi oddiy ovqat boʻladi.",
-            "Bosqichni bolaning yoshiga qarab tanlang va keyingisiga oʻtishni pediatr bilan kelishing. Qutidagi yosh — ishlab chiqaruvchining koʻrsatmasi.",
+            "Sink ovqatdan ham, qoʻshimchadan ham olinadi, lekin ularning oʻzlashishi har xil. NIH ODS boʻyicha oziq-ovqatdagi sinkning oʻzlashishi taxminan 5% dan 50% dan koʻpgacha oʻzgaradi va bu asosan fitat miqdoriga bogʻliq: fitat don, dukkakli va moyli urugʻlarda boʻladi va ichakda sinkni eruvchan boʻlmagan birikmaga bogʻlaydi. Aralash, oʻsimlik va hayvon mahsulotlari bor ovqatdan sink hayvon mahsulotlaridan alohida koʻra kamroq oʻzlashadi.",
+            "Qoʻshimchada sink citrate yoki gluconate shaklida taxminan 61%, sink oksid shaklida taxminan 50% oʻzlashadi. Demak, qaysi shakl ekanini yorliqdan koʻrish foydali, lekin farq katta emas. Maʼlumotnomada ovqat bilan ichish oʻzlashishni oshiradi yoki kamaytiradi deb aniq yozilmagan, shuning uchun «boʻsh qoringa ichmasangiz sink ishlamaydi» degan qoida yoʻq.",
+            "Amaliy yondashuv: agar sink ichgandan keyin koʻngil aynisa, uni nonushta yoki tushlik bilan, bir stakan suv bilan ichib koʻring. Agar noqulaylik saqlansa, miqdorni oʻzgartirmasdan mutaxassisga murojaat qiling.",
           ],
           ru: [
-            "Ступень 1 — начальная смесь, с рождения до 6 месяцев. В этом возрасте она может быть единственной едой ребёнка, и состав рассчитан на это.",
-            "Ступень 2 — последующая смесь, с 6 до 12 месяцев. Ребёнок уже получает прикорм, и смесь становится частью рациона.",
-            "Ступень 3 — детское молочко (например, Picot Croissance — с 10 месяцев до 3 лет). Это напиток вместо молока; основа рациона — обычная еда.",
-            "Ступень выбирайте по возрасту, а переход на следующую согласуйте с педиатром. Возраст на банке — указание производителя.",
+            "Цинк поступает и из пищи, и из добавок, но усваивается по-разному. По данным NIH ODS, усвоение цинка из пищи колеблется примерно от 5% до более чем 50% и зависит в первую очередь от содержания фитатов: они есть в зерновых, бобовых и семенах и связывают цинк в кишечнике в нерастворимое соединение. Из смешанной пищи, где есть и растительные, и животные продукты, цинк усваивается хуже, чем из одних животных продуктов.",
+            "Из добавок цитрат и глюконат цинка усваиваются примерно на 61%, оксид цинка — примерно на 50%. Полезно посмотреть на упаковке, какая форма использована, но разница небольшая. В справочнике прямо не сказано, что приём с едой повышает или снижает усвоение, поэтому правила «натощак цинк не работает» нет.",
+            "Практичный подход: если после цинка возникает тошнота, попробуйте принимать его с завтраком или обедом, запивая стаканом воды. Если дискомфорт остаётся, не меняйте дозу самостоятельно и обратитесь к специалисту.",
           ],
         },
       },
       {
-        heading: { uz: "Maxsus aralashmalar kimga kerak", ru: "Кому нужны специальные смеси" },
+        heading: { uz: "Kunlik meʼyor va yuqori chegara", ru: "Суточная норма и верхняя граница" },
         paragraphs: {
           uz: [
-            "Koʻp chaqaloqqa oddiy aralashma yetadi. Maxsus aralashmalar aniq vaziyat uchun moʻljallangan va odatda pediatr tavsiyasi bilan beriladi.",
-            "AR (anti-regurgitation) — quyultirilgan aralashma, koʻp qayt qiladigan chaqaloqlar uchun. Picot AR karob (chigirtka daraxti dukkagi) kleykovinasi bilan quyultirilgan.",
-            "Hazm qilish qulayligi uchun aralashmalar (masalan, Picogest) — ich qotishi yoki sanchiq haqida shikoyat boʻlganda pediatr taklif qilishi mumkin.",
-            "Gidrolizat aralashmalar (masalan, Pepti-Junior) — oqsili mayda boʻlaklarga parchalangan. Ular sigir suti oqsiliga allergiya tashxisi qoʻyilganda shifokor tayinlovi bilan ishlatiladi.",
+            "NIH ODS boʻyicha tavsiya etilgan kunlik miqdor (RDA): 19 yoshdan katta erkaklar uchun 11 mg, ayollar uchun 8 mg; homiladorlikda 11 mg, emizish davrida 12 mg. 14–18 yoshdagi oʻsmir yigitlar uchun 11 mg, qizlar uchun 9 mg. 4–8 yosh uchun 5 mg, 9–13 yosh uchun 8 mg.",
+            "Yuqori chegara (UL) ovqat va qoʻshimchalardagi sinkning yigʻindisiga nisbatan belgilanadi: 19 yoshdan katta kishilar uchun 40 mg, 14–18 yosh uchun 34 mg, 9–13 yosh uchun 23 mg, 4–8 yosh uchun 12 mg. Bu chegara hammaga ham «shuncha ichish kerak» degani emas, balki oshirib yubormaslik kerak boʻlgan chiziq.",
+            "NIH ODS maʼlumotiga koʻra, bir necha hafta davomida kuniga 50 mg va undan koʻp sink mis oʻzlashishiga xalaqit berishi mumkin; bunda immun faoliyat va «yaxshi» xolesterin darajasi ham oʻzgarishi mumkin. Shu sababli oddiy kundalik qoʻshimcha uchun yorliqdagi miqdor yetarli: oʻzboshimchalik bilan oshirish shart emas.",
           ],
           ru: [
-            "Большинству детей подходит обычная смесь. Специальные смеси рассчитаны на конкретную ситуацию и обычно даются по рекомендации педиатра.",
-            "AR (anti-regurgitation) — загущённая смесь для детей, которые часто срыгивают. Picot AR загущена камедью рожкового дерева.",
-            "Смеси для комфортного пищеварения (например, Picogest) педиатр может предложить при жалобах на запоры или колики.",
-            "Смеси на гидролизате (например, Pepti-Junior) — с белком, расщеплённым на мелкие фрагменты. Их применяют по назначению врача, когда поставлен диагноз «аллергия на белок коровьего молока».",
+            "По NIH ODS рекомендуемая суточная норма (RDA): для мужчин старше 19 лет — 11 мг, для женщин — 8 мг; при беременности — 11 мг, при кормлении — 12 мг. Для юношей 14–18 лет — 11 мг, для девушек — 9 мг. Для детей 4–8 лет — 5 мг, 9–13 лет — 8 мг.",
+            "Верхняя допустимая граница (UL) относится к сумме цинка из пищи и добавок: для людей старше 19 лет — 40 мг, для 14–18 лет — 34 мг, для 9–13 лет — 23 мг, для 4–8 лет — 12 мг. Это не количество, которое нужно набирать, а черта, которую не стоит превышать.",
+            "По данным NIH ODS, 50 мг в сутки и больше в течение нескольких недель могут мешать усвоению меди; при этом могут меняться показатели иммунной функции и уровень «хорошего» холестерина. Поэтому для обычной ежедневной добавки достаточно дозы с упаковки: увеличивать её самостоятельно не нужно.",
           ],
         },
       },
       {
-        heading: { uz: "Qadoqda nimani tekshirish kerak", ru: "Что проверить на банке" },
+        heading: { uz: "Sink va temir, kalsiy: birga ichish mumkinmi", ru: "Цинк, железо и кальций: можно ли вместе" },
         paragraphs: {
           uz: [
-            "Yosh yoki bosqich, yaroqlilik muddati, qadoq butunligi va ochilgandan keyin qancha vaqt ishlatish mumkinligi. Tayyorlash jadvali (necha oʻlchov qoshiq — necha ml suv) ham qutida yoziladi.",
-            "Aralashmani tez-tez almashtirmang: yangi aralashmaga oʻtish kerak boʻlsa, buni pediatr bilan kelishib, bolaning holatini kuzating.",
+            "NIH ODS boʻyicha 25 mg va undan koʻp elementar temir sink qoʻshimchasi bilan birga ichilganda sinkning oʻzlashishini va qondagi sink darajasini kamaytirishi mumkin. Boyitilgan oziq-ovqatdagi temir bunday taʼsir koʻrsatmaydi. Agar sizga shifokor yuqori dozali temir tayinlagan boʻlsa, sink qoʻshimchasini boshqa vaqtga surish haqida mutaxassisdan soʻrang.",
+            "Kalsiy bilan oʻzaro taʼsir haqida bu maʼlumotnomada gap yoʻq, shuning uchun «kalsiy sinkni yutib yuboradi» deb aytmaymiz. Agar kalsiy, temir va sink bir nechta alohida mahsulotda ichilsa, ularni kunning turli ovqatlariga taqsimlash qulay: masalan, sinkni nonushta bilan, kalsiyni kechki ovqat bilan.",
+            "Multivitamin yoki kompleksdagi sink miqdori odatda kichik: masalan, Dr. Frei Gold shipuchi vitaminlarida yorliq boʻyicha 5 mg, Swiss Energy ImmunoVit kapsulasida 4,5 mg. Bunday tarkibda 25 mg temir chegarasi haqida qayta oʻylash shart emas, lekin yorliqni baribir oʻqing.",
           ],
           ru: [
-            "Возраст или ступень, срок годности, целостность упаковки и сколько можно использовать банку после вскрытия. Таблица приготовления (сколько мерных ложек на сколько мл воды) тоже указана на банке.",
-            "Не меняйте смесь часто: если переход нужен, согласуйте его с педиатром и наблюдайте за самочувствием ребёнка.",
+            "По NIH ODS, 25 мг и более элементарного железа, принятые вместе с добавкой цинка, могут снижать усвоение цинка и его уровень в крови. Железо из обогащённых продуктов такого влияния не оказывает. Если врач назначил высокую дозу железа, уточните у специалиста, не стоит ли разнести приём цинка по времени.",
+            "О взаимодействии с кальцием в этом справочнике ничего не сказано, поэтому утверждать, что «кальций забирает цинк», мы не будем. Если кальций, железо и цинк принимаются в нескольких разных продуктах, их удобно распределить по разным приёмам пищи: например, цинк на завтрак, кальций на ужин.",
+            "Доза цинка в мультивитаминах и комплексах обычно небольшая: например, в шипучих витаминах Dr. Frei Gold по этикетке 5 мг, в капсуле Swiss Energy ImmunoVit — 4,5 мг. При таком составе порог в 25 мг железа обычно не актуален, но этикетку всё равно прочитайте.",
+          ],
+        },
+      },
+      {
+        heading: { uz: "Dorilar bilan moslik", ru: "Совместимость с лекарствами" },
+        paragraphs: {
+          uz: [
+            "NIH ODS boʻyicha xinolon va tetratsiklin guruhidagi antibiotiklar sink bilan oʻzaro taʼsir qiladi: antibiotikni sinkdan kamida 2 soat oldin yoki 4–6 soat keyin ichish tavsiya etiladi. Penitsillamin sink bilan kamida 1 soat oraliqda ichiladi. Tiazid siydik haydovchilar (gidroxlorotiazid va shunga oʻxshash) sinkning siydik bilan chiqishini oshirib, qondagi sink darajasini kamaytirishi mumkin.",
+            "Agar doimiy dori ichsangiz, sink qoʻshimchasini boshlashdan oldin shifokor yoki farmatsevt bilan kelishing. Aniq oraliq dori nomi va shakliga bogʻliq, shuning uchun uni yorliqdan emas, mutaxassisdan aniqlang.",
+          ],
+          ru: [
+            "По NIH ODS антибиотики из групп хинолонов и тетрациклинов взаимодействуют с цинком: антибиотик рекомендуется принимать не менее чем за 2 часа до цинка или через 4–6 часов после него. Пеницилламин и цинк принимают с интервалом не менее 1 часа. Тиазидные диуретики (гидрохлоротиазид и подобные) увеличивают выведение цинка с мочой и могут снижать его уровень в крови.",
+            "Если вы постоянно принимаете лекарства, до начала приёма цинка согласуйте его с врачом или фармацевтом. Точный интервал зависит от названия и формы лекарства, поэтому уточняйте его у специалиста, а не по упаковке.",
+          ],
+        },
+      },
+      {
+        heading: { uz: "Qaysi mahsulotlarda sink bor", ru: "В каких продуктах есть цинк" },
+        paragraphs: {
+          uz: [
+            "NIH ODS maʼlumotiga koʻra, eng koʻp sink istiridyelarda (85 g da 28–32 mg), mol goʻshtida (85 g da taxminan 3,8 mg), qisqichbaqada (85 g da 3,2 mg) boʻladi. Oʻsimlik manbalaridan qovoq urugʻi (28 g da 2,2 mg), yasmiq (yarim stakanda 1,3 mg) va loviya (yarim stakanda 0,6 mg) maʼlum. Grek yogurti 170 g da taxminan 1,0 mg beradi.",
+            "Oʻsimlik manbalarida fitat koʻp boʻlgani uchun ulardan sink hayvon manbalariga qaraganda kamroq oʻzlashadi. Vegetarian ovqatlanuvchilar uchun maslahat: dukkaklilarni suvda ivitish va xamirturush bilan pishirilgan non fitat miqdorini kamaytirishi mumkin, lekin buni qoʻshimcha manba sifatida emas, ovqat odati sifatida koʻring.",
+          ],
+          ru: [
+            "По данным NIH ODS, больше всего цинка в устрицах (28–32 мг на 85 г), говядине (около 3,8 мг на 85 г) и крабе (3,2 мг на 85 г). Из растительных источников известны тыквенные семечки (2,2 мг на 28 г), чечевица (1,3 мг на полстакана) и фасоль (0,6 мг на полстакана). Греческий йогурт даёт около 1,0 мг на 170 г.",
+            "Из растительных источников из-за фитатов цинк усваивается хуже, чем из животных. Для тех, кто питается преимущественно растительной пищей: замачивание бобовых и хлеб на закваске могут снижать содержание фитатов, но это скорее привычка питания, чем дополнительный источник.",
+          ],
+        },
+      },
+      {
+        heading: { uz: "Kundalik odat sifatida: amaliy maslahatlar", ru: "Как встроить в распорядок дня: практические советы" },
+        paragraphs: {
+          uz: [
+            "Sink qoʻshimchasini unutmaslik uchun uni har kuni bir xil ovqat bilan bogʻlang: masalan, nonushtadagi choydan keyin. Haftalik tabletka qutisi qaysi kuni ichilganini koʻrsatib turadi. Agar bir kunni oʻtkazib yuborsangiz, ertasiga ikki hissa ichish shart emas: yuqori chegara ovqat va barcha qoʻshimchalar yigʻindisiga nisbatan olinadi, shuning uchun odatdagi miqdorga qaytish kifoya.",
+            "Sinkni juda uzoq muddat yuqori miqdorda ichmaslik uchun qadoqdagi kurs davomiyligiga eʼtibor bering. Agar qoʻshimchani bir necha oy ichmoqchi boʻlsangiz, ratsiondagi sink va umumiy yigʻindini hisoblab chiqing yoki mutaxassisdan soʻrang. Sink — kundalik meʼyori kichik mineral: kerakli miqdor taxminan 8–11 mg, yaʼni ovqat va oddiy multivitamin uni koʻpincha yopadi.",
+          ],
+          ru: [
+            "Чтобы не забывать о добавке цинка, привяжите её к одному и тому же приёму пищи: например, к чаю за завтраком. Недельный органайзер для таблеток показывает, в какой день приём уже был. Если вы пропустили день, на следующий не нужно принимать двойную дозу: верхняя граница считается по сумме из пищи и всех добавок, поэтому достаточно вернуться к обычному количеству.",
+            "Чтобы не принимать высокие дозы слишком долго, обращайте внимание на длительность курса, указанную на упаковке. Если вы хотите принимать добавку несколько месяцев, посчитайте цинк из рациона и общую сумму или спросите специалиста. Цинк — минерал с небольшой суточной нормой, примерно 8–11 мг, и еда вместе с обычным мультивитамином нередко её покрывает.",
           ],
         },
       },
@@ -103,82 +133,134 @@ export const articlesDec2026g: RawArticle[] = [
         heading: { uz: "Koʻp soʻraladigan savollar", ru: "Частые вопросы" },
         paragraphs: {
           uz: [
-            "Qaysi aralashma eng yaxshi? Hammaga mos «eng yaxshi» aralashma yoʻq: bolaning yoshi va ehtiyojiga mosi yaxshi. Uni pediatr bilan tanlang.",
-            "Aralashmani boshqa brendga almashtirsam boʻladimi? Mumkin, lekin buni shifokor bilan kelishing va bir necha kun bolani kuzating.",
-            "Sut aralashmasi qayerda sotiladi? govita — Picotʼning Oʻzbekistondagi rasmiy dileri: Toshkent boʻylab kuryer, viloyatlarga BTS orqali yetkazamiz.",
-            NOTE_UZ,
+            "Sinkni ertalab ichgan yaxshimi yoki kechqurun? NIH ODS aniq soat koʻrsatmaydi; ovqat bilan va har kuni bir vaqtda ichish qulay.",
+            "Boʻsh qoringa ichsam boʻladimi? Maʼlumotnomada taqiq yoʻq, lekin ortiqcha sink koʻngil aynishiga olib kelishi mumkin; noqulaylik boʻlsa ovqat bilan iching.",
+            "Bir kunda qancha ichish mumkin? Yuqori chegara 19 yoshdan katta kishilar uchun 40 mg, ovqat va barcha qoʻshimchalardagi sink yigʻindisi bilan. Yorliqdagi miqdorga amal qiling.",
+            "Temir bilan birga ichsam boʻladimi? 25 mg va undan koʻp temir sinkning oʻzlashishini kamaytirishi mumkin; dozalar katta boʻlsa, mutaxassis bilan kelishing.",
+            DISCLAIMER_UZ,
           ],
           ru: [
-            "Какая смесь лучшая? Универсально «лучшей» нет: лучшая та, что подходит по возрасту и потребностям ребёнка. Выбирайте с педиатром.",
-            "Можно ли перейти на другой бренд? Можно, но согласуйте это с врачом и несколько дней наблюдайте за ребёнком.",
-            "Где купить детскую смесь? govita — официальный дилер Picot в Узбекистане: курьер по Ташкенту, в регионы доставляем через BTS.",
-            NOTE_RU,
+            "Когда лучше пить цинк, утром или вечером? NIH ODS не указывает конкретный час; удобно принимать с едой и ежедневно в одно время.",
+            "Можно ли натощак? В справочнике запрета нет, но избыток цинка может вызывать тошноту; при дискомфорте принимайте с едой.",
+            "Сколько можно в сутки? Верхняя граница для людей старше 19 лет — 40 мг с учётом пищи и всех добавок. Придерживайтесь дозы на упаковке.",
+            "Можно ли вместе с железом? 25 мг и более железа могут снижать усвоение цинка; при больших дозах согласуйте приём со специалистом.",
+            DISCLAIMER_RU,
           ],
         },
       },
     ],
-    relatedProductSlugs: ["picot-trilacta-1-800g", "picot-trilacta-2-800g", "picot-croissance-3-800g"],
-    relatedArticleSlugs: others("bolalar-sut-aralashmasini-qanday-tanlash"),
+    relatedProductSlugs: ["swiss-energy-immunovit-30", "dr-frei-gold-vitamins-20"],
+    relatedArticleSlugs: ["sink-nima-uchun-kerak-teri-soch", "sink-qaysi-mahsulotlarda-kop"],
   },
   {
-    slug: "sut-aralashmasini-qanday-tayyorlash",
+    slug: "yod-nima-uchun-kerak-qaysi-mahsulotlarda-bor",
     date: "2026-12-12",
-    imageSeed: "bank-dad-baby",
-    category: { uz: "Bolalar", ru: "Дети" },
-    categoryKey: "kids",
+    imageSeed: "bank4-healthy-food",
+    category: { uz: "Vitaminlar", ru: "Витамины" },
+    categoryKey: "nutrition",
     title: {
-      uz: "Sut aralashmasini qanday tayyorlash: qadamlar",
-      ru: "Как приготовить детскую смесь: пошагово",
+      uz: "Yod nima uchun kerak va qaysi mahsulotlarda bor",
+      ru: "Йод: для чего нужен и в каких продуктах есть",
     },
     excerpt: {
-      uz: "Quruq sut aralashmasi steril emas, shuning uchun gigiyena va toʻgʻri nisbat muhim. JSST tavsiyalari: qoʻl va idish tozaligi, qaynatilgan suv, oʻlchov qoshigʻi, tayyor aralashmani qancha saqlash mumkin.",
-      ru: "Сухая смесь не стерильна, поэтому важны гигиена и точная пропорция. Рекомендации ВОЗ: чистые руки и посуда, кипячёная вода, мерная ложка и сколько можно хранить готовую смесь.",
+      uz: "Yod qalqonsimon bez gormonlari uchun kerak: kunlik meʼyor kattalar uchun 150 mkg, yuqori chegara 1100 mkg. Yodlangan tuz, sut mahsulotlari, baliq, tuxum va qoʻshimchalar: NIH maʼlumotlari.",
+      ru: "Йод нужен для гормонов щитовидной железы: норма для взрослых 150 мкг, верхняя граница 1100 мкг. Йодированная соль, молочные продукты, рыба, яйца и добавки: данные NIH.",
     },
     sections: [
       {
-        heading: { uz: "Nega tayyorlash qoidasi muhim", ru: "Почему важны правила приготовления" },
+        heading: { uz: "Qisqa javob: yod nima uchun kerak", ru: "Коротко: для чего нужен йод" },
         paragraphs: {
           uz: [
-            "JSST va FAO qoʻllanmasiga koʻra, quruq sut aralashmasi steril mahsulot emas: unda kam miqdorda bakteriya boʻlishi mumkin. Toʻgʻri tayyorlash va saqlash bu xavfni kamaytiradi.",
-            "Ikkinchi qoida — nisbat. Juda koʻp kukun aralashmani quyuq qiladi, juda kam — bola yetarli ovqat olmaydi. Shuning uchun faqat qutidagi oʻlchov qoshigʻi va qutidagi jadval ishlatiladi.",
+            "Yod — qalqonsimon bez gormonlarini hosil qilish uchun kerak boʻladigan mineral. Bu gormonlar organizmning energiya almashinuvida va bola rivojlanishida ishtirok etadi. Organizm yodni oʻzi hosil qilmaydi, shuning uchun u ovqat yoki qoʻshimchalar orqali kelishi kerak. NIH Dietary Supplements ofisi (NIH ODS) boʻyicha 19 yoshdan katta kattalar uchun tavsiya etilgan kunlik miqdor 150 mkg, homiladorlikda 220 mkg, emizish davrida 290 mkg.",
+            "Yodning asosiy manbalari: yodlangan tuz, sut va sut mahsulotlari, dengiz baliqlari, tuxum va dengiz oʻtlari. Yodlangan tuz yodning eng oddiy va keng tarqalgan manbasi, lekin tayyor ovqat va yarim tayyor mahsulotlarda koʻpincha yodlanmagan tuz ishlatiladi.",
+            "Quyida miqdorlar, mahsulotlardagi yod, kimlar eʼtiborli boʻlishi kerakligi, ortiqcha yod xavfi va dorilar bilan moslik berilgan. Raqamlar NIH ODS maʼlumotnomasidan olingan.",
           ],
           ru: [
-            "Согласно руководству ВОЗ и ФАО, сухая детская смесь не стерильна: в ней может быть небольшое количество бактерий. Правильное приготовление и хранение снижают этот риск.",
-            "Второе правило — пропорция. Слишком много порошка делает смесь концентрированной, слишком мало — ребёнок недополучает питание. Поэтому используют только мерную ложку и таблицу с банки.",
+            "Йод — минерал, необходимый для образования гормонов щитовидной железы. Эти гормоны участвуют в энергетическом обмене и в развитии ребёнка. Организм сам йод не вырабатывает, поэтому он должен поступать с пищей или добавками. По данным Управления пищевых добавок NIH (NIH ODS), рекомендуемая суточная норма для взрослых старше 19 лет — 150 мкг, при беременности — 220 мкг, при кормлении — 290 мкг.",
+            "Основные источники йода: йодированная соль, молоко и молочные продукты, морская рыба, яйца и водоросли. Йодированная соль — самый простой и распространённый источник, но в готовых и полуфабрикатных продуктах часто используют обычную, неиодированную соль.",
+            "Ниже — нормы, содержание йода в продуктах, кому стоит быть внимательнее, риск избытка и совместимость с лекарствами. Цифры взяты из справочника NIH ODS.",
           ],
         },
       },
       {
-        heading: { uz: "Qadamma-qadam", ru: "Пошагово" },
+        heading: { uz: "Kunlik meʼyor yosh boʻyicha", ru: "Суточная норма по возрасту" },
         paragraphs: {
           uz: [
-            "1. Qoʻlni sovun bilan yuving, stol yuzasini tozalang. Butilka, soʻrgʻich va qopqoqni yuvib, sterillang (qaynatish yoki sterilizator).",
-            "2. Toza ichimlik suvini qaynating. JSST quruq aralashmani 70 °C dan sovumagan suvda aralashtirishni tavsiya qiladi; qadoqdagi koʻrsatma boshqacha boʻlsa, qaysi biriga amal qilishni pediatr bilan aniqlang.",
-            "3. Butilkaga avval kerakli miqdordagi suvni quying, keyin qutidagi jadval boʻyicha oʻlchov qoshigʻida tekis (choʻqqisiz) kukun soling.",
-            "4. Butilkani yoping va kukun toʻliq eriguncha chayqating.",
-            "5. Ichish haroratigacha sovuting (oqar sovuq suv ostida). Bilagingizga bir necha tomchi tomizib tekshiring — iliq boʻlishi kerak, issiq emas.",
+            "NIH ODS jadvali boʻyicha: 1–8 yosh uchun 90 mkg, 9–13 yosh uchun 120 mkg, 14 yoshdan katta kishilar uchun 150 mkg. Chaqaloqlar uchun yetarli miqdor (AI): 6 oygacha 110 mkg, 7–12 oy uchun 130 mkg. Homilador ayollar uchun 220 mkg, emizikli ayollar uchun 290 mkg: ehtiyoj ortadi, chunki yod bola rivojlanishi uchun ham sarflanadi.",
+            "Chaqaloqlar uchun yodning asosiy manbai ona suti yoki sut aralashmasi. Homiladorlikda yod qoʻshimchasi masalasini ginekolog hal qiladi.",
           ],
           ru: [
-            "1. Вымойте руки с мылом, протрите поверхность. Бутылочку, соску и колпачок вымойте и простерилизуйте (кипячением или в стерилизаторе).",
-            "2. Вскипятите чистую питьевую воду. ВОЗ рекомендует разводить сухую смесь водой не холоднее 70 °C; если инструкция на банке отличается, уточните у педиатра, чему следовать.",
-            "3. Сначала налейте в бутылочку нужный объём воды, затем добавьте порошок ровными (без горки) мерными ложками по таблице на банке.",
-            "4. Закройте бутылочку и встряхивайте, пока порошок полностью не растворится.",
-            "5. Остудите до температуры питья (под проточной холодной водой). Капните несколько капель на запястье — должно быть тепло, не горячо.",
+            "По таблице NIH ODS: для детей 1–8 лет — 90 мкг, 9–13 лет — 120 мкг, для людей старше 14 лет — 150 мкг. Для младенцев адекватное потребление (AI): до 6 месяцев — 110 мкг, 7–12 месяцев — 130 мкг. Для беременных — 220 мкг, для кормящих — 290 мкг: потребность растёт, потому что йод расходуется и на развитие ребёнка.",
+            "Для младенцев основной источник йода — грудное молоко или смесь. Вопрос о добавках йода при беременности решает акушер-гинеколог.",
           ],
         },
       },
       {
-        heading: { uz: "Saqlash va qoldiq", ru: "Хранение и остатки" },
+        heading: { uz: "Qaysi mahsulotlarda yod bor", ru: "В каких продуктах есть йод" },
         paragraphs: {
           uz: [
-            "JSST tavsiyasi: aralashmani har safar yangi tayyorlang. Tayyor aralashmani 2 soat ichida ichiring; bola ichmay qoldirgan qoldiqni toʻkib tashlang — keyingi ovqatga qoldirmang.",
-            "Ochilgan qutini qopqogʻini mahkam yopib, quruq va salqin joyda saqlang (muzlatgichda emas). Ochilgandan keyin qancha ishlatish mumkinligi qutida yozilgan.",
-            "Aralashmani mikrotoʻlqinli pechda isitmang: suyuqlik notekis isiydi va ichida issiq joylar qoladi.",
+            "NIH ODS maʼlumotiga koʻra, taxminan 1,5 g (choy qoshiqning chorak qismi) yodlangan tuz 76 mkg yod beradi. Pishirilgan treska baligʻi 85 g da taxminan 158 mkg, yogʻsiz grek yogurti 1 stakanda 116 mkg, yogʻsiz sut 1 stakanda 85 mkg, bitta qaynatilgan tuxum taxminan 26 mkg yod saqlaydi. Quritilgan nori dengiz oʻti 10 g da 232 mkg beradi, lekin dengiz oʻtlarida yod miqdori turiga qarab juda katta farq qiladi.",
+            "Yodlanmagan dengiz tuzida yod 1 mkg dan ham kam. Yaʼni «dengiz tuzi» yozuvi yod manbai degani emas: yodlangan yoki yodlanmaganligi qadoqda koʻrsatiladi. Tayyor ovqatlardagi tuz odatda yodlanmagan, yodlangan tuz tarkibda yozilgan boʻlishi kerak.",
+            "Aniq hisob oʻzingiz isteʼmol qiladigan mahsulotlar va porsiyalarga bogʻliq; yodlangan tuz ishlatilishi yoki ishlatilmasligi umumiy miqdorni sezilarli oʻzgartiradi.",
           ],
           ru: [
-            "Рекомендация ВОЗ: готовьте смесь каждый раз заново. Готовую смесь используйте в течение 2 часов; то, что ребёнок не допил, вылейте — не оставляйте на следующее кормление.",
-            "Открытую банку храните плотно закрытой, в сухом прохладном месте (не в холодильнике). Сколько её можно использовать после вскрытия, указано на банке.",
-            "Не разогревайте смесь в микроволновке: жидкость греется неравномерно, и внутри остаются горячие участки.",
+            "По данным NIH ODS, около 1,5 г (примерно четверть чайной ложки) йодированной соли даёт 76 мкг йода. Запечённая треска даёт около 158 мкг на 85 г, нежирный греческий йогурт — 116 мкг на стакан, обезжиренное молоко — 85 мкг на стакан, одно варёное яйцо — около 26 мкг. Сушёная нори даёт 232 мкг на 10 г, но содержание йода в водорослях сильно зависит от вида.",
+            "В неиодированной морской соли йода меньше 1 мкг. То есть надпись «морская соль» не означает источник йода: йодирована соль или нет, указано на упаковке. В готовых продуктах соль обычно неиодированная, а йодированная должна быть указана в составе.",
+            "Точный подсчёт зависит от того, что и в каких порциях вы едите; использование или неиспользование йодированной соли заметно меняет общую сумму.",
+          ],
+        },
+      },
+      {
+        heading: { uz: "Kimlar yodga eʼtiborli boʻlishi kerak", ru: "Кому стоит обратить внимание на йод" },
+        paragraphs: {
+          uz: [
+            "NIH ODS yod yetishmasligi xavfi yuqori guruhlarni sanaydi: yodlangan tuz ishlatmaydiganlar, homilador ayollar, vegan ovqatlanuvchilar va sut mahsulotlari, dengiz mahsulotlari yoki tuxum kam yeydiganlar, shuningdek tuprogʻida yod kam hududlarda (togʻli va daryo vodiylari) yashovchilar. Soya, kassava va kelam oilasi sabzavotlari (karam, brokkoli) yodni oʻzlashtirishga xalaqit beruvchi moddalar saqlagani uchun, ularni koʻp yeydiganlarda yod boshqa manbadan kam boʻlsa, eʼtibor kerak.",
+            "Bu «sizda yetishmovchilik bor» degani emas. Yod holatini qalqonsimon bez shifokori yoki tahlil bilan baholaydi; ovqatlanish odatlari faqat xavf haqida taxmin beradi.",
+          ],
+          ru: [
+            "NIH ODS называет группы повышенного риска недостаточности йода: тех, кто не использует йодированную соль, беременных, веганов и людей, которые мало едят молочные продукты, морепродукты или яйца, а также жителей регионов с бедной йодом почвой (горные районы и речные долины). Соя, маниок и крестоцветные овощи (капуста, брокколи) содержат вещества, которые могут мешать усвоению йода, поэтому тем, кто ест их много, а других источников йода мало, стоит быть внимательнее.",
+            "Это не значит, что у вас есть дефицит. Статус йода оценивает врач-эндокринолог или анализ; пищевые привычки лишь подсказывают риск.",
+          ],
+        },
+      },
+      {
+        heading: { uz: "Yuqori chegara va dorilar bilan moslik", ru: "Верхняя граница и совместимость с лекарствами" },
+        paragraphs: {
+          uz: [
+            "Yuqori chegara (UL) 19 yoshdan katta kishilar uchun 1100 mkg, 14–18 yosh uchun 900 mkg, 9–13 yosh uchun 600 mkg, 4–8 yosh uchun 300 mkg va 1–3 yosh uchun 200 mkg. Homiladorlik va emizish davrida ham 19 yoshdan katta ayollar uchun 1100 mkg. Oʻzboshimchalik bilan oshirish shart emas: ortiqcha yod ham qalqonsimon bez faoliyatini oʻzgartirishi, buqoq va tireoidit xavfini oshirishi mumkin. Avtoimmun qalqonsimon bez kasalligi yoki yod yetishmasligi bor odamlar umumiy aholi uchun xavfsiz hisoblangan miqdorga ham boshqacha reaksiya berishi mumkin.",
+            "NIH ODS boʻyicha antitiroid dorilar (metimazol) bilan yuqori dozali yod qoʻshimcha taʼsir koʻrsatib, qalqonsimon bez faoliyatini pasaytirishi mumkin. AAF (ACE) ingibitorlari (lizinopril va boshqalar) va kaliy saqlovchi siydik haydovchilar (spironolakton) bilan kaliy yodid qondagi kaliy darajasini oshirishi mumkin. Shuning uchun bunday dorilarni ichayotganlar yod qoʻshimchasidan oldin shifokor bilan kelishi kerak.",
+          ],
+          ru: [
+            "Верхняя допустимая граница (UL) — 1100 мкг для людей старше 19 лет, 900 мкг для 14–18 лет, 600 мкг для 9–13 лет, 300 мкг для 4–8 лет и 200 мкг для 1–3 лет. При беременности и кормлении для женщин старше 19 лет она также 1100 мкг. Превышать её самостоятельно не нужно: избыток йода тоже может менять работу щитовидной железы и повышать риск зоба и тиреоидита. Люди с аутоиммунным заболеванием щитовидной железы или дефицитом йода могут иначе реагировать даже на количества, безопасные для остальных.",
+            "По NIH ODS, у принимающих антитиреоидные препараты (метимазол) высокие дозы йода могут давать суммарный эффект и снижать функцию щитовидной железы. С ингибиторами АПФ (лизиноприл и другие) и калийсберегающими диуретиками (спиронолактон) йодид калия может повышать уровень калия в крови. Поэтому тем, кто принимает такие лекарства, перед добавкой йода нужно согласовать её с врачом.",
+          ],
+        },
+      },
+      {
+        heading: { uz: "Qoʻshimchalarda yod: yorliqni qanday oʻqish", ru: "Йод в добавках: как читать этикетку" },
+        paragraphs: {
+          uz: [
+            "NIH ODS maʼlumotiga koʻra, koʻpchilik multivitamin va mineral qoʻshimchalarda bir dozada taxminan 150 mkg yod boʻladi; eng koʻp sotiladigan prenatal multivitaminlarning yarmidan koʻpida yod bor, medianasi 150 mkg. Bizning katalogda yorliq boʻyicha Swiss Energy Prenatal Forte kapsulasida 150 mkg, Dr. Frei Multivitamins + Biotin shipuchi tabletkasida 100 mkg yod koʻrsatilgan.",
+            "Qoʻshimchani tanlashdan oldin ovqatdagi yod hisobini ham olib qarang: yodlangan tuz va sut mahsulotlari yetarli boʻlsa, multivitamindagi 100–150 mkg yigʻindi yuqori chegaradan ancha past qoladi. Bir nechta mahsulotni birga ichsangiz, yigʻindini hisoblang.",
+          ],
+          ru: [
+            "По данным NIH ODS, большинство мультивитаминов и минеральных добавок содержат около 150 мкг йода на дозу; больше чем в половине самых продаваемых пренатальных мультивитаминов йод есть, медиана — 150 мкг. В нашем каталоге по этикетке в капсуле Swiss Energy Prenatal Forte указано 150 мкг, в шипучей таблетке Dr. Frei Multivitamins + Biotin — 100 мкг йода.",
+            "Перед выбором добавки учтите и йод из пищи: если вы регулярно используете йодированную соль и едите молочные продукты, 100–150 мкг из мультивитамина остаются заметно ниже верхней границы. Если вы принимаете несколько продуктов, подсчитайте общую сумму.",
+          ],
+        },
+      },
+      {
+        heading: { uz: "Yod va tuz: kundalik odatda nimaga eʼtibor berish kerak", ru: "Йод и соль: на что обратить внимание в повседневной жизни" },
+        paragraphs: {
+          uz: [
+            "Yodlangan tuz yodning eng oddiy manbasi, lekin tuz miqdori ham muhim: yod uchun koʻproq tuz isteʼmol qilish shart emas. Tuzni yopiq idishda, quruq va nur tushmaydigan joyda saqlash maʼqul, chunki yod vaqt oʻtishi bilan kamayishi mumkin; bu haqda qadoqdagi saqlash shartlarini oʻqing. Yodlangan tuzni ovqat pishirishning oxirida qoʻshish yodning bir qismini saqlab qolishi haqida umumiy tavsiya bor, lekin NIH ODS maʼlumotnomasida bu haqda aniq raqam yoʻq, shuning uchun bu yerda qatʼiy qoida keltirmaymiz.",
+            "Qadoq yorligini oʻqing: «yodlangan tuz» (iodized salt) yozuvi va tarkibdagi kaliy yodid yoki yodat yod mavjudligini bildiradi. Dengiz oʻtlari, masalan nori yoki kelp, yodning juda katta miqdorini berishi mumkin; turiga qarab 1 g da 16 mkg dan 2984 mkg gacha farq qiladi, shuning uchun ularni muntazam va koʻp yeyish yuqori chegaraga yaqinlashtirib qoʻyishi mumkin.",
+            "Agar qalqonsimon bez boʻyicha shifokor kuzatuvida boʻlsangiz, ovqatdagi yod yoki qoʻshimchani oʻzgartirishdan oldin shifokorga ayting: ayrim holatlarda yod miqdorini cheklash kerak boʻladi.",
+          ],
+          ru: [
+            "Йодированная соль — самый простой источник йода, но количество соли тоже важно: для йода не нужно есть больше соли. Соль лучше хранить в закрытой посуде, в сухом тёмном месте, потому что йод со временем может убывать; прочитайте условия хранения на упаковке. Есть общий совет добавлять йодированную соль в конце приготовления, чтобы сохранить часть йода, но точной цифры в справочнике NIH ODS нет, поэтому жёсткого правила мы не даём.",
+            "Читайте этикетку: надпись «йодированная соль» (iodized salt) и йодид или йодат калия в составе означают, что йод есть. Водоросли, например нори или ламинария, могут давать очень много йода; в зависимости от вида — от 16 до 2984 мкг на 1 г, поэтому их регулярное употребление в большом количестве может приблизить вас к верхней границе.",
+            "Если вы наблюдаетесь у эндокринолога по поводу щитовидной железы, перед изменением йода в рационе или приёмом добавки сообщите об этом врачу: в некоторых случаях количество йода нужно ограничивать.",
           ],
         },
       },
@@ -186,87 +268,125 @@ export const articlesDec2026g: RawArticle[] = [
         heading: { uz: "Koʻp soʻraladigan savollar", ru: "Частые вопросы" },
         paragraphs: {
           uz: [
-            "Kechasi uchun oldindan tayyorlab qoʻysam boʻladimi? JSST har safar yangi tayyorlashni maslahat beradi. Oldindan tayyorlash zarur boʻlsa, qoʻllanma tayyor aralashmani tezda sovutib, muzlatgichda 5 °C dan past haroratda 24 soatgacha saqlashga ruxsat beradi.",
-            "Mineral suv ishlatsam boʻladimi? Gazli va minerallashgan suv mos emas; toza ichimlik suvini qaynatib ishlating.",
-            "Aralashmani quyuqroq qilsam, bola koʻproq toʻyadimi? Yoʻq — nisbatni oʻzgartirmang. Agar bola toʻymayotgandek tuyulsa, pediatr bilan gaplashing.",
-            NOTE_UZ,
+            "Yod nima uchun kerak? Qalqonsimon bez gormonlari hosil boʻlishi uchun; kattalar uchun kunlik meʼyor 150 mkg.",
+            "Qaysi mahsulotlarda yod koʻp? Yodlangan tuz, treska baligʻi, sut va yogurt, tuxum, dengiz oʻtlari. Yodlanmagan dengiz tuzida yod deyarli yoʻq.",
+            "Yodni ortiqcha ichsa boʻladimi? Yuqori chegara 19 yoshdan katta kishilar uchun 1100 mkg; undan oshish qalqonsimon bez faoliyatini oʻzgartirishi mumkin.",
+            "Homiladorlikda yod kerakmi? Meʼyor 220 mkg; qoʻshimcha kerakligini ginekolog hal qiladi.",
+            DISCLAIMER_UZ,
           ],
           ru: [
-            "Можно ли приготовить заранее на ночь? ВОЗ советует готовить каждый раз заново. Если без этого не обойтись, руководство допускает быстро остудить готовую смесь и хранить в холодильнике при температуре ниже 5 °C до 24 часов.",
-            "Можно ли разводить минеральной водой? Газированная и минерализованная вода не подходит; используйте кипячёную чистую питьевую воду.",
-            "Если сделать смесь гуще, ребёнок будет сытее? Нет — не меняйте пропорцию. Если кажется, что ребёнок не наедается, обсудите это с педиатром.",
-            NOTE_RU,
+            "Для чего нужен йод? Для образования гормонов щитовидной железы; суточная норма для взрослых — 150 мкг.",
+            "В каких продуктах много йода? Йодированная соль, треска, молоко и йогурт, яйца, водоросли. В неиодированной морской соли йода почти нет.",
+            "Можно ли принимать йод в избытке? Верхняя граница для людей старше 19 лет — 1100 мкг; превышение может менять работу щитовидной железы.",
+            "Нужен ли йод при беременности? Норма — 220 мкг; нужна ли добавка, решает акушер-гинеколог.",
+            DISCLAIMER_RU,
           ],
         },
       },
     ],
-    relatedProductSlugs: ["picot-trilacta-1-400g", "picot-trilacta-1-800g", "picot-trilacta-2-800g"],
-    relatedArticleSlugs: others("sut-aralashmasini-qanday-tayyorlash"),
+    relatedProductSlugs: ["swiss-energy-prenatal-forte-60", "dr-frei-multivitamins-biotin-20"],
+    relatedArticleSlugs: ["multivitamin-qanday-tanlash", "homiladorlikda-qaysi-vitaminlar-kerak"],
   },
   {
-    slug: "chaqaloq-qayt-qilishi-ar-aralashma",
+    slug: "vitamin-c-qachon-ichiladi-ertalab-yoki-ovqat-bilan",
     date: "2026-12-12",
-    imageSeed: "bank-baby-sleeping",
-    category: { uz: "Bolalar", ru: "Дети" },
-    categoryKey: "kids",
+    imageSeed: "bank-citrus-top",
+    category: { uz: "Vitaminlar", ru: "Витамины" },
+    categoryKey: "nutrition",
     title: {
-      uz: "Chaqaloq koʻp qayt qilsa: AR aralashma nima",
-      ru: "Ребёнок часто срыгивает: что такое смесь AR",
+      uz: "Vitamin C qachon ichiladi: ertalabmi, ovqat bilanmi",
+      ru: "Когда пить витамин C: утром или с едой",
     },
     excerpt: {
-      uz: "Ovqatdan keyin ozgina qayt qilish koʻp chaqaloqda uchraydi va odatda yoshi bilan oʻtib ketadi. Qachon bu oddiy holat, qachon shifokorga borish kerak va quyultirilgan (AR) aralashma nima.",
-      ru: "Срыгивание после кормления бывает у многих младенцев и обычно проходит с возрастом. Когда это норма, когда идти к врачу и что такое загущённая смесь (AR).",
+      uz: "Vitamin C ni kunning istalgan vaqtida ichish mumkin; NIH aniq soat koʻrsatmaydi. Meʼyor 75–90 mg, yuqori chegara 2000 mg, katta dozada oʻzlashish kamayadi, temir bilan birga ichish: NIH maʼlumotlari.",
+      ru: "Витамин C можно принимать в любое время суток; NIH не указывает конкретный час. Норма 75–90 мг, верхняя граница 2000 мг, при больших дозах усвоение падает, приём с железом: данные NIH.",
     },
     sections: [
       {
-        heading: { uz: "Qayt qilish — koʻp uchraydigan holat", ru: "Срыгивание — частое явление" },
+        heading: { uz: "Qisqa javob: vitamin C ni qachon ichish kerak", ru: "Коротко: когда принимать витамин C" },
         paragraphs: {
           uz: [
-            "NASPGHAN va ESPGHAN qoʻllanmasiga koʻra, ovqatdan keyin ozgina sut qaytarish koʻp sogʻlom chaqaloqlarda uchraydi. U koʻpincha 4 oy atrofida eng koʻp boʻladi va aksariyat bolalarda bir yoshgacha oʻz-oʻzidan kamayadi.",
-            "Agar bola yaxshi ovqatlansa, vazni oʻsib borsa va kayfiyati yaxshi boʻlsa, bu odatda xavotirli emas. Shunda ham holatni pediatrga aytib qoʻyish kerak.",
+            "Vitamin C ni kunning istalgan vaqtida ichish mumkin. NIH Dietary Supplements ofisi (NIH ODS) vitamin C maʼlumotnomasida ertalab yoki kechqurun ichish haqida qoida bermaydi va ovqat bilan ichish oʻzlashishni oʻzgartirishi haqida ham yozmaydi. Amaliy jihatdan koʻpchilik uni ovqat bilan yoki ovqatdan keyin ichadi, chunki yuqori dozalarda ichak noqulayligi (koʻngil aynishi, qorin ogʻrigʻi, suyuq axlat) kuzatilishi mumkin.",
+            "Muhim narsa — vaqtdan koʻra miqdor va muntazamlik. Vitamin C suvda eriydi, organizmda koʻp toʻplanmaydi, shuning uchun uni har kuni bir vaqtda ichish va unutmaslik qulay. Shipuchi tabletkani ichganda yorliqdagi suv miqdoriga amal qiling.",
+            "Quyida kunlik meʼyor, katta dozada oʻzlashish, yuqori chegara, temir bilan oʻzaro taʼsir va oziq-ovqat manbalari yoritilgan. Raqamlar NIH ODS maʼlumotnomasidan olingan.",
           ],
           ru: [
-            "По руководству NASPGHAN и ESPGHAN, срыгивание небольшого количества молока после кормления бывает у многих здоровых младенцев. Чаще всего оно максимально около 4 месяцев и у большинства детей само уменьшается к году.",
-            "Если ребёнок хорошо ест, прибавляет в весе и в хорошем настроении, это обычно не повод для тревоги. Но рассказать о срыгиваниях педиатру всё равно стоит.",
+            "Витамин C можно принимать в любое время суток. Управление пищевых добавок NIH (NIH ODS) в справочнике по витамину C не даёт правила про утро или вечер и не пишет, меняет ли приём с едой усвоение. На практике многие принимают его с едой или после еды, потому что при высоких дозах возможен дискомфорт в кишечнике (тошнота, боль в животе, жидкий стул).",
+            "Важнее времени — доза и регулярность. Витамин C водорастворим и почти не накапливается в организме, поэтому удобно принимать его каждый день в одно время и не пропускать. Шипучую таблетку растворяйте в количестве воды, указанном на упаковке.",
+            "Ниже — суточная норма, усвоение при больших дозах, верхняя граница, взаимодействие с железом и пищевые источники. Цифры взяты из справочника NIH ODS.",
           ],
         },
       },
       {
-        heading: { uz: "Qachon darhol shifokorga borish kerak", ru: "Когда сразу к врачу" },
+        heading: { uz: "Kunlik meʼyor: kimga qancha", ru: "Суточная норма: кому сколько" },
         paragraphs: {
           uz: [
-            "Favvoradek kuchli qayt qilish, qusuqda qon yoki yashil (oʻt) rang, bola vazn olmasligi yoki vazn yoʻqotishi, ovqatdan bosh tortishi, isitma, holsizlik, nafas olish qiyinlashishi — bularning har biri pediatrga zudlik bilan murojaat qilish uchun sabab.",
-            "Bunday belgilar boʻlsa, aralashmani oʻzingiz almashtirmang: avval sababni shifokor aniqlaydi.",
+            "NIH ODS boʻyicha tavsiya etilgan kunlik miqdor (RDA): 19 yoshdan katta erkaklar uchun 90 mg, ayollar uchun 75 mg. Homiladorlikda 85 mg, emizish davrida 120 mg. Chekuvchilar uchun ehtiyoj 35 mg ga koʻp: chunki chekish vitamin C ning organizmda sarflanishini oshiradi.",
+            "Bu miqdorlar oddiy ovqatdan ham olinadi: bir dona oʻrtacha apelsin taxminan 70 mg, yarim stakan xom qizil qalampir 95 mg, bitta kivi 64 mg, yarim stakan qaynatilgan brokkoli 51 mg beradi. Yaʼni meʼyor uchun odatda qoʻshimcha shart emas, lekin sabzavot va mevani kam yeydiganlar uchun u ratsionni toʻldirishi mumkin.",
+            "Shu bois, qoʻshimchani tanlashda «qancha koʻp, shuncha yaxshi» deb oʻylamang. Ancha yuqori miqdorli mahsulotlar (500 mg va undan koʻp) kundalik meʼyordan bir necha baravar koʻp.",
           ],
           ru: [
-            "Сильная рвота фонтаном, кровь или зелёный (желчный) цвет в рвотных массах, ребёнок не прибавляет или теряет вес, отказывается от еды, температура, вялость, затруднённое дыхание — каждый из этих признаков повод срочно обратиться к педиатру.",
-            "При таких признаках не меняйте смесь самостоятельно: сначала причину выясняет врач.",
+            "По NIH ODS рекомендуемая суточная норма (RDA): для мужчин старше 19 лет — 90 мг, для женщин — 75 мг. При беременности — 85 мг, при кормлении — 120 мг. Курящим нужно на 35 мг больше: курение увеличивает расход витамина C в организме.",
+            "Эти количества поступают и с обычной едой: один средний апельсин даёт около 70 мг, полстакана сырого красного перца — 95 мг, один киви — 64 мг, полстакана варёной брокколи — 51 мг. То есть для нормы добавка обычно не обязательна, но тем, кто мало ест овощей и фруктов, она может дополнить рацион.",
+            "Поэтому при выборе добавки не думайте «чем больше, тем лучше». Продукты с высоким содержанием (500 мг и больше) превышают суточную норму в несколько раз.",
           ],
         },
       },
       {
-        heading: { uz: "Kundalik maslahatlar", ru: "Что помогает в быту" },
+        heading: { uz: "Katta dozada oʻzlashish kamayadi", ru: "При больших дозах усвоение падает" },
         paragraphs: {
           uz: [
-            "Bolani ortiqcha boqmaslik, ovqat paytida va undan keyin biroz tik ushlab turish, ovqat orasida havoni chiqarib olish (siltatish) — qoʻllanmalarda birinchi navbatda tavsiya qilinadigan oddiy choralar.",
-            "Butilka soʻrgʻichining teshigi bolaning yoshiga mos boʻlishi kerak: juda katta teshikdan sut tez oqadi va bola koʻp havo yutadi.",
+            "NIH ODS maʼlumotiga koʻra, kuniga 30–180 mg miqdorda vitamin C taxminan 70–90% oʻzlashadi. Kuniga 1 g dan oshganda oʻzlashish 50% dan pastga tushadi. Yaʼni 1000 mg ichish organizmga 500 mg ga yaqin vitamin C yetkazmaydi: oʻzlashmagan qismi ichakda qoladi.",
+            "Oʻzlashmagan vitamin C osmotik taʼsir koʻrsatib, ich ketishi, koʻngil aynishi va qorin spazmlariga olib kelishi mumkin. Shu sababli kichikroq miqdorni kun davomida taqsimlab ichish yoki yorliqdagi dozaga amal qilish ichak uchun qulayroq.",
+            "Swiss Energy Vitamin C 550 mg shipuchi tabletkasida (20 dona, apelsin taʼmi) yorliq boʻyicha kuniga 1 marta, ovqat paytida yoki darhol keyin ichish koʻrsatilgan. Bu yorliq tavsiyasi: mahsulotda koʻrsatilgan miqdorni oshirmang.",
           ],
           ru: [
-            "Не перекармливать, держать ребёнка вертикально во время и некоторое время после кормления, давать срыгнуть воздух — простые меры, которые руководства советуют в первую очередь.",
-            "Отверстие соски должно соответствовать возрасту: из слишком большого молоко течёт быстро, и ребёнок заглатывает много воздуха.",
+            "По данным NIH ODS, при приёме 30–180 мг в сутки витамин C усваивается примерно на 70–90%. При дозах больше 1 г в сутки усвоение падает ниже 50%. То есть приём 1000 мг не даёт организму ближе к 1000 мг: неусвоенная часть остаётся в кишечнике.",
+            "Неусвоенный витамин C оказывает осмотическое действие и может вызывать диарею, тошноту и спазмы в животе. Поэтому меньшие дозы в течение дня или доза с упаковки обычно комфортнее для кишечника.",
+            "В шипучей таблетке Swiss Energy Vitamin C 550 мг (20 штук, вкус апельсина) на упаковке указан приём 1 раз в день во время еды или сразу после. Это рекомендация производителя: не превышайте указанную дозу.",
           ],
         },
       },
       {
-        heading: { uz: "AR aralashma nima", ru: "Что такое смесь AR" },
+        heading: { uz: "Yuqori chegara va ehtiyot choralari", ru: "Верхняя граница и меры предосторожности" },
         paragraphs: {
           uz: [
-            "AR (anti-regurgitation) — quyultirilgan aralashma. Qoʻllanmaga koʻra, quyultirilgan aralashma koʻrinadigan qayt qilishni kamaytirishi mumkin. Picot AR karob (chigirtka daraxti dukkagi) kleykovinasi bilan quyultirilgan, 400 g va 800 g qadoqda.",
-            "AR aralashmani pediatr tavsiyasi bilan boshlang va tayyorlash koʻrsatmasiga aniq amal qiling: quyuq aralashma uchun soʻrgʻich ham mos boʻlishi kerak.",
+            "Yuqori chegara (UL) 19 yoshdan katta kishilar uchun, shu jumladan homilador va emizikli ayollar uchun, 2000 mg; 14–18 yosh uchun 1800 mg. Bu ovqat va barcha qoʻshimchalar yigʻindisi. Immunovit kabi kompleksda ham vitamin C bor: masalan, Swiss Energy ImmunoVit kapsulasida yorliq boʻyicha 250 mg, Dr. Frei Gold shipuchi tabletkasida 60 mg.",
+            "NIH ODS siydik toshlari haqida: yuqori dozalar siydikda oksalat va urat miqdorini oshirishi mumkin, lekin dalillar bir xil emas va sogʻlom odamlarda bu odatda xavf deb hisoblanmaydi. Ammo buyrak toshi tarixi boʻlsa, qoʻshimchani shifokor bilan kelishing.",
           ],
           ru: [
-            "AR (anti-regurgitation) — загущённая смесь. По руководству, загущённая смесь может уменьшать видимые срыгивания. Picot AR загущена камедью рожкового дерева, упаковки 400 г и 800 г.",
-            "Начинайте смесь AR по рекомендации педиатра и точно следуйте инструкции по приготовлению: для густой смеси нужна и подходящая соска.",
+            "Верхняя допустимая граница (UL) для людей старше 19 лет, включая беременных и кормящих, — 2000 мг; для 14–18 лет — 1800 мг. Это сумма из еды и всех добавок. Витамин C есть и в комплексах: например, в капсуле Swiss Energy ImmunoVit по этикетке 250 мг, в шипучей таблетке Dr. Frei Gold — 60 мг.",
+            "О камнях в почках NIH ODS пишет: высокие дозы могут повышать содержание оксалата и урата в моче, но данные противоречивы, и у здоровых людей это обычно не считается риском. Если в прошлом были камни в почках, добавку нужно согласовать с врачом.",
+          ],
+        },
+      },
+      {
+        heading: { uz: "Temir, dorilar va boshqa oʻzaro taʼsirlar", ru: "Железо, лекарства и другие взаимодействия" },
+        paragraphs: {
+          uz: [
+            "Vitamin C gem boʻlmagan temirning (oʻsimlik manbalaridan) oʻzlashishini oshiradi. Shu sababli temir saqlovchi ovqat bilan, masalan dukkakli taom va limon sharbati bilan, vitamin C ni birga ichish temirning oʻzlashishiga yordam berishi mumkin. Lekin irsiy gemoxromatozda, yaʼni organizmda temir ortiqcha yigʻiladigan holatda, yuqori dozali vitamin C temir ortiqchaligini kuchaytirishi mumkin.",
+            "NIH ODS boʻyicha statinlar va niatsin bilan simvastatinni birga qabul qiluvchilarda antioksidantlar (shu jumladan vitamin C) «yaxshi» xolesterin oʻsishini susaytirishi mumkin; shifokor lipid darajasini nazorat qilishi kerak. Kimyoterapiya yoki nur terapiyasi olayotganlar qoʻshimchalarni, ayniqsa yuqori dozalarini, onkolog bilan kelishishi lozim.",
+          ],
+          ru: [
+            "Витамин C повышает усвоение негемового железа (из растительных источников). Поэтому приём витамина C вместе с железосодержащей едой, например блюдами из бобовых и лимонным соком, может помогать усвоению железа. Но при наследственном гемохроматозе, когда железо накапливается в избытке, высокие дозы витамина C могут усиливать перегрузку железом.",
+            "По NIH ODS, у принимающих статины и ниацин с симвастатином антиоксиданты (включая витамин C) могут ослаблять рост «хорошего» холестерина; врач должен контролировать липиды. Тем, кто проходит химио- или лучевую терапию, добавки, особенно в высоких дозах, нужно согласовывать с онкологом.",
+          ],
+        },
+      },
+      {
+        heading: { uz: "Shipuchi tabletka va oʻzlashish: yana nimaga eʼtibor berish kerak", ru: "Шипучая таблетка и усвоение: на что ещё обратить внимание" },
+        paragraphs: {
+          uz: [
+            "Vitamin C shipuchi tabletka, kapsula yoki sharbat shaklida ichilishi mumkin. NIH ODS shakllar orasidagi farq haqida aniq xulosa bermaydi: asosiysi — miqdor va yorliq. Shipuchi tabletkada ayrim ishlab chiqaruvchilar natriy yoki shirinlatgich qoʻshadi; agar tuz yoki shakar isteʼmolini cheklasangiz, tarkibni yorliqdan oʻqing.",
+            "Vitamin C yorugʻlik, issiqlik va havo taʼsirida parchalanishi mumkin, shuning uchun shipuchi tabletkani suvga solishdan oldin qadoqdan chiqarmang, quvurni mahkam yoping va namlikdan saqlang. Mevalarda vitamin C ni saqlab qolish uchun sabzavot va mevani uzoq pishirmaslik, mayda toʻgʻramaslik va uzoq saqlamaslik foydali: bu umumiy oshpazlik tavsiyasi, aniq foiz keltirmaymiz.",
+            "Bolalar uchun vitamin C miqdorini ovqat va qoʻshimcha yigʻindisi sifatida hisoblang: NIH ODS yuqori chegarani 1–3 yosh uchun 400 mg, 4–8 yosh uchun 650 mg, 9–13 yosh uchun 1200 mg qilib belgilaydi. Bolaga qoʻshimcha berishdan oldin pediatr bilan kelishing.",
+            "Agar siz yuqori dozada yoki uzoq vaqt vitamin C ichmoqchi boʻlsangiz, qon tahlillari va boshqa dorilaringiz haqida shifokorga ayting. Odatiy ovqatlanishda sabzavot va mevalar bilan birga yorliqdagi miqdorda ichish yetarli.",
+          ],
+          ru: [
+            "Витамин C можно принимать в форме шипучей таблетки, капсулы или сока. NIH ODS не делает чёткого вывода о разнице между формами: главное — доза и этикетка. В шипучие таблетки некоторые производители добавляют натрий или подсластитель; если вы ограничиваете соль или сахар, прочитайте состав на упаковке.",
+            "Витамин C может разрушаться под действием света, тепла и воздуха, поэтому не доставайте шипучую таблетку из упаковки заранее, плотно закрывайте тубу и берегите её от влаги. Чтобы сохранить витамин C в продуктах, овощи и фрукты полезно недолго готовить, не измельчать слишком мелко и не хранить слишком долго: это общий кулинарный совет, точных процентов мы не приводим.",
+            "Для детей учитывайте витамин C как сумму из еды и добавок: NIH ODS задаёт верхнюю границу 400 мг для 1–3 лет, 650 мг для 4–8 лет и 1200 мг для 9–13 лет. Перед тем как давать ребёнку добавку, согласуйте её с педиатром.",
+            "Если вы хотите принимать витамин C в высокой дозе или долго, сообщите врачу об анализах крови и других лекарствах. При обычном питании с овощами и фруктами достаточно принимать дозу с упаковки.",
           ],
         },
       },
@@ -274,109 +394,27 @@ export const articlesDec2026g: RawArticle[] = [
         heading: { uz: "Koʻp soʻraladigan savollar", ru: "Частые вопросы" },
         paragraphs: {
           uz: [
-            "AR aralashmani oʻzim boshlasam boʻladimi? Maxsus aralashmani pediatr bilan kelishib boshlash kerak — qayt qilish sababini u baholaydi.",
-            "Oddiy aralashmaga guruch boʻtqasini qoʻshsam boʻladimi? Yoʻq: bu nisbatni buzadi. Quyultirish kerak boʻlsa, tayyor AR aralashma ishlatiladi.",
-            "Qayt qilish qachon oʻtadi? Koʻp bolalarda bir yoshgacha kamayadi; uzoq davom etsa yoki xavotirli belgi boʻlsa, shifokorga boring.",
-            NOTE_UZ,
+            "Vitamin C ni ertalab ichgan yaxshimi? NIH ODS aniq soat koʻrsatmaydi; ovqat bilan va har kuni bir vaqtda ichish qulay.",
+            "Boʻsh qoringa ichsam boʻladimi? Maʼlumotnomada taqiq yoʻq, lekin yuqori dozalar ichak noqulayligini keltirishi mumkin; shuning uchun koʻpchilik ovqat bilan ichadi.",
+            "Bir kunda qancha ichish mumkin? Yuqori chegara 19 yoshdan katta kishilar uchun 2000 mg, ovqat va barcha qoʻshimchalar yigʻindisi bilan. 1 g dan oshganda oʻzlashish kamayadi.",
+            "Temir bilan birga ichsam boʻladimi? Vitamin C gem boʻlmagan temirning oʻzlashishini oshiradi; temir qoʻshimchasi ichayotgan boʻlsangiz, shifokor bilan kelishing.",
+            "Chekuvchilarga koʻproq kerakmi? NIH ODS boʻyicha chekuvchilar uchun kunlik miqdor 35 mg ga koʻp. Bu qoʻshimcha ichish kerak degani emas: dastlab ratsiondagi meva va sabzavot miqdorini koʻrib chiqing.",
+            "Bolalarga berish mumkinmi? Bolalar uchun yuqori chegara yoshga bogʻliq, shuning uchun miqdor va shaklni pediatr bilan kelishing; kattalar uchun tabletkani bolaga bermang.",
+            DISCLAIMER_UZ,
           ],
           ru: [
-            "Можно ли начать смесь AR самостоятельно? Специальную смесь начинают по согласованию с педиатром — причину срыгиваний оценивает он.",
-            "Можно ли добавить в обычную смесь рисовую кашу? Нет: это нарушает пропорцию. Если нужно загущение, используют готовую смесь AR.",
-            "Когда проходят срыгивания? У большинства детей уменьшаются к году; если они затягиваются или есть тревожные признаки, обратитесь к врачу.",
-            NOTE_RU,
+            "Когда лучше пить витамин C, утром? NIH ODS не указывает конкретный час; удобно принимать с едой и ежедневно в одно время.",
+            "Можно ли натощак? В справочнике запрета нет, но высокие дозы могут вызывать дискомфорт в кишечнике; поэтому многие принимают его с едой.",
+            "Сколько можно в сутки? Верхняя граница для людей старше 19 лет — 2000 мг с учётом пищи и всех добавок. При дозе выше 1 г усвоение снижается.",
+            "Можно ли вместе с железом? Витамин C повышает усвоение негемового железа; если вы принимаете добавку железа, согласуйте приём с врачом.",
+            "Нужно ли курящим больше? По NIH ODS курящим требуется на 35 мг в сутки больше. Это не значит, что нужна добавка: сначала посмотрите, сколько овощей и фруктов в рационе.",
+            "Можно ли давать детям? Верхняя граница для детей зависит от возраста, поэтому дозу и форму согласуйте с педиатром; таблетку для взрослых ребёнку не давайте.",
+            DISCLAIMER_RU,
           ],
         },
       },
     ],
-    relatedProductSlugs: ["picot-ar-1-400g", "picot-ar-1-800g"],
-    relatedArticleSlugs: others("chaqaloq-qayt-qilishi-ar-aralashma"),
-  },
-  {
-    slug: "sigir-suti-oqsiliga-allergiya-aralashma",
-    date: "2026-12-12",
-    imageSeed: "bank-pediatrician-baby",
-    category: { uz: "Bolalar", ru: "Дети" },
-    categoryKey: "kids",
-    title: {
-      uz: "Sigir suti oqsiliga allergiya: qaysi aralashma",
-      ru: "Аллергия на белок коровьего молока: смеси",
-    },
-    excerpt: {
-      uz: "Sigir suti oqsiliga allergiyani faqat shifokor aniqlaydi. Tashxis qoʻyilganda odatda chuqur gidrolizat aralashma tavsiya qilinadi. Laktozasiz, echki suti va soya aralashmalari nega bu yerda yechim emas.",
-      ru: "Аллергию на белок коровьего молока подтверждает только врач. При диагнозе обычно рекомендуют смесь на глубоком гидролизате. Почему безлактозные, козьи и соевые смеси здесь не решение.",
-    },
-    sections: [
-      {
-        heading: { uz: "Allergiya va laktoza: farqi", ru: "Аллергия и лактоза: в чём разница" },
-        paragraphs: {
-          uz: [
-            "Sigir suti oqsiliga allergiya — immun tizimining sut oqsiliga javobi. Laktoza yetishmovchiligi esa sut shakarini hazm qilish bilan bogʻliq boshqa holat. Shuning uchun «laktozasiz» aralashma allergiyada yechim emas: unda sigir suti oqsili qoladi.",
-            "Belgilar turlicha boʻlishi mumkin: teri toshmasi, qayt qilish, ich ketishi yoki axlatda qon, bezovtalik. Bu belgilar boshqa sabablardan ham boʻladi, shuning uchun tashxisni faqat pediatr yoki allergolog qoʻyadi.",
-          ],
-          ru: [
-            "Аллергия на белок коровьего молока — реакция иммунной системы на молочный белок. Лактазная недостаточность — другое состояние, связанное с перевариванием молочного сахара. Поэтому «безлактозная» смесь при аллергии не решение: белок коровьего молока в ней остаётся.",
-            "Признаки бывают разными: сыпь, срыгивания, жидкий стул или кровь в стуле, беспокойство. Те же признаки бывают и по другим причинам, поэтому диагноз ставит только педиатр или аллерголог.",
-          ],
-        },
-      },
-      {
-        heading: { uz: "Shifokor nima tavsiya qiladi", ru: "Что рекомендует врач" },
-        paragraphs: {
-          uz: [
-            "Emizikli bolada ESPGHAN qoʻllanmasi emizishni davom ettirishni va kerak boʻlsa onaning ratsionidan sut mahsulotlarini olib tashlashni koʻrib chiqishni tavsiya qiladi — bu shifokor nazoratida qilinadi.",
-            "Aralashma bilan oziqlanadigan bolaga odatda chuqur gidrolizat aralashma tavsiya qilinadi: unda oqsil shunchalik mayda boʻlaklarga parchalanganki, koʻp bolalar uni yaxshi koʻtaradi. Ayrim hollarda shifokor aminokislotali aralashma tayinlaydi.",
-          ],
-          ru: [
-            "Если ребёнок на грудном вскармливании, руководство ESPGHAN рекомендует его продолжать и при необходимости рассмотреть исключение молочных продуктов из рациона мамы — под контролем врача.",
-            "Ребёнку на смеси обычно рекомендуют смесь на глубоком гидролизате: белок в ней расщеплён на настолько мелкие фрагменты, что большинство детей её хорошо переносят. В отдельных случаях врач назначает аминокислотную смесь.",
-          ],
-        },
-      },
-      {
-        heading: { uz: "Echki suti va soya haqida", ru: "Про козье молоко и сою" },
-        paragraphs: {
-          uz: [
-            "Echki va qoʻy suti oqsillari sigir suti oqsiliga juda oʻxshash, shuning uchun ESPGHAN ularni sigir suti oqsiliga allergiyada mos deb hisoblamaydi.",
-            "Soya aralashmasi 6 oydan kichik bolalarga bu holatda tavsiya qilinmaydi; kattaroq bolada uni faqat shifokor koʻrib chiqishi mumkin.",
-          ],
-          ru: [
-            "Белки козьего и овечьего молока очень похожи на белок коровьего, поэтому ESPGHAN не считает их подходящими при аллергии на белок коровьего молока.",
-            "Соевую смесь в этой ситуации не рекомендуют детям младше 6 месяцев; для детей постарше её может рассмотреть только врач.",
-          ],
-        },
-      },
-      {
-        heading: { uz: "Picot Pepti-Junior", ru: "Picot Pepti-Junior" },
-        paragraphs: {
-          uz: [
-            "Pepti-Junior — gidrolizat asosidagi Picot aralashmalari: Pepti-Junior Caseine (kazein gidrolizati, 400 g) va Pepti-Junior Riz (guruch oqsili gidrolizati, 800 g). Ikkalasi ham shifokor tavsiyasi bilan ishlatiladi.",
-            "Gidrolizat aralashmaning taʼmi oddiy aralashmadan farq qiladi — bu normal holat. Oʻtishni shifokor bilan rejalashtiring va bolaning holatini kuzatib boring.",
-          ],
-          ru: [
-            "Pepti-Junior — смеси Picot на основе гидролизата: Pepti-Junior Caseine (гидролизат казеина, 400 г) и Pepti-Junior Riz (гидролизат рисового белка, 800 г). Обе применяются по рекомендации врача.",
-            "Вкус смеси на гидролизате отличается от обычной — это нормально. Переход планируйте вместе с врачом и наблюдайте за самочувствием ребёнка.",
-          ],
-        },
-      },
-      {
-        heading: { uz: "Koʻp soʻraladigan savollar", ru: "Частые вопросы" },
-        paragraphs: {
-          uz: [
-            "«Gipoallergen» (HA) aralashma allergiyada yetadimi? Qisman gidrolizlangan HA aralashmalar tashxis qoʻyilgan allergiya uchun moʻljallanmagan; bunday holatda shifokor chuqur gidrolizat yoki aminokislotali aralashma tayinlaydi.",
-            "Allergiya umrbod qoladimi? Koʻp bolalarda sigir suti oqsiliga allergiya vaqt oʻtishi bilan oʻtib ketadi; sutni qachon qayta sinab koʻrishni shifokor belgilaydi.",
-            "Gidrolizat aralashmani retseptsiz olsa boʻladimi? Sotuvda bor, lekin uni shifokor tavsiyasisiz boshlamang.",
-            NOTE_UZ,
-          ],
-          ru: [
-            "Хватит ли «гипоаллергенной» (ГА) смеси при аллергии? Частично гидролизованные ГА-смеси не предназначены для подтверждённой аллергии; в этом случае врач назначает смесь на глубоком гидролизате или аминокислотную.",
-            "Аллергия остаётся на всю жизнь? У многих детей аллергия на белок коровьего молока со временем проходит; когда снова пробовать молоко, решает врач.",
-            "Можно ли купить смесь на гидролизате без рецепта? Она есть в продаже, но не начинайте её без рекомендации врача.",
-            NOTE_RU,
-          ],
-        },
-      },
-    ],
-    relatedProductSlugs: ["picot-pepti-junior-caseine-400g", "picot-pepti-junior-riz-800g"],
-    relatedArticleSlugs: others("sigir-suti-oqsiliga-allergiya-aralashma"),
+    relatedProductSlugs: ["swiss-energy-vitamin-c-20", "swiss-energy-immunovit-30"],
+    relatedArticleSlugs: ["vitamin-c-qancha-kerak", "vitamin-c-qaysi-mahsulotlarda-kop"],
   },
 ];
