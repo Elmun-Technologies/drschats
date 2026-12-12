@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n/routing";
 import { shopflow } from "@/lib/shopflow";
+import { FORMULA_CATEGORY } from "@/lib/catalog/formula";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { listingMetadata, pagedTitle } from "@/lib/seo/page-meta";
 import { getAllProducts } from "@/lib/shop/all-products";
@@ -43,7 +44,7 @@ export async function shelfMetadata(locale: Locale, category: string | undefined
   const products = await getAllProducts({ locale, category });
   return listingMetadata({
     locale,
-    kind: "category",
+    kind: category === FORMULA_CATEGORY ? "formula" : "category",
     name: cat.name,
     path: `/products/${category}`,
     products: products.items,

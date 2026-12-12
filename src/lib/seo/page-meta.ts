@@ -151,8 +151,8 @@ export async function listingMetadata({
   page = null,
 }: {
   locale: Locale;
-  /** "picot" — the brand landing with its own search title (meta.seo.picot). */
-  kind: "category" | "brand" | "picot";
+  /** "picot" — the brand landing, "formula" — the infant formula shelf: own search titles (meta.seo). */
+  kind: "category" | "brand" | "picot" | "formula";
   name: string;
   path: string;
   products: Product[];

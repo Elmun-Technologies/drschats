@@ -208,7 +208,7 @@ export async function ArticleTile({ article, excerpt = true }: { article: Articl
   const t = await getTranslations("blog");
   return (
     <Link href={`/blog/${article.slug}`} className="group grid h-full grid-cols-[112px_minmax(0,1fr)] items-start gap-3.5 sm:flex sm:flex-col">
-      <span className="relative block h-[96px] overflow-hidden rounded-[14px] bg-tile sm:h-[200px] sm:rounded-[20px] lg:h-[220px] lg:rounded-[24px]">
+      <span className="relative block h-[96px] overflow-hidden rounded-[14px] bg-tile sm:h-[200px] sm:w-full sm:rounded-[20px] lg:h-[220px] lg:rounded-[24px]">
         <Image src={article.image} alt="" fill sizes="(max-width: 640px) 112px, (max-width: 1023px) 50vw, 410px" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
       </span>
       <span className="flex min-w-0 flex-col gap-1.5 sm:gap-2">

@@ -9,6 +9,9 @@ import { categorySeoCopy } from "@/lib/content/category-seo";
 import { JsonLd, faqLd } from "@/lib/seo/jsonld";
 import { ProductGrid } from "@/components/home/HomeBlocks";
 import { InfoFaq } from "@/components/info/InfoShell";
+import { RegionsDelivery } from "@/components/info/RegionsDelivery";
+import { ArticleTile } from "@/components/blog/BlogIndex";
+import { getArticle } from "@/lib/content/blog";
 import { ArrowIcon, Kicker } from "@/components/brands/BrandParts";
 import { cn, formatMoney } from "@/lib/utils";
 
@@ -39,6 +42,14 @@ const HERO_TRIO = ["picot-ar-1-800g", "picot-trilacta-1-800g", "picot-picogest-1
 
 const H2 = "text-[26px] font-extrabold leading-8 tracking-[-0.02em] lg:text-[40px] lg:leading-[46px] lg:tracking-[-0.025em]";
 
+/** The infant formula guides (blog-articles-2026-12-12.ts). */
+const PICOT_ARTICLES = [
+  "bolalar-sut-aralashmasini-qanday-tanlash",
+  "sut-aralashmasini-qanday-tayyorlash",
+  "chaqaloq-qayt-qilishi-ar-aralashma",
+  "sigir-suti-oqsiliga-allergiya-aralashma",
+];
+
 export async function PicotLanding({ products, locale, hours }: { products: Product[]; locale: Locale; hours: number }) {
   const t = await getTranslations({ locale, namespace: "pages.picot" });
   const legal = await getTranslations({ locale, namespace: "legal" });
@@ -62,6 +73,7 @@ export async function PicotLanding({ products, locale, hours }: { products: Prod
       .replace("{hours}", String(hours)),
   }));
   const seo = categorySeoCopy(FORMULA_CATEGORY, locale);
+  const articles = PICOT_ARTICLES.map((slug) => getArticle(slug, locale)).filter((a) => a !== null);
 
   return (
     <>
@@ -241,9 +253,27 @@ export async function PicotLanding({ products, locale, hours }: { products: Prod
         </div>
       </section>
 
+      <RegionsDelivery locale={locale} id="picot-regions" eyebrow={t("areaKicker")} title={t("areaTitle")} lead={t("areaLead")} className="pt-12 lg:pt-24" />
+
       <div className="pt-12 lg:pt-24">
         <InfoFaq title={t("faqTitle")} items={faq} />
       </div>
+
+      {articles.length > 0 && (
+        <section aria-labelledby="picot-articles" className="flex flex-col gap-5 pt-12 lg:gap-7 lg:pt-24">
+          <div className="flex flex-col gap-1.5 lg:gap-2">
+            <Kicker>{t("articlesKicker")}</Kicker>
+            <h2 id="picot-articles" className={H2}>{t("articlesTitle")}</h2>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {articles.map((a) => (
+              <li key={a.slug} className="h-full">
+                <ArticleTile article={a} excerpt={false} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {seo.length > 0 && (
         <section className="flex max-w-[860px] flex-col gap-3 pt-12 text-[15px] leading-[23px] text-ink-2 lg:pt-20">

@@ -39,6 +39,14 @@ cheklanadi (JSST kodeksi; Oʻzbekiston qonunchiligi — yurist tasdigʻi **olinm
 - AR, Picogest, Pepti-Junior — «Pediatr tavsiyasi bilan»; taʼsir vaʼdasi yoʻq, faqat qadoqdagi fakt (yosh, quyuqlashtiruvchi, gidrolizat);
 - oʻylab topilgan reyting/sharh yoʻq (`rating: 0`).
 
+## SEO (2026-12-12)
+
+- **Soʻrovlar**: `lib/keywords/subjects.ts` → «baby food and infant formula» guruhi (детское питание, детская смесь, bosqichlar, AR, gidrolizat, sanchiq, raqib brendlar). Talab maʼlumoti hali yoʻq — `/admin/keywords` dan roʻyxatni Plannerʼga yuklab, eksportni qaytarish kerak
+- **Kategoriya sarlavhasi** — alohida `meta.seo.formula` («Детское питание, смеси — купить онлайн в Узбекистане»), kategoriya nomi oʻzgarmagan
+- **Viloyatlar**: 14 ta alohida sahifa **atayin qilinmadi** — muddat, narx va kuryer hamma viloyatda bir xil, bunday sahifalar Google uchun «doorway». Oʻrniga `RegionsDelivery` (`/delivery` va `/brands/picot`): har viloyat, uning shaharlari (`lib/content/region-cities.ts`) va yetkazish usuli. Viloyatga xos haqiqiy maʼlumot paydo boʻlsa (BTS filiallari soni, haqiqiy muddat) — oʻshanda alohida sahifa
+- **Maqolalar** (`blog-articles-2026-12-12.ts`): tanlash, tayyorlash (JSST), qayt qilish va AR, sigir suti oqsiliga allergiya (ESPGHAN). Yakuni — BAD emas, «Ona suti…» eslatmasi; maqola sahifasi formula ogohlantirishini koʻrsatadi (bogʻlangan mahsulot formula boʻlsa). Landing pastida shu 4 maqola
+- **Siz tomondan**: Picot rasmiy saytida «Oʻzbekistondagi rasmiy diler» havolasi; Google Business Profile, Yandex Biznes, 2GIS kartochkasi
+
 ## Ochiq masalalar
 
 - **Fiskal paket kodi**: MXIK `01901001008000000` (prays-varaqdan) yozilgan, paket kodi yoʻq → Picot bor savat faqat naqd. `tasnif.soliq.uz` dan olib `/admin/products` ga kiriting.

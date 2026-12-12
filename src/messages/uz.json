@@ -1042,7 +1042,9 @@
       "regions": "1–3 kun",
       "page": "{page}-sahifa",
       "picot": "Picot bolalar suti — narxi, Toshkentda sotib olish | govita",
-      "picotDescription": "Picot (Fransiya) bolalar quruq suti rasmiy dilerdan: Trilacta, Croissance, AR, Picogest, Pepti-Junior — {count} ta pozitsiya, {min}dan. Toshkentga {hours} soatda."
+      "picotDescription": "Picot (Fransiya) bolalar quruq suti rasmiy dilerdan: Trilacta, Croissance, AR, Picogest, Pepti-Junior — {count} ta pozitsiya, {min}dan. Toshkentga {hours} soatda.",
+      "formula": "Bolalar ovqati, sut aralashmalari — narxi, onlayn | govita",
+      "formulaDescription": "Bolalar ovqati: Picot (Fransiya) sut aralashmalari 0–3 yosh — {count} ta pozitsiya, {min}dan. Rasmiy diler, Toshkentga {hours} soatda, viloyatlarga ham."
     },
     "pages": {
       "about": {
@@ -1443,7 +1445,12 @@
         "trackTitle": "Buyurtma qayerdaligini oʻzingiz koʻrasiz",
         "trackText": "Buyurtma raqami va telefon bilan holatini kuzating — sahifada shaxsiy maʼlumot koʻrsatilmaydi.",
         "trackCta": "Buyurtmani kuzatish",
-        "faqTitle": "Yetkazish haqida"
+        "faqTitle": "Yetkazish haqida",
+        "areaKicker": "Butun mamlakat",
+        "areaTitle": "Butun Oʻzbekiston boʻylab yetkazish",
+        "areaLead": "Toshkent boʻylab buyurtmani oʻz kuryerimiz olib boradi, barcha viloyatlar va Qoraqalpogʻiston Respublikasiga — BTS Express. Narx va bepul yetkazish chegarasi Toshkentdagidek.",
+        "areaCourier": "Kuryer — {hours} soatda",
+        "areaBts": "BTS Express — {days}"
       },
       "payment": {
         "lead": "Hozircha buyurtma yetkazilganda naqd pul bilan toʻlanadi. Onlayn toʻlov mavjud emas.",
@@ -1829,7 +1836,12 @@
           "question": "Qanday yetkazasiz?",
           "answer": "Toshkent boʻylab kuryer {hours} soatda yoki oʻzi olib ketish; viloyatlarga BTS Express orqali."
         }
-      ]
+      ],
+      "areaKicker": "Yetkazish",
+      "areaTitle": "Picot aralashmalari — istalgan shaharga",
+      "areaLead": "Picot bolalar ovqatini Toshkent, Samarqand, Buxoro, Fargʻona, Namangan, Andijon, Nukus va Oʻzbekistonning istalgan shahriga yetkazamiz — har viloyat muddati quyida.",
+      "articlesKicker": "Bilish foydali",
+      "articlesTitle": "Bolalar ovqati: koʻp soʻraladigan savollar"
     }
   },
   "socialProof": {
