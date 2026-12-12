@@ -30,8 +30,9 @@ export function UpsellRail({ offers, title }: { offers: UpsellOffer[]; title: st
           const image = cutoutOf(product) ?? product.images[0]?.url;
           return (
             <div key={product.id} className="flex gap-4 rounded-[20px] bg-tile p-4">
-              <Link href={`/product/${product.slug}`} className="relative h-24 w-24 shrink-0 rounded-[16px] bg-bg">
-                {image && <Image src={image} alt={product.name} fill sizes="96px" className="object-contain p-2" />}
+              {/* Named by the link itself: a product without a photo would leave it empty. */}
+              <Link href={`/product/${product.slug}`} aria-label={product.name} className="relative h-24 w-24 shrink-0 rounded-[16px] bg-bg">
+                {image && <Image src={image} alt="" fill sizes="96px" className="object-contain p-2" />}
               </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <Link href={`/product/${product.slug}`} className="text-[15px] font-medium leading-5 hover:underline">

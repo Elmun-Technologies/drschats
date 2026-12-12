@@ -9,7 +9,7 @@ import { productBrand, isOfficialBrand } from "@/lib/content/product-brands";
 import { promotionApplies } from "@/lib/cart/pricing";
 import { discountableLine } from "@/lib/promo/rules";
 
-const migration = readFileSync(join(process.cwd(), "db/migrations/0048_picot_infant_formula.sql"), "utf8");
+const migration = readFileSync(join(process.cwd(), "db/migrations/0049_picot_infant_formula.sql"), "utf8");
 
 describe("Picot infant formula", () => {
   it("the production migration carries every SKU at the price the code shows", () => {

@@ -22,7 +22,7 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 
 ## Picot bolalar sut aralashmalari (2026-12-11, branch `claude/nifty-heisenberg-8evf6a`, PR #252)
 
-10 SKU katalogda (`baby-formula` javoni), `/brands/picot` — alohida landing, `0048` migratsiya production bazasiga
+10 SKU katalogda (`baby-formula` javoni), `/brands/picot` — alohida landing, `0049` migratsiya production bazasiga
 (faqat katalog seed qilingan bazada, insert-only). Qoidalar va ochiq masalalar: [`PICOT.md`](PICOT.md).
 **Qolgan**: fiskal paket kodi (tasnif.soliq.uz), Excel'dagi Picot 1 shtrix-kodi, yurist bilan reklama cheklovlari.
 
@@ -383,7 +383,8 @@ da hamon «dengiz» deyiladi; egasidan tasdiq kerak.
 ## 18+ «Juftliklar uchun» — Dolphi (2026-11-26)
 
 - Infratuzilma tayyor: `adult` kategoriyasi (0038), katalog izolyatsiyasi, yosh darvozasi, `/couples` sahifasi, maxfiy qadoq belgisi, analytics/pixel maskasi, maxfiylik siyosati §7, yetkazish FAQ. Batafsil va ochiq ishlar: `docs/KATTALAR-18.md`.
-- Kutilmoqda: Dolphi SKU roʻyxati, rasmlar, MXIK, distributor hujjatlari, yurist koʻrigi.
+- 2026-12-11: `/couples` qayta chizildi — «tungi dunyo» (neon, video, kayfiyat tanlagich); 4 ta gel 0048 bilan bazaga (92 000 soʻm).
+- Kutilmoqda: 100 ml gel packshotlari (admin orqali), Mint tarkibi, distributor hujjatlari, yurist koʻrigi.
 
 ## 2026-12-06 — Mahsulot galereyalari (0045)
 - 18 ta mahsulotga 34 ta yangi rakurs (orqa yorliq, tarkib, quti, ichidagisi): rasmiy saytlar + apteka911.ua (suv belgisiz). `public/products/<slug>-g<N>.webp`.

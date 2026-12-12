@@ -1,6 +1,6 @@
 # 18+ «Juftliklar uchun» — Dolphi (2026-11-26)
 
-govita — Dolphi prezervativlarining Oʻzbekistondagi rasmiy hamkori va distributori.
+govita Dolphi mahsulotlarini Oʻzbekistonga rasmiy import qiladi. **Hozirgi assortiment — 4 ta intim gel, 100 ml** (prezervativ yoʻq): Mint, Ultra Comfort, Sensual Touch, Sweet Pleasure — har biri 92 000 soʻm (egasining narx roʻyxati, 2026-12-11; ishlab chiqaruvchi Turkuaz Sağlık, Turkiya; MXIK 03304006007000000).
 Egasi qarorlari (2026-11-25): havola faqat katalog menyusi va footerda, sahifa qidiruvda
 indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
 **2026-12-11 yangilanishi:** havola mahsulot boʻlmasa ham har doim koʻrinadi — menyu, footer va `/goals` dagi «18+ · Juftliklar uchun» eshigi (rasm — oddiy juftlik, ochiq-oydin emas). Sitemap va indekslash hamon faqat mahsulot boʻlsa.
@@ -18,9 +18,20 @@ indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
   blur + `inert`, dialog «18 yoshdan kattaman» / «Yoʻq» (bosh sahifaga). Cookie `gv_age18`
   30 kun; `<html class="age-ok">` boʻyashdan oldin qoʻyiladi — sahifa statik (ISR) qoladi,
   qaytgan mijozda blur miltillamaydi. Kontent HTML'da — qidiruv tizimlari oʻqiydi.
-- **Sahifa** `/couples` (`app/[locale]/couples`, `components/adult/CouplesView.tsx`, matn
-  `lib/content/adult.ts`): Viva Magenta, qora qadoq kompozitsiyasi, assortiment (boʻsh boʻlsa —
-  qoʻngʻiroq/Telegram), «Qop-qora qadoq» 3 qadam, FAQ. Mahsulot boʻlmaguncha `noindex`,
+- **Sahifa** `/couples` (`app/[locale]/couples`, `components/adult/CouplesView.tsx`, `CouplesShelf.tsx`,
+  `NightVideo.tsx`, `tones.ts`, matn `lib/content/adult.ts`) — **oʻz «tungi dunyosi»** (egasi qarori
+  2026-12-11, Dolphi brend sayti uslubida): qora fon (`--color-night`), neon ranglar (`--color-neon-*`,
+  har gel oʻz tubasi rangida: Mint — ice, Ultra Comfort — koʻk, Sensual Touch — amber, Sweet Pleasure —
+  qulupnay qizil), herodа ovozsiz neon video (Adobe Stock 484578449; reduced-motion/data saver — poster),
+  yuguruvchi qator, kayfiyat tanlagichli vitrina (tanlangan gel porlaydi), «Toʻrttasini ham» (haqiqiy
+  narxlar yigʻindisi, oʻylab topilgan chegirma yoʻq), dumaloq neon belgilar, qora qadoq + foto, FAQ (oq).
+  Packshot yuklanmaguncha karta gel nomini neon harf bilan chizadi (qadoq chizilmaydi).
+  **SEO** (2026-12-12): H1 kalit soʻz bilan boshlanadi («Dolphi intim gel-lubrikantlari, 100 ml» / «Интимные гели-смазки
+  Dolphi»), title/description «gel-lubrikant / гель-смазка», JSON-LD — BreadcrumbList + CollectionPage (ItemList) + FAQPage,
+  pastda «Intim gel-lubrikantni qanday tanlash» matni (narx — haqiqiy minimal narxdan). Mahsulot nomlari qisqa va maxfiy
+  («Dolphi Sensual Touch, 100 ml»), qidiruv soʻzi — `PRODUCT_KEYWORDS` (title, H1), breadcrumb `/couples` orqali
+  (`/products/adult` 404 edi). Google Ads Planner'da bu mavzu boʻyicha maʼlumot yoʻq (eksportda 0 soʻz).
+  Glow/blur va neon — faqat shu sahifada; umumiy sayt qoidalari (gradient yoʻq, qizil — chegirma) oʻzgarmaydi. Mahsulot boʻlmaguncha `noindex`,
   sitemap'da yoʻq (menyu/footer/`/goals` havolasi — doim; `layout.tsx`).
 - **Maxfiylik**
   - analytics: `itemOf` 18+ ni `item_id: "adult"`, `item_name: "18+"` qiladi; Meta Pixel'ga
@@ -35,8 +46,11 @@ indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
 
 ## Ochiq
 
-- **Mahsulotlar**: Dolphi SKU roʻyxati (nom, tur, soni, narx), packshot rasmlari, MXIK kodlari —
-  egasidan. Admin'da `adult` kategoriyasiga qoʻshiladi.
+- **Mahsulotlar** — 0048 bilan bazada (faqat allaqachon toʻldirilgan katalogga yoziladi, toza bazada
+  autoSeed'ni toʻsmasligi uchun). **Packshot** (2026-12-12): Sensual Touch va Sweet Pleasure — Dolphi'ning oʻz kartochka rasmlari (egasi yubordi, telefon skrinshotidan ~400 px; asl PNG kelsa almashtiriladi), `public/products/dolphi-*-gel-100-{1,2,3}.webp`, 0048 oxirida; kartada oq studiya plitkasi, bosh qismda ikkita qiyshaygan karta. Ultra Comfort va Mint — hali rasmsiz: egasi 100 ml (INT) tubalarining rasmlarini
+  yuklasin — `/admin/products` (rasm yuklash). Egasi yuborgan rasmlar 50 g UA tubasi — 100 ml INT qadogʻi
+  boshqacha boʻlishi mumkin, tekshirilsin. Mint gel tarkibi/hidi hali yoʻq (faqat nomi). dolphi.com.ua va
+  tabletki.ua bu muhitdan oʻqilmadi (Cloudflare / ruxsat).
 - **Hujjatlar**: distributor sertifikati va roʻyxatdan oʻtganlik guvohnomasi — `/licenses` va
   `/couples` dagi «Rasmiy distributor» blokiga.
 - **Yurist**: kontratseptiv reklamasi va 18+ onlayn savdo boʻyicha matnni koʻrib chiqsin.

@@ -341,3 +341,14 @@ webp q82, 2000 px gacha.
 | `citrus-white.webp` | ingredient:vitamin-c | 315668978 | 1600×1066 | Oq fonda sitrus mevalar |
 | `athlete-pushup-park.webp` | audience:men | 141426953 | 1600×1067 | Bogʻda turnikda/qoʻllarda turib mashq qilayotgan sportchi |
 | `pills-bottle-white.webp` | format:assorted | 397826292 | 1600×1067 | Oq idishdan sochilgan kapsulalar, och fon |
+
+## 18+ «Juftliklar uchun» (2026-12-11, `/couples`)
+
+| Fayl | Mavzu | Adobe ID | Oʻlcham | Tavsif |
+|---|---|---|---|---|
+| `couples-neon-close.webp` | couples:pack | 580157149 | 1600×1067 | Couple in neon light, faces close (pack section) |
+| `couples-neon-embrace.webp` | couples (zaxira) | 400767348 | 1600×1067 | Couple in dark room, red/blue neon |
+| `couples-neon-poster.webp` | couples:hero poster | 484578449 | 1600×900 | Kadr — videodan |
+| `videos/bank/couples-neon.mp4` | couples:hero | 484578449 | 1280×720, 12 s | Man hugging girl in neon light (ovozsiz) |
+
+Faqat yosh darvozasi ortidagi `/couples` da; umumiy sahifalarda ishlatilmaydi.

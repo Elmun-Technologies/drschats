@@ -5,13 +5,14 @@ import { rawProducts } from "@/lib/shopflow/mock";
 import { firstFitting, TITLE_MAX } from "@/lib/seo/page-meta";
 import { brandedTitle } from "@/lib/seo/metadata";
 import { SITE_NAME } from "@/lib/config/site";
+import { DOLPHI_SLUGS } from "@/lib/catalog/adult";
 import { PRODUCT_KEYWORDS } from "./product-keywords";
 
 const MESSAGES = { uz, ru } as const;
 
 describe("product search keywords", () => {
   it("belong to products of the catalogue", () => {
-    const slugs = new Set(rawProducts.map((p) => p.slug));
+    const slugs = new Set<string>([...rawProducts.map((p) => p.slug), ...DOLPHI_SLUGS]);
     for (const slug of Object.keys(PRODUCT_KEYWORDS)) expect(slugs.has(slug), slug).toBe(true);
   });
 

@@ -30,6 +30,7 @@ import { DoctorVideo } from "@/components/product/DoctorVideo";
 import { UpsellRail } from "@/components/product/UpsellRail";
 import { RecentlyViewed } from "@/components/personalization/RecentlyViewed";
 import { cutoutOf, unitOf, brandOf } from "@/lib/catalog/product-facts";
+import { COUPLES_HREF, isAdult } from "@/lib/catalog/adult";
 import { BRAND } from "@/lib/brand";
 import { reviewsAvailable } from "@/lib/reviews/server";
 import { TrackedRail } from "@/components/personalization/RecoTracking";
@@ -85,7 +86,8 @@ export async function ProductTemplate({
   const guaranteeLabel = product.badges.find((b) => /kafolat|гарантия/i.test(b));
   const dose = tv(pack?.unit === "tablet" ? "doseTablet" : pack?.unit === "capsule" ? "doseCapsule" : "doseServing");
   const descriptionImage = product.images[2] ?? product.images[1];
-  const backHref = category ? `/products/${category.slug}` : "/products";
+  // The 18+ shelf has no catalogue page (/products/adult is a 404): its home is /couples.
+  const backHref = isAdult(product) ? COUPLES_HREF : category ? `/products/${category.slug}` : "/products";
 
   const specs = [
     brand && { k: tv("specBrand"), v: brand.name },

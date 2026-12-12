@@ -147,7 +147,7 @@ export async function TopicIndex({
             <span className={cn("flex items-center justify-between gap-3 px-4 py-3.5 lg:px-6 lg:py-4", TINTS.magenta.bg)}>
               <span className="min-w-0">
                 <span className="block text-[12px] font-bold uppercase tracking-wide">{couples.eyebrow}</span>
-                <span className="block text-[15px] font-bold leading-5 lg:text-lg lg:leading-6">{couples.title}</span>
+                <span className="block text-[15px] font-bold leading-5 lg:text-lg lg:leading-6">{`${couples.titleLead} ${couples.titleAccent} ${couples.titleTail}`}</span>
               </span>
               <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bg">
                 <Arrow />
