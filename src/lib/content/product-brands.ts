@@ -11,6 +11,7 @@ const BRANDS: { prefix: string; slug: string; name: string }[] = [
   { prefix: "peano-", slug: "peano", name: "Peano" },
   { prefix: "hamdard-", slug: "hamdard", name: "Hamdard" },
   { prefix: "hiew-", slug: "hiew", name: "HIEW" },
+  { prefix: "picot-", slug: "picot", name: "Picot" },
 ];
 
 export interface ProductBrand {
@@ -28,10 +29,10 @@ export const ALL_BRANDS: ProductBrand[] = BRANDS.map(({ slug, name }) => ({ slug
 
 /*
   Brands govita imports as the official distributor (Dr Schatz price list,
-  2026-10). Only these carry the «Rasmiy distribyutordan» line: a claim the
+  2026-10; Picot — official dealer, 2026-12). Only these carry the «Rasmiy distribyutordan» line: a claim the
   shop can back with the import papers, not a badge for every product.
 */
-const OFFICIAL_BRANDS = new Set(["swiss-energy", "dr-frei", "delical"]);
+const OFFICIAL_BRANDS = new Set(["swiss-energy", "dr-frei", "delical", "picot"]);
 
 export function isOfficialBrand(slug: string | null | undefined): boolean {
   return Boolean(slug && OFFICIAL_BRANDS.has(slug));

@@ -5,17 +5,18 @@ import { cn } from "@/lib/utils";
  * Law-mandated БАД warning (UZ "Reklama to'g'risida" qonuni, art. 35):
  * every page selling/advertising a supplement must carry a clear, contrasting
  * "Dori vositasi emas" notice. Use `variant="product"` on product pages and
- * `variant="article"` on editorial content.
+ * `variant="article"` on editorial content, `variant="formula"` on the infant
+ * formula shelf (lib/catalog/formula.ts) — formula is not a supplement.
  */
 export function Disclaimer({
   variant = "product",
   className,
 }: {
-  variant?: "product" | "article";
+  variant?: "product" | "article" | "formula";
   className?: string;
 }) {
   const t = useTranslations("legal");
-  const text = variant === "article" ? t("articleDisclaimer") : t("warning");
+  const text = variant === "article" ? t("articleDisclaimer") : variant === "formula" ? t("formulaWarning") : t("warning");
 
   const cut = text.indexOf(". ");
   const lead = cut > 0 ? text.slice(0, cut + 1) : text;

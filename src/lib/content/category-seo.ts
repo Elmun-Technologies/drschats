@@ -95,6 +95,16 @@ export const CATEGORY_SEO: Record<string, Copy> = {
       "Такие продукты принимают по рекомендации врача или диетолога. Один и тот же состав выпускается с разными вкусами — суточное количество и калорийность указаны на странице товара.",
     ],
   },
+  "baby-formula": {
+    uz: [
+      "Bolalar ovqati boʻlimida — Fransiyaning Picot (Laboratoires Picot, Lactalis) quruq sut aralashmalari jamlangan — govita Picotʼning Oʻzbekistondagi rasmiy dileri. Boshlangʻich (0–6 oy) va keyingi bosqich (6–12 oy) aralashmalari, 10 oydan 3 yoshgacha oʻsish suti hamda pediatr tavsiyasi bilan beriladigan maxsus aralashmalar: qaytarishga moyil chaqaloqlar uchun (AR), hazm qilish qulayligi uchun (Picogest) va sigir suti oqsiliga allergiyada gidrolizat asosidagi (Pepti-Junior).",
+      "Aralashmani bolaning yoshiga qarab tanlang — bosqich raqami qutida yozilgan. Ona suti chaqaloq uchun eng yaxshi ozuqa; sut aralashmasini boshlash yoki almashtirishdan oldin pediatr bilan maslahatlashing. Qadoqlar — 400 g va 800 g. Toshkent boʻylab kuryer, viloyatlarga — BTS orqali butun Oʻzbekiston boʻylab yetkazamiz.",
+    ],
+    ru: [
+      "Детское питание в govita — сухие молочные смеси Picot из Франции (Laboratoires Picot, Lactalis); govita — официальный дилер Picot в Узбекистане. Начальные (0–6 мес.) и последующие (6–12 мес.) смеси, детское молочко с 10 месяцев до 3 лет и специальные смеси по рекомендации педиатра: против срыгиваний (AR), для комфортного пищеварения (Picogest) и на основе гидролизата при аллергии на белок коровьего молока (Pepti-Junior).",
+      "Выбирайте смесь по возрасту ребёнка — номер ступени указан на банке. Грудное молоко — лучшее питание для ребёнка; перед началом или сменой смеси проконсультируйтесь с педиатром. Упаковки — 400 г и 800 г. Доставка курьером по Ташкенту и через BTS по всему Узбекистану.",
+    ],
+  },
   minerals: {
     uz: [
       "Minerallar boʻlimida magniy, kalsiy, sink va temir saqlovchi qoʻshimchalar bor. Mineralning shakli (sitrat, xelat, karbonat) uning qanday soʻrilishiga taʼsir qiladi — shakl har bir mahsulot tarkibida yozilgan.",

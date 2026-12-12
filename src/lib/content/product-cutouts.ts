@@ -35,6 +35,16 @@ export const PRODUCT_CUTOUTS: Record<string, string> = {
   "swiss-energy-prenatal-forte-60": "/images/products/c-swiss-energy-prenatal-forte-60.png",
   "swiss-energy-visiovit-30": "/images/products/c-swiss-energy-visiovit-30-2.png",
   "swiss-energy-vitamin-c-20": "/images/products/c-swiss-energy-vitamin-c-20-2.png",
+  "picot-trilacta-1-400g": "/images/products/c-picot-trilacta-1.png",
+  "picot-trilacta-1-800g": "/images/products/c-picot-trilacta-1.png",
+  "picot-trilacta-2-800g": "/images/products/c-picot-trilacta-2.png",
+  "picot-croissance-3-800g": "/images/products/c-picot-croissance-3.png",
+  "picot-ar-1-400g": "/images/products/c-picot-ar-1.png",
+  "picot-ar-1-800g": "/images/products/c-picot-ar-1.png",
+  "picot-picogest-1-800g": "/images/products/c-picot-picogest-1.png",
+  "picot-picogest-2-800g": "/images/products/c-picot-picogest-2.png",
+  "picot-pepti-junior-caseine-400g": "/images/products/c-picot-pepti-junior-caseine.png",
+  "picot-pepti-junior-riz-800g": "/images/products/c-picot-pepti-junior-riz.png",
 };
 
 export function productCutout(slug: string): string | undefined {
@@ -57,6 +67,7 @@ const CATEGORY_CUTOUT_SLUG: Record<string, string> = {
   devices: "dr-frei-tonometr-a20",
   collagen: "swiss-energy-nature-collagen",
   coffee: "swiss-energy-coffee-edel-250g",
+  "baby-formula": "picot-trilacta-1-800g",
 };
 
 export function categoryCutout(slug: string): string | undefined {

@@ -52,6 +52,8 @@ export const PATHS = [
   "/reviews",
   "/brands",
   "/brands/swiss-energy",
+  // Its own landing (PicotLanding): brand navy panels, photo hero, FAQ.
+  "/brands/picot",
   "/sale",
   "/compare",
   "/lp/vitamins",
