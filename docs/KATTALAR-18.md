@@ -1,6 +1,6 @@
 # 18+ «Juftliklar uchun» — Dolphi (2026-11-26)
 
-govita Dolphi mahsulotlarini Oʻzbekistonga rasmiy import qiladi. **Hozirgi assortiment — 4 ta intim gel, 100 ml** (prezervativ yoʻq): Mint, Ultra Comfort, Sensual Touch, Sweet Pleasure — har biri 92 000 soʻm (egasining narx roʻyxati, 2026-12-11; ishlab chiqaruvchi Turkuaz Sağlık, Turkiya; MXIK 03304006007000000).
+govita Dolphi mahsulotlarini Oʻzbekistonga rasmiy import qiladi. **Hozirgi assortiment — 4 ta intim gel, 100 ml** (prezervativ yoʻq): Aloe Vera (narx roʻyxatida «MINT», slug `dolphi-mint-gel-100`), Ultra Comfort, Sensual Touch, Sweet Pleasure — har biri 92 000 soʻm (egasining narx roʻyxati, 2026-12-11; ishlab chiqaruvchi Turkuaz Sağlık, Turkiya; MXIK 03304006007000000).
 Egasi qarorlari (2026-11-25): havola faqat katalog menyusi va footerda, sahifa qidiruvda
 indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
 **2026-12-11 yangilanishi:** havola mahsulot boʻlmasa ham har doim koʻrinadi — menyu, footer va `/goals` dagi «18+ · Juftliklar uchun» eshigi (rasm — oddiy juftlik, ochiq-oydin emas). Sitemap va indekslash hamon faqat mahsulot boʻlsa.
@@ -21,7 +21,7 @@ indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
 - **Sahifa** `/couples` (`app/[locale]/couples`, `components/adult/CouplesView.tsx`, `CouplesShelf.tsx`,
   `NightVideo.tsx`, `tones.ts`, matn `lib/content/adult.ts`) — **oʻz «tungi dunyosi»** (egasi qarori
   2026-12-11, Dolphi brend sayti uslubida): qora fon (`--color-night`), neon ranglar (`--color-neon-*`,
-  har gel oʻz tubasi rangida: Mint — ice, Ultra Comfort — koʻk, Sensual Touch — amber, Sweet Pleasure —
+  har gel oʻz tubasi rangida: Aloe Vera — ice, Ultra Comfort — koʻk, Sensual Touch — amber, Sweet Pleasure —
   qulupnay qizil), herodа ovozsiz neon video (Adobe Stock 484578449; reduced-motion/data saver — poster),
   yuguruvchi qator, kayfiyat tanlagichli vitrina (tanlangan gel porlaydi), «Toʻrttasini ham» (haqiqiy
   narxlar yigʻindisi, oʻylab topilgan chegirma yoʻq), dumaloq neon belgilar, qora qadoq + foto, FAQ (oq).
@@ -49,7 +49,7 @@ indekslanadi, yosh tasdigʻi 30 kun eslab qolinadi.
 - **Mahsulotlar** — 0048 bilan bazada (faqat allaqachon toʻldirilgan katalogga yoziladi, toza bazada
   autoSeed'ni toʻsmasligi uchun). **Packshot** (2026-12-12): Sensual Touch va Sweet Pleasure — Dolphi'ning oʻz kartochka rasmlari (egasi yubordi, telefon skrinshotidan ~400 px; asl PNG kelsa almashtiriladi), `public/products/dolphi-*-gel-100-{1,2,3}.webp`, 0048 oxirida; kartada oq studiya plitkasi, bosh qismda ikkita qiyshaygan karta. Ultra Comfort va Mint — hali rasmsiz: egasi 100 ml (INT) tubalarining rasmlarini
   yuklasin — `/admin/products` (rasm yuklash). Egasi yuborgan rasmlar 50 g UA tubasi — 100 ml INT qadogʻi
-  boshqacha boʻlishi mumkin, tekshirilsin. Mint gel tarkibi/hidi hali yoʻq (faqat nomi). dolphi.com.ua va
+  boshqacha boʻlishi mumkin, tekshirilsin. 0049 (2026-12-12): narx roʻyxatidagi «MINT» — yashil Aloe Vera tubasi (egasi); nom, tarkib (aloe vera, propolis, A+E, moychechak hidi, massaj uchun ham) va 2 ta packshot qoʻyildi, slug oʻzgarmadi; «200 ml» yozuvli kompozitsiya atayin olinmadi. Ultra Comfort rasmi hali yoʻq. dolphi.com.ua va
   tabletki.ua bu muhitdan oʻqilmadi (Cloudflare / ruxsat).
 - **Hujjatlar**: distributor sertifikati va roʻyxatdan oʻtganlik guvohnomasi — `/licenses` va
   `/couples` dagi «Rasmiy distributor» blokiga.

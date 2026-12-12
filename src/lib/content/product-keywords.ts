@@ -44,7 +44,7 @@ export const PRODUCT_KEYWORDS: Record<string, { uz: string; ru: string }> = {
   "swiss-energy-coffee-crema-500g": { uz: "Donli qahva", ru: "Кофе в зёрнах" },
   "swiss-energy-coffee-mokka-500g": { uz: "Qahva, arabika va robusta", ru: "Кофе арабика и робуста" },
   // 18+, migration 0048: shown only on their own pages (title, H1, alt), never in shared search.
-  "dolphi-mint-gel-100": { uz: "Intim gel-lubrikant, yalpizli", ru: "Интимная гель-смазка с мятой" },
+  "dolphi-mint-gel-100": { uz: "Intim gel va massaj geli", ru: "Гель-смазка и массажный гель" },
   "dolphi-ultra-comfort-gel-100": { uz: "Gel-lubrikant aloe vera bilan", ru: "Гель-смазка с алоэ вера" },
   "dolphi-sensual-touch-gel-100": { uz: "Isituvchi intim gel-lubrikant", ru: "Согревающая гель-смазка" },
   "dolphi-sweet-pleasure-gel-100": { uz: "Gel-lubrikant, qulupnayli", ru: "Гель-смазка клубничная" },
