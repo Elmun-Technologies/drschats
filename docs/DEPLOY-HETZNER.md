@@ -44,7 +44,11 @@ Xabarlar ishchisi (`instrumentation.ts`) jarayon ichida oʻzi yuradi.
 
 **Deploy (avtomatik)**: `main` ga push/merge → GitHub webhook (repo Settings → Webhooks,
 `http://2.29.137.243:8000/webhooks/source/github/events/manual`, faqat `push`) → Coolify `govita-web`
-ni qayta build qiladi (~7 daqiqa, rolling: sayt toʻxtamaydi). Webhook siri Coolify'da
+ni qayta build qiladi (~7 daqiqa). Uzilishsiz almashish **healthcheck**ga tayanadi: `Dockerfile`
+dagi `HEALTHCHECK` (2026-12-14) `/uz` ni 15 s da bir soʻraydi — yangi konteyner javob bermaguncha trafik eskisida
+qoladi. Coolify `govita-web` → **Health Checks** boʻlimida tekshiruv oʻchiq boʻlsa, Dockerfile'dagisi ishlatiladi;
+u yerda yoqilsa — yoʻl `/uz`, port `3000` boʻlsin (`/api/health` emas: baza uzilganda u 503 beradi va proksi
+saytni butunlay oʻchirib qoʻyadi, holbuki doʻkon oʻrnatilgan katalog bilan ishlay oladi). Webhook siri Coolify'da
 (`govita-web` → Webhooks → GitHub) va GitHub'da bir xil boʻlishi shart. Migratsiyalar post-deploy
 buyrugʻida (`node scripts/db/migrate.mjs`) — shuning uchun ular faqat kengaytiruvchi boʻlsin.
 Xuddi shu webhook `govita-bot` ni ham qayta quradi (uning Webhooks → GitHub siri ham bir xil):

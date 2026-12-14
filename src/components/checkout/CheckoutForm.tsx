@@ -120,7 +120,8 @@ export function CheckoutForm({
   const tcon = useTranslations("contact");
   const router = useRouter();
   const lines = useCart((s) => s.lines);
-  const cashOnlyCart = lines.some((l) => noFiscalIds.includes(l.productId));
+  const cashOnlyNames = [...new Set(lines.filter((l) => noFiscalIds.includes(l.productId)).map((l) => l.name))];
+  const cashOnlyCart = cashOnlyNames.length > 0;
   const onlineProviders = cashOnlyCart ? [] : allProviders;
   useSaleClock();
   const clear = useCart((s) => s.clear);
@@ -827,7 +828,7 @@ export function CheckoutForm({
                 {errors.provider.message}
               </p>
             )}
-            <p className="text-sm text-muted">{onlineProviders.length ? tv("gatewayNote") : cashOnlyCart && allProviders.length ? t("payCashOnly") : t("payUnavailable")}</p>
+            <p className="text-sm text-muted">{onlineProviders.length ? tv("gatewayNote") : cashOnlyCart && allProviders.length ? t("payCashOnly", { names: cashOnlyNames.join(", ") }) : t("payUnavailable")}</p>
           </Step>
         </div>
 

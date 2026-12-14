@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { listArticleSlugs } from "@/lib/content/blog";
-import { llmsTxt } from "./llms";
+import { DEFAULT_COMMERCE_SETTINGS } from "@/lib/commerce/settings";
+import { llmsTxt, renderLlmsTxt } from "./llms";
 
 describe("llmsTxt", () => {
 
@@ -22,5 +23,32 @@ describe("llmsTxt", () => {
     const linked = [...text.matchAll(/\/uz\/blog\/([a-z0-9-]+)\)/g)].map((m) => m[1]);
     expect(linked.length).toBeGreaterThan(0);
     for (const s of linked) expect(slugs.has(s)).toBe(true);
+  });
+
+  const data = {
+    articles: [],
+    products: [
+      { slug: "a", name: "Alfa", price: 50_000, inStock: true, keyword: "Magniy B6" },
+      { slug: "b", name: "Beta", price: 250_000, inStock: true },
+      { slug: "c", name: "Gamma", price: 10_000, inStock: false },
+    ],
+    delivery: { ...DEFAULT_COMMERCE_SETTINGS.delivery, freeShippingOver: 300_000, courierFee: 30_000 },
+    onlineProviders: ["payme", "click"],
+  };
+
+  it("prints real prices, in-stock products and the panel's delivery terms", () => {
+    const text = renderLlmsTxt("https://example.test", data);
+    expect(text).toContain("- [Alfa](https://example.test/uz/product/a): 50 000 soʻm — Magniy B6");
+    expect(text).not.toContain("Gamma");
+    expect(text).toContain("50 000 soʻm dan 250 000 soʻm gacha, sotuvda 2 ta mahsulot");
+    expect(text).toContain("kuryer 30 000 soʻm, 300 000 soʻmdan bepul");
+    expect(text).toContain("onlayn — Payme, Click");
+    expect(text).toContain("## Русская версия");
+  });
+
+  it("says cash only when no online provider is ready", () => {
+    const text = renderLlmsTxt("https://example.test", { ...data, onlineProviders: [] });
+    expect(text).toContain("To'lov: yetkazganda naqd pul.");
+    expect(text).not.toContain("Payme");
   });
 });
