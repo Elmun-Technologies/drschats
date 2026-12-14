@@ -20,6 +20,7 @@ import { articlesDec2026f } from "./blog-articles-2026-12-11";
 import { articlesDec2026g } from "./blog-articles-2026-12-12";
 import { articlesDec2026formula } from "./blog-articles-2026-12-12-formula";
 import { articlesDec2026h } from "./blog-articles-2026-12-14";
+import { articlesDec2026i } from "./blog-articles-2026-12-15";
 import type { Locale } from "@/lib/i18n/routing";
 
 type L<T = string> = Record<Locale, T>;
@@ -152,6 +153,7 @@ const rawArticles: RawArticle[] = [
   ...articlesDec2026g,
   ...articlesDec2026formula,
   ...articlesDec2026h,
+  ...articlesDec2026i,
   {
     slug: "omega-3-nima-uchun-kerak",
     date: "2026-05-20",
