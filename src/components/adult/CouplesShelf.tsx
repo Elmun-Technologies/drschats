@@ -15,7 +15,7 @@ import { COUPLES_TONES, type CouplesTone } from "./tones";
 export interface ShelfItem {
   product: CardProduct;
   tone: CouplesTone;
-  /** The variant word printed on the pack ("Mint"), drawn in neon until a real photo is uploaded. */
+  /** The variant word printed on the pack ("Aloe Vera"), drawn in neon until a real photo is uploaded. */
   short: string;
   /** Pack size from the product ("100 ml"). */
   size?: string;
