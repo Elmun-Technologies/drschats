@@ -16,7 +16,10 @@ function signedInName(): string | null {
   try {
     const raw = document.cookie.split("; ").find((c) => c.startsWith("gv_cn="))?.slice(6);
     if (!raw) return null;
-    const name = decodeURIComponent(raw).trim();
+    // Next's cookies().set already percent-encodes; older sessions were encoded twice.
+    let name = decodeURIComponent(raw);
+    if (/%[0-9A-F]{2}/i.test(name)) name = decodeURIComponent(name);
+    name = name.trim();
     return name === "✓" ? null : name.slice(0, 20) || null;
   } catch {
     return null;

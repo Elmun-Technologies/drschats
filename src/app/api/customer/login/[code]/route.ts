@@ -29,7 +29,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   }
   const jar = await cookies();
   jar.set(CUSTOMER_COOKIE, result.cookie, SESSION_COOKIE_OPTIONS);
-  jar.set(NAME_COOKIE, encodeURIComponent(result.session.n || "✓"), { ...SESSION_COOKIE_OPTIONS, httpOnly: false });
+  jar.set(NAME_COOKIE, result.session.n || "✓", { ...SESSION_COOKIE_OPTIONS, httpOnly: false });
   jar.delete(LOGIN_COOKIE);
   const res = NextResponse.redirect(new URL(`/${locale}/account`, SITE_URL), 303);
   res.headers.set("Cache-Control", "no-store");

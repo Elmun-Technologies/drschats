@@ -49,7 +49,7 @@ async function finish(result: ClaimResult | { status: "need_contact" }): Promise
   if (result.status !== "done") return { status: result.status };
   const jar = await cookies();
   jar.set(CUSTOMER_COOKIE, result.cookie, SESSION_COOKIE_OPTIONS);
-  jar.set(NAME_COOKIE, encodeURIComponent(result.session.n || "✓"), { ...SESSION_COOKIE_OPTIONS, httpOnly: false });
+  jar.set(NAME_COOKIE, result.session.n || "✓", { ...SESSION_COOKIE_OPTIONS, httpOnly: false });
   jar.delete(LOGIN_COOKIE);
   return { status: "done", name: result.session.n };
 }
