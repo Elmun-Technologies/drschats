@@ -895,7 +895,7 @@
     "errorEmail": "Pochta manzili notoʻgʻri",
     "paymentTitle": "Toʻlov usuli",
     "payUnavailable": "Onlayn toʻlov hozircha mavjud emas — buyurtmani yetkazganda naqd pul bilan toʻlang.",
-    "payCashOnly": "Savatdagi baʼzi mahsulotlar uchun onlayn toʻlov hozircha mavjud emas — buyurtmani yetkazganda naqd pul bilan toʻlang.",
+    "payCashOnly": "Onlayn toʻlov hozircha mavjud emas: {names}. Buyurtmani yetkazganda naqd pul bilan toʻlang yoki shu mahsulotlarni savatdan olib tashlang — onlayn toʻlov ochiladi.",
     "errors": {
       "rate_limited": "Juda koʻp urinish. Bir necha daqiqadan keyin qayta urinib koʻring.",
       "invalid": "Maʼlumotlarni tekshiring va qayta yuboring.",

@@ -1,19 +1,59 @@
 import { getArticles } from "@/lib/content/blog.sanity";
 import { SITE_URL } from "@/lib/config/site";
+import { brandOf } from "@/lib/catalog/product-facts";
+import { shopflow } from "@/lib/shopflow";
+import type { Product } from "@/lib/shopflow/types";
+import { getCommerceSettings } from "@/lib/commerce/server";
+import { DEFAULT_COMMERCE_SETTINGS, type CommerceSettings } from "@/lib/commerce/settings";
+import { getOnlineProviders } from "@/lib/payments/availability";
+import { formatNumber } from "@/lib/utils";
 
 const MAX_ARTICLES = 30;
+const MAX_PRODUCTS = 120;
 
-export async function llmsTxt(siteUrl: string = SITE_URL): Promise<string> {
-  const articles = [...(await getArticles("uz"))]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, MAX_ARTICLES);
+const PROVIDER_NAMES: Record<string, string> = { payme: "Payme", click: "Click" };
+
+export interface LlmsData {
+  articles: { slug: string; title: string; date: string }[];
+  products: Pick<Product, "slug" | "name" | "price" | "inStock" | "keyword" | "brand">[];
+  delivery: CommerceSettings["delivery"];
+  onlineProviders: string[];
+}
+
+const som = (n: number) => `${formatNumber(n)} soʻm`;
+
+/** Pure: everything it prints comes from the arguments — the catalogue, panel settings and real articles. */
+export function renderLlmsTxt(siteUrl: string, data: LlmsData): string {
+  const articles = [...data.articles].sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_ARTICLES);
+  const products = data.products.filter((p) => p.inStock).slice(0, MAX_PRODUCTS);
+  const brands = [...new Set(products.map((p) => brandOf(p)?.name).filter((b): b is string => Boolean(b)))];
+  const prices = products.map((p) => p.price).filter((n) => n > 0);
+  const { freeShippingOver, courierFee, tashkentHours } = data.delivery;
+  const online = data.onlineProviders.map((id) => PROVIDER_NAMES[id] ?? id);
+
+  const shipping =
+    freeShippingOver > 0
+      ? `kuryer ${som(courierFee)}, ${som(freeShippingOver)}dan bepul`
+      : "kuryer bepul";
+  const shippingRu =
+    freeShippingOver > 0
+      ? `курьер ${formatNumber(courierFee)} сум, бесплатно от ${formatNumber(freeShippingOver)} сум`
+      : "курьер бесплатно";
 
   return [
     "# govita",
     "",
-    "> govita.uz — O'zbekistondagi onlayn do'kon: vitaminlar, biologik faol qo'shimchalar (BAD) va med-kosmetika. Toshkentda va viloyatlarga yetkazib berish. Saytda uz va ru tillari bor.",
+    "> govita.uz — O'zbekistondagi onlayn do'kon: vitaminlar, biologik faol qo'shimchalar (BAD), med-kosmetika va bolalar sut aralashmalari. Toshkentda va viloyatlarga yetkazib berish. Saytda uz va ru tillari bor.",
     "",
     "BAD — dori vositasi emas. Maqolalar umumiy ma'lumot uchun; qabul qilishdan oldin mutaxassis bilan maslahatlashing.",
+    "",
+    "## Xarid shartlari",
+    `- Yetkazish: Toshkent bo'ylab ${tashkentHours} soatgacha, viloyatlarga BTS Express orqali; ${shipping}. O'zi olib ketish ham bor.`,
+    `- To'lov: yetkazganda naqd pul${online.length ? `; onlayn — ${online.join(", ")}` : ""}.`,
+    ...(prices.length
+      ? [`- Narxlar: ${som(Math.min(...prices))} dan ${som(Math.max(...prices))} gacha, sotuvda ${products.length} ta mahsulot.`]
+      : []),
+    ...(brands.length ? [`- Brendlar: ${brands.join(", ")}.`] : []),
     "",
     "## Asosiy bo'limlar",
     `- [Mahsulotlar](${siteUrl}/uz/products): to'liq katalog, narxlar va mavjudlik`,
@@ -21,9 +61,33 @@ export async function llmsTxt(siteUrl: string = SITE_URL): Promise<string> {
     `- [Maqsadlar](${siteUrl}/uz/goals): sog'liq maqsadi bo'yicha tanlash`,
     `- [Belgilar](${siteUrl}/uz/symptoms): bezovta qilayotgan belgi bo'yicha tanlash`,
     `- [Test](${siteUrl}/uz/quiz): qisqa savollar orqali tavsiya`,
+    `- [Brendlar](${siteUrl}/uz/brands): rasmiy brendlar`,
     `- [Blog](${siteUrl}/uz/blog): maqolalar`,
     `- [Yetkazib berish](${siteUrl}/uz/delivery): shartlar va muddatlar`,
+    `- [To'lov](${siteUrl}/uz/payment): to'lov usullari`,
     `- [Qayerdan sotib olish](${siteUrl}/uz/where-to-buy): dorixonalar`,
+    "",
+    ...(products.length
+      ? [
+          "## Mahsulotlar va narxlar",
+          ...products.map(
+            (p) => `- [${p.name}](${siteUrl}/uz/product/${p.slug}): ${som(p.price)}${p.keyword ? ` — ${p.keyword}` : ""}`,
+          ),
+          "",
+        ]
+      : []),
+    "## Русская версия",
+    "",
+    "> govita.uz — интернет-магазин в Узбекистане: витамины, БАДы, медицинская косметика и детские молочные смеси. Доставка по Ташкенту и в регионы.",
+    "",
+    `- Доставка: по Ташкенту до ${tashkentHours} часов, в регионы — BTS Express; ${shippingRu}. Есть самовывоз.`,
+    `- Оплата: наличными при получении${online.length ? `; онлайн — ${online.join(", ")}` : ""}.`,
+    `- [Каталог](${siteUrl}/ru/products)`,
+    `- [Витамины](${siteUrl}/ru/vitamins)`,
+    `- [Подбор по цели](${siteUrl}/ru/goals)`,
+    `- [Тест](${siteUrl}/ru/quiz)`,
+    `- [Блог](${siteUrl}/ru/blog)`,
+    `- [Доставка](${siteUrl}/ru/delivery)`,
     "",
     "## Til versiyalari",
     `- O'zbekcha: ${siteUrl}/uz`,
@@ -36,4 +100,17 @@ export async function llmsTxt(siteUrl: string = SITE_URL): Promise<string> {
     `- [Sitemap](${siteUrl}/sitemap.xml)`,
     "",
   ].join("\n");
+}
+
+export async function llmsTxt(siteUrl: string = SITE_URL): Promise<string> {
+  const [articles, products, settings, onlineProviders] = await Promise.all([
+    getArticles("uz"),
+    shopflow
+      .getProducts({ locale: "uz", sort: "popular", pageSize: MAX_PRODUCTS })
+      .then((r) => r.items)
+      .catch(() => [] as Product[]),
+    getCommerceSettings().catch(() => DEFAULT_COMMERCE_SETTINGS),
+    getOnlineProviders().catch(() => [] as string[]),
+  ]);
+  return renderLlmsTxt(siteUrl, { articles, products, delivery: settings.delivery, onlineProviders });
 }

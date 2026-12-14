@@ -93,4 +93,10 @@ RUN mkdir -p .next/cache && chown -R app:app .next/cache \
 
 USER app
 EXPOSE 3000
+# Liveness for Coolify's rolling update: the new container takes traffic only
+# once it answers, then the old one stops. "/uz" and not /api/health on purpose:
+# /api/health is 503 while Postgres is down, and an unhealthy container is
+# dropped from the proxy — a degraded shop (built-in catalogue) would become no shop.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=45s --retries=3 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/uz',{redirect:'manual'}).then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
 CMD ["node", "server.js"]
