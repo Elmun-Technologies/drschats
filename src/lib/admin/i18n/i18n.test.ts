@@ -5,6 +5,7 @@ import { NAV_GROUPS } from "@/components/admin/AdminNav";
 import { ROLE_LABEL } from "@/lib/admin/roles";
 import { DELIVERY_LABEL, LOCALE_LABEL, PAYMENT_LABEL, PAYMENT_STATE_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL } from "@/lib/admin/order-labels";
 import { ORDER_PERIODS } from "@/lib/admin/queries";
+import { COMPARE_STEPS, RELEASES } from "@/lib/admin/release-compare";
 import { RU } from "./dict-ru";
 import { translate } from "./shared";
 
@@ -35,6 +36,7 @@ describe("admin Russian translation", () => {
     const tables: string[] = [];
     for (const group of NAV_GROUPS) tables.push(group.label, ...group.items.map((i) => i.label));
     for (const table of [ROLE_LABEL, STATUS_LABEL, DELIVERY_LABEL, PAYMENT_LABEL, LOCALE_LABEL, PAYMENT_STATUS_LABEL, PAYMENT_STATE_LABEL]) tables.push(...Object.values(table));
+    tables.push(...COMPARE_STEPS.map((s) => s.label), ...RELEASES.map((r) => r.label), "Yaxshilandi", "Yomonlashdi", "Farq tasodifiy", "Maʼlumot kam");
     tables.push(...Object.values(ORDER_PERIODS), "Savdo", "Buyurtmalar", "Tashriflar", "soʻm", "ta", "kishi");
     expect(tables.filter((label) => !(label in RU))).toEqual([]);
   });

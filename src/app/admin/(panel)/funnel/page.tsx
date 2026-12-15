@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { funnelStages, getOrderMetrics } from "@/lib/admin/metrics";
-import { FUNNEL_STEPS, parseRange, percent, siteFunnel } from "@/lib/admin/crm";
+import { FUNNEL_STEPS, parseRange, percent, releaseFunnels, siteFunnel } from "@/lib/admin/crm";
+import { RELEASES, releaseWindows } from "@/lib/admin/release-compare";
+import { ReleaseCompare } from "@/components/admin/ReleaseCompare";
 import { STATUS_LABEL, STATUS_TONE, formatDateTime } from "@/lib/admin/order-labels";
 import { FunnelBars, RangeTabs } from "@/components/admin/charts";
 import { Card, EmptyState, Metric, PageHeader, Pill, linkClass, som } from "@/components/admin/ui";
@@ -27,7 +29,9 @@ const DROP_LINKS: Record<string, { href: string; label: string }> = {
 export default async function AdminFunnelPage({ searchParams }: { searchParams: Promise<{ range?: string | string[] }> }) {
   await requireAdmin();
   const range = parseRange((await searchParams).range, 30);
-  const [funnel, metrics] = await Promise.all([siteFunnel(range), getOrderMetrics(range)]);
+  const release = RELEASES[RELEASES.length - 1];
+  const windows = release ? releaseWindows(release, new Date()) : null;
+  const [funnel, metrics, releaseCounts] = await Promise.all([siteFunnel(range), getOrderMetrics(range), windows ? releaseFunnels(windows) : null]);
   const f = funnel.current;
   const current = metrics.current;
   const stages = funnelStages(current.statusCounts);
@@ -69,6 +73,8 @@ export default async function AdminFunnelPage({ searchParams }: { searchParams: 
           </ul>
         </Card>
       </div>
+
+      {release && windows && releaseCounts && <ReleaseCompare release={release} windows={windows} funnels={releaseCounts} />}
 
       <h2 className="mb-3 mt-8 text-[22px] font-bold leading-7 text-ink">{t("Buyurtma bajarilishi")}</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
