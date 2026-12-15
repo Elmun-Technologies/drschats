@@ -4,6 +4,7 @@ import { sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import type { CartSnapshotItem, OrderStatus, Touch, VisitorEventType, VisitorStage } from "@/lib/db/schema";
 import { channelOf } from "@/lib/journey/model";
+import type { Windows } from "@/lib/admin/release-compare";
 import { t } from "@/lib/admin/i18n/server";
 import type { OrderRequest } from "@/lib/shopflow/types";
 
@@ -56,7 +57,8 @@ export interface FunnelCounts {
   purchased: number;
 }
 
-async function funnelBetween(from: Date, to: Date): Promise<FunnelCounts> {
+async function funnelBetween(from: Date, to: Date, device?: "mobile"): Promise<FunnelCounts> {
+  const onDevice = device ? sql`and visitor_id in (select id from visitors where device = ${device})` : sql``;
   const [row] = await query(sql`
     select
       count(distinct visitor_id) filter (where session_id <> 'server') as visitors,
@@ -67,7 +69,7 @@ async function funnelBetween(from: Date, to: Date): Promise<FunnelCounts> {
       count(distinct visitor_id) filter (where type in ('begin_checkout', 'purchase')) as checkout,
       count(distinct visitor_id) filter (where type = 'purchase') as purchased
     from visitor_events
-    where created_at >= ${ts(from)} and created_at < ${ts(to)}`);
+    where created_at >= ${ts(from)} and created_at < ${ts(to)} ${onDevice}`);
   return {
     visitors: num(row?.visitors),
     sessions: num(row?.sessions),
@@ -87,6 +89,17 @@ export async function siteFunnel(days: Range) {
     query(sql`select count(*) as n from visitors where first_seen_at >= ${ts(from)}`),
   ]);
   return { current, previous, newVisitors: num(newVisitors[0]?.n) };
+}
+
+/** Same funnel over a release's before/after windows — all visitors and phones only. */
+export async function releaseFunnels(windows: Windows) {
+  const [before, after, mobileBefore, mobileAfter] = await Promise.all([
+    funnelBetween(windows.before.from, windows.before.to),
+    funnelBetween(windows.after.from, windows.after.to),
+    funnelBetween(windows.before.from, windows.before.to, "mobile"),
+    funnelBetween(windows.after.from, windows.after.to, "mobile"),
+  ]);
+  return { all: { before, after }, mobile: { before: mobileBefore, after: mobileAfter } };
 }
 
 export const FUNNEL_STEPS: { key: keyof FunnelCounts; label: string; hint: string }[] = [
