@@ -524,7 +524,9 @@
         "ingredients": "Tarkib",
         "articles": "Maqolalar",
         "program": "Dastur",
-        "inProducts": "{count} ta mahsulotda"
+        "inProducts": "{count} ta mahsulotda",
+        "topics": "Mavzular",
+        "topicCta": "Qanday tanlash"
       }
     },
     "sale": {

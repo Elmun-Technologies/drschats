@@ -1,6 +1,8 @@
 import { shopflow } from "@/lib/shopflow";
 import { isLocale, routing } from "@/lib/i18n/routing";
 import { cutoutOf } from "@/lib/catalog/product-facts";
+import { parseSearchIntent } from "@/lib/search/intent";
+import { searchCatalogue } from "@/lib/search/catalogue";
 
 /*
   Type-ahead for the header search.
@@ -22,7 +24,10 @@ export async function GET(req: Request) {
   if (q.length < MIN_QUERY) return Response.json({ items: [], total: 0 });
 
   try {
-    const result = await shopflow.getProducts({ locale, search: q, pageSize: LIMIT });
+    // «витамины для женщин»: the same answer as the /search page (lib/search/catalogue.ts).
+    const result = parseSearchIntent(q).audience
+      ? await searchCatalogue(locale, q).then((r) => ({ items: r.items, total: r.items.length }))
+      : await shopflow.getProducts({ locale, search: q, pageSize: LIMIT });
     // Only what the dropdown draws — a suggestion list is not a place to ship
     // the full product record over the wire.
     const items = result.items.slice(0, LIMIT).map((p) => ({

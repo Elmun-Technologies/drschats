@@ -1,4 +1,7 @@
-import { fold } from "./fold";
+import { searchKey } from "./match-key";
+import { queryTokens } from "./intent";
+
+export { searchKey };
 
 /*
   Catalogue search without a search engine. It used to be one exact substring,
@@ -6,24 +9,10 @@ import { fold } from "./fold";
   search by ingredient found nothing. Now:
   - every word of the query must be found, in any order;
   - Cyrillic is transliterated, so either alphabet finds either;
-  - a word of five letters or more may be one typo away from a word in the text.
+  - a word of five letters or more may be one typo away from a word in the text;
+  - service words («для», «uchun», «купить», «narxi») are not looked for (intent.ts).
   Pure and small enough for every request; a real engine replaces it later.
 */
-
-const CYRILLIC: Record<string, string> = {
-  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m",
-  н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "x", ц: "ts", ч: "ch", ш: "sh", щ: "sh",
-  ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ў: "o", қ: "q", ғ: "g", ҳ: "h",
-};
-
-/** Lower-case Latin key: apostrophes dropped, Cyrillic transliterated, punctuation to spaces. */
-export function searchKey(text: string): string {
-  return fold(text)
-    .replace(/[Ѐ-ӿ]/g, (ch) => CYRILLIC[ch] ?? ch)
-    .replace(/'/g, "")
-    .replace(/[^a-z0-9%+]+/g, " ")
-    .trim();
-}
 
 function withinOneEdit(a: string, b: string): boolean {
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -58,7 +47,7 @@ function tokenFound(token: string, text: string, words: string[]): boolean {
 
 /** True when every word of `query` is found in at least one of `fields`. */
 export function matchesQuery(fields: string[], query: string): boolean {
-  const tokens = searchKey(query).split(" ").filter(Boolean);
+  const tokens = queryTokens(query);
   if (tokens.length === 0) return true;
   const text = fields.map(searchKey).join(" ");
   const words = text.split(" ");

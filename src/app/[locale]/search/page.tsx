@@ -16,6 +16,8 @@ import { getArticles } from "@/lib/content/blog.sanity";
 import { getIngredients } from "@/lib/content/ingredients.sanity";
 import { getPrograms } from "@/lib/content/programs";
 import { matchesQuery } from "@/lib/search/match";
+import { searchCatalogue } from "@/lib/search/catalogue";
+import { getHealthTopics, TOPIC_BASE_PATH } from "@/lib/content/health-topics.sanity";
 import { OutOfStockNotify } from "@/components/product/OutOfStockNotify";
 import { brandOf, cutoutOf } from "@/lib/catalog/product-facts";
 import { suggestTerms } from "@/lib/search/suggest";
@@ -52,7 +54,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
   setRequestLocale(locale);
   const q = firstParam(query.q)?.trim() ?? "";
 
-  const [t, tc, tp, common, home, categories, pool, found, articles, ingredients] = await Promise.all([
+  const [t, tc, tp, common, home, categories, pool, found, articles, ingredients, topics] = await Promise.all([
     getTranslations("shop.search"),
     getTranslations("cart.v3"),
     getTranslations("product"),
@@ -60,12 +62,15 @@ export default async function SearchPage({ params, searchParams }: { params: Par
     getTranslations("home"),
     shopflow.getCategories(locale).catch(() => []),
     getAllProducts({ locale, sort: "popular", assortment: "core" }).catch(() => ({ items: [] as Product[] })),
-    q ? getAllProducts({ locale, search: q }).catch(() => ({ items: [] as Product[] })) : null,
+    q ? searchCatalogue(locale, q).catch(() => ({ items: [] as Product[], topic: null })) : null,
     q ? getArticles(locale).catch(() => []) : [],
     q ? getIngredients(locale).catch(() => []) : [],
+    q ? getHealthTopics(locale).catch(() => []) : [],
   ]);
 
   const results = found?.items ?? [];
+  // «витамины для женщин»: the audience page answers the query; its products are the results.
+  const audienceTopic = found?.topic ?? null;
   const byCategory = new Map<string, number>();
   for (const p of results) if (p.categoryId) byCategory.set(p.categoryId, (byCategory.get(p.categoryId) ?? 0) + 1);
   const chips = categories.filter((c) => byCategory.has(c.id));
@@ -89,7 +94,21 @@ export default async function SearchPage({ params, searchParams }: { params: Par
   const ingredientHits = q ? ingredients.filter((i) => matchesQuery([i.name], q)).slice(0, 3) : [];
   const articleHits = q ? articles.filter((a) => matchesQuery([a.title], q)).slice(0, 4) : [];
   const programHits = q ? getPrograms(locale).filter((p) => matchesQuery([p.name, p.headline], q)).slice(0, 2) : [];
-  const hasSide = ingredientHits.length + articleHits.length + programHits.length > 0;
+  const topicHits = topics.filter((topic) => topic.slug !== audienceTopic?.slug && matchesQuery([topic.name], q)).slice(0, 3);
+  const hasSide = ingredientHits.length + articleHits.length + programHits.length + topicHits.length > 0;
+
+  const topicCard = audienceTopic && (
+    <Link
+      href={`${TOPIC_BASE_PATH[audienceTopic.kind]}/${audienceTopic.slug}`}
+      className="flex items-center justify-between gap-4 rounded-[20px] bg-tint-peach p-5 transition-colors hover:bg-tile-hover lg:px-7 lg:py-6"
+    >
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="text-[19px] font-bold leading-6 lg:text-xl">{audienceTopic.name}</span>
+        <span className="text-[15px] leading-[22px] text-ink-2">{audienceTopic.headline}</span>
+      </span>
+      <span className="shrink-0 text-[15px] font-bold underline underline-offset-4">{t("v2.topicCta")}</span>
+    </Link>
+  );
 
   const crumbs = <Crumbs label={tp("breadcrumbHome")} items={[{ href: "/", label: tp("breadcrumbHome") }, { label: t("title") }]} />;
 
@@ -215,6 +234,7 @@ export default async function SearchPage({ params, searchParams }: { params: Par
 
       <div className={cn("mt-7 grid items-start gap-8 lg:mt-9", hasSide && "lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8")}>
         <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
+          {topicCard}
           <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.025em] lg:text-[40px] lg:leading-[46px]">
             {t("resultsFor", { query: q })} <span className="text-muted">· {t("count", { count: shown.length })}</span>
           </h1>
@@ -254,6 +274,20 @@ export default async function SearchPage({ params, searchParams }: { params: Par
                         <span className="text-[13px] leading-[18px] text-ink-2">
                           {i.inProducts.length > 0 ? t("v2.inProducts", { count: i.inProducts.length }) : i.role}
                         </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {topicHits.length > 0 && (
+              <div className="flex flex-col gap-2 rounded-[24px] bg-tile p-5 lg:p-[22px]">
+                <Kicker>{t("v2.topics")}</Kicker>
+                <ul className="flex flex-col">
+                  {topicHits.map((topic) => (
+                    <li key={`${topic.kind}/${topic.slug}`}>
+                      <Link href={`${TOPIC_BASE_PATH[topic.kind]}/${topic.slug}`} className="flex min-h-11 items-center py-1 text-[15px] font-semibold leading-5 hover:underline">
+                        {topic.name}
                       </Link>
                     </li>
                   ))}

@@ -524,7 +524,9 @@
         "ingredients": "Состав",
         "articles": "Статьи",
         "program": "Программа",
-        "inProducts": "{count, plural, one {в # товаре} other {в # товарах}}"
+        "inProducts": "{count, plural, one {в # товаре} other {в # товарах}}",
+        "topics": "Темы",
+        "topicCta": "Как выбрать"
       }
     },
     "sale": {
