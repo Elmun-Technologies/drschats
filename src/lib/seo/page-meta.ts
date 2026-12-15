@@ -126,7 +126,7 @@ export async function productMetadata(product: Product, locale: Locale): Promise
 }
 
 /** Category and brand listings share the "N items from X" description. */
-function listingFacts(products: Product[], locale: Locale) {
+function listingFacts(products: Pick<Product, "price">[], locale: Locale) {
   const min = products.length > 0 ? Math.min(...products.map((p) => p.price)) : 0;
   return { count: String(products.length), min: formatMoney(min, locale) };
 }
@@ -179,6 +179,29 @@ export async function listingMetadata({
 export async function topicTitle(locale: Locale, kind: HealthTopicKind, name: string) {
   const t = await getTranslations({ locale, namespace: "meta.seo" });
   return t(kind, { name });
+}
+
+/*
+  An audience goal page («Витамины для женщин», «Ayollar uchun vitaminlar»)
+  answers a buying query — «какие лучше», «narxi», «купить» — so its title says
+  so and its description carries the pinned products' real count and lowest
+  price (content/audience-topics.ts). With no product on sale the description
+  is left to the caller (the topic's own intro).
+*/
+export async function audienceTopicSeo(
+  locale: Locale,
+  name: string,
+  products: Pick<Product, "price">[],
+): Promise<{ title: string; description: string | null }> {
+  const t = await getTranslations({ locale, namespace: "meta.seo" });
+  const title = firstFitting([t("audienceGoal", { name }), t("audienceGoalShort", { name }), t("goal", { name })]);
+  if (products.length === 0) return { title, description: null };
+  return {
+    title,
+    description: clampDescription(
+      t("audienceGoalDescription", { name, ...listingFacts(products, locale), ...(await delivery()) }),
+    ),
+  };
 }
 
 export async function seoTitle(locale: Locale, key: "program" | "blogCategory" | "blogArticle", values: Record<string, string>) {

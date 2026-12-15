@@ -52,3 +52,32 @@ describe("llmsTxt", () => {
     expect(text).not.toContain("Payme");
   });
 });
+
+describe("llms.txt audience index", () => {
+  const base = {
+    articles: [],
+    products: [],
+    delivery: DEFAULT_COMMERCE_SETTINGS.delivery,
+    onlineProviders: [],
+  };
+
+  it("lists audience pages in both languages", () => {
+    const text = renderLlmsTxt("https://example.test", {
+      ...base,
+      audiences: [{ path: "/goals/women", uz: "Ayollar uchun vitaminlar", ru: "Витамины для женщин" }],
+    });
+    expect(text).toContain("## Kim uchun\n- [Ayollar uchun vitaminlar](https://example.test/uz/goals/women)");
+    expect(text).toContain("### Для кого\n- [Витамины для женщин](https://example.test/ru/goals/women)");
+  });
+
+  it("leaves the section out when there is none", () => {
+    expect(renderLlmsTxt("https://example.test", base)).not.toContain("Kim uchun");
+  });
+
+  it("the live file names every audience page", async () => {
+    const text = await llmsTxt("https://example.test");
+    for (const path of ["/uz/goals/women", "/ru/goals/pregnancy", "/uz/goals/kids", "/ru/brands/picot", "/uz/care/mom"]) {
+      expect(text).toContain(`https://example.test${path})`);
+    }
+  });
+});
