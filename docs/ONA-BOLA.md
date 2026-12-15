@@ -102,7 +102,7 @@ Reklama SMS faqat alohida rozilik bilan; tibbiy eslatma Telegram yoki tranzaksio
 
 - Sof mantiq: `src/lib/care/stages.ts` (hafta = tugallangan haftalar, tugʻish sanasi = 40-hafta; yosh oyda; 7 bosqich), `storage.ts` (localStorage, tozalash), `content.ts` (uz/ru matn, mahsulot slug'lari, `{first}`/`{recurring}` — foizlar `/admin/commerce` dan). Testlar: `stages.test.ts`, `content.test.ts` (daʼvolar, apostrof, katalogda bor slug, mavzu havolalari, uz/ru shakli).
 - UI: `components/care/` — `CareTemplate` (server), `CareTracker`, `BoxPanel` (Prenatal Forte podpiska, oraliq tanlash), `KitBuilder` (aptechka: oddiy yigʻindi, oʻylab topilgan chegirma yoʻq).
-- Koʻrinish: desktop kategoriya qatorida 2 ta sariq pill (`CARE_LINKS`), `HEALTH_LINKS` orqali katalog menyusi, mobil menyu va footer, bosh sahifada `HomeCare` (kategoriyalar ostida), sitemap (priority 0.8), audit roʻyxati.
+- Koʻrinish: desktop kategoriya qatorida 2 ta sariq pill (`CARE_LINKS`), `HEALTH_LINKS` orqali katalog menyusi, mobil menyu va footer, bosh sahifadagi `HomeCare` bloki CJM 1-bosqichda (2026-12-15) olib tashlangan, sitemap (priority 0.8), audit roʻyxati.
 - Shifokor kartasi **chizilmaydi**, toki haqiqiy ism berilmaguncha.
 
 ## Bosqichlar

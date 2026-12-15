@@ -20,6 +20,19 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## CJM 1-bosqich — soddalashtirish (2026-12-15, branch `claude/magical-heisenberg-xqokjw`)
+
+Egasi: «CJM juda murakkab». Saytni 390 px da yurib oʻlchandi: 43 mahsulotga 8 xil kirish yoʻli (~75 mavzu sahifasi),
+bosh sahifa ≈11 ekran / 118 havola, savatda formadan oldin 6 ta mahsulot taklifi, formada 14 maydon. 1-bosqich (egasi «boshla» dedi):
+
+- **Menyu**: katalog menyusi va mobil katalog ekranida javonlar + «Kim uchun» (quiz, Onalar uchun, Bola 0–3, 18+). Maqsadlar/belgilar/vitaminlar/dasturlar — faqat footer, sitemap, ichki havolalar (SEO saqlanadi).
+- **Bosh sahifa**: hero → intro → kategoriyalar → quiz → (kun taklifi, shaxsiy rail) → aksiyalar → Swiss Energy → saralangan → ishonch → FAQ → SEO. Olib tashlandi: `HomeGoals`, `HomeCare`, `HomeArticles`, `PromoBanner` (2+1), `HomeAudience`, `HomeServices` (+ 30 i18n kalit).
+- **Savat**: bitta taklif bloki — bepul yetkazishga «bittasini qoʻshing» chiqsa, chegirma zinapoyasi koʻrsatilmaydi; toʻldiradigan narsa boʻlmasa zinapoya chiqadi.
+- **Forma**: xonadon, moʻljal, izoh — «+ Xonadon, moʻljal yoki izoh (ixtiyoriy)» havolasi ortida (qiymat boʻlsa oʻzi ochiq). Payload va sxema oʻzgarmagan.
+- **Cookie paneli** telefonda ixchamroq.
+- **Qilinmagan (atayin)**: viloyatni avtomatik «Toshkent» qilish — saytda shahar tanlovi yoʻq (headerdagi «Toshkent» — statik havola), notoʻgʻri tanlov viloyat mijozini notoʻgʻri narxga olib boradi. Chegirma xabarlari — zinapoya yashirilgani bilan savatda bitta qoldi; qoida (`lib/promo/rules.ts`) oʻzgarmadi.
+- **Keyingi**: 2 hafta `/admin/funnel` da oldin/keyin; 2-bosqich — maʼlumotga qarab.
+
 ## Picot bolalar sut aralashmalari (2026-12-11, branch `claude/nifty-heisenberg-8evf6a`, PR #252)
 
 10 SKU katalogda (`baby-formula` javoni), `/brands/picot` — alohida landing, `0049` migratsiya production bazasiga
