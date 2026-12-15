@@ -117,6 +117,18 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
           </span>
         </div>
 
+        {payLink && (
+          <div className="flex flex-col gap-3 rounded-[20px] bg-tint-peach p-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:p-6">
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="text-lg font-bold leading-6 lg:text-xl">{t("payTitle", { total: formatMoney(order.total, locale) })}</span>
+              <span className="text-[13px] leading-[18px] text-ink-2">{t("payPendingHint")}</span>
+            </span>
+            <a href={payLink} className={cn(buttonVariants("primary"), "w-full shrink-0 lg:w-auto")}>
+              {t("payNow", { provider: providerLabel })}
+            </a>
+          </div>
+        )}
+
         {step >= 0 && (
           <ol className="grid grid-cols-4 gap-2 lg:gap-4">
             {ORDER_STEPS.map((s, i) => {
@@ -204,16 +216,7 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
               <span>{formatMoney(order.total, locale)}</span>
             </span>
             <span className={cn("text-sm", order.paymentStatus === "paid" ? "font-semibold text-ink" : "text-ink-2")}>{paymentLine}</span>
-            {awaitingPayment && (
-              <>
-                {payLink && (
-                  <a href={payLink} className={cn(buttonVariants("primary"), "mt-1 w-full")}>
-                    {t("payNow", { provider: providerLabel })}
-                  </a>
-                )}
-                <span className="text-[13px] leading-[18px] text-muted">{t("payPendingHint")}</span>
-              </>
-            )}
+            {awaitingPayment && !payLink && <span className="text-[13px] leading-[18px] text-muted">{t("payPendingHint")}</span>}
           </div>
         </div>
 
