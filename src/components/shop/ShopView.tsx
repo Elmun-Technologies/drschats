@@ -194,6 +194,8 @@ export async function ShopView({
               <h1 className="text-[44px] font-extrabold leading-[44px] tracking-[-0.04em] lg:text-[72px] lg:leading-[72px] lg:tracking-[-0.045em]">{heading}</h1>
               <p className="max-w-[640px] text-[15px] leading-[22px] text-ink-2 lg:text-lg lg:leading-[27px]">{v3("lead")}</p>
             </div>
+            {/* CJM 2: on a phone the facts pushed the shelves and products a screen down. */}
+            <div className="hidden lg:block">
             <FactTiles
               facts={[
                 { value: formatNumber(inStock), label: v3("factProducts") },
@@ -201,6 +203,7 @@ export async function ShopView({
                 { value: v3("factHours", { hours }), label: v3("factHoursText") },
               ]}
             />
+            </div>
           </div>
         )}
       </div>
@@ -309,7 +312,8 @@ export async function ShopView({
       </div>
 
       {brands.length > 0 && (
-        <section aria-labelledby="catalog-brands" className="flex flex-col gap-4 pt-6 lg:gap-6 lg:pt-10">
+        /* CJM 2: desktop only — on a phone brands are a filter and /brands, not another screen of tiles. */
+        <section aria-labelledby="catalog-brands" className="hidden flex-col gap-4 pt-6 lg:flex lg:gap-6 lg:pt-10">
           <div className="flex items-end justify-between gap-4">
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-bold uppercase tracking-[0.08em] text-muted lg:text-[13px]">{v3("brandsKicker")}</span>
@@ -417,9 +421,8 @@ export async function ShopView({
             cta={v3("quizCta")}
           />
         )}
-        {season && (index === 4 || index === 6) && (
-          <SeasonBanner className={index === 4 ? "md:hidden" : "max-md:hidden"} />
-        )}
+        {/* CJM 2: a phone gets one editorial break (the quiz); the season banner is tablet/desktop only. */}
+        {season && index === 6 && <SeasonBanner className="max-md:hidden" />}
         <div className="h-full">{children}</div>
       </>
     );

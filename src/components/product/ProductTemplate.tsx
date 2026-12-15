@@ -21,7 +21,7 @@ import { BuyBox, MiniBuyCard } from "@/components/product/BuyBox";
 import { WishlistButton } from "@/components/product/WishlistButton";
 import { ShareButton } from "@/components/product/ShareButton";
 import { CompareButton } from "@/components/product/CompareButton";
-import { Collapsible, SectionNav } from "@/components/product/ProductSections";
+import { Collapsible, MobileFold, RowsFold, SectionNav } from "@/components/product/ProductSections";
 import { ProductReviews } from "@/components/product/ProductReviews";
 import { ReviewForm } from "@/components/product/ReviewForm";
 import { SupportButton } from "@/components/product/SupportButton";
@@ -215,7 +215,9 @@ export async function ProductTemplate({
 
             <BuyBox product={product} reviewer={reviewer} />
 
-            <ul className="flex flex-col border-t border-line">
+            {/* CJM 2: on a phone the four delivery rows fold behind one line — the buy button comes first. */}
+            <MobileFold id="pdp-delivery" label={tv("deliveryPay")} summary={tv("courierNote", { hours: commerce.delivery.tashkentHours, amount: free })}>
+            <ul className="flex flex-col border-line lg:border-t">
               {delivery.map((d) => (
                 <li key={d.title} className="flex gap-3.5 border-b border-line py-3.5">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-input bg-tile">
@@ -232,6 +234,7 @@ export async function ProductTemplate({
                 </li>
               ))}
             </ul>
+            </MobileFold>
           </div>
         </div>
       </div>
@@ -323,13 +326,17 @@ export async function ProductTemplate({
                     <span>{tv("amount")}</span>
                     <span>{tv("dailyValue")}</span>
                   </div>
-                  {product.ingredients.map((r) => (
-                    <div key={r.name} className={ING_ROW}>
-                      <span className="font-semibold">{r.name}</span>
-                      <span>{r.amount}</span>
-                      <span className="text-right text-ink-2 lg:text-left lg:text-ink">{r.dailyValue ?? "—"}</span>
-                    </div>
-                  ))}
+                  <RowsFold
+                    limit={ROWS_MOBILE}
+                    moreLabel={tv("moreRows", { count: product.ingredients.length - ROWS_MOBILE })}
+                    rows={product.ingredients.map((r) => (
+                      <div key={r.name} className={ING_ROW}>
+                        <span className="font-semibold">{r.name}</span>
+                        <span>{r.amount}</span>
+                        <span className="text-right text-ink-2 lg:text-left lg:text-ink">{r.dailyValue ?? "—"}</span>
+                      </div>
+                    ))}
+                  />
                 </div>
               )}
             </Section>
@@ -431,7 +438,8 @@ export async function ProductTemplate({
       <UpsellRail offers={upsells} title={tv("upsell")} />
 
       {similar.length > 0 && (
-        <section aria-labelledby="pdp-similar" className="wrap flex flex-col gap-3.5 lg:gap-6">
+        /* CJM 2: one cross-sell on a phone — with a bundle offer above, the similar rail is desktop only. */
+        <section aria-labelledby="pdp-similar" className={cn("wrap flex-col gap-3.5 lg:flex lg:gap-6", upsells.length > 0 ? "hidden" : "flex")}>
           <h2 id="pdp-similar" className="text-[22px] font-bold leading-7 lg:text-h-section lg:leading-9">
             {tv("similar")}
           </h2>
@@ -479,6 +487,8 @@ const KICKER = "text-xs font-bold uppercase tracking-[0.08em] text-muted";
 
 /* Past eight ingredients (multivitamins) the tiles become a wall; the table reads better. */
 const TILE_LIMIT = 8;
+/* A multivitamin table on a phone: the first rows, then «show N more». */
+const ROWS_MOBILE = 6;
 const TONES = [
   { bg: "bg-tint-blue", fg: "text-pantone-blue" },
   { bg: "bg-tile", fg: "text-ink" },

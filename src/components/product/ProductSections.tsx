@@ -111,3 +111,58 @@ export function Collapsible({
 
 /** Anchored sections land below the sticky header and the tab row. */
 const SECTION_SCROLL = "scroll-mt-4 lg:scroll-mt-[calc(var(--header-sticky)+72px)]";
+
+/*
+  Phone only: a block folded behind one row (label + short summary); desktop
+  always shows it and never draws the row. Closed content is `hidden`, like
+  Collapsible, so nobody tabs into what they cannot see.
+*/
+export function MobileFold({ id, label, summary, children }: { id: string; label: string; summary?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-h-[58px] w-full items-center justify-between gap-3 border-y border-line text-left lg:hidden"
+      >
+        <span className="flex min-w-0 flex-col">
+          <span className="text-[15px] font-semibold">{label}</span>
+          {summary && <span className="text-sm text-ink-2">{summary}</span>}
+        </span>
+        <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+          <path d={open ? "M5 12h14" : "M12 5v14M5 12h14"} />
+        </svg>
+      </button>
+      <div id={id} className={cn(open ? "block" : "hidden", "lg:block")}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/* Phone only: a long list shows its first `limit` rows and a «show N more» button; desktop shows every row. */
+export function RowsFold({ rows, limit, moreLabel }: { rows: ReactNode[]; limit: number; moreLabel: string }) {
+  const [open, setOpen] = useState(false);
+  const extra = rows.length - limit;
+  return (
+    <>
+      {rows.map((row, i) => (
+        <div key={i} className={cn(i >= limit && !open && "hidden lg:block")}>
+          {row}
+        </div>
+      ))}
+      {extra > 0 && !open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold underline underline-offset-4 hover:no-underline lg:hidden"
+        >
+          {moreLabel}
+        </button>
+      )}
+    </>
+  );
+}
