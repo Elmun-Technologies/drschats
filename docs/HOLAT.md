@@ -20,6 +20,14 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## CJM 2-bosqich — oʻlchash (2026-12-15 dan, branch `claude/magical-heisenberg-xqokjw`)
+
+1-bosqich 2026-12-15 ~14:00 Toshkent vaqtida jonli saytga chiqdi (PR #261). `/admin/funnel` da «Reliz: CJM 1-bosqich» kartasi:
+relizdan keyingi vaqt (≤ 14 kun) va oldingi shuncha vaqt, bosqichlar oʻtish foizi, hamma qurilmalar va faqat telefon,
+xulosa — 90% z-test, bosqichga < 30 kishi kirgan boʻlsa «Maʼlumot kam». Mantiq sof: `lib/admin/release-compare.ts` (testli),
+soʻrov `releaseFunnels()` (`crm.ts`). **2026-12-29** da karta skrinshoti bilan 3-bosqich qarori: qaysi qadam yomonlashgan/yaxshilangan.
+Ehtiyot: dekabr oxiri — Yangi yil kampaniyasi (`YANGIYIL`) ham shu oynada, natijani faqat CJM ga yozmaslik kerak.
+
 ## CJM 1-bosqich — soddalashtirish (2026-12-15, branch `claude/magical-heisenberg-xqokjw`)
 
 Egasi: «CJM juda murakkab». Saytni 390 px da yurib oʻlchandi: 43 mahsulotga 8 xil kirish yoʻli (~75 mavzu sahifasi),
