@@ -10,11 +10,13 @@ import { promotionApplies } from "@/lib/cart/pricing";
 import { discountableLine } from "@/lib/promo/rules";
 
 const migration = readFileSync(join(process.cwd(), "db/migrations/0049_picot_infant_formula.sql"), "utf8");
+const repricing = readFileSync(join(process.cwd(), "db/migrations/0052_retail_markup.sql"), "utf8");
 
 describe("Picot infant formula", () => {
-  it("the production migration carries every SKU at the price the code shows", () => {
+  it("the production migrations carry every SKU, and the repricing ends at the price the code shows", () => {
     for (const p of picotProducts) {
-      expect(migration, p.slug).toContain(`'${p.id}', '${p.slug}', 'baby-formula', 'picot', ${p.price},`);
+      expect(migration, p.slug).toContain(`'${p.id}', '${p.slug}', 'baby-formula', 'picot', `);
+      expect(repricing, p.slug).toMatch(new RegExp(`\\('${p.slug}', \\d+, ${p.price}\\)`));
     }
   });
 
