@@ -397,7 +397,7 @@ da hamon «dengiz» deyiladi; egasidan tasdiq kerak.
 
 - Infratuzilma tayyor: `adult` kategoriyasi (0038), katalog izolyatsiyasi, yosh darvozasi, `/couples` sahifasi, maxfiy qadoq belgisi, analytics/pixel maskasi, maxfiylik siyosati §7, yetkazish FAQ. Batafsil va ochiq ishlar: `docs/KATTALAR-18.md`.
 - 2026-12-11: `/couples` qayta chizildi — «tungi dunyo» (neon, video, kayfiyat tanlagich); 4 ta gel 0048 bilan bazaga (92 000 soʻm).
-- Kutilmoqda: Ultra Comfort packshoti (Sensual Touch, Sweet Pleasure, Aloe Vera — bor; «Mint» = Aloe Vera, 0050), distributor hujjatlari, yurist koʻrigi.
+- Packshot: 4 ta gelning hammasida bor (Ultra Comfort — 0051, dolphi.com.ua rasmiy rasmlari; «Mint» = Aloe Vera, 0050). Kutilmoqda: distributor hujjatlari, yurist koʻrigi.
 
 ## 2026-12-06 — Mahsulot galereyalari (0045)
 - 18 ta mahsulotga 34 ta yangi rakurs (orqa yorliq, tarkib, quti, ichidagisi): rasmiy saytlar + apteka911.ua (suv belgisiz). `public/products/<slug>-g<N>.webp`.
