@@ -8,6 +8,7 @@ describe("marketing popups respect the admin's rules", () => {
   beforeEach(() => {
     sessionStorage.clear();
     localStorage.clear();
+    localStorage.setItem(STORAGE_KEYS.cookieConsent, "denied");
     usePopups.setState({ active: null });
     (globalThis as Record<string, unknown>).document = { querySelector: () => null };
   });
@@ -34,5 +35,12 @@ describe("marketing popups respect the admin's rules", () => {
     expect(usePopups.getState().request("welcome", { enabled: true, cooldownDays: 0 })).toBe(true);
     usePopups.getState().close();
     expect(usePopups.getState().request("quiz", { enabled: true, cooldownDays: 0 })).toBe(false);
+  });
+
+  it("waits until the cookie bar is answered", () => {
+    localStorage.removeItem(STORAGE_KEYS.cookieConsent);
+    expect(usePopups.getState().request("quiz", { enabled: true, cooldownDays: 7 })).toBe(false);
+    localStorage.setItem(STORAGE_KEYS.cookieConsent, "granted");
+    expect(usePopups.getState().request("quiz", { enabled: true, cooldownDays: 7 })).toBe(true);
   });
 });

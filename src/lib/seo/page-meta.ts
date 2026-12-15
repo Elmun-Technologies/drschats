@@ -56,7 +56,7 @@ async function regionsLabel(locale: Locale) {
 }
 
 export const STATIC_PAGE_KEYS = [
-  "about", "contact", "delivery", "payment", "guarantee", "requisites", "licenses",
+  "about", "contact", "delivery", "payment", "paymentOnline", "guarantee", "requisites", "licenses",
   "blog", "brands", "loyalty", "reviews", "whereToBuy", "offer", "sale",
   "goals", "symptoms", "vitamins", "programs", "quiz", "ingredients", "partners", "privacy",
   "careMom", "careBaby", "couples",
