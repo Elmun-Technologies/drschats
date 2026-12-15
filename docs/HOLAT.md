@@ -20,6 +20,15 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Auditoriya soʻrovlari — SEO va AI (2026-12-15, branch `claude/govita-audience-seo`)
+
+Egasi: «vitamin для женщин / беременных / детей…» soʻrovlarini toʻliq olish, AI javoblarida chiqish. Sahifalar allaqachon bor edi
+(`/goals/women|men|kids|pregnancy|breastfeeding|school-kids|teens|seniors|sport`, `/care/mom`, `/brands/picot`), qilingani:
+title/description xaridor soʻrovi bilan (`content/audience-topics.ts`, `meta.seo.audienceGoal*`), mavzu sahifalarida mahsulotlar
+`ItemList` JSON-LD, `llms.txt` da «Kim uchun / Для кого», `/care/mom` title'i `/goals/pregnancy` bilan raqobatlashmaydi.
+Klasterlar, talab va blog navbati: [`KEYWORDS-2026-11-19.md`](KEYWORDS-2026-11-19.md) → «Auditoriya klasterlari».
+**Qolgan (egasidan)**: `/admin/keywords` roʻyxatini Planner'ga qayta yuklash (sut aralashmasi soʻrovlari oʻlchanmagan), Search Console.
+
 ## CJM 2-bosqich — mahsulot sahifasi va katalog (2026-12-15, branch `claude/project-thread-qygnwx`)
 
 Egasi: «davom et» (1-bosqich jonli). Savat va formaga tegilmadi — 1-bosqich funnel oʻlchovi buzilmasin. Faqat telefon (< lg), desktop oʻzgarmagan:

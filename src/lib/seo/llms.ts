@@ -1,4 +1,6 @@
 import { getArticles } from "@/lib/content/blog.sanity";
+import { getHealthTopics } from "@/lib/content/health-topics.sanity";
+import { AUDIENCE_GOAL_SLUGS } from "@/lib/content/audience-topics";
 import { SITE_URL } from "@/lib/config/site";
 import { brandOf } from "@/lib/catalog/product-facts";
 import { shopflow } from "@/lib/shopflow";
@@ -13,11 +15,20 @@ const MAX_PRODUCTS = 120;
 
 const PROVIDER_NAMES: Record<string, string> = { payme: "Payme", click: "Click" };
 
+/** An audience page (content/audience-topics.ts) — named in both languages, the way people search it. */
+export interface LlmsAudience {
+  path: string;
+  uz: string;
+  ru: string;
+}
+
 export interface LlmsData {
   articles: { slug: string; title: string; date: string }[];
   products: Pick<Product, "slug" | "name" | "price" | "inStock" | "keyword" | "brand">[];
   delivery: CommerceSettings["delivery"];
   onlineProviders: string[];
+  /** «Kim uchun / Для кого»: audience pages, in order. Empty — the section is left out. */
+  audiences?: LlmsAudience[];
 }
 
 const som = (n: number) => `${formatNumber(n)} soʻm`;
@@ -30,6 +41,7 @@ export function renderLlmsTxt(siteUrl: string, data: LlmsData): string {
   const prices = products.map((p) => p.price).filter((n) => n > 0);
   const { freeShippingOver, courierFee, tashkentHours } = data.delivery;
   const online = data.onlineProviders.map((id) => PROVIDER_NAMES[id] ?? id);
+  const audiences = data.audiences ?? [];
 
   const shipping =
     freeShippingOver > 0
@@ -67,6 +79,13 @@ export function renderLlmsTxt(siteUrl: string, data: LlmsData): string {
     `- [To'lov](${siteUrl}/uz/payment): to'lov usullari`,
     `- [Qayerdan sotib olish](${siteUrl}/uz/where-to-buy): dorixonalar`,
     "",
+    ...(audiences.length
+      ? [
+          "## Kim uchun",
+          ...audiences.map((a) => `- [${a.uz}](${siteUrl}/uz${a.path})`),
+          "",
+        ]
+      : []),
     ...(products.length
       ? [
           "## Mahsulotlar va narxlar",
@@ -89,6 +108,9 @@ export function renderLlmsTxt(siteUrl: string, data: LlmsData): string {
     `- [Блог](${siteUrl}/ru/blog)`,
     `- [Доставка](${siteUrl}/ru/delivery)`,
     "",
+    ...(audiences.length
+      ? ["### Для кого", ...audiences.map((a) => `- [${a.ru}](${siteUrl}/ru${a.path})`), ""]
+      : []),
     "## Til versiyalari",
     `- O'zbekcha: ${siteUrl}/uz`,
     `- Ruscha: ${siteUrl}/ru`,
@@ -112,5 +134,36 @@ export async function llmsTxt(siteUrl: string = SITE_URL): Promise<string> {
     getCommerceSettings().catch(() => DEFAULT_COMMERCE_SETTINGS),
     getOnlineProviders().catch(() => [] as string[]),
   ]);
-  return renderLlmsTxt(siteUrl, { articles, products, delivery: settings.delivery, onlineProviders });
+  return renderLlmsTxt(siteUrl, {
+    articles,
+    products,
+    delivery: settings.delivery,
+    onlineProviders,
+    audiences: await audienceIndex(),
+  });
+}
+
+/*
+  The audience pages plus the two mother-and-baby hubs and the infant formula
+  brand page: what someone asking an assistant «витамины для беременных» or
+  «bolalar sut aralashmasi» is looking for. Topic names come from the topics
+  themselves, so a renamed page is never listed under its old name.
+*/
+const CARE_AND_FORMULA: LlmsAudience[] = [
+  { path: "/care/mom", uz: "Homiladorlik haftalik kuzatuvi", ru: "Календарь беременности по неделям" },
+  { path: "/care/baby", uz: "Bola 0–3 yosh: kuzatuv va uy aptechkasi", ru: "Малыш 0–3 года: календарь и домашняя аптечка" },
+  { path: "/brands/picot", uz: "Picot bolalar sut aralashmalari", ru: "Детские смеси Picot" },
+];
+
+async function audienceIndex(): Promise<LlmsAudience[]> {
+  const [uz, ru] = await Promise.all([
+    getHealthTopics("uz", "goal").catch(() => []),
+    getHealthTopics("ru", "goal").catch(() => []),
+  ]);
+  const topics = AUDIENCE_GOAL_SLUGS.flatMap((slug) => {
+    const u = uz.find((t) => t.slug === slug);
+    const r = ru.find((t) => t.slug === slug);
+    return u && r ? [{ path: `/goals/${slug}`, uz: u.name, ru: r.name }] : [];
+  });
+  return [...topics, ...CARE_AND_FORMULA];
 }

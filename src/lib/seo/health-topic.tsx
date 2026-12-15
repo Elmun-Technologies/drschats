@@ -6,7 +6,9 @@ import type { HealthTopic, HealthTopicKind } from "@/lib/content/health-topics";
 import { TOPIC_BASE_PATH } from "@/lib/content/topic-paths";
 import { getHealthTopic } from "@/lib/content/health-topics.sanity";
 import { buildPageMetadata, SITE_URL } from "@/lib/seo/metadata";
-import { clampDescription, topicTitle } from "@/lib/seo/page-meta";
+import { audienceTopicSeo, clampDescription, topicTitle } from "@/lib/seo/page-meta";
+import { isAudienceGoal } from "@/lib/content/audience-topics";
+import { loadHealthTopicPage } from "@/lib/content/health-topic-loader";
 import { JsonLd, breadcrumbLd, faqLd, organizationNode } from "@/lib/seo/jsonld";
 import { topicImage, topicImageSrc } from "@/lib/content/topic-images";
 
@@ -27,11 +29,15 @@ export async function healthTopicMetadata(
   const topic = await getHealthTopic(slug, locale);
   if (!topic || topic.kind !== kind) return {};
 
+  const audience = isAudienceGoal(kind, slug)
+    ? await audienceTopicSeo(locale, topic.name, (await loadHealthTopicPage(slug, locale, kind))?.products ?? [])
+    : null;
+
   return buildPageMetadata({
     locale,
     path: `${TOPIC_BASE_PATH[kind]}/${slug}`,
-    title: await topicTitle(locale, kind, topic.name),
-    description: clampDescription(topic.intro),
+    title: audience?.title ?? (await topicTitle(locale, kind, topic.name)),
+    description: audience?.description ?? clampDescription(topic.intro),
     image: heroUrl(kind, slug),
   });
 }
@@ -49,10 +55,13 @@ export async function HealthTopicJsonLd({
   topic,
   locale,
   reviewer,
+  products = [],
 }: {
   topic: HealthTopic;
   locale: Locale;
   reviewer?: Expert | null;
+  /** The products the page shows (pinned to the topic, on sale), in page order. */
+  products?: { name: string; slug: string }[];
 }) {
   const t = await getTranslations("health");
   const prod = await getTranslations("product");
@@ -82,6 +91,8 @@ export async function HealthTopicJsonLd({
               },
             }
           : {}),
+        // The products the page recommends, as a list a search engine or an AI answer can quote with links.
+        ...(products.length > 0 ? { mainEntity: { "@id": `${url}#products` } } : {}),
         ...(topic.sections.length > 0
           ? {
               mainContentOfPage: {
@@ -91,6 +102,7 @@ export async function HealthTopicJsonLd({
             }
           : {}),
       },
+      ...(products.length > 0 ? [topicProductsNode(url, topic.name, locale, products)] : []),
       organizationNode(locale),
     ],
   };
@@ -111,4 +123,20 @@ export async function HealthTopicJsonLd({
       {topic.faq.length > 0 && <JsonLd data={faqLd(topic.faq)} />}
     </>
   );
+}
+
+/** Pure: the topic's products as an ItemList of product URLs (same shape as a catalogue shelf, jsonld.ts). */
+export function topicProductsNode(url: string, name: string, locale: Locale, products: { name: string; slug: string }[]) {
+  return {
+    "@type": "ItemList",
+    "@id": `${url}#products`,
+    name,
+    numberOfItems: products.length,
+    itemListElement: products.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${SITE_URL}/${locale}/product/${p.slug}`,
+      name: p.name,
+    })),
+  };
 }

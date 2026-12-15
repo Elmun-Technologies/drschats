@@ -35,7 +35,7 @@ export default async function HealthGoalPage({
 
   return (
     <>
-      <HealthTopicJsonLd topic={data.topic} locale={locale} reviewer={data.reviewer} />
+      <HealthTopicJsonLd topic={data.topic} locale={locale} reviewer={data.reviewer} products={data.products} />
       <HealthTopicTemplate
         topic={data.topic}
         products={data.products}

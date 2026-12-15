@@ -984,6 +984,9 @@
       "brand": "{name} mahsulotlari — narxlar, sotib olish | govita",
       "brandDescription": "{name} mahsulotlari govita katalogida: {count} ta pozitsiya, narxi {min}dan. Oʻzbekistonga rasmiy import, Toshkent boʻylab {hours} soatda yetkazib berish.",
       "goal": "{name}: qaysi vitaminlarni tanlash | govita",
+      "audienceGoal": "{name}: qaysi yaxshi, narxi Toshkentda | govita",
+      "audienceGoalShort": "{name}: qaysi yaxshi, narxi | govita",
+      "audienceGoalDescription": "{name}: {count} ta mahsulot, narxi {min}dan. Tarkib va yosh boʻyicha tanlash, savol-javoblar. Toshkentda {hours} soatda yetkazish.",
       "symptom": "{name}: qaysi vitaminlar kerak | govita",
       "vitamin": "{name}: nima uchun kerak va qanday tanlash | govita",
       "program": "{name} — 30 kunlik toʻplam, narxi | govita",
@@ -994,7 +997,7 @@
       "page": "{page}-sahifa",
       "picot": "Picot bolalar suti — narxi, Toshkentda sotib olish | govita",
       "picotDescription": "Picot (Fransiya) bolalar quruq suti rasmiy dilerdan: Trilacta, Croissance, AR, Picogest, Pepti-Junior — {count} ta pozitsiya, {min}dan. Toshkentga {hours} soatda.",
-      "formula": "Bolalar ovqati, sut aralashmalari — narxi, onlayn | govita",
+      "formula": "Bolalar ovqati va sut aralashmalari — narxi, Toshkentda | govita",
       "formulaDescription": "Bolalar ovqati: Picot (Fransiya) sut aralashmalari 0–3 yosh — {count} ta pozitsiya, {min}dan. Rasmiy diler, Toshkentga {hours} soatda, viloyatlarga ham."
     },
     "pages": {
@@ -1087,7 +1090,7 @@
         "description": "govita qanday maʼlumotlarni toʻplaydi, ulardan nima uchun foydalanadi va qanday himoya qiladi: buyurtma, yetkazib berish, analitika va cookie fayllari."
       },
       "careMom": {
-        "title": "Homiladorlar uchun vitaminlar va haftalik kuzatuv | govita",
+        "title": "Homiladorlik haftalik kalendari va Prenatal Forte | govita",
         "description": "Homiladorlik haftasini bepul hisoblash, trimester boʻyicha eslatmalar, Prenatal Forte oylik qutisi va tugʻruqdan keyingi davr uchun mahsulotlar."
       },
       "careBaby": {

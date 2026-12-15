@@ -294,6 +294,7 @@ To'liq holat, qoidalar va off-page reja: **[`docs/SEO.md`](docs/SEO.md)**.
 - **Sitemap**: uz **va** ru `<loc>`, mahsulot rasmlari, `lastmod` faqat haqiqiy sanada.
   Priority: mahsulot 0.8 (reyting ≥4.5 → 0.9 qoidasi kodda bor, lekin haqiqiy reyting hali yo'q — amalda hammasi 0.8); kategoriya 0.7 — `src/app/sitemap.ts`
 - **Kategoriya matnlari**: `src/lib/content/category-seo.ts` (tibbiy va'dasiz, test bilan)
+- **Auditoriya sahifalari** (`content/audience-topics.ts`: women, pregnancy, kids, men…): title — xaridor soʻrovi («… какие лучше, цены в Ташкенте» / «… qaysi yaxshi, narxi Toshkentda»), description — haqiqiy son va eng past narx; `llms.txt` «Kim uchun» shu roʻyxatdan. Har mavzu sahifasida mahsulotlar `ItemList` (`#products`). Klasterlar: `docs/KEYWORDS-2026-11-19.md`
 - **hreflang**: `buildAlternates` (x-default = uz); `og:locale` `uz_UZ`/`ru_RU`
 - **robots.txt**: `/cart`, `/checkout`, `/studio` — disallow
 - **Verifikatsiya**: `/admin/integrations` (Google, Yandex, Bing) — `site_settings`; env (`GOOGLE_SITE_VERIFICATION`, `YANDEX_VERIFICATION`) zaxira
