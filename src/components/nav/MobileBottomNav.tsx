@@ -13,7 +13,7 @@ import { isNavigable } from "@/lib/content/nav-visibility";
 import { useDialog } from "@/lib/ui/useDialog";
 import type { Category } from "@/lib/shopflow/types";
 import { CategoryThumb, ChevronIcon } from "@/components/layout/CatalogMenu";
-import { HEALTH_LINKS, SALE_HREF } from "@/components/layout/nav-links";
+import { MENU_HEALTH_LINKS, SALE_HREF } from "@/components/layout/nav-links";
 import { LocaleLinks } from "@/components/layout/TopBar";
 import { ICONS } from "@/components/layout/header-item";
 import { isStocked } from "@/lib/shop/categories";
@@ -169,11 +169,10 @@ function CatalogScreen({
 }) {
   const t = useTranslations("header");
   const nav = useTranslations("nav");
-  const health = useTranslations("health");
   const contact = useTranslations("contact");
   const ref = useDialog<HTMLDivElement>(true, onClose);
   const shelves = categories.filter(isStocked);
-  const healthLinks = HEALTH_LINKS.filter((l) => l.key !== "quiz" && isNavigable(l.href, topicPaths));
+  const healthLinks = MENU_HEALTH_LINKS.filter((l) => l.key !== "quiz" && isNavigable(l.href, topicPaths));
   const customerLinks = [
     { href: "/delivery", label: nav("menu.delivery") },
     { href: "/payment", label: nav("payment") },
@@ -245,7 +244,7 @@ function CatalogScreen({
         </div>
 
         {healthLinks.length > 0 && (
-          <LinkPanel label={health("goal.plural")} links={healthLinks.map((l) => ({ href: l.href, label: nav(l.key) }))} />
+          <LinkPanel label={nav("forWhom")} links={healthLinks.map((l) => ({ href: l.href, label: nav(l.key) }))} />
         )}
         <LinkPanel label={t("customers")} links={customerLinks} />
 

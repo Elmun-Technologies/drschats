@@ -11,22 +11,10 @@ import { SALE_HREF } from "@/components/layout/nav-links";
 import { HeroSlider, type HeroSlide, type HeroTone } from "@/components/home/HomeHero";
 import { HomeDeliveryCard, HomeQuizCard } from "@/components/home/HomeHeroSide";
 import { HomeIntro } from "@/components/home/HomeIntro";
-import { HomeGoals } from "@/components/home/HomeGoals";
 import { HomeBrands } from "@/components/home/HomeBrands";
 import { CuratedTabs, type CuratedItem } from "@/components/home/CuratedTabs";
-import {
-  HomeAudience,
-  HomeCategories,
-  HomeFaqHelp,
-  HomeSeo,
-  HomeServices,
-  HomeTrust,
-  ProductRow,
-  PromoBanner,
-} from "@/components/home/HomeBlocks";
+import { HomeCategories, HomeFaqHelp, HomeSeo, HomeTrust, ProductRow } from "@/components/home/HomeBlocks";
 import { HomeHead, MoreLink } from "@/components/home/home-ui";
-import { HomeCare } from "@/components/home/HomeCare";
-import { HomeArticles } from "@/components/home/HomeArticles";
 import { ProductCard } from "@/components/product/ProductCard";
 import { isStocked } from "@/lib/shop/categories";
 import { brandOf, cutoutOf } from "@/lib/catalog/product-facts";
@@ -57,9 +45,11 @@ export async function generateMetadata({
 }
 
 /*
-  The home page as approved on 2026-12-07 (design: Main): photo hero, goals,
-  categories, care, trust, the lead brand, curated rails, 2+1, audiences,
-  services, articles, FAQ.
+  The home page, cut down in CJM phase 1 (2026-12-15) from the 2026-12-07
+  design: photo hero, the intro, categories, the quiz, deals, the lead brand,
+  the curated rail, trust, FAQ. Two doors — the shelves and the quiz — instead
+  of eight; goals, care, 2+1, audiences, services and articles left the page
+  (their pages stay linked from the menu, footer and product pages).
 
   Every product, price and discount on the page comes from the catalogue, and
   everything drawn from it asks for `assortment: "core"` with a real photo, so
@@ -78,7 +68,6 @@ const SLIDE_LOOK: Record<string, { photo: string; position?: string; tone: HeroT
   "swiss-energy-immunovit-30": { photo: "/images/bank/season-winter-family.webp", position: "50% 30%", tone: "blue" },
   "swiss-energy-vitamin-c-20": { photo: "/images/bank/fizz-tablet-water.webp", tone: "peach" },
 };
-const SUBSCRIPTION_SAMPLE = "swiss-energy-immunovit-30";
 const TRAILING_SHELVES = new Set(["coffee", "devices"]);
 
 /* "Swiss Energy ImmunoVit 30" → "ImmunoVit 30" where the brand is printed just above it. */
@@ -94,11 +83,10 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [categories, listing, everything, promotions, t, heroBanners, dealOfDay] = await Promise.all([
+  const [categories, listing, everything, t, heroBanners, dealOfDay] = await Promise.all([
     shopflow.getCategories(locale),
     shopflow.getProducts({ locale, sort: "popular", pageSize: 50, assortment: "core" }),
     getAllProducts({ locale, sort: "popular" }),
-    shopflow.getPromotions(locale).catch(() => []),
     getTranslations({ locale, namespace: "home" }),
     getBanners("hero", locale),
     getDealOfDay(locale),
@@ -113,14 +101,6 @@ export default async function HomePage({
   const dealIds = new Set(deals.map((p) => p.id));
   // Deals have their own rail above; they only top the selection up when the rest is short.
   const pool = [...catalogue.filter((p) => !dealIds.has(p.id)), ...deals];
-  const bundle = promotions.find((p) => p.type === "buy_x_get_y");
-  // The receipt works the promotion out on the cheapest product it applies to.
-  const bundleProduct = bundle
-    ? catalogue
-        .filter((p) => cutoutOf(p) && (!bundle.productSlugs || bundle.productSlugs.includes(p.slug)))
-        .sort((a, b) => a.price - b.price)[0]
-    : undefined;
-  const subscriptionSample = catalogue.find((p) => p.slug === SUBSCRIPTION_SAMPLE) ?? catalogue.find((p) => cutoutOf(p));
 
   // "Sara mahsulotlar": all, plus the shelves that can fill a row of their own.
   const CURATED = 8;
@@ -204,18 +184,15 @@ export default async function HomePage({
           </div>
         </section>
 
-        <div className="wrap flex flex-col gap-8 lg:-mt-2">
+        <div className="wrap lg:-mt-2">
           <HomeIntro locale={locale} />
-          <HomeGoals locale={locale} />
         </div>
+
+        <HomeCategories categories={shelves} />
 
         <div className="wrap xl:hidden">
           <HomeQuizCard locale={locale} id="home-quiz-m" />
         </div>
-
-        <HomeCategories categories={shelves} />
-        <HomeCare locale={locale} />
-        <HomeTrust />
 
         {dealOfDay && <DealOfDay product={cardProduct(dealOfDay.product)} endsAt={dealOfDay.endsAt} />}
 
@@ -249,10 +226,7 @@ export default async function HomePage({
           </section>
         )}
 
-        <PromoBanner promo={bundle} product={bundleProduct} name={bundleProduct ? withoutBrand(bundleProduct).split(",")[0] : ""} locale={locale} />
-        <HomeAudience locale={locale} />
-        <HomeServices locale={locale} sample={subscriptionSample} />
-        <HomeArticles locale={locale} />
+        <HomeTrust />
         <HomeFaqHelp />
         <HomeSeo />
       </div>
