@@ -180,6 +180,7 @@ export function CheckoutForm({
     orderKey.current = "";
   }, [lineSignature]);
   const [emailOpen, setEmailOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const linesRef = useRef(lines);
   linesRef.current = lines;
   const analyticsItems = () => linesRef.current.map((l) => itemOf(l, l.quantity, l.upsellDiscountPercent));
@@ -387,6 +388,8 @@ export function CheckoutForm({
   const pointsBalance = usePoints((s) => s.balance);
 
   const emailEntered = Boolean(watch("email"));
+  // A saved address or the map can fill these; then they are shown, not hidden behind the link.
+  const detailsEntered = Boolean(watch("apartment") || watch("landmark") || watch("note"));
   const provider = watch("provider");
   const payment = watch("payment");
 
@@ -446,6 +449,16 @@ export function CheckoutForm({
   const progress = totals.freeShippingThreshold
     ? Math.min(100, Math.round(((totals.subtotal - totals.discount) / totals.freeShippingThreshold) * 100))
     : 0;
+  /*
+    One offer block above the form (CJM phase 1): while a product or two would
+    make delivery free, that is the offer and the ladder waits; once there is
+    nothing to fill, the ladder shows. Both at once put six products between
+    the customer and the form.
+  */
+  const fillers =
+    totals.freeShippingThreshold > 0 && method !== "pickup"
+      ? gapFillers(recommended, lines, totals.freeShippingRemaining, { window: commerce.cart.gapWindow })
+      : [];
 
   async function onSubmit(values: FormValues) {
     const soldOut = lines.filter((l) => l.soldOut);
@@ -640,9 +653,7 @@ export function CheckoutForm({
               </div>
               {/* "Order by 16:00 for today" is a Tashkent courier promise; the regions travel by BTS. */}
               {method !== "pickup" && region === "tashkentCity" && <DeliveryCutoff />}
-              {watch("method") !== "pickup" && (
-                <FreeShippingFillers products={gapFillers(recommended, lines, totals.freeShippingRemaining, { window: commerce.cart.gapWindow })} />
-              )}
+              <FreeShippingFillers products={fillers} />
             </div>
           )}
 
@@ -657,7 +668,7 @@ export function CheckoutForm({
             </div>
           )}
 
-          <CartLines lines={lines} upsells={ladderSteps} />
+          <CartLines lines={lines} upsells={fillers.length > 0 ? [] : ladderSteps} />
 
           <Step n={1} title={t("contactSection")}>
             {tgOffer && (
@@ -779,22 +790,35 @@ export function CheckoutForm({
                 <span className="text-sm leading-5 text-ink-2">{t("btsNote", { days: localizedOr(commerce.delivery.regionsNote, locale, tdl("regionsTime")) })}</span>
               </div>
             ) : null}
-            <div className={cn("grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_200px]", method === "pickup" && "hidden")}>
+            <div className={cn(method === "pickup" && "hidden")}>
               <Field label={tv("street")} error={errors.street?.message}>
                 <input className={inputClass} placeholder={tv("streetPlaceholder")} autoComplete="street-address" {...register("street")} />
               </Field>
-              <Field label={tv("apartment")}>
-                <input className={inputClass} {...register("apartment")} />
-              </Field>
             </div>
-            <div className={cn(method === "pickup" && "hidden")}>
-              <Field label={tv("landmark")}>
-                <input className={inputClass} placeholder={tv("landmarkPlaceholder")} {...register("landmark")} />
-              </Field>
-            </div>
-            <Field label={t("note")}>
-              <input className={inputClass} placeholder={t("notePlaceholder")} {...register("note")} />
-            </Field>
+            {/* Optional, so they wait behind one link (CJM phase 1): three empty boxes read as three more things to do. */}
+            {detailsOpen || detailsEntered ? (
+              <>
+                <div className={cn("grid gap-3.5 lg:grid-cols-[200px_minmax(0,1fr)]", method === "pickup" && "hidden")}>
+                  <Field label={tv("apartment")}>
+                    <input className={inputClass} autoFocus={detailsOpen && !detailsEntered && method !== "pickup"} {...register("apartment")} />
+                  </Field>
+                  <Field label={tv("landmark")}>
+                    <input className={inputClass} placeholder={tv("landmarkPlaceholder")} {...register("landmark")} />
+                  </Field>
+                </div>
+                <Field label={t("note")}>
+                  <input className={inputClass} placeholder={t("notePlaceholder")} autoFocus={detailsOpen && !detailsEntered && method === "pickup"} {...register("note")} />
+                </Field>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setDetailsOpen(true)}
+                className="inline-flex min-h-11 items-center self-start text-left text-[15px] font-semibold underline underline-offset-4 hover:no-underline"
+              >
+                {method === "pickup" ? tv("addNote") : tv("addDetails")}
+              </button>
+            )}
           </Step>
 
           {/*

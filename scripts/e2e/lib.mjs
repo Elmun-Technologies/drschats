@@ -141,7 +141,11 @@ export async function fillCheckout(page, { name = "Aziza Karimova", phone = "+99
       await page.locator('input[autocomplete="street-address"]').fill(address || "Doʻkon: Toshkent, Amir Temur 107");
     }
   }
-  if (note) await page.locator("#checkout-form input[placeholder*='izoh' i]").fill(note).catch(() => {});
+  if (note) {
+    // The optional fields wait behind one link (CJM phase 1).
+    await page.getByRole("button", { name: /izoh|комментар/i }).first().click().catch(() => {});
+    await page.locator("#checkout-form input[placeholder*='izoh' i]").fill(note).catch(() => {});
+  }
 }
 
 export async function submitOrder(page) {
