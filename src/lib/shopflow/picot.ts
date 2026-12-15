@@ -2,8 +2,8 @@ import type { L, RawCategory, RawProduct } from "./mock";
 
 /*
   Picot infant formula (Laboratoires Picot, Lactalis Nutrition Santé, France) —
-  govita is the official dealer in Uzbekistan. Prices are the Dr. Schatz price
-  list «Цена» column (2026-12), without VAT, rounded to the soʻm. Facts are the
+  govita is the official dealer in Uzbekistan. Prices: the Dr. Schatz price list
+  (21.10.2026) «Цена с НДС» +10% retail markup, rounded up to 1 000 soʻm (0052). Facts are the
   manufacturer's label (age range, thickener, hydrolysate) — no effect claims.
   Infant formula rules: lib/catalog/formula.ts.
 */
@@ -115,12 +115,12 @@ const AR_1: Omit<Spec, "slug" | "price" | "grams"> = {
 };
 
 const SPECS: Spec[] = [
-  { ...TRILACTA_1, slug: "picot-trilacta-1-400g", price: 118750, grams: 400 },
-  { ...TRILACTA_1, slug: "picot-trilacta-1-800g", price: 208036, grams: 800 },
+  { ...TRILACTA_1, slug: "picot-trilacta-1-400g", price: 169000, grams: 400 },
+  { ...TRILACTA_1, slug: "picot-trilacta-1-800g", price: 295000, grams: 800 },
   {
     slug: "picot-trilacta-2-800g",
     name: "Picot 2 Trilacta",
-    price: 219643,
+    price: 312000,
     grams: 800,
     age: AGE_6_12,
     tagline: { uz: "Keyingi bosqich quruq sut aralashmasi, 6–12 oy", ru: "Последующая сухая молочная смесь, 6–12 мес." },
@@ -133,7 +133,7 @@ const SPECS: Spec[] = [
   {
     slug: "picot-croissance-3-800g",
     name: "Picot Croissance 3",
-    price: 171600,
+    price: 244000,
     grams: 800,
     age: { uz: "10 oydan 3 yoshgacha", ru: "от 10 мес. до 3 лет" },
     tagline: { uz: "Oʻsish suti, 10 oydan 3 yoshgacha", ru: "Детское молочко, от 10 месяцев до 3 лет" },
@@ -143,12 +143,12 @@ const SPECS: Spec[] = [
     },
     highlights: { uz: ["Temir bilan", "Palma yogʻisiz"], ru: ["С железом", "Без пальмового масла"] },
   },
-  { ...AR_1, slug: "picot-ar-1-400g", price: 132000, grams: 400 },
-  { ...AR_1, slug: "picot-ar-1-800g", price: 224400, grams: 800 },
+  { ...AR_1, slug: "picot-ar-1-400g", price: 188000, grams: 400 },
+  { ...AR_1, slug: "picot-ar-1-800g", price: 318000, grams: 800 },
   {
     slug: "picot-picogest-1-800g",
     name: "Picot Picogest 1",
-    price: 198000,
+    price: 281000,
     grams: 800,
     age: AGE_0_6,
     specialist: true,
@@ -162,7 +162,7 @@ const SPECS: Spec[] = [
   {
     slug: "picot-picogest-2-800g",
     name: "Picot Picogest 2",
-    price: 198000,
+    price: 281000,
     grams: 800,
     age: AGE_6_12,
     specialist: true,
@@ -176,7 +176,7 @@ const SPECS: Spec[] = [
   {
     slug: "picot-pepti-junior-caseine-400g",
     name: "Picot Pepti-Junior Caséine",
-    price: 233200,
+    price: 330000,
     grams: 400,
     age: AGE_0_36,
     specialist: true,
@@ -190,7 +190,7 @@ const SPECS: Spec[] = [
   {
     slug: "picot-pepti-junior-riz-800g",
     name: "Picot Pepti-Junior Riz",
-    price: 527679,
+    price: 749000,
     grams: 800,
     age: AGE_0_36,
     specialist: true,
