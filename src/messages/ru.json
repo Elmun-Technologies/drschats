@@ -332,6 +332,8 @@
       "questions": "{count, plural, one {# вопрос} few {# вопроса} other {# вопросов}} и ответы",
       "brand": "Бренд",
       "back": "Назад: {name}",
+      "deliveryPay": "Доставка и оплата",
+      "moreRows": "Показать ещё {count}",
       "allSpecs": "Все характеристики",
       "inDose": "Состав, {dose}",
       "doseTablet": "в 1 таблетке",

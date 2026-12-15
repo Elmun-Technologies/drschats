@@ -332,6 +332,8 @@
       "questions": "{count} ta savol-javob",
       "brand": "Brend",
       "back": "Orqaga: {name}",
+      "deliveryPay": "Yetkazish va toʻlov",
+      "moreRows": "Yana {count} ta koʻrsatish",
       "allSpecs": "Barcha xususiyatlar",
       "inDose": "Tarkibida, {dose}",
       "doseTablet": "1 tabletkada",
