@@ -20,6 +20,14 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## CJM 2-bosqich — mahsulot sahifasi va katalog (2026-12-15, branch `claude/project-thread-qygnwx`)
+
+Egasi: «davom et» (1-bosqich jonli). Savat va formaga tegilmadi — 1-bosqich funnel oʻlchovi buzilmasin. Faqat telefon (< lg), desktop oʻzgarmagan:
+
+- **PDP**: yetkazish/toʻlov 4 qatori bitta yigʻiladigan qatorda («Yetkazish va toʻlov» + kuryer xulosasi, `MobileFold`); 8+ tarkibli jadval birinchi 6 qator + «Yana N ta koʻrsatish» (`RowsFold`); «Birga qoʻshsangiz» boʻlsa «Oʻxshash mahsulotlar» faqat desktopda (bitta cross-sell).
+- **Katalog**: sarlavha ostidagi raqam plitkalari, mavsumiy banner (telefonda faqat quiz plitkasi qoladi) va brendlar bloki — faqat `lg`/`md`+.
+- Oʻlchov (390 px, lokal build): PDP ~5 000 → ~3 900 px, `/products` ~8 300 → ~7 000 px.
+
 ## CJM 1-bosqich — soddalashtirish (2026-12-15, branch `claude/magical-heisenberg-xqokjw`)
 
 Egasi: «CJM juda murakkab». Saytni 390 px da yurib oʻlchandi: 43 mahsulotga 8 xil kirish yoʻli (~75 mavzu sahifasi),
