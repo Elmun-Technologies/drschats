@@ -15,7 +15,9 @@ export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
-  return staticPageMetadata(locale, "payment", "/payment");
+  // The cash-only title said «online payment is not available» while Payme and Click were live.
+  const online = (await getOnlineProviders().catch(() => [])).length > 0;
+  return staticPageMetadata(locale, online ? "paymentOnline" : "payment", "/payment");
 }
 
 export default async function PaymentPage({ params }: { params: Promise<{ locale: Locale }> }) {

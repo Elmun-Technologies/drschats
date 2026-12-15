@@ -4,6 +4,8 @@ import { Link } from "@/lib/i18n/navigation";
 import { cn, formatNumber } from "@/lib/utils";
 import { COMMERCE } from "@/lib/config/commerce";
 import { getCommerceSettings } from "@/lib/commerce/server";
+import { getOnlineProviders } from "@/lib/payments/availability";
+import { ONLINE_PROVIDER_LABELS } from "@/lib/config/payments";
 import { BRAND } from "@/lib/brand";
 import { categoryCutout } from "@/lib/content/product-cutouts";
 import { JsonLd, faqLd } from "@/lib/seo/jsonld";
@@ -173,7 +175,20 @@ export function ProductGrid({ products, mobileLimit, fullRows = false }: { produ
 export async function HomeFaqHelp() {
   const t = await getTranslations("home");
   const footer = await getTranslations("footer");
-  const items = t.raw("faq.items") as { question: string; answer: string }[];
+  /*
+    The payment answer said «no online payment» after Payme and Click went
+    live; it now follows the same switch as the checkout and /payment.
+  */
+  const providers = await getOnlineProviders().catch(() => []);
+  const raw = t.raw("faq.items") as { question: string; answer: string; answerOnline?: string }[];
+  const or = t("faq.or");
+  const items = (Array.isArray(raw) ? raw : []).map(({ question, answer, answerOnline }) => ({
+    question,
+    answer:
+      answerOnline && providers.length > 0
+        ? answerOnline.replace("{providers}", providers.map((id) => ONLINE_PROVIDER_LABELS[id]).join(` ${or} `))
+        : answer,
+  }));
   return (
     <section className="wrap grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-8">
       {Array.isArray(items) && items.length > 0 && (

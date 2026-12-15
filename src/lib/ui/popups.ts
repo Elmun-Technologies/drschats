@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
+import { readConsent } from "@/lib/analytics/consent";
 import { DEFAULT_COMMERCE_SETTINGS, type PopupId, type PopupRule } from "@/lib/commerce/settings";
 
 /*
@@ -83,6 +84,11 @@ export const usePopups = create<PopupState>((set, get) => ({
     if (rule && !rule.enabled) return false;
     // Never over another dialog (cart drawer, upsell ladder, catalogue sheet).
     if (document.querySelector('[aria-modal="true"]')) return false;
+    /*
+      Nor over the unanswered cookie bar: on a phone the quiz card stacked on
+      top of it and the two covered half the screen above the buy bar.
+    */
+    if (readConsent() === null) return false;
     if (get().active || !popupAllowed(id, rule)) return false;
     markSeen(id);
     set({ active: id });

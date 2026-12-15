@@ -171,6 +171,7 @@
     },
     "faq": {
       "title": "Koʻp soʻraladigan savollar",
+      "or": "yoki",
       "items": [
         {
           "question": "Buyurtma qanday rasmiylashtiriladi?",
@@ -182,7 +183,8 @@
         },
         {
           "question": "Toʻlovni qanday amalga oshirish mumkin?",
-          "answer": "Hozircha buyurtma yetkazilganda naqd pul bilan toʻlanadi. Onlayn toʻlov mavjud emas."
+          "answer": "Hozircha buyurtma yetkazilganda naqd pul bilan toʻlanadi. Onlayn toʻlov mavjud emas.",
+          "answerOnline": "Kassada onlayn toʻlovni ({providers} orqali, Uzcard yoki Humo kartasi bilan) yoki yetkazib berishda naqd pulni tanlaysiz."
         },
         {
           "question": "Mahsulotlar original ekaniga qanday ishonch hosil qilaman?",
@@ -1011,6 +1013,10 @@
       "payment": {
         "title": "Toʻlov usullari — yetkazishda naqd pul | govita",
         "description": "govita buyurtmasini yetkazib berishda naqd pul bilan toʻlang. Onlayn toʻlov hozircha mavjud emas. Narxlar soʻmda."
+      },
+      "paymentOnline": {
+        "title": "Toʻlov usullari — onlayn yoki naqd pul | govita",
+        "description": "govita buyurtmasini onlayn toʻlov tizimi orqali Uzcard yoki Humo kartasi bilan toʻlang yoki yetkazib berishda naqd pul bilan toʻlang. Narxlar soʻmda."
       },
       "guarantee": {
         "title": "Kafolat, qaytarish va almashtirish shartlari | govita",
