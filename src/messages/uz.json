@@ -43,7 +43,8 @@
     "whereToBuy": "Qayerdan sotib olish",
     "careMom": "Onalar uchun",
     "careBaby": "Bola 0–3 yosh",
-    "couples": "18+ Juftliklar uchun"
+    "couples": "18+ Juftliklar uchun",
+    "forWhom": "Kim uchun"
   },
   "common": {
     "addToCart": "Savatga qoʻshish",
@@ -122,11 +123,6 @@
     }
   },
   "home": {
-    "cta": {
-      "title": "Sogʻligʻingiz uchun toʻgʻri vitaminlar",
-      "subtitle": "Bir necha daqiqada buyurtma bering — operatorimiz tasdiqlash uchun qoʻngʻiroq qiladi.",
-      "button": "Doʻkonga oʻtish"
-    },
     "slides": [
       {
         "eyebrow": "Swiss Energy Prenatal Forte · 60 kapsula",
@@ -250,12 +246,6 @@
         "pause": "Aylantirishni toʻxtatish",
         "play": "Aylantirishni davom ettirish"
       },
-      "audience": {
-        "title": "Kim uchun tanlaysiz?",
-        "quiz": "Vitamin tanlash testi",
-        "short": "Test",
-        "titleHl": "tanlaysiz?"
-      },
       "help": {
         "title": "Ikkilanyapsizmi? Biz yordam beramiz",
         "text": "Yozing yoki qoʻngʻiroq qiling — qaysi mahsulot sizga mos kelishini, tarkibi va qabul tartibini oddiy tilda tushuntirib beramiz.",
@@ -296,16 +286,6 @@
         "regionsDefault": "1–3 kun",
         "deliveryHl": "Oʻzbekiston"
       },
-      "articles": {
-        "title": "Avval biling, keyin tanlang",
-        "all": "Barcha maqolalar",
-        "short": "Barchasi"
-      },
-      "goals": {
-        "title": "Sizga hozir nima muhim?",
-        "all": "Barcha maqsadlar",
-        "allCount": "Barcha {n} maqsad"
-      },
       "quizCard": {
         "kicker": "3–5 savol",
         "title": "Qaysi vitamin aynan sizga mos?",
@@ -318,39 +298,6 @@
       },
       "brands": {
         "go": "Brendga oʻtish"
-      },
-      "services": {
-        "club": {
-          "title": "Telegram klub",
-          "items": [
-            "Buyurtma yoʻlga chiqdi — kuzatish havolasi",
-            "Vitamin qabul vaqti eslatmasi",
-            "Klub aʼzolari uchun taklif"
-          ],
-          "cta": "Klubga qoʻshilish"
-        },
-        "subscription": {
-          "title": "Obuna — oʻzi yetib keladi",
-          "days": "{n} kun",
-          "today": "Bugun",
-          "next": "Keyingilari"
-        },
-        "delivery": {
-          "title": "Yetkazib berish",
-          "text": "Toshkentga {hours} soatda, {free} soʻmdan bepul"
-        },
-        "partners": {
-          "title": "Dorixonalar uchun",
-          "text": "Ulgurji narx, hudud va toʻlov muddati shartnomada."
-        },
-        "title": "Xariddan keyin ham yoningizdamiz"
-      },
-      "promo": {
-        "pill": "Aksiya",
-        "cta": "Aksiyadagi mahsulotlar",
-        "receipt": "Chek",
-        "total": "Jami",
-        "gift": "sovgʻa"
       },
       "faqHl": "savollar"
     }
@@ -819,7 +766,9 @@
       "whereTitle": "Buyurtmangiz qayerda",
       "step4Title": "Qoʻlingizda",
       "step4": "Buyurtmani tekshirib, qabul qilib olasiz.",
-      "operator": "Savol boʻlsa — operator"
+      "operator": "Savol boʻlsa — operator",
+      "addDetails": "+ Xonadon, moʻljal yoki izoh (ixtiyoriy)",
+      "addNote": "+ Izoh qoʻshish (ixtiyoriy)"
     }
   },
   "checkout": {

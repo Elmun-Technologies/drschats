@@ -69,6 +69,7 @@ Uchta qoida shu bo'shliqlardan kelib chiqadi va kodda yozilgan. Uchalasining
 umumiy tamoyili: **o'ylab topilgan ma'lumot default'da ko'rinmaydi** — uni
 ko'rsatish uchun bayroqni atayin yoqish kerak.
 
+- **Menyuda faqat javonlar + «Kim uchun»** (CJM 1-bosqich, 2026-12-15): katalog menyusi va mobil katalog ekrani `MENU_HEALTH_LINKS` (`nav-links.ts`: quiz, Onalar uchun, Bola 0–3, 18+) ni koʻrsatadi. Maqsadlar, belgilar, vitaminlar va dasturlar menyudan olib tashlangan, lekin indeksda qoladi va footer (`HEALTH_LINKS`), sitemap, mahsulot va blog sahifalaridan havola oladi.
 - **Bo'sh bo'lim menyuda ko'rinmaydi** (`src/lib/content/nav-sections.ts`).
   Header, mobil menyu, footer, katalog paneli va sitemap bitta manbadan o'qiydi;
   birinchi mavzu yozilishi bilan bo'lim o'zi qaytadi.
@@ -183,7 +184,7 @@ chaqirilgandan **keyin** chizing.
 |---|---|
 | `layout/` | Header (desktop + mobil, V3), CatalogMenu (mega-menyu), TopBar (utility qator), SearchBox, Footer (telefonda **qisqa**: aloqa + bitta havola qatori + huquqiy qator; ustunlar, klub kartasi, to'lov va ijtimoiy qatorlar faqat `md+`), CookieConsent. Umumiy havolalar `nav-links.ts` da — server komponent `"use client"` moduldan konstanta ololmaydi |
 | `nav/` | MobileBottomNav — 5 tab (V3 TabBar), `lg:hidden`; "Katalog" tabi katalog ekranini (dialog) ochadi, "Savat" — drawer. **`/cart` va `/product/*` da yo'q** (o'sha sahifalarning o'z xarid paneli bor): `data-no-tab-bar` belgisi `--tab-bar` ni 0 qiladi, fixed elementlar ekran chetiga tushadi |
-| `home/` | Bosh sahifa (2026-12-07 tasdiqlangan dizayn; statistika qatori atayin yoʻq): `HomeHero` (foto slayder + haqiqiy «Savatga»), `HomeHeroSide` (quiz + yetkazish foto kartalari), `HomeIntro`, `HomeGoals`, `HomeCare`, `CuratedTabs`, `HomeBrands` (Swiss Energy qizil paneli), `HomeArticles`, `home-ui.tsx` (umumiy: `Marked`, `HomeHead`, `PHOTO_TILE`…), `HomeBlocks` (kategoriyalar, ishonch, rail/grid, 2+1, auditoriya, xizmatlar, FAQ+yordam, SEO). `TrustRibbon`/`BestSellers` faqat `/lp/[campaign]` uchun qolgan |
+| `home/` | Bosh sahifa (2026-12-07 dizayni, **CJM 1-bosqichda qisqartirilgan** — 2026-12-15, egasi qarori: ikki eshik — javonlar va quiz): `HomeHero` (foto slayder + haqiqiy «Savatga»), `HomeHeroSide` (quiz + yetkazish foto kartalari), `HomeIntro` (`h1`), kategoriyalar, quiz kartasi, aksiyalar, `HomeBrands` (Swiss Energy qizil paneli), `CuratedTabs`, ishonch, FAQ, SEO; `home-ui.tsx` (umumiy: `Marked`, `HomeHead`, `PHOTO_TILE`…), `HomeBlocks` (kategoriyalar, ishonch, rail/grid, FAQ+yordam, SEO). Maqsadlar, Ona-bola, 2+1, auditoriya, xizmatlar va maqolalar bloklari olib tashlangan — yangi blok qoʻshishdan oldin egasi bilan kelishing. `TrustRibbon`/`BestSellers` faqat `/lp/[campaign]` uchun qolgan |
 | `cart/` | CartDrawer (Framer Motion slide-in; tugmasi `/cart` ga), CartLines (V3 qatorlar + upsell ladder takliflari) |
 | `product/` | ProductCard (V3: kesma rasm, birlik narxi, savatda bo'lsa stepper; `onCard` — qora panel uchun), ProductTemplate (PDP V3, server; bitta DOM, telefonda `order-*`), BuyBox (+ `MobileBuyBar`, `MiniBuyCard`), `purchase.ts` (uchala «qo'shish» tugmasining umumiy holati — rejim, oraliq, miqdor), SubscribeToSave, ProductGallery, ProductSections (`SectionNav` scrollspy, `Collapsible` — desktopda ochiq, telefonda akkordeon), WishlistButton, ShareButton, OutOfStockNotify |
 | `shop/` | ShopView (server, v2: katta sarlavha + faktlar, rangli javon plitkalari, faol chiplar, setka, mavsumiy banner, brendlar, "Yana N ta"), CatalogFilterPanel (client: desktop yon panel, `SortMenu`, mobil filtr sheet). Filtr logikasi — `lib/shop/catalog-filters.ts` (sof, testli; «Aksiyada» = haqiqiy eski narx yoki mahsulotni nomlagan aksiya, «Tez tugaydi» = haqiqiy tugash ≤ 72 soat, filtr ham saralash ham), saralash — `lib/shop/catalog-sort.ts`, brend — `lib/content/product-brands.ts` |
@@ -256,7 +257,7 @@ src/messages/ru.json
 ```
 
 **`en.json` yo'q** — sayt ikki tilli (`locales = ["ru", "uz"]`). Ikkala faylda
-ham 1515 ta kalit va ular teng: bitta tarjima qo'shilsa, ikkinchisiga ham
+ham 1822 ta kalit va ular teng: bitta tarjima qo'shilsa, ikkinchisiga ham
 qo'shiladi.
 
 Kodda o'qiladigan har bir kalit ikkala faylda borligini

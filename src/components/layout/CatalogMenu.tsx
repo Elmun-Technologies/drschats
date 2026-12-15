@@ -12,7 +12,7 @@ import type { Locale } from "@/lib/i18n/routing";
 import type { Category } from "@/lib/shopflow/types";
 import { discountPercent, type MenuDeal } from "./menu-deal";
 import { DiscountBadge } from "@/components/ui/Price";
-import { HEALTH_LINKS, SALE_HREF } from "./nav-links";
+import { MENU_HEALTH_LINKS, SALE_HREF } from "./nav-links";
 import { isStocked } from "@/lib/shop/categories";
 
 /*
@@ -38,10 +38,9 @@ export function CatalogMenu({
 }) {
   const t = useTranslations("header");
   const nav = useTranslations("nav");
-  const health = useTranslations("health");
   const locale = useLocale() as Locale;
   const visible = categories.filter(isStocked);
-  const healthLinks = HEALTH_LINKS.filter((l) => isNavigable(l.href, topicPaths));
+  const healthLinks = MENU_HEALTH_LINKS.filter((l) => isNavigable(l.href, topicPaths));
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const panelId = useId();
@@ -150,7 +149,7 @@ export function CatalogMenu({
                 <div className="grid grid-cols-2 gap-7">
                   {healthLinks.length > 0 && (
                     <div className="flex flex-col gap-3">
-                      <span className="text-base font-bold">{health("goal.plural")}</span>
+                      <span className="text-base font-bold">{nav("forWhom")}</span>
                       {healthLinks.map((l) => (
                         <Link key={l.key} href={l.href} className={GROUP_LINK_CLASS}>
                           {nav(l.key)}
