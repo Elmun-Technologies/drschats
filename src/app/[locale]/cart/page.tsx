@@ -11,6 +11,7 @@ import { publicLoyalty } from "@/lib/loyalty/settings";
 import { readOnlineProviders } from "@/lib/payments/availability";
 import { productIdsWithoutFiscalCodes } from "@/lib/payments/store";
 import { ORDERS_IN_DB } from "@/lib/shopflow";
+import { firstParam } from "@/lib/search-params";
 
 // Rendered per request: the promo field and the first-order offer depend on the
 // database, which the build (Fly builds without one) cannot see. A prerendered
@@ -33,10 +34,14 @@ export async function generateMetadata({
 */
 export default async function CartPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: Locale }>;
+  searchParams: Promise<{ buy?: string | string[] }>;
 }) {
   const { locale } = await params;
+  // «Hoziroq sotib olish» on a product page lands here with ?buy=now: the short form.
+  const express = firstParam((await searchParams).buy) === "now";
   setRequestLocale(locale);
 
   // The pool the modal and the order action use, so every offer shown is one the server accepts.
@@ -56,7 +61,7 @@ export default async function CartPage({
 
   return (
     <div className="wrap pb-9 pt-1 lg:pb-[72px] lg:pt-5">
-      <CheckoutForm recommended={recommended} prices={prices} promoCodes={PROMO_CODES_ENABLED} firstOrder={firstOrder} loyalty={loyalty} onlineProviders={noFiscalIds ? onlineProviders : []} noFiscalIds={noFiscalIds ?? []} />
+      <CheckoutForm recommended={recommended} prices={prices} promoCodes={PROMO_CODES_ENABLED} firstOrder={firstOrder} loyalty={loyalty} onlineProviders={noFiscalIds ? onlineProviders : []} noFiscalIds={noFiscalIds ?? []} express={express} />
       <SupportButton />
     </div>
   );

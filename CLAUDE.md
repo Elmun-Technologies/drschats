@@ -335,6 +335,13 @@ GTM ID: `NEXT_PUBLIC_GTM_ID` · GA4: `NEXT_PUBLIC_GA4_ID`
 
 ## Checkout va Buyurtmalar
 
+**Birinchi xarid yoʻli (CJM, 2026-12)**: mahsulot sahifasida asosiy tugma — «Hoziroq sotib olish»
+(`useBuyNow`, `components/product/purchase.ts`), «Savatga qoʻshish» — ikkinchi darajali (telefonda —
+yonidagi kichik savat tugmasi). U `/cart?buy=now` ga olib boradi: oʻsha bitta forma, lekin `express`
+rejimida — qoʻshimcha takliflar (upsell, bepul yetkazish toʻldiruvchilari) va Telegram kartasi yoʻq.
+Roʻyxatdan oʻtish, parol, SMS kod yoʻq; backend oʻzgarmagan. Sabab: birinchi marta kirgan odam uchun
+bitta aniq yoʻl, hech narsa chalgʻitmasin. E2E naqd buyurtma shu yoʻl bilan oʻtadi.
+
 **Server Action** (`src/app/[locale]/checkout/actions.ts`):
 - Zod validation (server-side), chegaralar bilan (miqdor ≤ 99, ≤ 50 qator). Telefon — faqat
   O'zbekiston raqami (`lib/phone.ts`: 998 + 9 raqam), server `+998XXXXXXXXX` ga normallashtiradi

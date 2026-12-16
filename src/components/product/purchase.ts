@@ -5,6 +5,9 @@ import type { Product } from "@/lib/shopflow/types";
 import { useCart } from "@/lib/cart/store";
 import { track } from "@/lib/analytics/events";
 import { DEFAULT_INTERVAL, type IntervalDays } from "@/lib/subscription/plans";
+import { useUpsell } from "@/lib/upsell/store";
+import { useRouter } from "@/lib/i18n/navigation";
+import { cartLineId } from "@/lib/cart/pricing";
 
 export type PurchaseMode = "one-time" | "subscription";
 
@@ -64,4 +67,22 @@ export function useAddToCart(product: Product) {
       track("subscription_add_to_cart", { slug: product.slug, intervalDays });
     }
   }, [add, product]);
+}
+
+/*
+  «Hoziroq sotib olish» — the first-time buyer's way: straight to the one-page
+  order form, in its short form (`?buy=now`: no offers, no sign-in card). No
+  «added» card, no drawer, no upsell ladder on top. Pressing it again for a
+  product already in the cart does not add a second one.
+*/
+export function useBuyNow(product: Product) {
+  const addToCart = useAddToCart(product);
+  const router = useRouter();
+  return useCallback(() => {
+    const { mode, intervalDays } = usePurchase.getState();
+    const lineId = cartLineId(product.id, mode === "subscription" ? { intervalDays } : undefined);
+    useUpsell.getState().markShown();
+    if (!useCart.getState().lines.some((l) => l.lineId === lineId)) addToCart({ silent: true });
+    router.push("/cart?buy=now");
+  }, [addToCart, product.id, router]);
 }
