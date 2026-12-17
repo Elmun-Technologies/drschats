@@ -68,8 +68,11 @@ async function dismissConsent(p) {
   if (await accept.isVisible().catch(() => false)) await accept.click().catch(() => {});
 }
 
-/** One product into the cart and a pickup order with the given payment choice; returns the gateway URL if any. */
-async function placeOrder({ phone, pay }) {
+/**
+  One product into the cart and a pickup order with the given payment choice; returns the gateway URL if any.
+  `buyNow`: the first-visit way — «Hoziroq sotib olish» on the product page, which must land on the short form (/cart?buy=now).
+*/
+async function placeOrder({ phone, pay, buyNow = false }) {
   const p = await page();
   let gateway = null;
   p.on("request", (r) => {
@@ -96,14 +99,28 @@ async function placeOrder({ phone, pay }) {
     if ((await cartLines()) > 0) break;
     await p.goto(`${BASE}${href}`, { waitUntil: "networkidle" });
     await dismissConsent(p);
-    const add = p.getByRole("button", { name: /savatga qoʻshish|savatga qo'shish/i }).first();
+    const add = p.getByRole("button", { name: buyNow ? /hoziroq sotib olish/i : /savatga qoʻshish|savatga qo'shish/i }).first();
     if (!(await add.isVisible().catch(() => false))) continue;
+    if (buyNow) {
+      // Same hydration retry, but the click navigates: wait for the order form instead of the store.
+      for (let attempt = 0; attempt < 5 && !/\/cart\?buy=now/.test(p.url()); attempt++) {
+        await add.click({ timeout: 5000 }).catch(() => {});
+        await p.waitForURL(/\/uz\/cart\?buy=now/, { timeout: 6000 }).catch(() => {});
+      }
+      if (/\/cart\?buy=now/.test(p.url())) break;
+      continue;
+    }
     for (let attempt = 0; attempt < 5 && (await cartLines()) === 0; attempt++) {
       await add.click().catch(() => {});
       await p.waitForFunction(() => (localStorage.getItem("govita-cart") ?? "").includes('"lines":[{'), null, { timeout: 4000 }).catch(() => {});
     }
   }
-  await p.goto(`${BASE}/uz/cart`, { waitUntil: "networkidle" });
+  if (buyNow) {
+    await p.waitForURL(/\/uz\/cart\?buy=now/, { timeout: 30000 });
+    if ((await cartLines()) !== 1) throw new Error("«Hoziroq sotib olish» should leave exactly one line in the cart");
+  } else {
+    await p.goto(`${BASE}/uz/cart`, { waitUntil: "networkidle" });
+  }
   await dismissConsent(p);
   await p.locator('input[autocomplete="name"]').waitFor({ timeout: 30000 });
   await p.locator('input[autocomplete="name"]').fill("E2E Mijoz");
@@ -168,7 +185,7 @@ check("health answers 200 with the database up", health.status === 200, `status 
 
 /* ---------- 2. cash order ---------- */
 
-const cash = await placeOrder({ phone: "+998901110001", pay: "cod" });
+const cash = await placeOrder({ phone: "+998901110001", pay: "cod", buyNow: true });
 const cashOrder = await latestOrder("901110001");
 check("cash order is saved", Boolean(cashOrder), cash.url);
 check("cash order stays unpaid", cashOrder?.payment_status === "unpaid", cashOrder?.payment_status);

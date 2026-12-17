@@ -7,15 +7,13 @@ import type { Product } from "@/lib/shopflow/types";
 import { cn, formatMoney } from "@/lib/utils";
 import { DiscountBadge, Price, discountPercent } from "@/components/ui/Price";
 import { Button } from "@/components/ui/Button";
-import { useUpsell } from "@/lib/upsell/store";
-import { useRouter } from "@/lib/i18n/navigation";
 import { itemOf, trackViewProduct } from "@/lib/analytics/events";
 import type { Expert } from "@/lib/content/experts";
 import { ReviewedBy } from "@/components/product/ReviewedBy";
 import { OutOfStockNotify } from "@/components/product/OutOfStockNotify";
 import { SubscribeToSave } from "@/components/product/SubscribeToSave";
 import { isFormula } from "@/lib/catalog/formula";
-import { MAX_QTY, useAddToCart, usePurchase } from "@/components/product/purchase";
+import { MAX_QTY, useAddToCart, useBuyNow, usePurchase } from "@/components/product/purchase";
 import { brandOf, dailyPriceOf, unitPriceOf } from "@/lib/catalog/product-facts";
 import { isOfficialBrand } from "@/lib/content/product-brands";
 import { SaleCountdown } from "@/components/marketing/SaleCountdown";
@@ -32,7 +30,7 @@ import { haptic } from "@/lib/telegram/mini-app";
 
 /*
   Design: v2 buy column (flat, no card). The two ways to buy, price, quantity
-  and the two actions, then the free-delivery meter. On a phone the card keeps the price and the choice; the actions move
+  and the two actions — «Hoziroq sotib olish» first, the cart second — then the free-delivery meter. On a phone the card keeps the price and the choice; the actions move
   to the fixed bar above the tab bar (MobileBuyBar), which adds the same thing.
 */
 export function BuyBox({ product: listed, reviewer }: { product: Product; reviewer?: Expert | null }) {
@@ -42,12 +40,12 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
   const tv = useTranslations("product.v3");
   const tb = useTranslations("product.buyBox");
   const ts = useTranslations("subscription");
-  const router = useRouter();
   const reset = usePurchase((s) => s.reset);
   const qty = usePurchase((s) => s.qty);
   const setQty = usePurchase((s) => s.setQty);
   const mode = usePurchase((s) => s.mode);
   const addToCart = useAddToCart(product);
+  const buyNow = useBuyNow(product);
 
   const discount = discountPercent(product.price, product.oldPrice);
   const perUnit = unitPriceOf(product);
@@ -125,14 +123,9 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
                 +
               </button>
             </div>
-            <Button
-              size="lg"
-              className="h-14 rounded-input px-4"
-              onClick={() => {
-                addToCart();
-              }}
-            >
-              {mode === "subscription" ? ts("addSubscription") : t("addToCart")}
+            {/* CJM: one clear way to buy for a first visit — the order form; the cart is the second choice. */}
+            <Button size="lg" className="h-14 rounded-input px-4" onClick={buyNow}>
+              {t("buyNow")}
             </Button>
             <WishlistButton productId={product.id} className="h-14 w-14 rounded-input border border-line-strong" iconClassName="h-5 w-5" />
           </div>
@@ -141,17 +134,10 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
             size="lg"
             className="w-full"
             onClick={() => {
-              /*
-                «Hozir buyurtma berish» goes straight to the order form: no
-                «added» card, no drawer, and the upsell ladder is not opened on
-                top — the cart page shows its offers inline.
-              */
-              useUpsell.getState().markShown();
-              addToCart({ silent: true });
-              router.push("/cart");
+              addToCart();
             }}
           >
-            {t("buyNow")}
+            {mode === "subscription" ? ts("addSubscription") : t("addToCart")}
           </Button>
           {qty > 1 && (
             <p className="text-sm text-ink-2">
@@ -229,7 +215,7 @@ function PriceDropNotify({ product }: { product: Product }) {
 }
 
 /*
-  Phones: price and "Savatga qoʻshish" fixed above the tab bar. `data-buy-bar`
+  Phones: price, a small cart button and «Hoziroq sotib olish» fixed above the tab bar. `data-buy-bar`
   is what makes `--bottom-nav` grow by the bar's height (globals.css), so the
   footer, toasts and the back-to-top button clear it.
 */
@@ -238,6 +224,7 @@ function MobileBuyBar({ product: listed }: { product: Product }) {
   const locale = useLocale() as Locale;
   const t = useTranslations("common");
   const addToCart = useAddToCart(product);
+  const buyNow = useBuyNow(product);
 
   return (
     <div
@@ -245,16 +232,27 @@ function MobileBuyBar({ product: listed }: { product: Product }) {
       className="fixed inset-x-0 bottom-[var(--tab-bar)] z-40 flex h-[var(--buy-bar)] items-center gap-2.5 border-t border-line bg-bg px-4 lg:hidden"
     >
       <Price amount={product.price} oldAmount={product.oldPrice} locale={locale} size="bar" className="shrink-0" />
-      <Button
-        size="lg"
-        className="min-w-0 flex-1 rounded-input"
-        disabled={!product.inStock}
-        onClick={() => {
-          addToCart();
-        }}
-      >
-        {product.inStock ? t("addToCart") : t("outOfStock")}
-      </Button>
+      {product.inStock ? (
+        <>
+          <button
+            type="button"
+            onClick={() => addToCart()}
+            aria-label={t("addToCart")}
+            className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-input border border-line-strong text-ink"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2M12 12v5M9.5 14.5h5" />
+            </svg>
+          </button>
+          <Button size="lg" className="min-w-0 flex-1 rounded-input" onClick={buyNow}>
+            {t("buyNow")}
+          </Button>
+        </>
+      ) : (
+        <Button size="lg" className="min-w-0 flex-1 rounded-input" disabled>
+          {t("outOfStock")}
+        </Button>
+      )}
     </div>
   );
 }

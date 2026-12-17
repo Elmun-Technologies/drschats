@@ -93,7 +93,14 @@ export function CheckoutForm({
   loyalty = LOYALTY_OFF,
   onlineProviders: allProviders = [],
   noFiscalIds = [],
+  express = false,
 }: {
+  /**
+   * «Hoziroq sotib olish» from a product page (/cart?buy=now): the short form for a
+   * first visit — the product, name, phone, delivery and payment. No add-on offers
+   * and no Telegram sign-in card, so nothing stands between the buyer and «Yuborish».
+   */
+  express?: boolean;
   /** Payme / Click when switched on with keys in the admin (lib/payments/availability.ts). */
   onlineProviders?: OnlineProviderId[];
   /** Products with no fiscal codes: a cart holding one is paid in cash only. */
@@ -653,7 +660,7 @@ export function CheckoutForm({
               </div>
               {/* "Order by 16:00 for today" is a Tashkent courier promise; the regions travel by BTS. */}
               {method !== "pickup" && region === "tashkentCity" && <DeliveryCutoff />}
-              <FreeShippingFillers products={fillers} />
+              {!express && <FreeShippingFillers products={fillers} />}
             </div>
           )}
 
@@ -668,10 +675,10 @@ export function CheckoutForm({
             </div>
           )}
 
-          <CartLines lines={lines} upsells={fillers.length > 0 ? [] : ladderSteps} />
+          <CartLines lines={lines} upsells={express || fillers.length > 0 ? [] : ladderSteps} />
 
           <Step n={1} title={t("contactSection")}>
-            {tgOffer && (
+            {tgOffer && !express && (
               <div className="flex flex-col gap-3 rounded-[16px] bg-tile p-4 sm:flex-row sm:items-center sm:justify-between lg:p-5">
                 <span className="flex flex-col gap-1 sm:max-w-[60%]">
                   <span className="text-[15px] font-semibold leading-5">{t("tg.title")}</span>
