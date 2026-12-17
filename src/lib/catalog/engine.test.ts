@@ -114,3 +114,55 @@ describe("search keywords", () => {
     expect(p?.images[0]?.alt).toContain("Кальций с D3 и K2");
   });
 });
+
+describe("Govita galleries", () => {
+  const slug = "aminomorin-forte-30";
+  const catalog = (images?: string[]) =>
+    new CatalogEngine(async () => ({
+      ...builtInCatalog,
+      products: [{ ...base, slug, images, cutout: "/old.webp" }],
+    }));
+
+  it.each(["uz", "ru"] as const)("uses five ordered %s frames without the legacy cutout", async (locale) => {
+    const product = await catalog().getProduct(slug, locale);
+    expect(product?.cutout).toBeNull();
+    expect(product?.images.map((image) => image.url)).toEqual(
+      [1, 2, 3, 4, 5].map((frame) => `/products/govita/${slug}-${locale}-${frame}.webp`),
+    );
+  });
+
+  it("preserves a custom gallery", async () => {
+    const product = await catalog(["/custom.webp"]).getProduct(slug, "uz");
+    expect(product?.images[0].url).toBe("/custom.webp");
+    expect(product?.cutout).toBe("/old.webp");
+  });
+});
+
+describe("Localized product photos", () => {
+  it.each(["ru", "uz"] as const)("resolves all seeded galleries in %s", async (locale) => {
+    const { DOLPHI_SLUGS } = await import("./adult");
+    const { PRODUCT_PHOTOS } = await import("@/lib/content/product-photos");
+    const { existsSync } = await import("node:fs");
+    const products = [
+      ...builtInCatalog.products.map((p) => ({ ...p, images: PRODUCT_PHOTOS[p.slug] })),
+      ...DOLPHI_SLUGS.map((slug) => ({
+        ...base, slug, id: slug, categorySlug: "adult",
+        images: [1, 2].map((i) => `/products/${slug}-${i}.webp`),
+      })),
+    ];
+    const catalog = new CatalogEngine(async () => ({ ...builtInCatalog, products }));
+    let count = 0;
+    for (const { slug } of products) {
+      const p = await catalog.getProduct(slug, locale);
+      if (!p?.images[0]?.url.match(/^\/products\/(govita|picot|dolphi)\//)) continue;
+      count++;
+      expect(p.cutout).toBeNull();
+      expect(p.images).toHaveLength(5);
+      p.images.forEach(({ url }, i) => {
+        expect(url.endsWith(`/${slug}-${locale}-${i + 1}.webp`)).toBe(true);
+        expect(existsSync("public" + url), url).toBe(true);
+      });
+    }
+    expect(count).toBe(43);
+  });
+});

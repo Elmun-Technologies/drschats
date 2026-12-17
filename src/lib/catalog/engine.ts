@@ -1,4 +1,5 @@
 import { ADULT_CATEGORY, isAdult } from "./adult";
+import { localizedGallery } from "@/lib/content/localized-photos";
 import { productKeyword } from "@/lib/content/product-keywords";
 import type { Locale } from "@/lib/i18n/routing";
 import { BRAND } from "@/lib/brand";
@@ -90,7 +91,9 @@ function resolveProduct(p: RawProduct, data: CatalogData, locale: Locale): Produ
     recycled photo of a different product — the card falls back to its plain
     placeholder and the gallery stays away.
   */
-  const photos = p.images?.length ? p.images : (BRAND.productImageOverrides[p.slug] ?? []);
+  const defaults = BRAND.productImageOverrides[p.slug] ?? [];
+  const localizedPhotos = localizedGallery(p.slug, locale, p.images, defaults);
+  const photos = localizedPhotos ?? (p.images?.length ? p.images : defaults);
   /*
     undefined = the source does not say (built-in rows → slug tables decide);
     null = the database says "none" (an admin cleared it) and must stay none.
@@ -140,7 +143,7 @@ function resolveProduct(p: RawProduct, data: CatalogData, locale: Locale): Produ
     certifications: [],
     bespoke: p.bespoke,
     assortment: p.kind ?? "core",
-    cutout: p.cutout,
+    cutout: localizedPhotos ? null : p.cutout,
     unit: p.unit,
     brand,
     ...(packageFacts(p, locale) ?? {}),
