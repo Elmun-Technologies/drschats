@@ -137,3 +137,32 @@ describe("Govita galleries", () => {
     expect(product?.cutout).toBe("/old.webp");
   });
 });
+
+describe("Localized product photos", () => {
+  it.each(["ru", "uz"] as const)("resolves all seeded galleries in %s", async (locale) => {
+    const { DOLPHI_SLUGS } = await import("./adult");
+    const { PRODUCT_PHOTOS } = await import("@/lib/content/product-photos");
+    const { existsSync } = await import("node:fs");
+    const products = [
+      ...builtInCatalog.products.map((p) => ({ ...p, images: PRODUCT_PHOTOS[p.slug] })),
+      ...DOLPHI_SLUGS.map((slug) => ({
+        ...base, slug, id: slug, categorySlug: "adult",
+        images: [1, 2].map((i) => `/products/${slug}-${i}.webp`),
+      })),
+    ];
+    const catalog = new CatalogEngine(async () => ({ ...builtInCatalog, products }));
+    let count = 0;
+    for (const { slug } of products) {
+      const p = await catalog.getProduct(slug, locale);
+      if (!p?.images[0]?.url.match(/^\/products\/(govita|picot|dolphi)\//)) continue;
+      count++;
+      expect(p.cutout).toBeNull();
+      expect(p.images).toHaveLength(5);
+      p.images.forEach(({ url }, i) => {
+        expect(url.endsWith(`/${slug}-${locale}-${i + 1}.webp`)).toBe(true);
+        expect(existsSync("public" + url), url).toBe(true);
+      });
+    }
+    expect(count).toBe(43);
+  });
+});

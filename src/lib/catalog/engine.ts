@@ -1,5 +1,5 @@
 import { ADULT_CATEGORY, isAdult } from "./adult";
-import { govitaPhotos } from "@/lib/content/govita-photos";
+import { localizedGallery } from "@/lib/content/localized-photos";
 import { productKeyword } from "@/lib/content/product-keywords";
 import type { Locale } from "@/lib/i18n/routing";
 import { BRAND } from "@/lib/brand";
@@ -92,11 +92,8 @@ function resolveProduct(p: RawProduct, data: CatalogData, locale: Locale): Produ
     placeholder and the gallery stays away.
   */
   const defaults = BRAND.productImageOverrides[p.slug] ?? [];
-  // Seeded database rows mirror the original gallery. Preserve custom admin galleries.
-  const useDefaults = !p.images?.length ||
-    (p.images.length === defaults.length && p.images.every((url, i) => url === defaults[i]));
-  const localizedPhotos = useDefaults ? govitaPhotos(p.slug, locale) : undefined;
-  const photos = localizedPhotos ?? (useDefaults ? defaults : p.images!);
+  const localizedPhotos = localizedGallery(p.slug, locale, p.images, defaults);
+  const photos = localizedPhotos ?? (p.images?.length ? p.images : defaults);
   /*
     undefined = the source does not say (built-in rows → slug tables decide);
     null = the database says "none" (an admin cleared it) and must stay none.
