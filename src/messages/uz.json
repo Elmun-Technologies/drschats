@@ -2478,6 +2478,7 @@
     "paid": "Toʻlandi — {provider}",
     "payPending": "Toʻlov kutilmoqda",
     "payPendingHint": "Toʻlagan boʻlsangiz, bir daqiqadan keyin sahifani yangilang — holat toʻlov tizimi tasdiqlashi bilan oʻzgaradi.",
+    "payTitle": "Buyurtma toʻlovni kutmoqda: {total}",
     "payNow": "{provider} orqali toʻlash",
     "refunded": "Toʻlov qaytarildi",
     "reorder": "Takrorlash",

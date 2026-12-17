@@ -85,6 +85,15 @@ function newOrderKey(): string {
   only the layout changed. The whole page is one <form>, so the summary's
   "Buyurtmani yuborish" and the phone's fixed bar both submit it.
 */
+/** A touch screen, where a payment app opens only from a tapped link. */
+function tapToPay(): boolean {
+  try {
+    return window.matchMedia("(pointer: coarse)").matches;
+  } catch {
+    return false;
+  }
+}
+
 export function CheckoutForm({
   recommended,
   prices,
@@ -583,8 +592,17 @@ export function CheckoutForm({
         Online payment: straight to the gateway. It brings the customer back to
         the order's tracking page, which shows whether the payment went through
         and offers to pay again if it did not.
+
+        On a phone the Payme and Click apps take over their payment links only
+        when the shopper taps one: a script redirect after the order is saved
+        stays in the browser, so the app never opened. Phones go to the order
+        page instead, where «Payme orqali toʻlash» is a real link at the top.
       */
       if (res.payUrl) {
+        if (res.track && tapToPay()) {
+          router.push(`/track/${res.track}`);
+          return;
+        }
         window.location.assign(res.payUrl);
         return;
       }
