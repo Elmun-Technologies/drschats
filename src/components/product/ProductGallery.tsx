@@ -1,5 +1,6 @@
 "use client";
 
+import { isPortraitPhoto } from "./portrait";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -32,6 +33,7 @@ export function ProductGallery({
   const t = useTranslations("product.gallery");
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const portrait = images.length > 0 && images.every((img) => isPortraitPhoto(img.url));
   const total = images.length;
 
   const goTo = useCallback(
@@ -79,7 +81,8 @@ export function ProductGallery({
               aria-label={t("thumb", { index: i + 1 })}
               aria-current={i === active}
               className={cn(
-                "relative h-[76px] w-[76px] overflow-hidden rounded-input border-2 bg-tile transition-colors",
+                "relative w-[76px] overflow-hidden rounded-input border-2 bg-tile transition-colors",
+                portrait ? "aspect-[3/4]" : "h-[76px]",
                 i === active ? "border-ink" : "border-transparent hover:border-line-strong",
               )}
             >
@@ -120,7 +123,7 @@ export function ProductGallery({
             {images.map((img, i) => (
               <div
                 key={`${img.url}-${i}`}
-                className="relative aspect-square w-full shrink-0 snap-center"
+                className={cn("relative w-full shrink-0 snap-center", portrait ? "aspect-[3/4]" : "aspect-square")}
                 aria-hidden={i !== active}
               >
                 <Image
@@ -137,7 +140,7 @@ export function ProductGallery({
           </div>
 
           {(discountPercent > 0 || guaranteeLabel || outOfStockLabel) && (
-            <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5 lg:left-4 lg:top-4">
+            <div className={portrait ? "mt-2 flex flex-wrap gap-1.5" : "pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5 lg:left-4 lg:top-4"}>
               <DiscountBadge percent={discountPercent} />
               {guaranteeLabel && <Badge tone="hit" className="text-sm">{guaranteeLabel}</Badge>}
               {outOfStockLabel && <Badge className="text-sm">{outOfStockLabel}</Badge>}
@@ -148,7 +151,7 @@ export function ProductGallery({
             <>
               <ArrowButton side="left" label={t("previous")} disabled={active === 0} onClick={() => goTo(active - 1)} />
               <ArrowButton side="right" label={t("next")} disabled={active === total - 1} onClick={() => goTo(active + 1)} />
-              <span className="pointer-events-none absolute bottom-3 right-3 rounded-[12px] bg-bg px-2.5 py-1 text-[13px] font-semibold tabular-nums lg:hidden">
+              <span className={cn("pointer-events-none rounded-[12px] bg-bg px-2.5 py-1 text-[13px] font-semibold tabular-nums lg:hidden", portrait ? "absolute right-0 top-full mt-2.5" : "absolute bottom-3 right-3")}>
                 {t("counter", { index: active + 1, total })}
               </span>
             </>

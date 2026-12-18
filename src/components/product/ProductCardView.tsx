@@ -1,5 +1,6 @@
 "use client";
 
+import { isPortraitPhoto } from "./portrait";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -62,6 +63,7 @@ export function ProductCardView({
 
   const href = `/product/${product.slug}`;
   const image = cutoutOf(product) ?? product.images[0]?.url;
+  const portrait = isPortraitPhoto(image);
   const discount = discountPercent(product.price, product.oldPrice);
   const hit = product.badges?.some((b) => HIT_BADGES.has(b));
   const perUnit = unitPriceOf(product);
@@ -90,7 +92,10 @@ export function ProductCardView({
           href={href}
           tabIndex={-1}
           aria-label={product.name}
-          className="relative block aspect-square overflow-hidden rounded-[16px] bg-tile md:aspect-[6/5] md:rounded-[20px]"
+          className={cn(
+            "relative block overflow-hidden rounded-[16px] md:rounded-[20px]",
+            portrait ? "aspect-[3/4]" : "aspect-square bg-tile md:aspect-[6/5]",
+          )}
         >
           {image ? (
             <Image
@@ -99,7 +104,7 @@ export function ProductCardView({
               fill
               priority={priority}
               sizes="(max-width: 640px) 50vw, (max-width: 1023px) 33vw, 310px"
-              className="object-contain p-[10%] transition-transform duration-200 group-hover:scale-[1.03]"
+              className={portrait ? "object-contain" : "object-contain p-[10%] transition-transform duration-200 group-hover:scale-[1.03]"}
             />
           ) : (
             <span className="flex h-full w-full items-center justify-center p-4 text-center text-[13px] text-muted">
@@ -108,13 +113,18 @@ export function ProductCardView({
           )}
         </Link>
 
-        <WishlistButton
-          productId={product.id}
-          className="absolute right-2 top-2 h-11 w-11 bg-bg md:right-2.5 md:top-2.5"
-        />
+        <div className={portrait ? "relative" : undefined}>
+          {portrait && (
+            <span className="flex min-h-11 items-center pl-0.5 pr-11 text-[13px] font-semibold text-muted">{brand?.name}</span>
+          )}
+          <WishlistButton
+            productId={product.id}
+            className={portrait ? "absolute -right-1 top-0 h-11 w-11" : "absolute right-2 top-2 h-11 w-11 bg-bg md:right-2.5 md:top-2.5"}
+          />
 
+        </div>
         {(discount > 0 || hit || !product.inStock) && (
-          <div className="pointer-events-none absolute left-2 top-2 flex flex-wrap gap-1 pr-14 md:left-3 md:top-3">
+          <div className={portrait ? "flex flex-wrap gap-1" : "pointer-events-none absolute left-2 top-2 flex flex-wrap gap-1 pr-14 md:left-3 md:top-3"}>
             {hit && <Badge tone="hit" className="h-6 px-2.5 text-xs font-extrabold">{t("hit")}</Badge>}
             <DiscountBadge percent={discount} />
             {!product.inStock && <Badge className="h-6 px-[9px]">{t("outOfStock")}</Badge>}
@@ -122,7 +132,7 @@ export function ProductCardView({
         )}
       </div>
 
-      {brand && <span className="mt-1 px-0.5 text-[13px] font-semibold text-muted">{brand.name}</span>}
+      {!portrait && brand && <span className="mt-1 px-0.5 text-[13px] font-semibold text-muted">{brand.name}</span>}
       <Link
         href={href}
         className={cn(
