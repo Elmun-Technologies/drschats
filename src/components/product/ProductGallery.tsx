@@ -1,6 +1,6 @@
 "use client";
 
-import { isPortraitPhoto } from "./portrait";
+import { hasPicotHeader, isPortraitPhoto } from "./portrait";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -123,7 +123,7 @@ export function ProductGallery({
             {images.map((img, i) => (
               <div
                 key={`${img.url}-${i}`}
-                className={cn("relative w-full shrink-0 snap-center", portrait ? "aspect-[3/4]" : "aspect-square")}
+                className={cn("relative w-full shrink-0 snap-center", hasPicotHeader(img.url) && "picot-cover", portrait ? "aspect-[3/4]" : "aspect-square")}
                 aria-hidden={i !== active}
               >
                 <Image
