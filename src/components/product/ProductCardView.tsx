@@ -1,6 +1,6 @@
 "use client";
 
-import { isPortraitPhoto } from "./portrait";
+import { hasPicotHeader, isPortraitPhoto } from "./portrait";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -94,6 +94,7 @@ export function ProductCardView({
           aria-label={product.name}
           className={cn(
             "relative block overflow-hidden rounded-[16px] md:rounded-[20px]",
+            hasPicotHeader(image) && "picot-cover",
             portrait ? "aspect-[3/4]" : "aspect-square bg-tile md:aspect-[6/5]",
           )}
         >
