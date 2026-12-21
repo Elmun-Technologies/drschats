@@ -89,7 +89,7 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
   const [held, setHeld] = useState(false);
   const [reduced, setReduced] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const touch = useRef<Touch | null>(null);
+  const touch = useRef<React.Touch | null>(null);
   const [visible, setVisible] = useState(false);
   const slide = slides[active] ?? slides[0];
   const key = slide?.key;
