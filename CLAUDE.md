@@ -1,6 +1,6 @@
 # Go Vita — Storefront
 
-Next.js 15 App Router sayt. Vitaminlar, BAD va med-kosmetika, O'zbekiston bozori.
+Next.js 16 App Router sayt. Vitaminlar, BAD va med-kosmetika, O'zbekiston bozori.
 
 Oddiy internet-magazin emas: navigatsiya mahsulotlarga emas, foydalanuvchining
 sog'liq maqsadlariga quriladi (`/goals`, `/symptoms`, `/vitamins`, `/quiz`), va
@@ -12,7 +12,7 @@ da. Katta ish tugagach shu faylni yangilang.
 
 ## Loyiha haqida
 
-- **Stack**: Next.js 15, TypeScript, Tailwind CSS v4, Framer Motion, Zustand, next-intl, Zod, react-hook-form
+- **Stack**: Next.js 16, TypeScript, Tailwind CSS v4, Framer Motion, Zustand, next-intl, Zod, react-hook-form
 - **Tillar**: `uz` (default) va `ru`. **`en` yo'q** — `locales = ["ru", "uz"]` (`src/lib/i18n/routing.ts`), `src/messages/` ichida faqat shu ikkitasi
 - **Admin panel**: `/admin` — o'z panelimiz (Postgres + Drizzle, Fly.io), sayt V3 uslubida. Analitika, mijozlar yo'li (birinchi tomon kuzatuv), voronka, segmentlar va retarget (CSV/Meta/Google eksport, Telegram kampaniya), aksiyalar (bazada), integratsiyalar markazi, katalog, buyurtmalar. To'liq: **[`docs/ADMIN.md`](docs/ADMIN.md)**. `DATABASE_URL` bo'lmasa `/admin` 404 va sayt o'rnatilgan katalogda ishlaydi. Birinchi ishga tushishda o'rnatilgan katalog bazaga o'zi ko'chadi (`lib/admin/seed.ts`)
 - **Admin tili — uz / ru** (`lib/admin/i18n/`): panelning manba tili o'zbekcha; har matn `t("o'zbekcha matn")` ga o'raladi, ruscha matn `dict-ru.ts` da **o'sha o'zbekcha matn kaliti** bilan turadi. Server: `import { t } from "@/lib/admin/i18n/server"` (til `requireAdmin()` da cookie `gv_admin_lang` dan o'rnatiladi — shuning uchun sahifa/action ichida `t()` to'g'ridan-to'g'ri ishlaydi); client komponent: `const t = useT()` (`AdminLocaleProvider` layout'da). Modul darajasidagi yorliq jadvali — `labels({...})` (server, har so'rovda o'qiladi) yoki ishlatilgan joyda `t(JADVAL[x])`; `export const metadata` o'rniga `generateMetadata = () => adminTitle("…")`. `{n}` kabi o'zgaruvchi — `t("{n} ta buyurtma", { n })`; jumlani bo'laklab yozmang. Lug'atda yo'q matn o'zbekcha chiqadi; `i18n.test.ts` har `t("…")` ning ruscha kaliti borligini tekshiradi. Yangi sahifani o'rash: `node scripts/admin-i18n-wrap.mjs --write <fayl>`. Holat: `docs/HOLAT.md`
