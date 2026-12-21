@@ -47,6 +47,10 @@ export interface FiscalDetail {
 
 const MXIK = /^\d{17}$/;
 const PACKAGE = /^\d{1,20}$/;
+
+export function hasReceiptCodes(mxik: string | null, pack: string | null): boolean {
+  return MXIK.test(mxik ?? "") && PACKAGE.test(pack ?? "");
+}
 const TITLE_MAX = 128;
 
 function lineNet(l: FiscalLine): number {
@@ -56,8 +60,8 @@ function lineNet(l: FiscalLine): number {
 
 /** Names of lines that keep the receipt from being built. */
 export function missingFiscalCodes(input: Pick<FiscalInput, "lines" | "shipping" | "shippingMxik" | "shippingPackage">): string[] {
-  const missing = input.lines.filter((l) => !MXIK.test(l.mxik ?? "") || !PACKAGE.test(l.packageCode ?? "")).map((l) => l.name);
-  if (input.shipping > 0 && (!MXIK.test(input.shippingMxik) || !PACKAGE.test(input.shippingPackage))) missing.push("Yetkazib berish");
+  const missing = input.lines.filter((l) => !hasReceiptCodes(l.mxik, l.packageCode)).map((l) => l.name);
+  if (input.shipping > 0 && !hasReceiptCodes(input.shippingMxik, input.shippingPackage)) missing.push("Yetkazib berish");
   return missing;
 }
 

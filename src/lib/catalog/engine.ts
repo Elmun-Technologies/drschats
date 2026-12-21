@@ -126,6 +126,7 @@ function resolveProduct(p: RawProduct, data: CatalogData, locale: Locale): Produ
     rating: p.customerReviews?.count ? p.customerReviews.rating : SHOW_SAMPLE_SOCIAL_PROOF ? p.rating : 0,
     reviewCount: p.customerReviews?.count ? p.customerReviews.count : SHOW_SAMPLE_SOCIAL_PROOF ? p.reviewCount : 0,
     inStock: p.inStock,
+    cashOnly: p.cashOnly,
     images: photos.map((url) => ({ url, alt: [localized(p.name, locale, p.slug), productKeyword(p.slug, locale)].filter(Boolean).join(" — ") })),
     highlights: localized(p.highlights, locale, []),
     benefits: localized(p.benefits, locale, []),

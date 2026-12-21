@@ -76,6 +76,8 @@ export interface Product {
   rating: number;
   reviewCount: number;
   inStock: boolean;
+  /** From the database catalogue only. Never expose receipt codes to the browser. */
+  cashOnly?: boolean;
   images: ProductImage[];
   highlights: string[];
   benefits: ProductBenefit[];

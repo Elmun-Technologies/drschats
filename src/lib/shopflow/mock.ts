@@ -175,6 +175,8 @@ export interface RawProduct {
   rating: number;
   reviewCount: number;
   inStock: boolean;
+  /** From the database catalogue only. Never expose receipt codes to the browser. */
+  cashOnly?: boolean;
   imageSeeds: string[];
   bespoke: boolean;
   /** See Assortment in ./types — omitted means "core". */

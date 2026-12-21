@@ -11,6 +11,7 @@ import { createCircuit } from "./circuit";
 import { categoryCutout } from "@/lib/content/product-cutouts";
 import { StockShortage, readLowStockDefault, takeStock } from "./stock";
 import type { RawDeal } from "./deals";
+import { hasReceiptCodes } from "@/lib/payments/fiscal";
 import { approvedReviewSummaries } from "@/lib/reviews/server";
 
 export const CATALOG_TAG = "catalog";
@@ -105,6 +106,7 @@ async function readCatalog(): Promise<CatalogData> {
         rating: 0,
         reviewCount: 0,
         inStock: p.inStock,
+        cashOnly: !hasReceiptCodes(p.mxikCode, p.packageCode),
         imageSeeds: [],
         bespoke: false,
         kind: p.kind,
@@ -125,7 +127,7 @@ async function readCatalog(): Promise<CatalogData> {
   };
 }
 
-const cachedCatalog = unstable_cache(readCatalog, ["catalog-v3"], { tags: [CATALOG_TAG], revalidate: 60 });
+const cachedCatalog = unstable_cache(readCatalog, ["catalog-v4"], { tags: [CATALOG_TAG], revalidate: 60 });
 
 /*
   Never an empty shop. If the database cannot be read, or holds no products

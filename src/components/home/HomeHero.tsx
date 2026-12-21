@@ -377,11 +377,13 @@ function HeroBuy({ product: listed, compact = false }: { product: CardProduct; c
   const locale = useLocale() as Locale;
   const product = useLiveProduct(listed);
   const add = useCart((s) => s.add);
+  const checkout = useTranslations("checkout");
   const inCart = useCart((s) => s.lines.some((l) => l.productId === product.id));
   if (!product.inStock) return <span>{common("outOfStock")}</span>;
   const style = cn("relative inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold motion-safe:transition-transform hover:-translate-y-0.5 active:scale-95", compact ? "bg-ink text-white" : "bg-yellow text-ink");
   return (
     <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-1", compact && "flex-col items-start")}>
+      {product.cashOnly && <span className="rounded-lg bg-tint-peach px-2 py-1 text-xs font-bold text-ink">{checkout("cashOnlyItem")}</span>}
       <strong className={cn("whitespace-nowrap font-extrabold tracking-tight", compact ? "text-base xl:text-xl" : "text-xl md:text-2xl")}>{formatMoney(product.price, locale)}</strong>
       {inCart ? (
         <Link href="/cart" className={style}><span aria-hidden className="shop-enter">✓</span>{common("viewCart")}</Link>

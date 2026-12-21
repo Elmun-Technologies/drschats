@@ -105,7 +105,7 @@ export function ProductCardView({
               fill
               priority={priority}
               sizes="(max-width: 640px) 50vw, (max-width: 1023px) 33vw, 310px"
-              className={portrait ? "object-contain" : "object-contain p-[10%] transition-transform duration-200 group-hover:scale-[1.03]"}
+              className={portrait ? "object-contain" : "object-contain p-[10%] motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-[1.03]"}
             />
           ) : (
             <span className="flex h-full w-full items-center justify-center p-4 text-center text-[13px] text-muted">
@@ -173,6 +173,9 @@ export function ProductCardView({
         </span>
       ) : null}
 
+      {product.cashOnly && product.inStock && (
+        <span className="self-start rounded-lg bg-tint-peach px-2 py-1 text-xs font-semibold text-ink">{tco("cashOnlyItem")}</span>
+      )}
       <div className="mt-auto pt-1.5">
         {inCart ? (
           <div className="flex h-12 items-center justify-between rounded-sm border-2 border-ink">
@@ -202,8 +205,14 @@ export function ProductCardView({
             type="button"
             onClick={handleAdd}
             disabled={!product.inStock}
-            className="flex h-12 w-full items-center justify-center rounded-sm bg-ink text-[15px] font-bold text-white transition-colors hover:bg-ink-2 disabled:cursor-not-allowed disabled:bg-tile disabled:text-muted"
+            aria-label={product.inStock ? `${t("addToCartShort")} · ${product.name}` : undefined}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink text-[15px] font-bold text-white hover:bg-ink-2 motion-safe:transition motion-safe:enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-tile disabled:text-muted"
           >
+            {product.inStock && (
+              <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M5 8h14l1.5 12H3.5L5 8Zm4 0V6a3 3 0 0 1 6 0v2M9 14h6m-3-3v6" />
+              </svg>
+            )}
             {product.inStock ? t("addToCartShort") : t("outOfStock")}
           </button>
         )}

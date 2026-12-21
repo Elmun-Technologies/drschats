@@ -28,7 +28,8 @@ import { CartLines } from "@/components/cart/CartLines";
 import { submitOrder } from "@/app/[locale]/checkout/actions";
 import { restoreCart } from "@/app/actions/restoreCart";
 import { useUpsell } from "@/lib/upsell/store";
-import { getAttribution, itemOf, trackBeginCheckout, trackOrder, trackViewCart } from "@/lib/analytics/events";
+import { analyticsAllowed, useConsent } from "@/lib/analytics/consent";
+import { getAttribution, itemOf, track, trackBeginCheckout, trackOrder, trackViewCart } from "@/lib/analytics/events";
 import { trackPurchase } from "@/lib/personalization/tracker";
 import { buildUpsellLadder } from "@/lib/upsell/ladder";
 import { gapFillers } from "@/lib/cart/gap";
@@ -203,6 +204,14 @@ export function CheckoutForm({
   }, [mounted]);
   // begin_checkout: the first time the customer starts filling the order form.
   const checkoutStarted = useRef(false);
+  const consent = useConsent();
+  const paymentState = !allProviders.length ? "offline" : cashOnlyCart ? "restricted" : "available";
+  const lastAvailability = useRef<string | null>(null);
+  useEffect(() => {
+    if (!mounted || !lines.length || consent !== "granted" || lastAvailability.current === paymentState) return;
+    lastAvailability.current = paymentState;
+    track("checkout_payment_availability", { availability: paymentState });
+  }, [mounted, consent, lines.length, paymentState]);
 
   const {
     register,
@@ -499,15 +508,27 @@ export function CheckoutForm({
       idempotencyKey: orderKey.current,
     };
 
+    // Only fixed, aggregate labels. Never include form contents, cart lines or server messages.
+    const recordAttempt = (outcome: "accepted" | "rejected" | "network_error") => {
+      if (!analyticsAllowed()) return;
+      track("checkout_order_attempt", {
+        outcome,
+        availability: paymentState,
+        payment_type: values.payment === "online" ? provider : "cod",
+        entry: express ? "express" : "cart",
+      });
+    };
     let res: Awaited<ReturnType<typeof submitOrder>>;
     try {
       res = await submitOrder(payload);
     } catch {
+      recordAttempt("network_error");
       // A dropped connection must not leave both submit buttons disabled for good.
       setServerError(te("failed", { phone: BRAND.contact.phone }));
       setSubmitting(false);
       return;
     }
+    recordAttempt(res.ok && res.orderId ? "accepted" : "rejected");
     if (res.ok && res.orderId) {
       trackOrder(res.orderId, { total: res.total ?? grandTotal, shipping: totals.shipping, coupon: res.coupon }, analyticsItems());
       if (res.coupon) discount.remove();

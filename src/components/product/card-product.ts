@@ -8,7 +8,7 @@ import { isAdult } from "@/lib/catalog/adult";
  */
 export type CardProduct = Pick<
   Product,
-  "id" | "slug" | "name" | "price" | "oldPrice" | "saleEndsAt" | "inStock" | "images" | "badges" | "categorySlug" | "cutout" | "unit" | "brand" | "stock"
+  "id" | "slug" | "name" | "price" | "oldPrice" | "saleEndsAt" | "inStock" | "cashOnly" | "images" | "badges" | "categorySlug" | "cutout" | "unit" | "brand" | "stock"
 >;
 
 export function cardProduct(p: CardProduct): CardProduct {
@@ -20,6 +20,7 @@ export function cardProduct(p: CardProduct): CardProduct {
     oldPrice: p.oldPrice,
     saleEndsAt: p.saleEndsAt,
     inStock: p.inStock,
+    cashOnly: p.cashOnly,
     images: p.images.slice(0, 1),
     badges: p.badges,
     categorySlug: p.categorySlug,
