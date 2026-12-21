@@ -37,7 +37,7 @@ import { TrackedRail } from "@/components/personalization/RecoTracking";
 import { recoItems } from "@/lib/reco/lists";
 import { splitAmount } from "@/lib/catalog/amount";
 import { cardProduct } from "@/components/product/card-product";
-import { isFormula } from "@/lib/catalog/formula";
+import { productNotice } from "@/lib/catalog/product-notice";
 
 /*
   Design: v2 Product / ProductMobile (2026-12; earlier ProductV3).
@@ -104,7 +104,8 @@ export async function ProductTemplate({
   const free = formatMoney(commerce.delivery.freeShippingOver, locale);
   const fee = formatMoney(commerce.delivery.courierFee, locale);
   const regionsTime = localizedOr(commerce.delivery.regionsNote, locale, td("regionsTime"));
-  const onlineProviders = await getOnlineProviders().catch(() => []);
+  const notice = productNotice(product);
+  const onlineProviders = product.cashOnly === false ? await getOnlineProviders().catch(() => []) : [];
   const delivery = [
     { icon: ICON.truck, title: tv("courier"), price: fee, note: tv("courierNote", { hours: commerce.delivery.tashkentHours, amount: free }) },
     { icon: ICON.home, title: tv("pickup"), price: tv("free"), note: tv("pickupNote", { address: locale === "ru" ? BRAND.legal.addressRu : BRAND.legal.address }) },
@@ -115,7 +116,7 @@ export async function ProductTemplate({
       price: "",
       note: onlineProviders.length
         ? tv("paymentOnline", { providers: onlineProviders.map((p) => ONLINE_PROVIDER_LABELS[p]).join(", ") })
-        : tv("paymentCod"),
+        : product.cashOnly === undefined ? tv("paymentAtCheckout") : tv("paymentCod"),
       marks: paymentMarks(onlineProviders),
     },
   ];
@@ -239,15 +240,16 @@ export async function ProductTemplate({
         </div>
       </div>
 
-      {/* The supplement notice, once and in full width, right under the buy block (v2). */}
-      <div className="wrap">
-        <p role="note" className="flex items-start gap-3 rounded-[20px] bg-tile px-4 py-3.5 text-sm leading-5 text-ink-2 lg:items-center lg:px-6 lg:py-4">
-          <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bg text-sm font-bold text-ink">
-            i
-          </span>
-          {legal(isFormula(product) ? "formulaWarning" : "warning")}
-        </p>
-      </div>
+      {notice && (
+        <div className="wrap">
+          <p role="note" className="flex items-start gap-3 rounded-[20px] bg-tile px-4 py-3.5 text-sm leading-5 text-ink-2 lg:items-center lg:px-6 lg:py-4">
+            <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bg text-sm font-bold text-ink">
+              i
+            </span>
+            {legal(notice)}
+          </p>
+        </div>
+      )}
 
       <SectionNav label={tv("sections")} items={sections} aside={<MiniBuyCard product={product} />} />
 

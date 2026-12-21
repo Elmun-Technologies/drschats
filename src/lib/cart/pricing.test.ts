@@ -1,3 +1,5 @@
+import { DEFAULT_PRICING } from "@/lib/commerce/settings";
+import { buyNowLines } from "./buy-preview";
 import { describe, it, expect } from "vitest";
 import { bonusUnitsNeeded, cartLineId, computeTotals, DEFAULT_SHIPPING, type CartLine } from "./pricing";
 import type { Promotion } from "@/lib/shopflow/types";
@@ -155,5 +157,22 @@ describe("promotion stacking", () => {
     expect(bonusUnitsNeeded(line({ quantity: 2 }), [bonus])).toBe(1);
     expect(bonusUnitsNeeded(line({ quantity: 3 }), [bonus])).toBe(0);
     expect(bonusUnitsNeeded(line({ quantity: 2, upsellDiscountPercent: 10 }), [bonus])).toBe(0);
+  });
+});
+
+describe("buy now delivery preview", () => {
+  it("applies the subscription discount before testing the free shipping threshold", () => {
+    const coffee = line({ price: 315000 });
+    const subscription = line({ price: 315000, subscription: { intervalDays: 30 } });
+    const rules = { ...DEFAULT_PRICING, freeShippingOver: 300000, subscriptionFirstPercent: 10 };
+    expect(computeTotals(buyNowLines([], coffee), [], { rules }).shipping).toBe(0);
+    expect(computeTotals(buyNowLines([], subscription), [], { rules }).freeShippingRemaining).toBe(16500);
+    expect(buyNowLines([coffee], subscription)).toHaveLength(2);
+  });
+
+  it("does not count a matching line twice", () => {
+    const item = line({ price: 170000 });
+    const cart = [item];
+    expect(buyNowLines(cart, item)).toBe(cart);
   });
 });

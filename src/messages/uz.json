@@ -384,6 +384,8 @@
       "regionsNote": "{days} · {amount}dan bepul",
       "payment": "Toʻlov",
       "paymentOnline": "{providers} yoki yetkazishda naqd pul",
+      "paymentAtCheckout": "Toʻlov usullari savatda koʻrsatiladi",
+      "cashOnlyNote": "Bu mahsulot uchun faqat yetkazilganda naqd toʻlov mavjud.",
       "paymentCod": "Yetkazishda naqd pul",
       "specShelfLife": "Yaroqlilik muddati",
       "specStorage": "Saqlash sharoiti",
@@ -1420,6 +1422,7 @@
       "payment": {
         "lead": "Hozircha buyurtma yetkazilganda naqd pul bilan toʻlanadi. Onlayn toʻlov mavjud emas.",
         "leadOnline": "Onlayn toʻlov yoki buyurtma yetkazilganda toʻlash — qaysi biri qulay boʻlsa.",
+        "cashOnlyGuide": "Ayrim mahsulotlar faqat naqd toʻlov bilan sotiladi. Bunday mahsulotlar katalog va savatda belgilangan.",
         "selectProvider": "Savatda tanlash",
         "providerText": "Onlayn toʻlov {name} orqali amalga oshiriladi.",
         "providerSoon": "{name} orqali onlayn toʻlov hozircha mavjud emas.",

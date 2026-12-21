@@ -9,7 +9,9 @@ import { checkoutResolver, type FormValues } from "@/lib/checkout/form";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
-import type { OrderRequest, Product } from "@/lib/shopflow/types";
+import type { RailProduct } from "@/components/product/card-product";
+import { isFormula } from "@/lib/catalog/formula";
+import type { OrderRequest } from "@/lib/shopflow/types";
 import { useCart, type PriceChange } from "@/lib/cart/store";
 import { useSaleClock } from "@/lib/cart/useSaleClock";
 import { usePromotions } from "@/lib/cart/promotions-context";
@@ -28,7 +30,8 @@ import { CartLines } from "@/components/cart/CartLines";
 import { submitOrder } from "@/app/[locale]/checkout/actions";
 import { restoreCart } from "@/app/actions/restoreCart";
 import { useUpsell } from "@/lib/upsell/store";
-import { getAttribution, itemOf, trackBeginCheckout, trackOrder, trackViewCart } from "@/lib/analytics/events";
+import { analyticsAllowed, useConsent } from "@/lib/analytics/consent";
+import { getAttribution, itemOf, track, trackBeginCheckout, trackOrder, trackViewCart } from "@/lib/analytics/events";
 import { trackPurchase } from "@/lib/personalization/tracker";
 import { buildUpsellLadder } from "@/lib/upsell/ladder";
 import { gapFillers } from "@/lib/cart/gap";
@@ -112,7 +115,7 @@ export function CheckoutForm({
   onlineProviders?: OnlineProviderId[];
   /** Products with no fiscal codes: a cart holding one is paid in cash only. */
   noFiscalIds?: string[];
-  recommended: Product[];
+  recommended: RailProduct[];
   prices: Record<string, { price: number; oldPrice?: number; saleEndsAt?: string; inStock: boolean }>;
   /** Promo codes are counted in our database; without it the field is not offered. */
   promoCodes?: boolean;
@@ -134,6 +137,7 @@ export function CheckoutForm({
   const tcon = useTranslations("contact");
   const router = useRouter();
   const lines = useCart((s) => s.lines);
+  const common = useTranslations("common");
   const cashOnlyNames = [...new Set(lines.filter((l) => noFiscalIds.includes(l.productId)).map((l) => l.name))];
   const cashOnlyCart = cashOnlyNames.length > 0;
   const onlineProviders = cashOnlyCart ? [] : allProviders;
@@ -203,6 +207,14 @@ export function CheckoutForm({
   }, [mounted]);
   // begin_checkout: the first time the customer starts filling the order form.
   const checkoutStarted = useRef(false);
+  const consent = useConsent();
+  const paymentState = !allProviders.length ? "offline" : cashOnlyCart ? "restricted" : "available";
+  const lastAvailability = useRef<string | null>(null);
+  useEffect(() => {
+    if (!mounted || !lines.length || consent !== "granted" || lastAvailability.current === paymentState) return;
+    lastAvailability.current = paymentState;
+    track("checkout_payment_availability", { availability: paymentState });
+  }, [mounted, consent, lines.length, paymentState]);
 
   const {
     register,
@@ -370,7 +382,17 @@ export function CheckoutForm({
     }
   }, [cashOnlyCart, payment, setValue]);
 
-  if (!mounted) return <div className="min-h-[60vh]" />;
+  // Keep the footer below the fold until the browser has restored the cart.
+  if (!mounted) return (
+    <div role="status" className="min-h-svh space-y-5 pt-4">
+      <span className="sr-only">{common("loading")}</span>
+      <div aria-hidden className="h-9 w-40 rounded-xl bg-tile" />
+      <div aria-hidden className="grid gap-5 lg:grid-cols-[2fr_1fr]">
+        <div className="h-56 rounded-3xl bg-tile" />
+        <div className="h-72 rounded-3xl bg-tile" />
+      </div>
+    </div>
+  );
   if (lines.length === 0) return <EmptyCart recommended={recommended} />;
 
   // Paid steps only. The cart shows the steps side by side, so the free last
@@ -499,15 +521,27 @@ export function CheckoutForm({
       idempotencyKey: orderKey.current,
     };
 
+    // Only fixed, aggregate labels. Never include form contents, cart lines or server messages.
+    const recordAttempt = (outcome: "accepted" | "rejected" | "network_error") => {
+      if (!analyticsAllowed()) return;
+      track("checkout_order_attempt", {
+        outcome,
+        availability: paymentState,
+        payment_type: values.payment === "online" ? provider : "cod",
+        entry: express ? "express" : "cart",
+      });
+    };
     let res: Awaited<ReturnType<typeof submitOrder>>;
     try {
       res = await submitOrder(payload);
     } catch {
+      recordAttempt("network_error");
       // A dropped connection must not leave both submit buttons disabled for good.
       setServerError(te("failed", { phone: BRAND.contact.phone }));
       setSubmitting(false);
       return;
     }
+    recordAttempt(res.ok && res.orderId ? "accepted" : "rejected");
     if (res.ok && res.orderId) {
       trackOrder(res.orderId, { total: res.total ?? grandTotal, shipping: totals.shipping, coupon: res.coupon }, analyticsItems());
       if (res.coupon) discount.remove();
@@ -1027,13 +1061,13 @@ function Heading({ count, crumbsOnly = false }: { count?: number; crumbsOnly?: b
   );
 }
 
-function EmptyCart({ recommended }: { recommended: Product[] }) {
+function EmptyCart({ recommended }: { recommended: RailProduct[] }) {
   const tv = useTranslations("cart.v3");
   const common = useTranslations("common");
   const home = useTranslations("home");
   // Cut-out pack shots first, as on every other rail.
   const picks = recommended
-    .filter((p) => p.inStock && (p.assortment ?? "core") === "core")
+    .filter((p) => p.inStock && !isFormula(p) && (p.assortment ?? "core") === "core")
     .sort((a, b) => Number(!productCutout(a.slug)) - Number(!productCutout(b.slug)))
     .slice(0, 6);
   return (
@@ -1066,7 +1100,7 @@ function EmptyCart({ recommended }: { recommended: Product[] }) {
           <div className="grid grid-cols-2 gap-x-2.5 gap-y-5 md:grid-cols-[repeat(auto-fill,minmax(188px,1fr))] md:gap-x-3 md:gap-y-6">
             {picks.map((p, i) => (
               <div key={p.id} className="h-full">
-                <ProductCard product={p} index={i} />
+                <ProductCard product={p} index={i} priority={i < 2} />
               </div>
             ))}
           </div>

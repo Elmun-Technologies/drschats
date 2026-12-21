@@ -1,4 +1,5 @@
 import type { Product } from "@/lib/shopflow/types";
+import { isFormula } from "@/lib/catalog/formula";
 import type { CartLine } from "./pricing";
 import { DEFAULT_COMMERCE_SETTINGS } from "@/lib/commerce/settings";
 
@@ -11,16 +12,16 @@ export const GAP_WINDOW = DEFAULT_COMMERCE_SETTINGS.cart.gapWindow;
   suggestion is a small step rather than a second order. Cheapest first.
   `window` is the admin's threshold; 0 switches the suggestions off.
 */
-export function gapFillers(
-  products: Product[],
+export function gapFillers<T extends Pick<Product, "id" | "slug" | "categorySlug" | "inStock" | "price" | "cashOnly">>(
+  products: T[],
   lines: CartLine[],
   remaining: number,
   { limit = 3, window = GAP_WINDOW }: { limit?: number; window?: number } = {},
-): Product[] {
+): T[] {
   if (remaining <= 0 || remaining > window) return [];
   const inCart = new Set(lines.map((l) => l.productId));
   return products
-    .filter((p) => p.inStock && !inCart.has(p.id) && p.price >= remaining && p.price <= remaining + 100_000)
+    .filter((p) => p.inStock && !p.cashOnly && !isFormula(p) && !inCart.has(p.id) && p.price >= remaining && p.price <= remaining + 100_000)
     .sort((a, b) => a.price - b.price)
     .slice(0, limit);
 }

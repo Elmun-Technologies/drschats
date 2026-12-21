@@ -247,3 +247,16 @@ A/B hisobotidan foydalaning.
 
 CTR = 100 × home_hero_click / home_hero_view. Bir xil davr va qurilma turi
 boʻyicha solishtiring. Xarid yakunlanganini alohida tekshiring.
+
+### Savatdagi toʻlov tanlovi
+
+Rozilik bergan tashrifchilar uchun `checkout_payment_availability` savat
+ochilganda va toʻlov holati oʻzgarganda yoziladi. `available` onlayn usullar
+ochiqligini, `restricted` mahsulot bo‘yicha cheklovni, `offline` esa savatga
+onlayn provayderlar berilmaganini bildiradi.
+
+`checkout_order_attempt` yuborilgan buyurtmaga javob olinganda yoziladi.
+`entry` oddiy savat yoki tezkor xaridni, `payment_type` tanlangan usulni,
+`outcome` esa accepted, rejected yoki network_error natijasini bildiradi.
+Qayta urinish ham sanaladi. Accepted buyurtma qabul qilinganini bildiradi.
+Tushum uchun admin panelidagi tasdiqlangan toʻlovlarni tekshiring.

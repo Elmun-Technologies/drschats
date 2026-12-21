@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n/routing";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { railProduct } from "@/components/product/card-product";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { SupportButton } from "@/components/product/SupportButton";
 import { getAllProducts } from "@/lib/shop/all-products";
@@ -61,7 +62,7 @@ export default async function CartPage({
 
   return (
     <div className="wrap pb-9 pt-1 lg:pb-[72px] lg:pt-5">
-      <CheckoutForm recommended={recommended} prices={prices} promoCodes={PROMO_CODES_ENABLED} firstOrder={firstOrder} loyalty={loyalty} onlineProviders={noFiscalIds ? onlineProviders : []} noFiscalIds={noFiscalIds ?? []} express={express} />
+      <CheckoutForm recommended={recommended.map(railProduct)} prices={prices} promoCodes={PROMO_CODES_ENABLED} firstOrder={firstOrder} loyalty={loyalty} onlineProviders={noFiscalIds ? onlineProviders : []} noFiscalIds={noFiscalIds ?? []} express={express} />
       <SupportButton />
     </div>
   );

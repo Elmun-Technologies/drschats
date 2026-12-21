@@ -238,3 +238,22 @@ avval `docker login ghcr.io` (read:packages tokeni).
 | `/api/health` 503 | baza: `docker compose logs db` |
 | Rasm yuklanmaydi | `AWS_*`, bucket Public emas, yoki `STORAGE_PUBLIC_URL` build'da yoʻq (Variables) |
 | Buyurtma «qabul qilinmadi» | `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` yoʻq yoki bot chatga qoʻshilmagan |
+
+### Tashqi tekshiruv
+
+Serverdan tashqarida `python3 scripts/storefront-health.py` yoki GitHub Actions
+orqali **Govita availability → Run workflow** ishga tushiriladi. Bosh sahifaning
+ikki tili, savat, toʻlov sahifasi va /api/health tekshiriladi. Skript buyurtma
+yaratmaydi. Baza ishlamasa, zaxira katalog yoqilsa yoki fon jarayoni sogʻlom
+boʻlmasa ham xato qaytaradi. Har bir xato 10 soniyalik tanaffus bilan yana
+ikki marta tekshiriladi.
+
+Avtomatik tekshiruv uchun GitHub Actions repository variable
+`GOVITA_UPTIME_ENABLED=true` kerak. Jadval 15 daqiqalik. GitHub ishni
+kechiktirishi mumkin. Actions daqiqalari sarflanadi. Bildirishnomalar
+GitHub foydalanuvchisining Actions sozlamalariga bogʻliq.
+
+Ikkala domen ham javobsiz qolsa, Hetzner serveri va Coolify ulanishi,
+keyin proksi va govita-web jurnallarini tekshiring. /api/health xato bersa,
+baza va fon jarayoni holatini alohida tekshiring. Tiklangach, tekshiruvni
+takrorlang.

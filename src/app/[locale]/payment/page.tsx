@@ -50,6 +50,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ locale
       <JsonLd data={breadcrumbLd([{ name: t("nav.payment"), url: `${SITE_URL}/${locale}/payment` }])} />
       <InfoHeader title={t("nav.payment")} lead={t(hasOnlinePayment ? "payment.leadOnline" : "payment.lead")} />
 
+      {hasOnlinePayment && <p className="rounded-xl bg-tint-peach px-4 py-3 text-sm text-ink">{t("payment.cashOnlyGuide")}</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
         {methods.map((method) => (
           <div key={method.title} className="flex min-h-[150px] flex-col justify-between gap-6 rounded-[20px] bg-tile p-5 lg:min-h-[180px] lg:p-7">

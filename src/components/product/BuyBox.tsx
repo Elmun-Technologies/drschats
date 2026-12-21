@@ -24,6 +24,8 @@ import { WishlistButton } from "@/components/product/WishlistButton";
 import { useCart } from "@/lib/cart/store";
 import { computeTotals } from "@/lib/cart/pricing";
 import { usePromotions } from "@/lib/cart/promotions-context";
+import { cartLineOf } from "./card-product";
+import { buyNowLines } from "@/lib/cart/buy-preview";
 import { usePricingRules } from "@/lib/commerce/context";
 import { useMiniAppMainButton } from "@/components/telegram/useMiniAppMainButton";
 import { haptic } from "@/lib/telegram/mini-app";
@@ -33,6 +35,13 @@ import { haptic } from "@/lib/telegram/mini-app";
   and the two actions — «Hoziroq sotib olish» first, the cart second — then the free-delivery meter. On a phone the card keeps the price and the choice; the actions move
   to the fixed bar above the tab bar (MobileBuyBar), which adds the same thing.
 */
+function useSelectedPrice(product: Product) {
+  const subscribed = usePurchase((s) => s.productId === product.id && s.mode === "subscription");
+  const { subscriptionFirstPercent } = usePricingRules();
+  const price = subscribed ? product.price - Math.round(product.price * subscriptionFirstPercent / 100) : product.price;
+  return { price, oldPrice: subscribed && price < product.price ? product.price : product.oldPrice };
+}
+
 export function BuyBox({ product: listed, reviewer }: { product: Product; reviewer?: Expert | null }) {
   const product = useLiveProduct(listed);
   const locale = useLocale() as Locale;
@@ -47,9 +56,10 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
   const addToCart = useAddToCart(product);
   const buyNow = useBuyNow(product);
 
-  const discount = discountPercent(product.price, product.oldPrice);
-  const perUnit = unitPriceOf(product);
-  const perDay = dailyPriceOf(product);
+  const selected = useSelectedPrice(product);
+  const discount = discountPercent(selected.price, selected.oldPrice);
+  const perUnit = unitPriceOf({ ...product, price: selected.price });
+  const perDay = dailyPriceOf({ ...product, price: selected.price });
   // A real, tracked count only (lib/catalog/stock-rules); untracked products never show a number.
   const left = product.inStock ? lowStockLeft(product.stock) : null;
   const maxQty = stockCap(MAX_QTY, product.stock?.qty);
@@ -77,7 +87,7 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
 
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <Price amount={product.price} oldAmount={product.oldPrice} locale={locale} size="pdp" layout="inline" className="gap-x-2.5" />
+          <Price amount={selected.price} oldAmount={selected.oldPrice} locale={locale} size="pdp" layout="inline" className="gap-x-2.5" />
           <DiscountBadge percent={discount} />
           {(perUnit || discount > 0) && (
             <span className="text-sm text-muted">
@@ -85,7 +95,7 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
                 perDay !== null
                   ? t("perDay", { price: formatMoney(Math.round(perDay), locale) })
                   : perUnit && t("perUnit", { price: formatMoney(Math.round(perUnit.amount), locale), unit: t(perUnit.unit === "tablet" ? "unitTablet" : "unitCapsule") }),
-                discount > 0 && product.oldPrice && tv("saving", { amount: formatMoney(product.oldPrice - product.price, locale) }),
+                discount > 0 && selected.oldPrice && tv("saving", { amount: formatMoney(selected.oldPrice - selected.price, locale) }),
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -95,6 +105,16 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
         {product.saleEndsAt && <SaleCountdown endsAt={product.saleEndsAt} className="mt-1" />}
       </div>
 
+      {product.inStock && product.cashOnly && (
+        <p className="flex items-center gap-2 rounded-xl bg-tint-peach px-4 py-3 text-sm font-semibold text-ink">
+          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+            <rect x="2" y="5" width="20" height="14" rx="3" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M5 12h1m12 0h1" />
+          </svg>
+          {tv("cashOnlyNote")}
+        </p>
+      )}
       {product.inStock && <DeliveryCutoff />}
 
       {product.inStock ? (
@@ -141,7 +161,7 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
           </Button>
           {qty > 1 && (
             <p className="text-sm text-ink-2">
-              {tb("total")}: <span className="font-semibold text-ink">{formatMoney(product.price * qty, locale)}</span>
+              {tb("total")}: <span className="font-semibold text-ink">{formatMoney(selected.price * qty, locale)}</span>
             </p>
           )}
         </div>
@@ -149,7 +169,7 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
         <OutOfStockNotify productId={product.id} productName={product.name} />
       )}
 
-      {product.inStock && <FreeShippingMeter adding={product.price * qty} />}
+      {product.inStock && <FreeShippingMeter product={product} />}
 
       <span className={cn("flex items-center gap-2 text-[15px] font-medium", !product.inStock && "text-red", left && "font-semibold")}>
         <svg viewBox="0 0 24 24" aria-hidden className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -221,6 +241,7 @@ function PriceDropNotify({ product }: { product: Product }) {
 */
 function MobileBuyBar({ product: listed }: { product: Product }) {
   const product = useLiveProduct(listed);
+  const selected = useSelectedPrice(product);
   const locale = useLocale() as Locale;
   const t = useTranslations("common");
   const addToCart = useAddToCart(product);
@@ -231,7 +252,7 @@ function MobileBuyBar({ product: listed }: { product: Product }) {
       data-buy-bar
       className="fixed inset-x-0 bottom-[var(--tab-bar)] z-40 flex h-[var(--buy-bar)] items-center gap-2.5 border-t border-line bg-bg px-4 lg:hidden"
     >
-      <Price amount={product.price} oldAmount={product.oldPrice} locale={locale} size="bar" className="shrink-0" />
+      <Price amount={selected.price} oldAmount={selected.oldPrice} locale={locale} size="bar" className="shrink-0" />
       {product.inStock ? (
         <>
           <button
@@ -260,13 +281,14 @@ function MobileBuyBar({ product: listed }: { product: Product }) {
 /** Desktop: price and «Savatga» at the right end of the sticky section tabs (v2). */
 export function MiniBuyCard({ product: listed }: { product: Product }) {
   const product = useLiveProduct(listed);
+  const selected = useSelectedPrice(product);
   const locale = useLocale() as Locale;
   const t = useTranslations("common");
   const addToCart = useAddToCart(product);
 
   return (
     <div className="flex shrink-0 items-center gap-4">
-      <span className="text-[17px] font-bold tabular-nums">{formatMoney(product.price, locale)}</span>
+      <span className="text-[17px] font-bold tabular-nums">{formatMoney(selected.price, locale)}</span>
       <Button
         className="h-11 px-[18px]"
         disabled={!product.inStock}
@@ -286,7 +308,10 @@ export function MiniBuyCard({ product: listed }: { product: Product }) {
   lives in the browser, so the bar reads it only after mount (the server HTML
   and the first client render stay identical).
 */
-function FreeShippingMeter({ adding }: { adding: number }) {
+function FreeShippingMeter({ product }: { product: Product }) {
+  const qty = usePurchase((s) => s.qty);
+  const mode = usePurchase((s) => s.mode);
+  const intervalDays = usePurchase((s) => s.intervalDays);
   const locale = useLocale() as Locale;
   const tv = useTranslations("product.v3");
   const lines = useCart((s) => s.lines);
@@ -295,22 +320,26 @@ function FreeShippingMeter({ adding }: { adding: number }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  const totals = computeTotals(mounted ? lines : [], promotions, { rules });
+  const preview = buyNowLines(mounted ? lines : [], {
+    ...cartLineOf(product),
+    quantity: qty,
+    subscription: mode === "subscription" ? { intervalDays } : undefined,
+  });
+  const totals = computeTotals(preview, promotions, { rules });
   const threshold = totals.freeShippingThreshold;
   if (threshold <= 0) return null;
-  // computeTotals reports nothing left for an empty cart, so measure from what is in it.
-  const left = Math.max(0, threshold - (totals.subtotal - totals.discount) - adding);
+  const left = totals.freeShippingRemaining;
   const reached = threshold - left;
 
   return (
-    <div className="flex flex-col gap-2 rounded-input bg-tile px-4 py-3">
+    <div aria-live="polite" className="flex flex-col gap-2 rounded-input bg-tile px-4 py-3">
       <p className="text-sm text-ink-2">
         {left > 0
           ? tv.rich("freeLeft", { amount: formatMoney(left, locale), b: (chunks) => <b className="font-bold text-ink">{chunks}</b> })
           : tv("freeReached")}
       </p>
       <div className="h-1.5 overflow-hidden rounded-full bg-line-strong">
-        <div className="h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${Math.min(100, (reached / threshold) * 100)}%` }} />
+        <div className="h-full rounded-full bg-ink motion-safe:transition-[width] motion-safe:duration-300" style={{ width: `${Math.min(100, (reached / threshold) * 100)}%` }} />
       </div>
     </div>
   );

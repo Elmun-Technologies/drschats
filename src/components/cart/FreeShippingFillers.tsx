@@ -3,14 +3,14 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/lib/i18n/routing";
-import type { Product } from "@/lib/shopflow/types";
+import type { CardProduct } from "@/components/product/card-product";
 import { useCart } from "@/lib/cart/store";
 import { cutoutOf } from "@/lib/catalog/product-facts";
 import { formatMoney } from "@/lib/utils";
 import { useRecoTracking } from "@/components/personalization/RecoTracking";
 
 /** "Add one of these and delivery is free" — under the cart's free-shipping bar. */
-export function FreeShippingFillers({ products }: { products: Product[] }) {
+export function FreeShippingFillers({ products }: { products: CardProduct[] }) {
   const locale = useLocale() as Locale;
   const t = useTranslations("cart.v3");
   const add = useCart((s) => s.add);
