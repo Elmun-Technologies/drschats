@@ -553,7 +553,7 @@ export const rawProducts: RawProduct[] = [
     searchAliases: { uz: ["qahva crema", "krema qahva"], ru: ["кофе крема", "крема", "кофе"] },
     tagline: {
       uz: "Donli qahva, 90% arabika + 10% robusta, 500 g",
-      ru: "Молотый кофе, 90% арабика + 10% робуста, 500 г",
+      ru: "Кофе в зёрнах, 90% арабика + 10% робуста, 500 г",
     },
     description: {
       uz: "Swiss Energy Coffee Crema — Shveytsariya brendidan kuchli va yoqimli qahva. 90% arabika + 10% robusta. 500 g.",
@@ -614,7 +614,7 @@ export const rawProducts: RawProduct[] = [
     searchAliases: { uz: ["qahva crema", "krema qahva"], ru: ["кофе крема", "крема", "кофе"] },
     tagline: {
       uz: "Donli qahva, 90% arabika + 10% robusta, 250 g",
-      ru: "Молотый кофе, 90% арабика + 10% робуста, 250 г",
+      ru: "Кофе в зёрнах, 90% арабика + 10% робуста, 250 г",
     },
     description: {
       uz: "Swiss Energy Coffee Crema — 90% arabika + 10% robusta. Kuchli va kremal aroma. 250 g.",

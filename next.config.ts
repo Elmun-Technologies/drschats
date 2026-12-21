@@ -207,6 +207,7 @@ const nextConfig: NextConfig = {
       cache after boot.
     */
     formats: ["image/webp"],
+    qualities: [75, 88],
     // Product shots are served from the catalogue for a year — they are
     // immutable once published.
     minimumCacheTTL: 31536000,

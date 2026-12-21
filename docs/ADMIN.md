@@ -304,9 +304,10 @@ va `orders.payment_status`/`paid_at` (`0015_online_payments.sql`).
 4. Fiskal chek: har mahsulot formasida «Fiskal chek» — MXIK (17 raqam, tasnif.soliq.uz)
    va qadoq kodi; panelda yetkazish xizmatining kodi va QQS (standart 12%). Kod
    yetishmasa Payme `detail` yuborilmaydi va panel qaysi mahsulotlar ekanini aytadi.
-   MXIK 21 mahsulotga `0035_mxik_codes.sql` bilan yozilgan (Dr Schatz roʻyxati, 2026-11-11;
-   faqat boʻsh maydonga). Qadoq kodlari roʻyxatda yoʻq — panelda toʻldiriladi. Kodsiz:
-   Neuroforce, Aminomorin, Peano, Hamdard Safi, qahvalar.
+   0035, 0043 va 0054 migratsiyalari tasdiqlangan katalog kodlarini boʻsh maydonlarga yozadi.
+   /admin/products?filter=fiscal orqali qolganlarini tekshiring. MXIK va qadoq kodi
+   bir-biriga hamda sotiladigan birlikka mos boʻlishi kerak. Ikkalasidan biri
+   yetishmasa ushbu savat uchun onlayn toʻlov yopiladi.
    **Click cheki** toʻlovdan keyin alohida yuboriladi (`ofd_data/submit_items`,
    `lib/payments/click-fiscal*.ts`): Complete'dan soʻng darhol va ishchi har daqiqada
    qayta urinadi (`payments.fiscal_status`, 0036). Kerak: Click «Merchant user ID»

@@ -5,6 +5,7 @@ import { builtInCatalogStatus } from "@/lib/admin/seed";
 import { importBuiltInCatalog, toggleProductStock } from "@/app/admin/_actions/catalog";
 import { Card, ChipNav, EmptyState, Notice, PageHeader, Pill, buttonClass, inputClass, secondaryButtonClass, som } from "@/components/admin/ui";
 import { SubmitButton } from "@/components/admin/SubmitButton";
+import { FiscalBatch } from "@/components/admin/catalog/FiscalBatch";
 import { CatalogTabs } from "@/components/admin/catalog/CatalogTabs";
 import { BuiltInSyncCard } from "@/components/admin/catalog/BuiltInSyncCard";
 import { LowStockDefaultForm, ReleaseHoursForm, StockButton } from "@/components/admin/catalog/StockControls";
@@ -141,6 +142,9 @@ export default async function AdminProductsPage({
           .filter((key) => key !== "low" || anyTracked)
           .map((key) => ({ href: href({ filter: key }), label: t(FILTERS[key].label), active: key === filter, count: inCategory.filter(FILTERS[key].test).length }))}
       />
+      {filter === "fiscal" && rows.length > 0 && (
+        <FiscalBatch items={rows.slice(0, 100).map(({ id, name, mxikCode, packageCode }) => ({ id, name, mxikCode, packageCode }))} />
+      )}
       <Card>
         {rows.length === 0 ? (
           all.length === 0 && !q ? (

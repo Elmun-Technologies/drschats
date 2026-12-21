@@ -131,6 +131,7 @@ export function ProductGallery({
                   alt={i === 0 ? img.alt : `${img.alt}, ${t("thumb", { index: i + 1 })}`}
                   fill
                   priority={i === 0}
+                  quality={88}
                   loading={i === 0 ? undefined : "lazy"}
                   sizes="(max-width: 1023px) 100vw, 40vw"
                   className={isCutout(i) ? "object-contain p-[9%] lg:p-[10%]" : "object-contain"}

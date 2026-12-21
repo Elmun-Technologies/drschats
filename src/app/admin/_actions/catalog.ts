@@ -3,7 +3,9 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { randomBytes } from "node:crypto";
-import { count, eq } from "drizzle-orm";
+import { fiscalChanges } from "@/lib/admin/fiscal-batch";
+import { missingFiscalCodes } from "@/lib/payments/missing-fiscal";
+import { and, count, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/lib/db/client";
 import { brands, categories, products } from "@/lib/db/schema";
@@ -321,4 +323,27 @@ export async function deleteBrand(form: FormData) {
   await getDb().delete(brands).where(eq(brands.slug, slug));
   refresh();
   redirect("/admin/brands?deleted=1");
+}
+
+export async function saveFiscalBatch(_: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireAdmin("catalog");
+  const changes = fiscalChanges(form);
+  if (!changes?.length) return { error: t("Har bir oʻzgartirilgan qatorga 17 raqamli MXIK va 1–20 raqamli qadoq kodini kiriting.") };
+  try {
+    await getDb().transaction(async (tx) => {
+      for (const { id, mxikCode, packageCode, oldMxik, oldPack } of changes) {
+        const [saved] = await tx.update(products).set({ mxikCode, packageCode, updatedAt: new Date() })
+          .where(and(eq(products.id, id), missingFiscalCodes,
+            sql`coalesce(mxik_code, '') = ${oldMxik} and coalesce(package_code, '') = ${oldPack}`))
+          .returning({ id: products.id });
+        if (!saved) throw new Error("Fiscal codes changed during editing");
+      }
+    });
+  } catch (err) {
+    console.error("[catalog] fiscal batch", err);
+    return { error: t("Kodlar saqlanmadi. Sahifani yangilab, maʼlumotlarni tekshiring.") };
+  }
+  await auditLog(admin, "product.fiscal", null, { ids: changes.map((c) => c.id) });
+  refresh();
+  return { ok: t("Fiskal kodlar saqlandi.") };
 }
