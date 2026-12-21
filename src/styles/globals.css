@@ -686,3 +686,11 @@ html[data-consented] [data-cookie-bar] {
   background-size: min(9.3333%, 25px) 100%;
   background-repeat: no-repeat;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes shop-enter {
+    from { transform: translateY(10px); opacity: .8; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .shop-enter { animation: shop-enter .32s ease-out backwards; }
+}

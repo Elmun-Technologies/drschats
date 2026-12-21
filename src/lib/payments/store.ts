@@ -1,3 +1,4 @@
+import { missingFiscalCodes } from "@/lib/payments/missing-fiscal";
 import "server-only";
 
 import { sql } from "drizzle-orm";
@@ -228,7 +229,7 @@ export async function fiscalCodes(productIds: string[]): Promise<Map<string, { m
 export async function productIdsWithoutFiscalCodes(): Promise<string[]> {
   const rows = (await getDb().execute(sql`
     select id from products
-    where coalesce(mxik_code, '') !~ '^[0-9]{17}$' or coalesce(package_code, '') !~ '^[0-9]{1,20}$'`)) as unknown as { id: string }[];
+    where ${missingFiscalCodes}`)) as unknown as { id: string }[];
   return rows.map((r) => r.id);
 }
 

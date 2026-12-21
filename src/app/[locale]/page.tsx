@@ -5,10 +5,11 @@ import { shopflow } from "@/lib/shopflow";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { JsonLd, localBusinessLd, organizationLd, websiteLd } from "@/lib/seo/jsonld";
 import { byDeepestDiscount } from "@/lib/shop/discounts";
+import { isAdult } from "@/lib/catalog/adult";
 import { promotable } from "@/lib/shop/curation";
 import { productCutout } from "@/lib/content/product-cutouts";
 import { SALE_HREF } from "@/components/layout/nav-links";
-import { HeroSlider, type HeroSlide, type HeroTone } from "@/components/home/HomeHero";
+import { QuickBuy, HeroSlider, type HeroSlide, type HeroTone } from "@/components/home/HomeHero";
 import { HomeDeliveryCard, HomeQuizCard } from "@/components/home/HomeHeroSide";
 import { HomeIntro } from "@/components/home/HomeIntro";
 import { HomeBrands } from "@/components/home/HomeBrands";
@@ -94,8 +95,9 @@ export default async function HomePage({
 
   // The supplement lines the design is built around lead every rail; coffee,
   // devices and anything without a cutout pack shot follow.
-  const lead = (p: Product) => (cutoutOf(p) && !TRAILING_SHELVES.has(p.categorySlug ?? "") ? 0 : 1);
-  const catalogue = [...promotable(listing.items)].sort((a, b) => lead(a) - lead(b));
+  const heroImage = (p: Product) => cutoutOf(p) ?? productCutout(p.slug);
+  const lead = (p: Product) => (p.inStock && heroImage(p) && !TRAILING_SHELVES.has(p.categorySlug ?? "") ? 0 : 1);
+  const catalogue = [...promotable(listing.items).filter((p) => !isAdult(p) && p.categorySlug !== "baby-formula")].sort((a, b) => lead(a) - lead(b));
   const shelves = categories.filter(isStocked);
   const deals = byDeepestDiscount(catalogue).slice(0, 6);
   const dealIds = new Set(deals.map((p) => p.id));
@@ -108,7 +110,9 @@ export default async function HomePage({
     .map((c) => ({ c, items: pool.filter((p) => p.categorySlug === c.slug) }))
     .filter((x) => x.items.length >= 4)
     .slice(0, 3);
-  const curatedAll = pool.slice(0, CURATED);
+  const heroHrefs = new Set((t.raw("slides") as HeroSlide[]).map((s) => s.href));
+  const quick = pool.filter((p) => lead(p) === 0 && !heroHrefs.has(`/product/${p.slug}`)).slice(0, 2);
+  const curatedAll = [...catalogue.filter((p) => !quick.includes(p)), ...quick].slice(0, CURATED);
   const curatedItems: CuratedItem[] = [];
   const seen = new Map<string, CuratedItem>();
   const addCurated = (list: typeof pool, tab: string) =>
@@ -118,7 +122,7 @@ export default async function HomePage({
         known.tabs.push(tab);
         return;
       }
-      const item: CuratedItem = { id: p.id, tabs: [tab], node: <ProductCard product={p} index={curatedItems.length} /> };
+      const item: CuratedItem = { id: p.id, tracking: recoItems([p])[0], tabs: [tab], node: <ProductCard product={p} index={curatedItems.length} /> };
       seen.set(p.id, item);
       curatedItems.push(item);
     });
@@ -175,23 +179,39 @@ export default async function HomePage({
       <JsonLd data={organizationLd(locale)} />
       <JsonLd data={websiteLd(locale)} />
       <JsonLd data={localBusinessLd(locale)} />
-      <div className="flex flex-col gap-12 pb-12 pt-2 lg:gap-16 lg:pb-24 lg:pt-4">
-        <section className="wrap grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-8 pb-12 pt-2 lg:gap-10 lg:pb-24 lg:pt-4">
+        <h1 className="sr-only">{t("v3.intro.title")}</h1>
+        <section className={quick.length ? "wrap grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] lg:gap-4" : "wrap"}>
           <HeroSlider slides={bannerSlides} fallback={fallbackSlides} />
-          <div className="hidden grid-rows-2 gap-4 xl:grid">
-            <HomeQuizCard locale={locale} id="home-quiz" />
-            <HomeDeliveryCard locale={locale} />
-          </div>
+          {quick.length > 0 && (
+            <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto lg:grid lg:auto-rows-fr lg:gap-4">
+              {quick.map((p, i) => (
+                <QuickBuy key={p.id} product={cardProduct(p)} image={heroImage(p)!} index={i} />
+              ))}
+            </div>
+          )}
         </section>
 
-        <div className="wrap lg:-mt-2">
-          <HomeIntro locale={locale} />
-        </div>
+        {curatedAll.length > 0 && (
+          <section aria-labelledby="home-curated" className="wrap">
+            <div className="flex flex-col gap-4 lg:gap-5">
+              <CuratedTabs
+                head={<HomeHead id="home-curated" title={t("storefront")} />}
+                more={<MoreLink href="/products" label={t("v3.all")} />}
+                label={t("v3.curated.label")}
+                tabs={[{ key: "all", label: t("v3.curated.all") }, ...curatedTabs.map(({ c }) => ({ key: c.slug, label: c.name }))]}
+                items={curatedItems}
+                limit={CURATED}
+              />
+            </div>
+          </section>
+        )}
 
         <HomeCategories categories={shelves} />
 
-        <div className="wrap xl:hidden">
-          <HomeQuizCard locale={locale} id="home-quiz-m" />
+        <div className="wrap grid gap-4 md:grid-cols-2">
+          <HomeQuizCard locale={locale} id="home-quiz" />
+          <HomeDeliveryCard locale={locale} />
         </div>
 
         {dealOfDay && <DealOfDay product={cardProduct(dealOfDay.product)} endsAt={dealOfDay.endsAt} />}
@@ -209,23 +229,7 @@ export default async function HomePage({
 
         <HomeBrands locale={locale} catalogue={everything.items} featured={catalogue} />
 
-        {curatedAll.length > 0 && (
-          <section aria-labelledby="home-curated" className="wrap">
-            <TrackedRail list="home_popular" items={recoItems(curatedAll)}>
-              <div className="flex flex-col gap-4 lg:gap-5">
-                <CuratedTabs
-                  head={<HomeHead id="home-curated" title={t("catalog.title")} />}
-                  more={<MoreLink href="/products" label={t("v3.all")} />}
-                  label={t("v3.curated.label")}
-                  tabs={[{ key: "all", label: t("v3.curated.all") }, ...curatedTabs.map(({ c }) => ({ key: c.slug, label: c.name }))]}
-                  items={curatedItems}
-                  limit={CURATED}
-                />
-              </div>
-            </TrackedRail>
-          </section>
-        )}
-
+        <div className="wrap"><HomeIntro locale={locale} /></div>
         <HomeTrust />
         <HomeFaqHelp />
         <HomeSeo />

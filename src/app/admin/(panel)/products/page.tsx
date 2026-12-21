@@ -21,6 +21,7 @@ const FILTERS = {
   out: { label: "Tugaganlar", test: (p: Row) => p.kind !== "unlisted" && !p.inStock },
   low: { label: "Kam qolganlar", test: (p: Row) => p.kind !== "unlisted" && isLowStock(p.stockQty, p.lowAt) },
   sale: { label: "Chegirmada", test: (p: Row) => Boolean(p.oldPrice) },
+  fiscal: { label: "Fiskal kod kerak", test: (p: Row) => p.inStock && p.kind !== "unlisted" && p.needsFiscalCodes },
   noimage: { label: "Rasmsiz", test: (p: Row) => !p.cutout && p.images.length === 0 },
   hidden: { label: "Sotuvdan olingan", test: (p: Row) => p.kind === "unlisted" },
 } as const;

@@ -1,3 +1,4 @@
+import { missingFiscalCodes } from "@/lib/payments/missing-fiscal";
 import "server-only";
 
 import { and, asc, count, desc, eq, gte, ilike, or, sql } from "drizzle-orm";
@@ -40,6 +41,7 @@ export async function listProducts(q?: string) {
     .select({
       id: products.id,
       slug: products.slug,
+      needsFiscalCodes: missingFiscalCodes,
       name: sql<string>`${products.content}->'name'->>'uz'`,
       categorySlug: products.categorySlug,
       brandSlug: products.brandSlug,

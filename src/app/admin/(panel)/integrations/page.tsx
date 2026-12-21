@@ -1,3 +1,4 @@
+import { missingFiscalCodes } from "@/lib/payments/missing-fiscal";
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
@@ -25,7 +26,7 @@ export const dynamic = "force-dynamic";
 async function missingFiscal(): Promise<number> {
   try {
     const rows = (await getDb().execute(sql`
-      select count(*) as n from products where in_stock and (mxik_code is null or package_code is null)`)) as unknown as { n: string }[];
+      select count(*) as n from products where in_stock and kind <> 'unlisted' and ${missingFiscalCodes}`)) as unknown as { n: string }[];
     return Number(rows[0]?.n ?? 0);
   } catch {
     return 0;
@@ -88,7 +89,7 @@ export default async function AdminIntegrationsPage() {
       </div>
 
       <SectionTitle>{t("Onlayn toʻlov")}</SectionTitle>
-      {ready.payme && noFiscal > 0 && <div className="mb-4"><Notice>{t("{n} ta sotuvdagi mahsulotda MXIK yoki qadoq kodi yoʻq — ular bor buyurtmada Payme chekni maʼlumotsiz chiqaradi.", { n: formatNumber(noFiscal) })} <Link href="/admin/products" className={linkClass}>{t("Kodlarni mahsulotlarda kiriting.")}</Link></Notice></div>}
+      {online.length > 0 && noFiscal > 0 && <div className="mb-4"><Notice>{t("{n} ta mahsulotda MXIK yoki qadoq kodi yetishmaydi yoki notoʻgʻri. Bu mahsulotlar savatda boʻlsa, onlayn toʻlov ishlamaydi.", { n: formatNumber(noFiscal) })} <Link href="/admin/products?filter=fiscal" className={linkClass}>{t("Kodlarni mahsulotlarda kiriting.")}</Link></Notice></div>}
       <PaymentForms overview={overview} siteUrl={SITE_URL} ready={ready} ordersInDb={ORDERS_IN_DB} />
 
       <SectionTitle>{t("Yetkazish")}</SectionTitle>

@@ -123,6 +123,16 @@ async function placeOrder({ phone, pay, buyNow = false }) {
   }
   await dismissConsent(p);
   await p.locator('input[autocomplete="name"]').waitFor({ timeout: 30000 });
+  if (pay === "payme") {
+    for (const id of ["payme", "click"]) {
+      const choice = p.locator(`input[name="pay-choice"][value="${id}"]`);
+      check(`${id} stays visible but disabled for missing fiscal codes`, await choice.isDisabled() && await choice.locator("..").isVisible());
+    }
+    check("cash-only cart explains the restriction", (await p.locator("#payment-note").innerText()).includes("Onlayn toʻlov"));
+    await sql`update products set mxik_code = '03304006007000000', package_code = '1343256' where mxik_code is null`;
+    await p.reload({ waitUntil: "networkidle" });
+    await p.locator('input[autocomplete="name"]').waitFor();
+  }
   await p.locator('input[autocomplete="name"]').fill("E2E Mijoz");
   await p.locator('input[autocomplete="tel"]').fill(phone);
   const pick = async (name, value) => {
@@ -204,7 +214,6 @@ check("forged tracking link is a 404", forged.status === 404, `status ${forged.s
 
 // A fresh database is seeded after the migrations, so no product has fiscal codes yet; card payment is
 // offered only for products that do (payments/store.ts productIdsWithoutFiscalCodes), so give the test catalogue some.
-await sql`update products set mxik_code = '03304006007000000', package_code = '1343256' where mxik_code is null`;
 await sql`insert into site_settings (key, value) values ('payments.payme', 'on'), ('payments.payme.test', 'on'), ('payments.click', 'on')
           on conflict (key) do update set value = excluded.value`;
 // Cached pages revalidate on their own; the checkout reads the switch fresh.
