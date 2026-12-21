@@ -36,10 +36,13 @@ const offersXml = (qty: number, price: number) => `<?xml version="1.0" encoding=
 </ПакетПредложений></КоммерческаяИнформация>`;
 
 describe.skipIf(!url)("1C exchange (Postgres)", () => {
-  beforeAll(() => {
+  beforeAll(async () => {
     process.env.DATABASE_URL = url;
     process.env.ONEC_LOGIN = LOGIN;
     process.env.ONEC_PASSWORD = PASSWORD;
+    // Vitest never starts Next, so the first-boot catalogue import must run here.
+    const { autoSeedCatalog } = await import("@/lib/admin/seed");
+    await autoSeedCatalog();
   });
 
   async function call(mode: string, type: string, init: { cookie?: string; body?: string; filename?: string; auth?: string } = {}) {

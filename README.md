@@ -23,14 +23,14 @@ backups, what to do when something breaks: [`docs/DEPLOY-HETZNER.md`](docs/DEPLO
 → «Hozirgi holat: Coolify». The Fly.io files (`fly.toml`, `docs/DEPLOY-FLY.md`) are kept
 as a fallback plan only.
 Without `DATABASE_URL` the site serves the built-in catalogue, so a bare
-`next build && next start` (or any Node host) shows the full storefront.
+`npm run build && npm start` (or any Node host) shows the full storefront.
 
 Two parts of the UI stay hidden on a demo deploy until you ask for them, because
 both show data that is not real — see [Demo flags](#demo-flags).
 
 ## Stack
 
-- **Next.js 15** (App Router) + **TypeScript** (strict) — SSR/SSG/ISR for SEO
+- **Next.js 16** (App Router) + **TypeScript** (strict) — SSR/SSG/ISR for SEO
 - **next-intl** — `/uz` `/ru` routing, hreflang, localized metadata
 - **Tailwind CSS v4** — CSS-first design tokens (`src/styles/globals.css`)
 - **CSS animations** for anything on the critical path (reveals, accordion,
@@ -46,7 +46,7 @@ both show data that is not real — see [Demo flags](#demo-flags).
 ## Getting started
 
 ```bash
-npm install
+npm ci --legacy-peer-deps  # Node 22.21 or newer on the 22.x line
 cp .env.example .env      # no DATABASE_URL → built-in catalogue
 npm run dev               # http://localhost:3000  -> /uz
 ```
@@ -57,9 +57,10 @@ Scripts:
 |---|---|
 | `npm run dev` / `build` / `start` | development, production build, serve |
 | `npm run lint` | ESLint |
-| `npm test` | unit tests (vitest) |
+| `npm test` | unit tests (Vitest) |
+| `npm run test:db` | PostgreSQL integration suite on a disposable database |
 | `npm run audit` | rendered-quality audit — needs a **production** build running, see [Quality](#quality) |
-| `npm run audit:deps` | dependency audit against a tracked baseline |
+| `npm run audit:deps` | production dependencies, no high or critical exceptions |
 | `npm run assets:ingest` | normalize real product photos into the catalogue |
 | `npm run videos:doctor` | refresh the doctor-video pipeline |
 
@@ -118,21 +119,29 @@ added in the platform render automatically via the template.
 
 ## Quality
 
-Three gates run in CI on every pull request (`.github/workflows/ci.yml`):
+These checks run on every pull request (`.github/workflows/ci.yml`):
 
-1. **Lint, typecheck, unit tests, production build** — 113 unit tests plus 51
-   backend tests.
+1. **Lint, typecheck, unit tests and production build**, plus FastAPI and Telegram bot tests.
 2. **Rendered-quality audit** (`npm run audit`) — Playwright checks against a
    *production* build: WCAG contrast, accessible names, `alt` text, heading
    order, tap targets, clipped text, horizontal overflow, elements trapped
    under the bottom bars, dialog semantics, and that every URL which should 404
    actually answers 404. It exits non-zero on any finding.
-3. **Dependency audit** (`npm run audit:deps`) — fails on any high/critical
-   advisory that has a fix. Advisories whose only fix is a major upgrade are
-   held in a documented baseline that **fails when a row goes stale**, so the
-   list can only shrink.
+3. **Dependency audit** (`npm run audit:deps`) fails for every high or critical production advisory.
+4. **PostgreSQL integration** runs independently on versions 16 and 18. The E2E job uses its own database for checkout, payment callbacks and admin flows.
 
-The current state of gate 2 is recorded in [`CLAUDE.md`](CLAUDE.md#sifat-darajasi--nolda-turadi).
+### Running database tests
+
+Use a fresh disposable database. Tests change orders, customer records and queued messages. Keep production credentials out of the process. The 1C suite loads the built-in catalogue and uses test credentials.
+
+```bash
+export TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/govita_tests
+unset INTEGRATION_ENCRYPTION_KEY
+DATABASE_URL="$TEST_DATABASE_URL" npm run db:migrate
+npm run test:db
+```
+
+Coolify receives a push webhook independently of CI. Require passing PR checks before merging to main. The Compose and Fly workflows run manually on main for fallback deployments.
 
 Run the rendered audit locally:
 

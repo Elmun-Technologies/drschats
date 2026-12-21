@@ -25,16 +25,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
-      # The other "audit" job in this file measures what the site renders. This
-      # one measures what it is built from, and they are not the same thing:
-      # a critical framework advisory sat unpatched here for want of a step
-      # that would have named it.
-      #
-      # Not a bare `npm audit --audit-level=high` — that fails on the first run
-      # and stays failing, because the Sanity CLI chain has no fix short of a
-      # major CMS migration, and a permanently red check gets ignored. This
-      # gates everything fixable now and holds the rest in a baseline that
-      # fails when a row goes stale. See scripts/audit/deps.mjs.
       - name: Dependency audit
         run: npm run audit:deps
 
@@ -92,6 +82,33 @@ jobs:
           npm run audit
         env:
           BASE_URL: http://localhost:3000
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        postgres: [16, 18]
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: govita_tests
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/govita_tests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: DATABASE_URL="$TEST_DATABASE_URL" npm run db:migrate
+      - run: npm run test:db
 
   # The paths that only exist with a database — orders, the payment
   # callbacks (Payme, Click), signed tracking, the admin wall, roles and

@@ -342,29 +342,12 @@ haqiqatga mos bo'lishi kerak (3-bo'limga qarang).
 
 ---
 
-## 🟡 6. Sanity'ni 6-versiyaga o'tkazish
+## 6. Sanity Studio
 
-Production dependency daraxtida **19 ta** high/critical maslahat qolgan va
-ularning hammasi bitta joyga borib taqaladi: `sanity` 3.x o'zi bilan Sanity
-CLI va deploy zanjirini (`@sanity/runtime-cli` → `@architect/*` → `adm-zip`,
-`decompress`) olib keladi. Yagona tuzatish — `sanity@6`, ya'ni **major CMS
-migratsiyasi**.
-
-Bu xavfli emas, chunki zanjir **build/admin vositasi**: xizmat qilinadigan
-saytda ishlamaydi. Runtime'da kerak bo'lgani — `next-sanity` (`createClient`,
-`groq`). Shunga qaramay, CI buni ko'zdan qochirmaydi:
-
-```bash
-npm run audit:deps
-```
-
-Skript tuzatishga mumkin bo'lgan har qanday high/critical uchun **yiqiladi**
-(hozir 0 ta), qolganlarini esa `scripts/audit/deps.mjs` dagi baseline'da sababi
-bilan ushlab turadi. Baseline faqat bir tomonga ishlaydi: qator eskirsa audit
-yiqiladi va uni o'chirishni talab qiladi — ro'yxat o'z-o'zidan qisqaradi.
-
-**Kerak:** migratsiyaga ruxsat va vaqt oynasi. Sanity'ga ma'lumot kiritilmagan
-paytda qilish eng arzon — hozir ko'chiradigan kontent yo'q.
+Sanity, Vision va GROQ 7.1.0 ga yangilandi. Node 22.21 yoki yangiroq 22.x kerak.
+`npm run audit:deps` har qanday high yoki critical natijada CI ni to‘xtatadi.
+CMS ulangan sinov muhitida `/studio` va `/admin/content/studio` sahifalarini oching,
+tahrirchi sifatida qoralama saqlab, qayta yuklang. Production ma’lumotlarini o‘zgartirmang.
 
 ---
 

@@ -31,6 +31,9 @@ function report(operation: string, error: unknown) {
 
 export function withResilientReads(client: ShopflowClient): ShopflowClient {
   return {
+    // Complete reads must propagate failure. The consumer chooses whether an
+    // empty state is acceptable (shelves) or the response must fail (sitemap).
+    ...(client.getAllProducts && { getAllProducts: client.getAllProducts.bind(client) }),
     async getCategories(locale: Locale): Promise<Category[]> {
       try {
         return await client.getCategories(locale);
@@ -45,7 +48,7 @@ export function withResilientReads(client: ShopflowClient): ShopflowClient {
         return await client.getProducts(params);
       } catch (error) {
         report("getProducts", error);
-        return { items: [], total: 0, page: params.page ?? 1, pageSize: params.pageSize ?? 0 };
+        return { incomplete: true, items: [], total: 0, page: params.page ?? 1, pageSize: params.pageSize ?? 0 };
       }
     },
 

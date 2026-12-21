@@ -17,7 +17,7 @@ export async function moderateReviewAction(form: FormData) {
   if (!parsed.success) return;
   const slug = await moderateReview(parsed.data.id, parsed.data.status, admin.email);
   await auditLog(admin, `review.${parsed.data.status}`, String(parsed.data.id));
-  revalidateTag(CATALOG_TAG);
+  revalidateTag(CATALOG_TAG, { expire: 0 });
   if (slug) {
     revalidatePath(`/uz/product/${slug}`);
     revalidatePath(`/ru/product/${slug}`);

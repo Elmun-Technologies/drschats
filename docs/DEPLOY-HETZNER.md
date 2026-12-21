@@ -1,4 +1,21 @@
-# Hetzner'ga deploy
+# Hetzner’da reliz tartibi
+
+**Asosiy yo‘l — [Coolify](#coolify).** Saytning serverda ishlashi mijozlarga sotuv ochilganini anglatmaydi. Paneldagi GitHub push webhook CI tugashini kutmaydi. Main uchun majburiy PR tekshiruvlarini sozlang. Webhook faol bo‘lsa, ayni serverga Compose yoki Fly orqali ikkinchi avtomatik deploy yoqmang.
+
+| Yo‘l | Ishga tushishi | Ma’lumotlar bazasi |
+|---|---|---|
+| Coolify | main ga push, Coolify webhook | Postgres 18, post-deploy migratsiya |
+| Compose | GitHub Actions orqali qo‘lda | Postgres 17, ilovadan oldin migratsiya |
+| Fly | GitHub Actions orqali qo‘lda, zaxira | release_command migratsiyasi |
+
+## Relizdan oldin
+
+1. PR dagi CI tekshiruvlari, jumladan PostgreSQL 16 va 18 sinovlari, muvaffaqiyatli yakunlanganini tekshiring.
+2. Coolify panelida joriy commit, baza versiyasi va oxirgi tiklanadigan zaxira nusxasini qayd qiling. Post-deploy migratsiya ishlaguncha yangi kod avvalgi sxema bilan ham ishlashi kerak. Ustunni o‘chirish va unga murojaatni tugatishni alohida relizlarga ajrating.
+3. Deploydan so‘ng migratsiya jurnalida `[db:migrate] up to date`, `/api/health` javobida `database=up` va `degraded=false` holatlarini tekshiring. Ikkala tilda ham katalog, savat va sitemapni oching. Sinov buyurtmasini alohida test muhitida yakunlang.
+4. Xatoda Coolify orqali avvalgi mos image’ga qayting. Qo‘llangan SQL fayllarini tahrirlamang. Sxema tuzatish uchun keyingi migratsiyadan foydalaning.
+
+## Compose orqali muqobil deploy
 
 Bitta server, Docker Compose: **Caddy** (HTTPS avtomatik) → **app** (Next.js, `Dockerfile`)
 → **Postgres 17** (server ichida, internetga ochilmaydi). Yonida: **migrate** (har deploy'da
@@ -8,13 +25,15 @@ Rasmlar — Hetzner Object Storage (S3).
 Fayllar: `deploy/hetzner/` (`compose.yaml`, `Caddyfile`, `.env.example`, `setup.sh`),
 workflow: `.github/workflows/hetzner-deploy.yml`.
 
-`main` ga merge → CI yashil → image `ghcr.io/elmun-technologies/drschats:<sha>` → serverda
+CI tekshirilgan `main` uchun qo‘lda Run workflow → image `ghcr.io/elmun-technologies/drschats:<sha>` → serverda
 `migrate` + `up -d` → `https://www.govita.uz/api/health` tekshiriladi.
 
 > **Qonun.** ZRU-547 (shaxsiy maʼlumotlar) Oʻzbekiston fuqarolarining maʼlumotini
 > Oʻzbekistondagi serverda saqlashni talab qiladi; Hetzner — Germaniya/Finlyandiya.
 > Ishga tushirishdan oldin yurist bilan tekshiring (pd.gov.uz reyestri ham). Kerak boʻlsa xuddi
 > shu `deploy/hetzner/` mahalliy VPS'da (UZ data-markaz) ham oʻzgarishsiz ishlaydi.
+
+<a id="coolify"></a>
 
 ## Hozirgi holat: Coolify (2026-11-14, jonli)
 
@@ -128,7 +147,7 @@ STORAGE_PUBLIC_URL=https://govita-media.fsn1.your-objectstorage.com
 `STORAGE_PUBLIC_URL` va `BUCKET_NAME` **build vaqtida ham** kerak (rasm optimizatori va CSP
 shu hostga ruxsat beradi) — GitHub **Variables** ga ham yozing (4-band).
 
-## 4. GitHub (avtomatik deploy)
+## 4. GitHub Actions orqali Compose deploy
 
 Kompyuteringizda deploy kaliti:
 ```bash

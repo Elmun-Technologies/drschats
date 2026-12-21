@@ -11,7 +11,7 @@ import type { FormState } from "./catalog";
 import { t } from "@/lib/admin/i18n/server";
 
 function refresh() {
-  revalidateTag(CATALOG_TAG);
+  revalidateTag(CATALOG_TAG, { expire: 0 });
   revalidatePath("/", "layout");
 }
 

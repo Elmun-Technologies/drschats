@@ -66,7 +66,7 @@ export async function saveOnecIntegration(_: FormState, form: FormData): Promise
   } catch {
     return { error: t("Saqlab boʻlmadi. Database migratsiyasini tekshiring va qayta urinib koʻring.") };
   }
-  revalidateTag(SITE_SETTINGS_TAG);
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/admin/integrations");
   revalidatePath("/admin/onec");
   await auditLog(admin, "integration.save", "onec", { enabled, priceFrom1c: config.priceFrom1c, exportFrom: config.exportFrom });

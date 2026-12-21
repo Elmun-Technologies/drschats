@@ -5,8 +5,7 @@ import { REGION_KEYS, TASHKENT_DISTRICTS } from "@/lib/checkout/regions";
 import { isOfficialBrand, productBrand } from "@/lib/content/product-brands";
 import { composeAddress } from "@/lib/checkout/address";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { checkoutResolver, type FormValues } from "@/lib/checkout/form";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
@@ -49,7 +48,6 @@ import { PhoneProofField } from "./PhoneProofField";
 import { usePoints } from "@/lib/loyalty/store";
 import { LOYALTY_OFF, earnFor, maxRedeemable, type PublicLoyalty } from "@/lib/loyalty/model";
 import { useMiniAppMainButton } from "@/components/telegram/useMiniAppMainButton";
-import { normalizeUzPhone } from "@/lib/phone";
 import { SESSION_EVENT, TELEGRAM_LOGIN_ON } from "@/lib/config/telegram-login";
 import { hasCustomerSessionHint } from "@/lib/customer/use-telegram-login";
 import { TelegramStart } from "@/components/customer/TelegramStart";
@@ -206,51 +204,6 @@ export function CheckoutForm({
   // begin_checkout: the first time the customer starts filling the order form.
   const checkoutStarted = useRef(false);
 
-  /*
-    A pickup customer collects the order, so asking them for a region and a
-    street address is a question with no answer — and a required one used to
-    block the order completely (`region` was non-empty in every case). Both are
-    required only for a courier delivery; for pickup the form sends the
-    collection point, which the customer has already been shown.
-  */
-  const schema = z.object({
-    name: z.string().min(2, t("errorRequired")),
-    phone: z.string().refine((v) => normalizeUzPhone(v) !== null, t("errorPhone")),
-    // Optional: the phone is what an operator calls, and demanding an address
-    // as well would cost more orders than the confirmation email is worth.
-    email: z.union([z.string().email(t("errorEmail")), z.literal("")]).optional(),
-    region: z.string().optional(),
-    district: z.string().optional(),
-    street: z.string().optional(),
-    house: z.string().optional(),
-    apartment: z.string().optional(),
-    landmark: z.string().optional(),
-    note: z.string().optional(),
-    method: z.enum(["courier", "pickup"]),
-    payment: z.enum(["online", "cod"]),
-    /** Which provider's page will take the money, when paying online. */
-    provider: z.enum(["payme", "click", "uzum"]).optional(),
-    subscribe: z.boolean().optional(),
-    smsConsent: z.boolean().optional(),
-  }).superRefine((values, ctx) => {
-    if (values.method !== "courier") return;
-    if (!values.region) ctx.addIssue({ code: "custom", path: ["region"], message: t("errorRequired") });
-    // Street and house are one line: a courier needs the address, not two boxes for it.
-    for (const field of ["district", "street"] as const) {
-      if (!values[field]?.trim()) ctx.addIssue({ code: "custom", path: [field], message: t("errorRequired") });
-    }
-  }).refine(
-    /*
-      Online payment without a provider is an order nobody can pay. The check
-      lives here as well as in the UI because the UI can be bypassed by an
-      autofill or a stale tab, and an unpaid "online" order would sit in the
-      operator queue looking paid.
-    */
-    (values) => values.payment !== "online" || Boolean(values.provider),
-    { path: ["provider"], message: t("errorRequired") },
-  );
-  type FormValues = z.infer<typeof schema>;
-
   const {
     register,
     handleSubmit,
@@ -259,7 +212,7 @@ export function CheckoutForm({
     setValue,
     formState: { errors },
   } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: checkoutResolver(t),
     defaultValues: {
       method: "courier",
       payment: onlineProviders.length ? "online" : "cod",
@@ -434,8 +387,10 @@ export function CheckoutForm({
       setValue("payment", "cod");
       setValue("provider", undefined);
     } else {
+      const selected = onlineProviders.find((id) => id === value);
+      if (!selected) return;
       setValue("payment", "online");
-      setValue("provider", value as "payme" | "click" | "uzum", { shouldValidate: Boolean(errors.provider) });
+      setValue("provider", selected, { shouldValidate: Boolean(errors.provider) });
     }
   };
   const method = watch("method");

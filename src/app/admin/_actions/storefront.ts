@@ -24,8 +24,8 @@ import { t } from "@/lib/admin/i18n/server";
   of the day change on the next page view.
 */
 function refreshStorefront({ catalog = false } = {}) {
-  revalidateTag(MERCH_TAG);
-  if (catalog) revalidateTag(CATALOG_TAG);
+  revalidateTag(MERCH_TAG, { expire: 0 });
+  if (catalog) revalidateTag(CATALOG_TAG, { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin/storefront", "layout");
 }

@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { COUPLES_HREF, isAdult } from "@/lib/catalog/adult";
 import type { MetadataRoute } from "next";
 import { locales, routing } from "@/lib/i18n/routing";
-import { shopflow } from "@/lib/shopflow";
+import { exportCatalogue } from "@/lib/seo/catalogue";
 import { getArticles, listArticleSlugs } from "@/lib/content/blog.sanity";
 import { listExpertSlugs } from "@/lib/content/experts.sanity";
 import { getHealthTopicIndex } from "@/lib/content/health-topics.sanity";
@@ -12,7 +12,6 @@ import { TOPIC_BASE_PATH, TOPIC_KINDS } from "@/lib/content/topic-paths";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/config/site";
 import { isStocked } from "@/lib/shop/categories";
-import { getAllProducts } from "@/lib/shop/all-products";
 import type { Product } from "@/lib/shopflow/types";
 import { brandOf } from "@/lib/catalog/product-facts";
 import { getCustomerStories } from "@/lib/content/stories.sanity";
@@ -28,14 +27,11 @@ import { getLoyaltyRules } from "@/lib/loyalty/settings";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [categories, allProducts] = await Promise.all([
-    shopflow.getCategories(routing.defaultLocale).catch(() => []),
-    getAllProducts({ locale: routing.defaultLocale, sort: "popular", adult: "include" }).catch(() => ({ items: [] as Product[], total: 0, page: 1, pageSize: 0 })),
-  ]);
+  const { categories, products } = await exportCatalogue(routing.defaultLocale, "include");
 
   // Build a rating map for priority boosting
   const ratingMap = new Map<string, number>(
-    allProducts.items.map((p: Product) => [p.slug, p.rating]),
+    products.map((p: Product) => [p.slug, p.rating]),
   );
 
   // An empty shelf is a page with nothing on it — listed once it has a product.
@@ -62,11 +58,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   */
   const optional = [
     ...(hasLicence() ? ["/licenses"] : []),
-    ...(hasReviews(allProducts.items, stories.length) ? ["/reviews"] : []),
+    ...(hasReviews(products, stories.length) ? ["/reviews"] : []),
     "/offer",
     ...(loyaltyProgrammeLive(loyaltyRules) ? ["/loyalty"] : []),
     // The 18+ page is indexed once its shelf has products (owner's decision, 2026-11-25).
-    ...(allProducts.items.some(isAdult) ? [COUPLES_HREF] : []),
+    ...(products.some(isAdult) ? [COUPLES_HREF] : []),
   ];
 
   const populatedFamilies = new Set(healthTopics.map((t) => TOPIC_BASE_PATH[t.kind]));
@@ -81,9 +77,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(expertSlugs.length > 0 ? ["/experts"] : []),
     ...TOPIC_KINDS.map((kind) => TOPIC_BASE_PATH[kind]).filter((p) => populatedFamilies.has(p)),
   ];
-  const productPaths = allProducts.items.map((p) => `/product/${p.slug}`);
+  const productPaths = products.map((p) => `/product/${p.slug}`);
   // A brand page with no products is an empty page — listed once it has one.
-  const brandPaths = [...new Set(allProducts.items.filter((p) => !isAdult(p)).map((p) => brandOf(p)?.slug).filter(Boolean))].map(
+  const brandPaths = [...new Set(products.filter((p) => !isAdult(p)).map((p) => brandOf(p)?.slug).filter(Boolean))].map(
     (slug) => `/brands/${slug}`,
   );
   const blogPaths = blogSlugs.map((slug) => `/blog/${slug}`);
@@ -95,12 +91,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   */
   const lastModified = new Map<string, Date>([
     ...articles.map((a): [string, Date] => [`/blog/${a.slug}`, new Date(a.date)]),
-    ...allProducts.items
+    ...products
       .filter((p) => p.updatedAt && Number.isFinite(Date.parse(p.updatedAt)))
       .map((p): [string, Date] => [`/product/${p.slug}`, new Date(p.updatedAt!)]),
   ]);
   const images = new Map<string, string[]>(
-    allProducts.items.map((p) => [`/product/${p.slug}`, p.images.slice(0, 3).map((i) => absoluteUrl(i.url))]),
+    products.map((p) => [`/product/${p.slug}`, p.images.slice(0, 3).map((i) => absoluteUrl(i.url))]),
   );
   const expertPaths = expertSlugs.map((slug) => `/experts/${slug}`);
   const topicPaths = healthTopics.map((t) => `${TOPIC_BASE_PATH[t.kind]}/${t.slug}`);

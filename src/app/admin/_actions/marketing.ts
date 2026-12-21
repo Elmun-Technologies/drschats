@@ -160,7 +160,7 @@ const promotionSchema = z
   });
 
 function refreshCatalog() {
-  revalidateTag(CATALOG_TAG);
+  revalidateTag(CATALOG_TAG, { expire: 0 });
   revalidatePath("/", "layout");
 }
 

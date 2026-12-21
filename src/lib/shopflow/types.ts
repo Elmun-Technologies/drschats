@@ -160,6 +160,7 @@ export interface ProductListParams {
 }
 
 export interface ProductListResult {
+  incomplete?: boolean;
   items: Product[];
   total: number;
   page: number;
@@ -290,7 +291,11 @@ export interface OrderResult {
 }
 
 /** The contract every Shopflow client (mock or real HTTP) implements. */
+export type CatalogueQuery = Omit<ProductListParams, "page" | "pageSize">;
+
 export interface ShopflowClient {
+  /** In-memory engines can resolve and sort the entire selection in one pass. */
+  getAllProducts?(params: CatalogueQuery): Promise<ProductListResult>;
   getCategories(locale: Locale): Promise<Category[]>;
   getProducts(params: ProductListParams): Promise<ProductListResult>;
   getProduct(slug: string, locale: Locale): Promise<Product | null>;

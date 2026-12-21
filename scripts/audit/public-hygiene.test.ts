@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
   What is allowed to be served from /public.
 
   Everything under public/ is reachable by anyone at a guessable URL, with no
-  authentication and no middleware in front of it — src/middleware.ts matches
+  authentication and no middleware in front of it — src/proxy.ts matches
   everything *except* paths containing a dot, precisely so that assets are
   served straight off disk. That makes it the one directory where a stray file
   is a published file.

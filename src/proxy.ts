@@ -20,7 +20,7 @@ const intl = createMiddleware(routing);
   so server logs can quote it, and in the response, so a customer or an
   operator can.
 */
-export default async function middleware(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const requestId = requestIdFrom(request.headers.get(REQUEST_ID_HEADER));
   if (pathname.startsWith("/api/")) {
