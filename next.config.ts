@@ -91,7 +91,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["*.e2b.app"],
   // Harmless header, free information for anyone fingerprinting the stack.
   poweredByHeader: false,
-  transpilePackages: ["sanity", "next-sanity", "@sanity/ui", "@sanity/vision"],
+  transpilePackages: ["sanity", "@sanity/ui", "@sanity/vision"],
   experimental: {
     /*
       Lets app/global-not-found.tsx own the document for locale-less 404s. The

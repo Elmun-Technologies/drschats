@@ -1,22 +1,18 @@
 name: Deploy to Fly
 
-# Every merge to main goes live on its own: after CI passes for that commit,
+# Manual fallback only. After CI passes for the selected main commit,
 # this job prepares Fly (scripts/fly/ci-prepare.sh — creates the app if
 # needed, attaches the database, generates internal keys once, copies the
 # secrets kept in GitHub) and deploys exactly that commit. Database
 # migrations run in fly.toml's release_command.
 #
-# One-time setup, all in the browser (docs/DEPLOY-FLY.md, "Avtomatik deploy"):
+# One-time setup, all in the browser (docs/DEPLOY-FLY.md, "GitHub Actions orqali qo‘lda deploy"):
 #   FLY_API_TOKEN       Fly → Account → Access Tokens → org token
 #   FLY_MPG_CLUSTER_ID  Fly → Managed Postgres → your cluster's ID
 # Optional secrets (copied to Fly when set here): ADMIN_SETUP_TOKEN,
 # TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, ESKIZ_EMAIL, ESKIZ_PASSWORD, …
 # Without FLY_API_TOKEN the job skips with a warning.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -30,11 +26,7 @@ jobs:
   deploy:
     # A manual run deploys main only: dispatching another branch would put an
     # unreviewed, untested commit in production.
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'main')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -47,13 +39,13 @@ jobs:
             echo "present=yes" >> "$GITHUB_OUTPUT"
           else
             echo "present=no" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Fly deploy skipped::FLY_API_TOKEN secret yoʻq — sayt yangilanmadi. GitHub → Settings → Secrets and variables → Actions ga qoʻshing (docs/DEPLOY-FLY.md, «Avtomatik deploy»)"
+            echo "::warning title=Fly deploy skipped::FLY_API_TOKEN secret yoʻq — sayt yangilanmadi. GitHub → Settings → Secrets and variables → Actions ga qoʻshing (docs/DEPLOY-FLY.md, «GitHub Actions orqali qo‘lda deploy»)"
           fi
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.token.outputs.present == 'yes'
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
         if: steps.token.outputs.present == 'yes'
@@ -118,7 +110,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.token.outputs.present == 'yes'
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
         if: steps.token.outputs.present == 'yes'

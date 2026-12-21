@@ -1,4 +1,6 @@
-# Deploy — Fly.io
+# Fly.io zaxira deploy
+
+Asosiy muhit [Coolify](DEPLOY-HETZNER.md#coolify). Quyidagi yo‘l faqat Fly tanlansa ishlatiladi.
 
 Sayt, baza va rasmlar bitta Fly tashkilotida. Baza **internetga ochilmaydi**:
 sayt unga Fly'ning ichki tarmog'i orqali ulanadi (Fly Managed Postgres
@@ -17,14 +19,13 @@ deploy:  release_command → db/migrations → yangi mashinalar trafik oladi
 |---|---|
 | `Dockerfile` | 3 bosqich: `npm ci` → `next build` (standalone) → `node server.js` (node:22-slim) |
 | `fly.toml` | ilova, region `fra`, health-check `/uz`, 1 mashina doim yoniq, `release_command` |
-| `.github/workflows/fly-deploy.yml` | `main` ga push → `flyctl deploy` (faqat `FLY_API_TOKEN` secret bo'lsa) |
+| `.github/workflows/fly-deploy.yml` | Run workflow (`main`) → `flyctl deploy` (faqat `FLY_API_TOKEN` secret bo'lsa) |
 | `scripts/db/migrate.mjs` | bitta tranzaksiya + `pg_advisory_xact_lock` — PgBouncer ortida ham xavfsiz |
 
-## Avtomatik deploy — terminalsiz, faqat brauzerda (tavsiya)
+## GitHub Actions orqali qo‘lda deploy
 
-Bir marta sozlanadi, keyin **GitHub'da PR merge qilish — saytni yangilashning
-o'zi**. `main` ga har merge'dan keyin CI o'tsa, GitHub Actions («Deploy to Fly»)
-o'zi: ilovani (yo'q bo'lsa) yaratadi, bazani ulaydi, ichki kalitlarni bir marta
+CI o‘tgach, Actions → Deploy to Fly → Run workflow → main tanlang. Workflow
+ilovani (yo'q bo'lsa) yaratadi, bazani ulaydi, ichki kalitlarni bir marta
 yaratadi, GitHub'dagi kalitlarni Fly'ga ko'chiradi va deploy qiladi; baza
 migratsiyalari `release_command` da. Skript: `scripts/fly/ci-prepare.sh`.
 
@@ -56,9 +57,7 @@ migratsiyalari `release_command` da. Skript: `scripts/fly/ci-prepare.sh`.
    Tugagach, jurnal oxirida sayt va admin havolalari chiqadi:
    `https://govita.fly.dev/admin/setup` → 4-qadamdagi `ADMIN_SETUP_TOKEN`.
 
-**Keyin:** kod o'zgarishi — PR → merge, bo'ldi. Kalitni o'zgartirish — GitHub
-Secrets'da qiymatni yangilab, «Deploy to Fly» → *Run workflow* (yoki keyingi
-merge). Ichki kalitlar (`ADMIN_SESSION_SECRET`, `INTEGRATION_ENCRYPTION_KEY`,
+Keyingi relizlar uchun ham Run workflow tugmasidan foydalaning. Sozlamalar o‘zgarsa, oldin GitHub Secrets qiymatlarini yangilang. Ichki kalitlar (`ADMIN_SESSION_SECRET`, `INTEGRATION_ENCRYPTION_KEY`,
 `MESSAGE_LINK_SECRET`, `LOYALTY_SECRET`, `EMAIL_TOKEN_SECRET`, `CRON_SECRET`)
 faqat yo'q bo'lsa yaratiladi va **hech qachon almashtirilmaydi** — aks holda
 adminlar chiqib ketardi, shifrlangan sozlamalar o'qilmay qolardi va yuborilgan
@@ -144,8 +143,7 @@ fly tokens create deploy -a govita -x 999999h
 ```
 Token → GitHub → repo → Settings → Secrets and variables → Actions →
 `FLY_API_TOKEN`. Keyin GitHub → Actions → «Deploy to Fly» → **Run workflow**.
-Migratsiyalar (`release_command`) o'zi yuradi. Bundan keyin `main` ga har
-merge avtomatik deploy bo'ladi.
+Migratsiyalar (`release_command`) o'zi yuradi. Keyingi deploy ham qo‘lda boshlanadi.
 
 ### 5. Tekshirish
 `https://govita.fly.dev/uz` ochiladi; `fly logs -a govita` da xato yo'q.

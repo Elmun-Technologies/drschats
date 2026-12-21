@@ -93,7 +93,7 @@ npm run build       # production build (TypeScript + ESLint tekshiradi)
 npm run lint        # eslint . (flat config: eslint.config.mjs)
 npm test            # unit testlar (vitest)
 npm run audit       # render sifati auditi — production build kerak
-npm run audit:deps  # dependency auditi (baseline bilan)
+npm run audit:deps  # production paketlari auditi
 ```
 
 Build har doim `npm run build` orqali tekshirilsin — `npx next build` boshqa Next.js versiyasini yuklab olishi mumkin.
@@ -440,12 +440,8 @@ log'i so'rovdan uzoq yashaydi va uchinchi tomon panelida turadi — mijoz
 aloqa ma'lumotini saqlash uchun joy emas. Backend'dagi yagona istisno
 `OTP_DEBUG_ECHO` — `main.py` uni production'da rad etadi.
 
-**Dependency holati:** `npm run audit:deps` CI'da yuradi. Hozir tuzatishga
-mumkin bo'lgan high/critical **0 ta**. Qolgan 12 tasi `sanity` 3.x zanjiriga
-teginadi (yagona tuzatish — `sanity@6` major migratsiyasi) va
-`scripts/audit/deps.mjs` dagi baseline'da sababi bilan yozilgan. Baseline
-**faqat bir tomonga** ishlaydi: qator eskirsa (paket tuzatilsa yoki daraxtdan
-chiqsa) audit yiqiladi va qatorni o'chirishni talab qiladi.
+**Dependency holati.** `npm run audit:deps` CI’da production paketlarini tekshiradi.
+High yoki critical natijalar uchun istisno yo‘q. Sanity Studio 7 uchun Node 22.21+ (22.x) ishlating.
 
 Backend xavfsizligi `backend/app/` da: OTP kodi HMAC bilan va telefon bilan
 tuzilgan holda saqlanadi (`app/otp.py`), `hmac.compare_digest` — constant-time,
