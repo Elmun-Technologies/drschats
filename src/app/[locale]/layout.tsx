@@ -144,6 +144,7 @@ export default async function LocaleLayout({
             </MotionPreferences>
           </CommerceProvider>
           </PromotionsProvider>
+          <TelegramMiniApp />
         </NextIntlClientProvider>
         <Analytics />
         <CartJourney />
@@ -153,7 +154,6 @@ export default async function LocaleLayout({
           <ReferralCapture />
         </Suspense>
         <ServiceWorkerRegistration />
-        <TelegramMiniApp />
       </body>
     </html>
   );
