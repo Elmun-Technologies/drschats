@@ -31,11 +31,13 @@ import { cutoutOf } from "@/lib/catalog/product-facts";
 export function CartLines({
   lines,
   upsells,
+  noFiscalIds = [],
   compact = false,
   onNavigate,
 }: {
   lines: CartLine[];
   upsells: UpsellStep[];
+  noFiscalIds?: readonly string[];
   compact?: boolean;
   onNavigate?: () => void;
 }) {
@@ -46,7 +48,7 @@ export function CartLines({
     <div className="flex flex-col">
       <ul className={cn(!compact && "lg:rounded-[20px] lg:border lg:border-line lg:px-6 lg:py-1")}>
         {lines.map((l, i) => (
-          <Line key={l.lineId} line={l} tint={TINTS[i % TINTS.length]} compact={compact} onNavigate={onNavigate} />
+          <Line cashOnly={noFiscalIds.includes(l.productId)} key={l.lineId} line={l} tint={TINTS[i % TINTS.length]} compact={compact} onNavigate={onNavigate} />
         ))}
       </ul>
       {upsells.length > 0 && (
@@ -67,7 +69,7 @@ export function CartLines({
 /* Pantone tints behind the pack shots (v2), one per row in turn. */
 const TINTS = ["bg-tint-magenta", "bg-tint-mocha", "bg-tint-blue", "bg-tint-peri", "bg-tint-peach", "bg-tile"];
 
-function Line({ line: l, tint, compact, onNavigate }: { line: CartLine; tint: string; compact: boolean; onNavigate?: () => void }) {
+function Line({ line: l, tint, compact, cashOnly, onNavigate }: { cashOnly: boolean; line: CartLine; tint: string; compact: boolean; onNavigate?: () => void }) {
   const locale = useLocale() as Locale;
   const tashkentHours = useCommerce().delivery.tashkentHours;
   const t = useTranslations("cart.v3");
@@ -113,6 +115,7 @@ function Line({ line: l, tint, compact, onNavigate }: { line: CartLine; tint: st
         <Link href={`/product/${l.slug}`} onClick={onNavigate} className={cn("text-[15px] leading-5 hover:underline", !compact && "lg:text-[17px] lg:font-medium lg:leading-[23px]")}>
           {l.name}
         </Link>
+        {cashOnly && <span className="self-start rounded-lg bg-tint-peach px-2 py-1 text-xs font-bold">{tc("cashOnlyItem")}</span>}
         {meta && !compact && <span className="hidden text-sm text-muted lg:block">{meta}</span>}
         {l.soldOut && <span role="status" className="text-sm font-semibold text-red">{common("outOfStock")}</span>}
         {bonus && (

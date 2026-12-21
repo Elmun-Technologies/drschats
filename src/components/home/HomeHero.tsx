@@ -2,7 +2,7 @@
 
 import Image, { getImageProps } from "next/image";
 import { isAllowedImageUrl } from "@/lib/security/csp";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn, formatMoney } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/routing";
@@ -13,7 +13,8 @@ import { Link } from "@/lib/i18n/navigation";
 import { useCart } from "@/lib/cart/store";
 import { useLiveProduct } from "@/lib/shop/useLiveProduct";
 import { cartLineOf, type CardProduct } from "@/components/product/card-product";
-import { Marked } from "./home-ui";
+import { useConsent } from "@/lib/analytics/consent";
+import { track } from "@/lib/analytics/events";
 
 export type HeroTone = "peach" | "peri" | "blue";
 
@@ -87,15 +88,52 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const [reduced, setReduced] = useState(false);
-  useEffect(() => setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+  const root = useRef<HTMLDivElement>(null);
+  const touch = useRef<Touch | null>(null);
+  const [visible, setVisible] = useState(false);
+  const slide = slides[active] ?? slides[0];
+  const key = slide?.key;
+  const consent = useConsent();
+  const views = useRef(new Set<string>());
+  const clicks = useRef(new Set<string>());
+  const impression = useCallback(() => {
+    if (!key || consent !== "granted" || views.current.has(key)) return;
+    views.current.add(key);
+    track("home_hero_view", { slide_id: key });
+  }, [key, consent]);
 
   useEffect(() => {
-    if (count < 2 || reduced || paused || held) return;
-    const id = window.setInterval(() => go(1), 7000);
-    return () => window.clearInterval(id);
-  }, [count, go, active, reduced, paused, held]);
+    const node = root.current;
+    if (!node) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = () => setReduced(media.matches);
+    motion();
+    media.addEventListener("change", motion);
+    let inView = false;
+    const update = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= 0.5;
+      update();
+    }, { threshold: 0.5 });
+    observer.observe(node);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      media.removeEventListener("change", motion);
+    };
+  }, []);
+  useEffect(() => {
+    if (!visible || consent !== "granted") return;
+    const timer = window.setTimeout(impression, 1000);
+    return () => window.clearTimeout(timer);
+  }, [impression, visible, consent]);
+  useEffect(() => {
+    if (count < 2 || reduced || paused || held || !visible) return;
+    const id = window.setTimeout(() => go(1), 7000);
+    return () => window.clearTimeout(id);
+  }, [count, go, active, reduced, paused, held, visible]);
 
-  const slide = slides[active] ?? slides[0];
   if (!slide) return null;
   const index = slides.indexOf(slide);
 
@@ -105,7 +143,24 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
   return (
     <div
       // A photo slide's controls sit over the photo: the ink under them is what they read against.
-      className={cn("relative min-w-0 overflow-x-clip", slide.photo && "rounded-3xl bg-ink lg:rounded-[32px] xl:flex xl:flex-col")}
+      className={cn("relative min-w-0 overflow-x-clip", slide.photo && "rounded-3xl bg-ink lg:rounded-[32px] flex flex-col")}
+      ref={root}
+      onClickCapture={(e) => {
+        const target = (e.target as Element).closest("a, [data-hero-buy]");
+        if (!target || consent !== "granted" || clicks.current.has(slide.key)) return;
+        impression();
+        clicks.current.add(slide.key);
+        track("home_hero_click", { slide_id: slide.key, action: target.hasAttribute("data-hero-buy") ? "add" : "link" });
+      }}
+      onTouchStart={(e) => { touch.current = e.touches.length === 1 ? e.touches[0] : null; }}
+      onTouchEnd={(e) => {
+        const start = touch.current;
+        touch.current = null;
+        if (!start || count < 2) return;
+        const end = e.changedTouches[0];
+        const dx = end.clientX - start.clientX;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(end.clientY - start.clientY) * 1.5) go(dx < 0 ? 1 : -1);
+      }}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -140,7 +195,6 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
             <span>
               {pad(index + 1)} <span className="text-white/70">/ {pad(count)}</span>
             </span>
-            {slide.eyebrow && <span className="rounded-full bg-ink/40 px-3 py-1 text-[13px] font-semibold">{slide.eyebrow}</span>}
           </div>
           <div className="absolute right-4 top-4 z-[3] hidden gap-2 md:flex lg:right-8 lg:top-7">
             {!reduced && (
@@ -199,7 +253,7 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
                     <span
                       key={`${slide.key}-${paused || reduced}`}
                       className={cn("absolute inset-0 origin-left rounded-full bg-white", paused || reduced ? "" : "hero-progress")}
-                      style={{ animationPlayState: held ? "paused" : "running" }}
+                      style={{ animationPlayState: held || !visible ? "paused" : "running" }}
                     />
                   )}
                 </span>
@@ -257,7 +311,7 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
                     <span
                       key={`${slide.key}-${paused || reduced}`}
                       className={cn("absolute inset-0 origin-left rounded-full", dark ? "bg-white" : "bg-ink", paused || reduced ? "" : "hero-progress")}
-                      style={{ animationPlayState: held ? "paused" : "running" }}
+                      style={{ animationPlayState: held || !visible ? "paused" : "running" }}
                     />
                   )}
                 </span>
@@ -271,73 +325,72 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
   );
 }
 
-/*
-  A built-in slide (approved 2026-12-07): the photo fills the card under a dark
-  veil, the title's key words in yellow, the pack shot on a white square, and
-  the pill puts that product in the cart. The card is a link laid under the
-  text, so the pill can be a button of its own.
-*/
 function PhotoSlide({ slide, priority, animate }: { slide: HeroSlide; priority: boolean; animate: boolean }) {
   const common = useTranslations("common");
   if (!slide.photo) return null;
   return (
-    <div
-      className={cn(
-        animate ? "hero-slide-in" : "hero-still",
-        // Beside the two side cards (xl) the slide takes their height, so no ink shows under the photo.
-        "relative h-[480px] overflow-hidden rounded-3xl bg-ink text-white md:h-[500px] lg:h-[520px] lg:rounded-[32px] xl:h-auto xl:min-h-[520px] xl:flex-1",
-      )}
-    >
-      <Image
-        src={slide.photo.src}
-        alt=""
-        fill
-        priority={priority}
-        sizes="(max-width: 1279px) 100vw, 860px"
-        className="object-cover"
-        style={{ objectPosition: slide.photo.position }}
-      />
-      <span aria-hidden className="absolute inset-0 bg-ink/50" />
-      <Link href={slide.href} aria-label={slide.title} className="absolute inset-0 z-[1]" />
+    <div className={cn(animate ? "hero-slide-in" : "hero-still", "group relative flex min-h-[254px] flex-1 flex-col justify-end overflow-hidden rounded-3xl bg-ink p-5 pt-14 text-white md:min-h-[356px] md:rounded-[32px] md:p-8 md:pt-24 lg:p-9 lg:pt-24")}>
+      <Image src={slide.photo.src} alt="" fill priority={priority} sizes="(max-width: 1023px) 100vw, 860px" className="object-cover" style={{ objectPosition: slide.photo.position }} />
+      <span aria-hidden className="absolute inset-0 bg-linear-to-r from-black/80 via-black/55 to-black/30" />
       {slide.image && (
-        <span className="pointer-events-none absolute right-4 top-14 z-[2] flex h-[104px] w-[104px] items-center justify-center rounded-[20px] bg-bg md:top-20 lg:bottom-8 lg:right-8 lg:top-auto lg:h-[210px] lg:w-[210px] lg:rounded-[28px]">
-          <span className="relative h-[86%] w-[86%]">
-            <Image src={slide.image} alt="" fill sizes="(max-width: 1023px) 104px, 190px" className="object-contain" />
-          </span>
+        <span className="absolute right-[4%] top-[43%] aspect-square w-[31%] -translate-y-1/2 rounded-full bg-yellow md:top-[56%] md:w-[30%]">
+          <Image src={slide.image} alt="" fill sizes="(max-width: 767px) 32vw, 250px" className="object-contain drop-shadow-xl motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-105" />
         </span>
       )}
-      <span className="pointer-events-none absolute inset-x-5 bottom-5 z-[2] flex flex-col items-start md:inset-x-8 md:bottom-8 lg:bottom-10 lg:left-10 lg:right-[270px]">
-        <span className="max-w-[560px] text-[32px] font-bold leading-[34px] tracking-[-0.03em] md:text-[46px] md:leading-[48px] lg:text-[54px] lg:leading-[56px] lg:tracking-[-0.035em] xl:text-[58px] xl:leading-[58px]">
-          <Marked text={slide.title} part={slide.hl} className="text-yellow" />
+      <BannerLink href={slide.href} slot="hero" banner={slide.bannerId ? { id: slide.bannerId, title: slide.title } : undefined}
+        className="relative flex flex-col items-start gap-3 outline-offset-4 before:absolute before:-inset-[120%] md:gap-4">
+        <span className={cn("text-[26px] font-extrabold leading-[1.08] tracking-tight md:text-[40px] xl:text-[46px]", slide.image ? "max-w-[65%]" : "max-w-[580px]")}>
+          {slide.product ? <><span className="mb-1 block text-sm font-bold tracking-normal text-yellow md:text-lg">{slide.product.brand}</span>{slide.product.name}</> : slide.title}
         </span>
-        {slide.subtitle && <span className="mt-3 max-w-[480px] text-[15px] leading-[22px] text-white lg:mt-4 lg:text-base lg:leading-6">{slide.subtitle}</span>}
-        <span className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 lg:mt-6">
-          {slide.buy ? <HeroBuy product={slide.buy} /> : null}
-          <Link href={slide.href} className="pointer-events-auto inline-flex min-h-11 items-center text-[15px] font-semibold underline underline-offset-4 hover:no-underline">
-            {common("learnMore")}
-          </Link>
-        </span>
-      </span>
+        {!slide.buy && slide.subtitle && <span className="max-w-[470px] text-sm font-medium md:text-base">{slide.subtitle}</span>}
+        {slide.countdownTo && <SaleCountdown as="span" endsAt={slide.countdownTo} onDark />}
+        {!slide.buy && <span className="inline-flex min-h-11 items-center gap-3 rounded-full bg-yellow px-5 text-sm font-bold text-ink md:min-h-12 md:text-base">
+          {slide.cta || common("learnMore")} <span aria-hidden className="motion-safe:transition-transform group-hover:translate-x-1">→</span>
+        </span>}
+      </BannerLink>
+      {slide.buy && <div className="relative mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 self-start">
+        <HeroBuy product={slide.buy} />
+        <Link href={slide.href} className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">{common("learnMore")}</Link>
+      </div>}
     </div>
   );
 }
 
-function HeroBuy({ product: listed }: { product: CardProduct }) {
+export function QuickBuy({ product, image, index }: { product: CardProduct; image: string; index: number }) {
+  return (
+    <div className={cn("group relative flex w-[88%] shrink-0 snap-start items-center gap-3 rounded-3xl p-3 md:w-[calc(50%-6px)] lg:w-full lg:gap-4 lg:p-4 xl:p-5", index ? "bg-tint-peach" : "bg-tint-peri")}>
+      <div className="relative aspect-square w-[30%] shrink-0">
+        <Image src={image} alt="" fill sizes="145px" className="object-contain drop-shadow-lg motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105" />
+      </div>
+      <div className="flex min-w-0 flex-col items-start gap-2">
+        <Link href={`/product/${product.slug}`} className="text-sm font-bold leading-tight after:absolute after:inset-0 md:text-base xl:text-lg">
+          {product.name}
+        </Link>
+        <HeroBuy product={product} compact />
+      </div>
+    </div>
+  );
+}
+
+function HeroBuy({ product: listed, compact = false }: { product: CardProduct; compact?: boolean }) {
   const common = useTranslations("common");
   const locale = useLocale() as Locale;
   const product = useLiveProduct(listed);
   const add = useCart((s) => s.add);
-  if (!product.inStock) return null;
+  const inCart = useCart((s) => s.lines.some((l) => l.productId === product.id));
+  if (!product.inStock) return <span>{common("outOfStock")}</span>;
+  const style = cn("relative inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold motion-safe:transition-transform hover:-translate-y-0.5 active:scale-95", compact ? "bg-ink text-white" : "bg-yellow text-ink");
   return (
-    <button
-      type="button"
-      onClick={() => add(cartLineOf(product))}
-      className="pointer-events-auto inline-flex h-12 items-center gap-3 rounded-full bg-bg px-5 text-ink transition-transform hover:-translate-y-0.5 lg:h-14 lg:px-7"
-    >
-      <span className="whitespace-nowrap text-base font-extrabold lg:text-[17px]">{formatMoney(product.price, locale)}</span>
-      <span aria-hidden className="h-[22px] w-px bg-line-strong" />
-      <span className="text-[15px] font-bold lg:text-base">{common("addToCartShort")}</span>
-    </button>
+    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-1", compact && "flex-col items-start")}>
+      <strong className={cn("whitespace-nowrap font-extrabold tracking-tight", compact ? "text-base xl:text-xl" : "text-xl md:text-2xl")}>{formatMoney(product.price, locale)}</strong>
+      {inCart ? (
+        <Link href="/cart" className={style}><span aria-hidden className="shop-enter">✓</span>{common("viewCart")}</Link>
+      ) : (
+        <button type="button" data-hero-buy aria-label={`${common("addToCartShort")} · ${product.name}`} onClick={() => add(cartLineOf(product))} className={style}>
+          <span aria-hidden className="text-lg">+</span>{common("addToCartShort")}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -354,11 +407,11 @@ function SlideCard({ slide, priority, animate }: { slide: HeroSlide; priority: b
       banner={slide.bannerId ? { id: slide.bannerId, title: slide.title } : undefined}
       className={cn(
         animate ? "hero-slide-in" : "hero-still",
-        "group/hero relative grid overflow-hidden rounded-3xl md:min-h-[440px] md:grid-cols-2 lg:min-h-[520px] lg:rounded-[32px]",
+        "group/hero relative grid overflow-hidden rounded-3xl md:min-h-[360px] md:grid-cols-2 lg:rounded-[32px]",
         bg,
       )}
     >
-      <span className="relative block h-[240px] md:order-last md:h-auto">
+      <span className="relative block h-[172px] md:order-last md:h-auto">
         {slide.photo ? (
           <>
             <Image

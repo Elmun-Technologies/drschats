@@ -1,11 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useRecoTracking } from "@/components/personalization/RecoTracking";
+import type { RecoItem } from "@/lib/reco/lists";
 import { chipClass } from "@/components/ui/Chip";
 
 export interface CuratedItem {
   id: string;
-  /** The tab keys this card belongs to; every card is in "all". */
+  tracking: RecoItem;
+  /** The tab keys this card belongs to; the default selection uses "all". */
   tabs: string[];
   node: ReactNode;
 }
@@ -32,6 +35,7 @@ export function CuratedTabs({
 }) {
   const [active, setActive] = useState(tabs[0]?.key ?? "all");
   const shown = items.filter((i) => i.tabs.includes(active)).slice(0, limit);
+  const tracking = useRecoTracking<HTMLDivElement>("home_popular", shown.map((i) => i.tracking));
   return (
     <>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
@@ -39,7 +43,7 @@ export function CuratedTabs({
           {head}
           <span className="lg:hidden">{more}</span>
           {tabs.length > 1 && (
-            <div role="group" aria-label={label} className="no-scrollbar hidden gap-2 lg:flex">
+            <div role="group" aria-label={label} className="no-scrollbar hidden gap-2 overflow-x-auto lg:flex">
               {tabs.map((tab) => (
                 <button key={tab.key} type="button" aria-pressed={tab.key === active} onClick={() => setActive(tab.key)} className={chipClass(tab.key === active)}>
                   {tab.label}
@@ -59,9 +63,9 @@ export function CuratedTabs({
         )}
         <span className="hidden lg:block">{more}</span>
       </div>
-      <div className="grid grid-cols-2 gap-x-2.5 gap-y-5 md:grid-cols-4 md:gap-x-4 md:gap-y-7">
+      <div {...tracking} className="grid grid-cols-2 gap-x-2.5 gap-y-5 md:grid-cols-4 md:gap-x-4 md:gap-y-7">
         {shown.map((item, i) => (
-          <div key={item.id} className={i >= 6 ? "h-full max-md:hidden" : "h-full"}>
+          <div key={active + item.id} style={{ animationDelay: `${i * 32}ms` }} className={i >= 6 ? "shop-enter h-full max-md:hidden" : "shop-enter h-full"}>
             {item.node}
           </div>
         ))}

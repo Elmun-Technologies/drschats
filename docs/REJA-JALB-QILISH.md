@@ -234,3 +234,16 @@ qancha erta yoqilsa, v2 ni shuncha tez solishtirish mumkin.
 
 Har bosqich oxirida: `npm run lint`, `npm test`, `npm run build`, `npm run audit` (nol),
 1440/390 skrinshot va `docs/HOLAT.md` yangilanadi.
+
+### Bosh sahifa banneri CTR
+
+Analitikaga rozilik berilganda bannerning kamida yarmi faol oynada bir soniya
+koʻrinsa, `home_hero_view` yuboriladi. Avvalroq havola yoki xarid tugmasi
+bosilsa ham koʻrish hisoblanadi. Bir sahifada har bir `slide_id` uchun bitta
+koʻrish va birinchi bosish (`home_hero_click`, `action=add` yoki `link`)
+hisoblanadi. Slayd boshqaruvlari hisobga kirmaydi. A/B variantlar uchun
+bu umumiy slayd koʻrsatkichi. Variantlarni alohida baholash uchun mavjud
+A/B hisobotidan foydalaning.
+
+CTR = 100 × home_hero_click / home_hero_view. Bir xil davr va qurilma turi
+boʻyicha solishtiring. Xarid yakunlanganini alohida tekshiring.

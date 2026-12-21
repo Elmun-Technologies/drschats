@@ -648,7 +648,7 @@ export function CheckoutForm({
             </div>
           )}
 
-          <CartLines lines={lines} upsells={express || fillers.length > 0 ? [] : ladderSteps} />
+          <CartLines lines={lines} noFiscalIds={allProviders.length ? noFiscalIds : []} upsells={express || fillers.length > 0 ? [] : ladderSteps} />
 
           <Step n={1} title={t("contactSection")}>
             {tgOffer && !express && (
@@ -801,25 +801,22 @@ export function CheckoutForm({
             )}
           </Step>
 
-          {/*
-            Only providers that can take a payment are drawn. Three greyed-out
-            "not yet" cards ahead of the one working option (cash) made the
-            step look broken and sent card payers to another shop.
-          */}
           <Step n={3} title={t("paymentTitle")}>
             <div role="radiogroup" aria-label={t("paymentTitle")} className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-2.5">
-              {onlineProviders.map((id) => (
+              {allProviders.map((id) => (
                 <RadioCard
                   key={id}
                   name="pay-choice"
                   value={id}
-                  checked={payChoice === id}
+                  disabled={cashOnlyCart}
+                  aria-describedby="payment-note"
+                  checked={!cashOnlyCart && payChoice === id}
                   onChange={() => choosePay(id)}
-                  className="p-3.5 lg:p-4"
+                  className={cashOnlyCart ? "cursor-not-allowed bg-tile p-3.5 lg:p-4" : "p-3.5 lg:p-4"}
                 >
                   <span className="flex flex-col items-start gap-1.5">
                     <PaymentMark id={id} size="lg" className="h-8 justify-start bg-transparent px-0 text-xl" />
-                    <span className="text-[13px] leading-[18px] text-ink-2 lg:text-sm">{tv("online", { provider: PAYMENT_BRANDS[id].label })}</span>
+                    <span className="text-[13px] leading-[18px] text-ink-2 lg:text-sm">{cashOnlyCart ? t("blockedOnline") : tv("online", { provider: PAYMENT_BRANDS[id].label })}</span>
                   </span>
                 </RadioCard>
               ))}
@@ -832,7 +829,7 @@ export function CheckoutForm({
                 {errors.provider.message}
               </p>
             )}
-            <p className="text-sm text-muted">{onlineProviders.length ? tv("gatewayNote") : cashOnlyCart && allProviders.length ? t("payCashOnly", { names: cashOnlyNames.join(", ") }) : t("payUnavailable")}</p>
+            <p id="payment-note" role="status" className={cashOnlyCart && allProviders.length ? "rounded-xl bg-tint-peach p-3 text-sm text-ink" : "text-sm text-muted"}>{onlineProviders.length ? tv("gatewayNote") : cashOnlyCart && allProviders.length ? t("payCashOnly", { names: cashOnlyNames.join(", ") }) : t("payUnavailable")}</p>
           </Step>
         </div>
 
@@ -938,7 +935,7 @@ export function CheckoutForm({
             <TrustRow d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4">{tc("trustGuarantee")}</TrustRow>
             {/* "Secure payment" describes an online gateway; with cash only it promised something that does not exist. */}
             {onlineProviders.length > 0 && <TrustRow d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5">{tc("trustSecure")}</TrustRow>}
-            <TrustRow d="M4 5h16v11H9l-5 4z">{onlineProviders.length ? t("operatorNote") : t("payUnavailable")}</TrustRow>
+            <TrustRow d="M4 5h16v11H9l-5 4z">{onlineProviders.length ? t("operatorNote") : cashOnlyCart && allProviders.length ? t("cashOnlyItem") : t("payUnavailable")}</TrustRow>
             <PaymentMarks ids={paymentMarks(onlineProviders)} size="sm" label={t("paymentTitle")} className="pt-1" />
           </div>
         </aside>
@@ -1081,7 +1078,7 @@ function EmptyCart({ recommended }: { recommended: Product[] }) {
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-[20px] border border-line p-[18px] lg:gap-[18px] lg:p-7">
+    <section id={n === 3 ? "cart-payment" : undefined} className="flex scroll-mt-[calc(var(--header-sticky)+16px)] flex-col gap-4 rounded-[20px] border border-line p-[18px] lg:gap-[18px] lg:p-7">
       <h2 className="flex items-center gap-2.5 text-[19px] font-bold leading-[26px] lg:gap-3 lg:text-xl">
         <span aria-hidden className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-ink text-[15px] text-white lg:h-9 lg:w-9 lg:text-base">
           {n}

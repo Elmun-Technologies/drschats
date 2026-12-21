@@ -68,7 +68,7 @@ export async function HomeDeliveryCard({ locale }: { locale: Locale }) {
   const commerce = await getCommerceSettings();
   const regions = localizedOr(commerce.delivery.regionsNote, locale, t("regionsDefault"));
   return (
-    <Link href="/delivery" className={cn(PHOTO_TILE, "group rounded-[32px]")}>
+    <Link href="/delivery" className={cn(PHOTO_TILE, "group min-h-[240px] rounded-[32px]")}>
       <Image src="/images/bank/courier-delivery.webp" alt="" fill sizes="420px" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
       <span aria-hidden className={cn(VEIL, "bg-ink/50")} />
       <ArrowDot d={ARROW_UP_RIGHT} className="absolute right-5 top-5 h-12 w-12" />

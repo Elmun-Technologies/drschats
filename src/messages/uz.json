@@ -214,6 +214,7 @@
       "subSenior": "Eng aziz insonlaringizga gʻamxoʻrlik",
       "subIllness": "Tiklanish kunlarida yoningizda — tibbiy ovqatlanish"
     },
+    "storefront": "Sara mahsulotlar",
     "catalog": {
       "title": "Siz uchun saralab qoʻydik"
     },
@@ -850,6 +851,8 @@
     "errorEmail": "Pochta manzili notoʻgʻri",
     "paymentTitle": "Toʻlov usuli",
     "payUnavailable": "Onlayn toʻlov hozircha mavjud emas — buyurtmani yetkazganda naqd pul bilan toʻlang.",
+    "cashOnlyItem": "Faqat naqd toʻlov",
+    "blockedOnline": "Bu savat uchun mavjud emas",
     "payCashOnly": "Onlayn toʻlov hozircha mavjud emas: {names}. Buyurtmani yetkazganda naqd pul bilan toʻlang yoki shu mahsulotlarni savatdan olib tashlang — onlayn toʻlov ochiladi.",
     "errors": {
       "rate_limited": "Juda koʻp urinish. Bir necha daqiqadan keyin qayta urinib koʻring.",
@@ -1417,6 +1420,7 @@
       "payment": {
         "lead": "Hozircha buyurtma yetkazilganda naqd pul bilan toʻlanadi. Onlayn toʻlov mavjud emas.",
         "leadOnline": "Onlayn toʻlov yoki buyurtma yetkazilganda toʻlash — qaysi biri qulay boʻlsa.",
+        "selectProvider": "Savatda tanlash",
         "providerText": "Onlayn toʻlov {name} orqali amalga oshiriladi.",
         "providerSoon": "{name} orqali onlayn toʻlov hozircha mavjud emas.",
         "codTitle": "Naqd pul",

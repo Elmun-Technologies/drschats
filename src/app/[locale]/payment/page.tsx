@@ -1,17 +1,20 @@
+import { cache } from "react";
+import { Link } from "@/lib/i18n/navigation";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n/routing";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { JsonLd, faqLd, breadcrumbLd } from "@/lib/seo/jsonld";
 import { ONLINE_PROVIDER_LABELS } from "@/lib/config/payments";
-import { getOnlineProviders } from "@/lib/payments/availability";
+import { readOnlineProviders } from "@/lib/payments/availability";
 import { CARD_BRANDS, PAYMENT_BRANDS, SOON_CARD_BRANDS } from "@/lib/config/payment-brands";
 import { PaymentMark, PaymentMarks } from "@/components/ui/PaymentMarks";
 import { InfoFaq, InfoHeader, InfoShell } from "@/components/info/InfoShell";
 import { cn } from "@/lib/utils";
 import { staticPageMetadata } from "@/lib/seo/page-meta";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
+const getOnlineProviders = cache(readOnlineProviders);
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -63,6 +66,11 @@ export default async function PaymentPage({ params }: { params: Promise<{ locale
               </span>
             </div>
             <p className="text-[15px] leading-[22px] text-ink-2 lg:text-base lg:leading-6">{method.text}</p>
+            {method.id && (
+              <Link href="/cart#cart-payment" className="inline-flex min-h-11 items-center self-start rounded-full bg-yellow px-5 text-sm font-bold text-ink hover:underline">
+                {t("payment.selectProvider")} →
+              </Link>
+            )}
           </div>
         ))}
       </div>
