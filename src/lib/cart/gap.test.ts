@@ -18,3 +18,8 @@ describe("gapFillers", () => {
     expect(gapFillers(pool, [], 200_000)).toEqual([]);
   });
 });
+
+it("does not push formula or cash-only items to reach free delivery", () => {
+  const options = [{ ...p("blocked", 50000), cashOnly: true }, p("picot-ar-1", 50000), p("ok", 52000)];
+  expect(gapFillers(options, [], 40000).map((item) => item.id)).toEqual(["ok"]);
+});

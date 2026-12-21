@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/lib/i18n/routing";
 import { Link } from "@/lib/i18n/navigation";
 import { bonusUnitsNeeded, lineListTotal, lineQtyCap, lineTotal, type CartLine } from "@/lib/cart/pricing";
+import type { RailProduct } from "@/components/product/card-product";
 import type { UpsellStep } from "@/lib/upsell/ladder";
 import { useCart } from "@/lib/cart/store";
 import { useCommerce } from "@/lib/commerce/context";
@@ -36,7 +37,7 @@ export function CartLines({
   onNavigate,
 }: {
   lines: CartLine[];
-  upsells: UpsellStep[];
+  upsells: UpsellStep<RailProduct>[];
   noFiscalIds?: readonly string[];
   compact?: boolean;
   onNavigate?: () => void;
@@ -210,7 +211,7 @@ function Stepper({ line, small = false }: { line: CartLine; small?: boolean }) {
   );
 }
 
-function UpsellOffer({ step, label, onTint = false }: { step: UpsellStep; label: string; onTint?: boolean }) {
+function UpsellOffer({ step, label, onTint = false }: { step: UpsellStep<RailProduct>; label: string; onTint?: boolean }) {
   const locale = useLocale() as Locale;
   const tc = useTranslations("checkout");
   const add = useCart((s) => s.add);

@@ -70,3 +70,10 @@ describe("«Savatga qoʻshildi» suggestions", () => {
     expect(similar).not.toContain(tonometer.slug);
   });
 });
+
+it("does not use an upsell to turn an online order into a cash-only order", () => {
+  const offer = { ...product("coffee-250", "coffee", 150000), cashOnly: true };
+  const base = product("coffee-500", "coffee", 250000);
+  expect(relevantTo(offer, [base])).toBe(false);
+  expect(relevantTo(offer, [{ ...base, cashOnly: true }])).toBe(true);
+});

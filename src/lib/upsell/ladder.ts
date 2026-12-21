@@ -4,8 +4,10 @@ import { DEFAULT_LADDER, type LadderRules } from "@/lib/commerce/settings";
 import { audienceOf } from "@/lib/quiz/audience-fit";
 import { productKind } from "@/lib/catalog/kind";
 
-export interface UpsellStep {
-  product: Product;
+type Offer = Pick<Product, "id" | "categorySlug" | "slug" | "inStock" | "price" | "rating" | "cashOnly">;
+
+export interface UpsellStep<T extends Offer = Product> {
+  product: T;
   /** Actual discount percent shown to user (10, 15, 20…) */
   discountPercent: number;
   /** Price user pays */
@@ -29,11 +31,11 @@ export interface UpsellStep {
  * action accepts exactly the percents built here (`ladderPercentsAccepted`).
  * Returns [] if the ladder is switched off or fewer than 2 eligible products are available.
  */
-export function buildUpsellLadder(
+export function buildUpsellLadder<T extends Offer>(
   cartLines: CartLine[],
-  allProducts: Product[],
+  allProducts: T[],
   rules: LadderRules = DEFAULT_LADDER,
-): UpsellStep[] {
+): UpsellStep<T>[] {
   if (!rules.enabled || cartLines.length === 0) return [];
   const [p1, p2, p3] = rules.percents;
 
@@ -44,7 +46,7 @@ export function buildUpsellLadder(
 
   if (eligible.length < 2) return [];
 
-  const steps: UpsellStep[] = [];
+  const steps: UpsellStep<T>[] = [];
   let cumulativeSavings = 0;
   const usedIds = new Set<string>();
 
@@ -152,7 +154,9 @@ export function buildUpsellLadder(
     when the cart already holds something for that audience.
   No relevant offer means no ladder, never an irrelevant one.
 */
-export function relevantTo(offer: Product, inCart: Product[]): boolean {
+export function relevantTo(offer: Offer, inCart: Offer[]): boolean {
+  // A suggestion must not disable card payment on an otherwise eligible order.
+  if (offer.cashOnly && !inCart.some((p) => p.cashOnly)) return false;
   const kind = productKind(offer);
   // Infant formula is never pushed (lib/catalog/formula.ts).
   if (kind === "formula") return false;
