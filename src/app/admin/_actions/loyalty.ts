@@ -40,7 +40,7 @@ const birthdaySchema = () => z.object({ daysBefore: n("Necha kun oldin", L.daysB
 
 async function persist(next: LoyaltyRules, adminId: number): Promise<void> {
   await saveLoyaltyRules(coerceLoyaltyRules(next), adminId);
-  revalidateTag(SITE_SETTINGS_TAG);
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin/loyalty");
 }

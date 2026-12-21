@@ -17,7 +17,7 @@ export async function syncOrderStock(orderNumber: string, from: OrderStatus, to:
     if (!id) return;
     const changes: StockChange[] = to === "cancelled" ? await restoreOrderStock(id) : await reapplyOrderStock(id);
     if (changes.length === 0) return;
-    revalidateTag(CATALOG_TAG);
+    revalidateTag(CATALOG_TAG, { expire: 0 });
     revalidatePath("/", "layout");
     for (const c of changes) {
       if (c.before === 0 && c.after > 0) {

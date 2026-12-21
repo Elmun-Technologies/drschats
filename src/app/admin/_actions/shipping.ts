@@ -89,7 +89,7 @@ export async function saveBtsIntegration(_: FormState, form: FormData): Promise<
   } catch {
     return { error: t("Saqlab boʻlmadi. Database migratsiyasini tekshiring va qayta urinib koʻring.") };
   }
-  revalidateTag(SITE_SETTINGS_TAG);
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/admin/integrations");
   await auditLog(admin, "integration.save", "bts");
   return { ok: config.enabled ? t("Saqlandi. BTS yoqildi.") : t("Saqlandi. BTS oʻchiq — joʻnatmalar yaratilmaydi.") };

@@ -23,7 +23,7 @@ async function exchange(request: Request): Promise<Response> {
   }
   const response = await handleExchange(request, { ip });
   // A catalogue import changed stock or prices: the shop's cached pages pick it up now.
-  if (mode === "import") revalidateTag(CATALOG_TAG);
+  if (mode === "import") revalidateTag(CATALOG_TAG, { expire: 0 });
   return response;
 }
 

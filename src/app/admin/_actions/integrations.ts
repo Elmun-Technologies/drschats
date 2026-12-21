@@ -113,7 +113,7 @@ export async function saveAnalyticsIntegration(_: FormState, form: FormData): Pr
   } catch {
     return { error: t("Saqlab boʻlmadi. Bazada 0006 migratsiyasi qoʻllanganini tekshiring.") };
   }
-  revalidateTag(SITE_SETTINGS_TAG);
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/admin/integrations");
   await auditLog(admin, "integration.save", auditTarget(form));
   return { ok: t("Saqlandi. Saytning keyingi sahifa yuklanishlari yangi teglar bilan ishlaydi.") };
@@ -134,7 +134,7 @@ export async function saveVerificationCodes(_: FormState, form: FormData): Promi
   } catch {
     return { error: t("Saqlab boʻlmadi. Bazada 0006 migratsiyasi qoʻllanganini tekshiring.") };
   }
-  revalidateTag(SITE_SETTINGS_TAG);
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin/integrations");
   await auditLog(admin, "integration.save", auditTarget(form));
@@ -314,7 +314,7 @@ export async function saveSmsIntegration(_: FormState, form: FormData): Promise<
   }
   revalidatePath("/admin/integrations");
   // Pages promise the automatic first-order discount only where SMS can prove the phone (lib/promo/offer.ts).
-  revalidateTag(SITE_SETTINGS_TAG);
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   await auditLog(admin, "integration.save", auditTarget(form));
   return { ok: t("SMS sozlamalari saqlandi. Ulanishni «Test SMS yuborish» bilan tekshiring.") };
 }
@@ -398,7 +398,7 @@ export async function savePaymeIntegration(_: FormState, form: FormData): Promis
   } catch (error) {
     return { error: saveErrorMessage(error) };
   }
-  revalidateTag(SITE_SETTINGS_TAG);
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/admin/integrations");
   await auditLog(admin, "integration.save", auditTarget(form));
   return { ok: d.enabled ? (d.testMode ? t("Saqlandi. Payme test rejimida yoqildi — checkoutʼda koʻrinadi.") : t("Saqlandi. Payme yoqildi — checkoutʼda koʻrinadi.")) : t("Saqlandi. Payme oʻchiq — checkoutʼda koʻrinmaydi.") };
@@ -446,7 +446,7 @@ export async function saveClickIntegration(_: FormState, form: FormData): Promis
   } catch (error) {
     return { error: saveErrorMessage(error) };
   }
-  revalidateTag(SITE_SETTINGS_TAG);
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/admin/integrations");
   await auditLog(admin, "integration.save", auditTarget(form));
   return { ok: d.enabled ? t("Saqlandi. Click yoqildi — checkoutʼda koʻrinadi.") : t("Saqlandi. Click oʻchiq — checkoutʼda koʻrinmaydi.") };
@@ -481,7 +481,7 @@ export async function saveFiscalSettings(_: FormState, form: FormData): Promise<
   } catch {
     return { error: t("Saqlab boʻlmadi. Bazada migratsiyalar qoʻllanganini tekshiring.") };
   }
-  revalidateTag(SITE_SETTINGS_TAG);
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/admin/integrations");
   await auditLog(admin, "integration.save", auditTarget(form));
   return { ok: t("Saqlandi. Keyingi Payme va Click toʻlovlari chekida shu kodlar ishlatiladi.") };

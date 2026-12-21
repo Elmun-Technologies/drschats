@@ -27,7 +27,7 @@ export type FormState = { error?: string; ok?: string } | undefined;
   the whole route cache are dropped. Pages rebuild on their next request.
 */
 function refresh() {
-  revalidateTag(CATALOG_TAG);
+  revalidateTag(CATALOG_TAG, { expire: 0 });
   revalidatePath("/", "layout");
 }
 

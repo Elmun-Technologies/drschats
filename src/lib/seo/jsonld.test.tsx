@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { JsonLd, articleGraph, breadcrumbLd, collectionLd, localBusinessLd, organizationNode, priceValidUntil, productGraph, serializeJsonLd } from "./jsonld";
 import { SITE_URL } from "./metadata";
@@ -20,8 +19,6 @@ describe("serializeJsonLd", () => {
   });
 
   it("renders one intact script element", () => {
-    // Vitest compiles JSX with the classic runtime and has no React global; Next uses the automatic one.
-    (globalThis as { React?: typeof React }).React = React;
     const html = renderToStaticMarkup(<JsonLd data={hostile} />);
     expect(html.match(/<\/script>/g)).toHaveLength(1);
     expect(html).not.toContain("<!--");

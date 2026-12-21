@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (!internalTokenMatches(request.headers.get("x-internal-token"))) return new Response(null, { status: 404 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return new Response(null, { status: 400 });
-  for (const tag of parsed.data.tags ?? []) revalidateTag(tag);
+  for (const tag of parsed.data.tags ?? []) revalidateTag(tag, { expire: 0 });
   for (const [path, type] of parsed.data.paths ?? []) revalidatePath(path, type);
   return Response.json({ ok: true });
 }

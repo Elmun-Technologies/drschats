@@ -236,7 +236,7 @@ export async function saveOrderToDb(payload: OrderRequest): Promise<OrderResult>
 */
 export function refreshStockPages(slugs: string[]) {
   try {
-    revalidateTag(CATALOG_TAG);
+    revalidateTag(CATALOG_TAG, { expire: 0 });
     for (const slug of new Set(slugs)) {
       revalidatePath(`/uz/product/${slug}`);
       revalidatePath(`/ru/product/${slug}`);

@@ -23,14 +23,14 @@ backups, what to do when something breaks: [`docs/DEPLOY-HETZNER.md`](docs/DEPLO
 → «Hozirgi holat: Coolify». The Fly.io files (`fly.toml`, `docs/DEPLOY-FLY.md`) are kept
 as a fallback plan only.
 Without `DATABASE_URL` the site serves the built-in catalogue, so a bare
-`next build && next start` (or any Node host) shows the full storefront.
+`npm run build && npm start` (or any Node host) shows the full storefront.
 
 Two parts of the UI stay hidden on a demo deploy until you ask for them, because
 both show data that is not real — see [Demo flags](#demo-flags).
 
 ## Stack
 
-- **Next.js 15** (App Router) + **TypeScript** (strict) — SSR/SSG/ISR for SEO
+- **Next.js 16** (App Router) + **TypeScript** (strict) — SSR/SSG/ISR for SEO
 - **next-intl** — `/uz` `/ru` routing, hreflang, localized metadata
 - **Tailwind CSS v4** — CSS-first design tokens (`src/styles/globals.css`)
 - **CSS animations** for anything on the critical path (reveals, accordion,

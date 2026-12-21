@@ -30,7 +30,7 @@ export async function saveCommerceSettings(_: FormState, form: FormData): Promis
     await saveCommerceSection(section, parsed.value, { id: admin.id, label });
   }
 
-  revalidateTag(SITE_SETTINGS_TAG);
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin/commerce");
   await auditLog(admin, "commerce.save", auditTarget(form));

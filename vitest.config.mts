@@ -10,6 +10,8 @@ import { configDefaults, defineConfig } from "vitest/config";
   subscription terms — the alias has to resolve here too.
 */
 export default defineConfig({
+  // Next preserves JSX for its compiler. Vitest needs executable JS instead.
+  oxc: { jsx: { runtime: "automatic" } },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

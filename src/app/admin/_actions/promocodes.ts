@@ -175,7 +175,7 @@ export async function saveFirstOrderDiscount(_: FormState, form: FormData): Prom
   const parsed = firstOrderSchema().safeParse({ percent: form.get("percent") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? t("Foizni tekshiring.") };
   await saveFirstOrderSetting({ enabled: form.get("enabled") === "on", percent: parsed.data.percent }, admin.id);
-  revalidateTag(SITE_SETTINGS_TAG);
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin/promocodes");
   await auditLog(admin, "promocode.save", auditTarget(form));

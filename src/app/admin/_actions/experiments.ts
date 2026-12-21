@@ -26,7 +26,7 @@ export async function keepWinner(form: FormData) {
     await tx.update(banners).set({ active: true, updatedAt: new Date() }).where(and(eq(banners.experiment, experiment), eq(banners.variant, variant)));
     await tx.update(banners).set({ active: false, updatedAt: new Date() }).where(and(eq(banners.experiment, experiment), ne(banners.variant, variant)));
   });
-  revalidateTag(MERCH_TAG);
+  revalidateTag(MERCH_TAG, { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin/storefront", "layout");
 }
