@@ -95,8 +95,9 @@ export default async function HomePage({
 
   // The supplement lines the design is built around lead every rail; coffee,
   // devices and anything without a cutout pack shot follow.
-  const lead = (p: Product) => (cutoutOf(p) && !TRAILING_SHELVES.has(p.categorySlug ?? "") ? 0 : 1);
-  const catalogue = [...promotable(listing.items)].sort((a, b) => lead(a) - lead(b));
+  const heroImage = (p: Product) => cutoutOf(p) ?? productCutout(p.slug);
+  const lead = (p: Product) => (p.inStock && heroImage(p) && !TRAILING_SHELVES.has(p.categorySlug ?? "") ? 0 : 1);
+  const catalogue = [...promotable(listing.items).filter((p) => !isAdult(p) && p.categorySlug !== "baby-formula")].sort((a, b) => lead(a) - lead(b));
   const shelves = categories.filter(isStocked);
   const deals = byDeepestDiscount(catalogue).slice(0, 6);
   const dealIds = new Set(deals.map((p) => p.id));
@@ -110,8 +111,8 @@ export default async function HomePage({
     .filter((x) => x.items.length >= 4)
     .slice(0, 3);
   const heroHrefs = new Set((t.raw("slides") as HeroSlide[]).map((s) => s.href));
-  const quick = pool.filter((p) => p.inStock && cutoutOf(p) && !isAdult(p) && !heroHrefs.has(`/product/${p.slug}`)).slice(0, 2);
-  const curatedAll = [...pool.filter((p) => !quick.includes(p)), ...quick].slice(0, CURATED);
+  const quick = pool.filter((p) => lead(p) === 0 && !heroHrefs.has(`/product/${p.slug}`)).slice(0, 2);
+  const curatedAll = [...catalogue.filter((p) => !quick.includes(p)), ...quick].slice(0, CURATED);
   const curatedItems: CuratedItem[] = [];
   const seen = new Map<string, CuratedItem>();
   const addCurated = (list: typeof pool, tab: string) =>
@@ -185,7 +186,7 @@ export default async function HomePage({
           {quick.length > 0 && (
             <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto lg:grid lg:auto-rows-fr lg:gap-4">
               {quick.map((p, i) => (
-                <QuickBuy key={p.id} product={cardProduct(p)} image={cutoutOf(p)!} index={i} />
+                <QuickBuy key={p.id} product={cardProduct(p)} image={heroImage(p)!} index={i} />
               ))}
             </div>
           )}
@@ -193,16 +194,16 @@ export default async function HomePage({
 
         {curatedAll.length > 0 && (
           <section aria-labelledby="home-curated" className="wrap">
-              <div className="flex flex-col gap-4 lg:gap-5">
-                <CuratedTabs
-                  head={<HomeHead id="home-curated" title={t("storefront")} />}
-                  more={<MoreLink href="/products" label={t("v3.all")} />}
-                  label={t("v3.curated.label")}
-                  tabs={[{ key: "all", label: t("v3.curated.all") }, ...curatedTabs.map(({ c }) => ({ key: c.slug, label: c.name }))]}
-                  items={curatedItems}
-                  limit={CURATED}
-                />
-              </div>
+            <div className="flex flex-col gap-4 lg:gap-5">
+              <CuratedTabs
+                head={<HomeHead id="home-curated" title={t("storefront")} />}
+                more={<MoreLink href="/products" label={t("v3.all")} />}
+                label={t("v3.curated.label")}
+                tabs={[{ key: "all", label: t("v3.curated.all") }, ...curatedTabs.map(({ c }) => ({ key: c.slug, label: c.name }))]}
+                items={curatedItems}
+                limit={CURATED}
+              />
+            </div>
           </section>
         )}
 
