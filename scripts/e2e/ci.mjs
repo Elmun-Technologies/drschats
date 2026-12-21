@@ -193,6 +193,25 @@ async function signIn(p, who, code) {
 const health = await fetch(`${BASE}/api/health`);
 check("health answers 200 with the database up", health.status === 200, `status ${health.status}`);
 
+// Crossing 120px used to resize the header and let scroll anchoring toggle it forever.
+const storefront = await page();
+await storefront.goto(`${BASE}/uz/products`, { waitUntil: "networkidle" });
+await dismissConsent(storefront);
+const stableHeader = await storefront.locator("header").first().evaluate(async (header) => {
+  const height = header.offsetHeight;
+  for (const y of [119, 123, 160, 119]) {
+    window.scrollTo({ top: y, behavior: "instant" });
+    for (let i = 0; i < 8; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const rect = header.getBoundingClientRect();
+      if (Math.abs(window.scrollY - y) > 1 || Math.abs(rect.top) > 1 || header.offsetHeight !== height) return false;
+    }
+  }
+  return true;
+});
+check("desktop header and scroll position stay stable in both directions", stableHeader);
+await storefront.context().close();
+
 /* ---------- 2. cash order ---------- */
 
 const cash = await placeOrder({ phone: "+998901110001", pay: "cod", buyNow: true });

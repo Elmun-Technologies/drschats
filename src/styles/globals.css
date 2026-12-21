@@ -401,8 +401,7 @@ html[data-miniapp] body {
 }
 
 /*
-  Height of the desktop header once the page has scrolled (utility row folded
-  away): the main row and the category row. Sticky elements under it — the
+  Height of the sticky desktop header, excluding the separate utility row. Sticky elements under it — the
   product page's section tabs — take their `top` from here.
 */
 :root {
