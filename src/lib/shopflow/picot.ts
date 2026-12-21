@@ -63,6 +63,7 @@ function picot(s: Spec, i: number): RawProduct {
     rating: 0,
     reviewCount: 0,
     inStock: true,
+    stockQty: 100,
     imageSeeds: [`${s.slug}-${i}`],
     bespoke: true,
     origin: { uz: "Fransiya", ru: "Франция" },

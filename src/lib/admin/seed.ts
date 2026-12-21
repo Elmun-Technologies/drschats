@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, count, eq, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { brands, categories, products, siteSettings } from "@/lib/db/schema";
+import { brands, categories, products, siteSettings, stockMovements } from "@/lib/db/schema";
 import { rawCategories, rawProducts } from "@/lib/shopflow/mock";
 import { PRODUCT_PHOTOS } from "@/lib/content/product-photos";
 import { PRODUCT_CUTOUTS, categoryCutout } from "@/lib/content/product-cutouts";
@@ -99,6 +99,7 @@ export async function insertBuiltInCatalog(tx: Tx) {
         oldPrice: raw.oldPrice ?? null,
         saleEndsAt: raw.saleEndsAt ? new Date(raw.saleEndsAt) : null,
         inStock: raw.inStock,
+        stockQty: raw.stockQty,
         kind: raw.kind ?? "core",
         sort: i,
         images: PRODUCT_PHOTOS[raw.slug] ?? [],
@@ -121,7 +122,14 @@ export async function insertBuiltInCatalog(tx: Tx) {
       })),
     )
     .onConflictDoNothing()
-    .returning({ slug: products.slug });
+    .returning({ id: products.id, qty: products.stockQty });
+
+  // On a fresh installation the seed runs after migrations. Conflicting rows
+  // are excluded from RETURNING, so repeated imports never top up inventory.
+  const opening = p.flatMap(({ id, qty }) => qty && qty > 0
+    ? [{ productId: id, delta: qty, reason: "import" as const, adminNote: "Boshlangʻich qoldiq 2026-12-21" }]
+    : []);
+  if (opening.length) await tx.insert(stockMovements).values(opening);
 
   const backfill = await backfillBuiltInImages(tx);
   return { categories: c.length, brands: b.length, products: p.length, ...backfill };
