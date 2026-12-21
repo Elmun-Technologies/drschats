@@ -1,5 +1,5 @@
 import type { ShopflowClient } from "./types";
-import { MockShopflowClient } from "./mock";
+import { builtInCatalog, MockShopflowClient } from "./mock";
 import { CatalogEngine } from "@/lib/catalog/engine";
 import { loadDbCatalog, saveOrderToDb } from "@/lib/catalog/db";
 import { isDbConfigured } from "@/lib/db/client";
@@ -32,16 +32,23 @@ if (!USE_SHOPFLOW && process.env.SHOPFLOW_MODE === "http") {
   Order of preference: an explicit external Shopflow, then the admin-managed
   database (DATABASE_URL), then the built-in catalogue.
 */
+function createSource(load = loadDbCatalog): ShopflowClient {
+  if (USE_SHOPFLOW) return new HttpShopflowClient();
+  if (isDbConfigured) return new CatalogEngine(load, saveOrderToDb);
+  return new MockShopflowClient();
+}
+
 export function getShopflow(): ShopflowClient {
-  if (client) return client;
-  client = withResilientReads(
-    USE_SHOPFLOW
-      ? new HttpShopflowClient()
-      : isDbConfigured
-        ? new CatalogEngine(loadDbCatalog, saveOrderToDb)
-        : new MockShopflowClient(),
-  );
-  return client;
+  return client ??= withResilientReads(createSource());
+}
+
+// Exports must fail together if the live catalogue is down. Share a single
+// snapshot for both categories and products, never the demo fallback.
+export async function exportSource(): Promise<ShopflowClient> {
+  if (!ORDERS_IN_DB) return createSource();
+  const snapshot = await loadDbCatalog();
+  if (snapshot === builtInCatalog) throw new Error("Live catalogue unavailable");
+  return createSource(async () => snapshot);
 }
 
 export const shopflow = getShopflow();

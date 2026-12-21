@@ -199,6 +199,11 @@ export class CatalogEngine implements ShopflowClient {
     return data.categories.filter((c) => c.slug !== ADULT_CATEGORY).map((c) => resolveCategory(c, data, locale));
   }
 
+  async getAllProducts(params: Omit<ProductListParams, "page" | "pageSize">): Promise<ProductListResult> {
+    const result = await this.getProducts({ ...params, page: 1, pageSize: Number.MAX_SAFE_INTEGER });
+    return { ...result, pageSize: result.items.length };
+  }
+
   async getProducts(params: ProductListParams): Promise<ProductListResult> {
     const {
       locale, category, search, origin, minPrice, maxPrice, sort,
@@ -231,8 +236,9 @@ export class CatalogEngine implements ShopflowClient {
     if (minPrice != null) items = items.filter((p) => p.price >= minPrice);
     if (maxPrice != null) items = items.filter((p) => p.price <= maxPrice);
     if (search) {
+      const bySlug = new Map(data.products.map((p) => [p.slug, p]));
       const aliasesFor = (slug: string) => {
-        const raw = data.products.find((r) => r.slug === slug);
+        const raw = bySlug.get(slug);
         return raw?.searchAliases ? Object.values(raw.searchAliases).flat() : [];
       };
       // Name, tagline, brand, ingredients and aliases (both languages); words in any order, one typo forgiven.

@@ -1,26 +1,36 @@
 import { shopflow } from "@/lib/shopflow";
-import type { ProductListParams, ProductListResult } from "@/lib/shopflow/types";
+import type { CatalogueQuery, ProductListResult, ShopflowClient } from "@/lib/shopflow/types";
 
-const PAGE_SIZE = 100;
-/** A ceiling, not a target: 2 000 products before the listing stops asking. */
-const MAX_PAGES = 20;
+// Remote pages must agree on the total and make progress towards it. A repeated
+// page must never replace a missing page, even when the item counts add up.
+export async function collectProducts(source: ShopflowClient, params: CatalogueQuery): Promise<ProductListResult> {
+  if (source.getAllProducts) return source.getAllProducts(params);
 
-/*
-  Every product matching `params`, page by page.
-
-  The catalogue, search, brand, sale, wishlist and compare views filter and
-  count over the whole matching set on the server, so reading one page of 100
-  made everything after it unreachable once a category outgrew it. Shopflow
-  pages; this walks the pages until `total` is reached. When the catalogue
-  grows into the thousands, the filters belong in the backend instead.
-*/
-export async function getAllProducts(params: Omit<ProductListParams, "page" | "pageSize">): Promise<ProductListResult> {
-  const first = await shopflow.getProducts({ ...params, page: 1, pageSize: PAGE_SIZE });
-  const items = [...first.items];
-  for (let page = 2; items.length < first.total && page <= MAX_PAGES; page++) {
-    const next = await shopflow.getProducts({ ...params, page, pageSize: PAGE_SIZE });
-    if (next.items.length === 0) break;
-    items.push(...next.items);
+  const items: ProductListResult["items"] = [];
+  const ids = new Set<string>();
+  let total: number | undefined;
+  for (let page = 1; ; page++) {
+    const batch = await source.getProducts({ ...params, page, pageSize: 100 });
+    total ??= batch.total;
+    if (batch.incomplete || batch.page !== page || !Number.isSafeInteger(total) || total < 0 ||
+        batch.total !== total || items.length + batch.items.length > total ||
+        (!batch.items.length && items.length < total)) {
+      throw new Error("Incomplete catalogue page " + page);
+    }
+    for (const item of batch.items) {
+      if (ids.has(item.id)) throw new Error("Repeated catalogue item on page " + page);
+      ids.add(item.id);
+      items.push(item);
+    }
+    if (items.length === total) return { items, total, page: 1, pageSize: total };
   }
-  return { ...first, items, page: 1, pageSize: items.length };
+}
+
+export async function getAllProducts(params: CatalogueQuery): Promise<ProductListResult> {
+  try {
+    return await collectProducts(shopflow, params);
+  } catch (error) {
+    console.error("[catalog] incomplete listing", error);
+    return { items: [], total: 0, page: 1, pageSize: 0, incomplete: true };
+  }
 }

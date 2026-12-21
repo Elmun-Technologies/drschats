@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CatalogEngine } from "./engine";
 import { builtInCatalog } from "@/lib/shopflow/mock";
 
@@ -165,4 +165,14 @@ describe("Localized product photos", () => {
     }
     expect(count).toBe(43);
   });
+});
+
+it("reads a complete local catalogue from one snapshot", async () => {
+  const load = vi.fn(async () => builtInCatalog);
+  const engine = new CatalogEngine(load);
+  const all = await engine.getAllProducts({ locale: "uz", adult: "include" });
+  expect(load).toHaveBeenCalledTimes(1);
+  expect(all.items.length).toBeGreaterThan(12);
+  expect(all.items).toHaveLength(all.total);
+  expect(all.pageSize).toBe(all.total);
 });
