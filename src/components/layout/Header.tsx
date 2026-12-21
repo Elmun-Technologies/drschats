@@ -11,7 +11,6 @@ import { cabinetAvailable } from "@/lib/config/telegram-login";
 import { useDialog } from "@/lib/ui/useDialog";
 import type { Locale } from "@/lib/i18n/routing";
 import type { Category } from "@/lib/shopflow/types";
-import { TopBar } from "./TopBar";
 import { CartButton } from "./CartButton";
 import { CatalogMenu } from "./CatalogMenu";
 import { CARE_LINKS, SALE_HREF } from "./nav-links";
@@ -32,8 +31,9 @@ import { AnnouncementBar } from "@/components/marketing/AnnouncementBar";
 
   Only the desktop header is sticky. On a phone the tab bar is always on
   screen, and a sticky 116px header on top of it would leave a third of an
-  844px screen for the page. On desktop the utility row folds away once the
-  page scrolls and the main row plus the category row stay.
+  844px screen for the page. The desktop utility row scrolls away above this sticky header.
+  Changing header height on scroll makes browser scroll anchoring cross the
+  same threshold repeatedly, even after the user stops scrolling.
 */
 export function Header({
   categories = [],
@@ -51,15 +51,6 @@ export function Header({
   const t = useTranslations("header");
   const nav = useTranslations("nav");
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 120);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   const shelves = categories.filter(isStocked);
   // Hidden until the account area can answer: the link and the route read the
   // same predicate, so the link can never point at a 404.
@@ -68,17 +59,6 @@ export function Header({
   return (
     <header className="z-50 w-full border-b border-line bg-bg text-ink lg:sticky lg:top-0">
       <div data-miniapp-hide className="hidden lg:block">
-        <div
-          className={cn(
-            "overflow-hidden transition-[max-height,opacity] duration-300 ease-out",
-            scrolled ? "max-h-0 opacity-0" : "max-h-10 opacity-100",
-          )}
-          aria-hidden={scrolled}
-          inert={scrolled}
-        >
-          <TopBar announcements={announcements} />
-        </div>
-
         <div className="wrap flex h-[76px] items-center gap-5">
           <Link href="/" aria-label={t("homeLabel")} className="shrink-0">
             <Logo className="h-10" priority />

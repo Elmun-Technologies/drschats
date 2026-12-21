@@ -12,6 +12,7 @@ import { shopflow } from "@/lib/shopflow";
 import { PromotionsProvider } from "@/lib/cart/promotions-context";
 import { populatedTopicPaths } from "@/lib/content/nav-sections";
 import { MotionPreferences } from "@/components/animation/MotionPreferences";
+import { TopBar } from "@/components/layout/TopBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CookieConsent } from "@/components/layout/CookieConsent";
@@ -130,6 +131,7 @@ export default async function LocaleLayout({
               {tc("skipToContent")}
             </a>
             <MotionPreferences>
+              <TopBar announcements={announcements} />
               <Header categories={categories} topicPaths={navPaths} deal={weeklyDeal} announcements={announcements} />
               {strips.length > 0 && <PromoStrip banners={strips} />}
               {/* The tab bar is fixed, so its height is reserved twice: here, so

@@ -27,7 +27,11 @@ export function TopBar({ announcements = [] }: { announcements?: StoreAnnounceme
     { href: "/partners", label: t("forPharmacies") },
   ];
   return (
-    <div className="wrap flex h-10 items-center gap-4 whitespace-nowrap text-sm text-ink-2 xl:gap-6">
+    <nav
+      data-miniapp-hide
+      aria-label={t("customers")}
+      className="wrap hidden h-10 items-center gap-4 overflow-hidden whitespace-nowrap text-sm text-ink-2 lg:flex xl:gap-6"
+    >
       <Link href="/contact" className="inline-flex items-center gap-1.5 font-semibold text-ink">
         <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
           <path d={ICONS.pin} />
@@ -53,7 +57,7 @@ export function TopBar({ announcements = [] }: { announcements?: StoreAnnounceme
         {BRAND.contact.phone}
       </a>
       <LocaleLinks />
-    </div>
+    </nav>
   );
 }
 
