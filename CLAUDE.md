@@ -433,6 +433,9 @@ ishlaydi. Shu sababli u production'da **umuman xizmat qilmaydi** —
 `NEXT_PUBLIC_SANITY_PROJECT_ID` bo'lmasa `notFound()` qaytaradi. Development'da
 har doim ochiq. `@sanity/vision` (GROQ konsoli) production konfiguratsiyasida
 ro'yxatdan o'tkazilmaydi (`sanity.config.ts`).
+Production image'da (`BUILD_STANDALONE=1`) haqiqiy `NEXT_PUBLIC_SANITY_PROJECT_ID` bo'lmasa Studio
+umuman kompilyatsiya qilinmaydi (`src/sanity/studio-build.ts`) — build serverning o'zida yuradi va
+RAM'ni tejaydi. Project id build argumenti sifatida berilsa, Studio keyingi build'da qaytadi.
 
 **Shaxsiy ma'lumotlar log'ga yozilmaydi.** Telefon va email manzili
 `src/lib/privacy.ts` dagi `redactPhone` / `redactEmail` orqali o'tadi. Server
