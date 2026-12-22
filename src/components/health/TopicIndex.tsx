@@ -137,11 +137,11 @@ export async function TopicIndex({
           >
             <div className="relative aspect-[16/9] lg:aspect-[21/7]">
               <Image
-                src="/images/bank/couple-sofa-coffee.webp"
+                src="/images/bank/couple-hug-home.webp"
                 alt=""
                 fill
                 sizes="(min-width: 1296px) 1248px, 100vw"
-                className="object-cover object-[50%_45%] transition-transform duration-300 group-hover:scale-[1.02]"
+                className="object-cover object-[50%_18%] transition-transform duration-300 group-hover:scale-[1.02]"
               />
             </div>
             <span className={cn("flex items-center justify-between gap-3 px-4 py-3.5 lg:px-6 lg:py-4", TINTS.magenta.bg)}>

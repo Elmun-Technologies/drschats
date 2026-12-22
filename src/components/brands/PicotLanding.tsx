@@ -99,7 +99,7 @@ export async function PicotLanding({ products, locale, hours }: { products: Prod
           </div>
         </div>
         <div className="relative min-h-[340px] lg:min-h-[560px]">
-          <Image src="/images/bank/breastfeeding.webp" alt={t("heroAlt")} fill priority sizes="(max-width: 1023px) 100vw, 640px" className="object-cover object-[45%_50%]" />
+          <Image src="/images/bank/mother-hugging-baby-sunny.webp" alt={t("heroAlt")} fill priority sizes="(max-width: 1023px) 100vw, 640px" className="object-cover object-[45%_50%]" />
           <span aria-hidden className="absolute right-3 top-3 h-[110px] w-[74px] rotate-[8deg] lg:right-6 lg:top-6 lg:h-[150px] lg:w-[100px]">
             <Image src="/brand/picot/lapin.webp" alt="" fill sizes="100px" className="object-contain" />
           </span>

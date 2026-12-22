@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /*
   The approved home page (2026-12-07): headings with a soft peach marker on
-  their key words, photo tiles under a dark veil, round arrow buttons. No
+  their key words, photo tiles with a warm scrim under the text, round arrow buttons. No
   "use client": server blocks and the client hero both use these.
 */
 
@@ -93,9 +93,14 @@ export function HomeHead({
   );
 }
 
-/** A photo tile: the parent paints ink, so white text measures against a dark ground while the photo loads. */
-export const PHOTO_TILE = "relative block overflow-hidden bg-ink text-white";
-export const VEIL = "pointer-events-none absolute inset-0 bg-ink/45";
+/** A photo tile: the parent paints the warm veil colour, so white text measures against a dark ground while the photo loads. */
+export const PHOTO_TILE = "relative block overflow-hidden bg-veil text-white";
+/**
+ * A warm scrim that belongs to the text block, not to the tile: it follows the text's own height, so white text keeps
+ * 4.5:1 on any photo and the faces beside it stay as bright as they were shot. The tile must be `isolate`, and the
+ * caller sets how far it reaches past the text (`before:-inset-*`).
+ */
+export const TEXT_VEIL = "before:pointer-events-none before:absolute before:-z-10 before:bg-veil/85";
 
 /** The white square a pack shot sits on over a photo. */
 export const PACK = "pointer-events-none absolute flex items-center justify-center rounded-[20px] bg-bg";

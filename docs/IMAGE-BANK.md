@@ -352,3 +352,90 @@ webp q82, 2000 px gacha.
 | `videos/bank/couples-neon.mp4` | couples:hero | 484578449 | 1280×720, 12 s | Man hugging girl in neon light (ovozsiz) |
 
 Faqat yosh darvozasi ortidagi `/couples` da; umumiy sahifalarda ishlatilmaydi.
+
+## Iliq, his-tuygʻuli fotolar (2026-12-22)
+
+Egasi soʻradi: sayt fotolari sovuq va umumiy emas, **jonli his bilan** boʻlsin (tabassum, quchoq, oila, tabiiy yorugʻlik). 78 ta yangi foto litsenziyalandi (`isGenTech: false`, bepul reja), faqat kesilgan va kichraytirilgan. Tanlash qoidalari: qora sochli, jigarrang koʻzli odamlar (Markaziy Osiyoga mos), yopiq kiyim, yorugʻ va iliq kadr, yosh va vaziyat mavzuga mos; belgi (symptom) sahifalarida azob emas — gʻamxoʻrlik.
+
+Oldingi fotolar oʻchirilmagan: admin banner tanlagichi (`lib/admin/repo-images.ts`) shu papkani koʻrsatadi, ishlab turgan bazadagi bannerlar ularga havola qilishi mumkin.
+
+| Fayl | Qayerda | Adobe ID | Oʻlcham | Tavsif |
+|---|---|---|---|---|
+| `baby-laughing-ball.webp` | /goals/kids | 196049099 | 1600×1055 | Laughing baby with a ball, parents behind |
+| `baby-sleeping-bunny.webp` | blog | 520193473 | 1600×1066 | Baby sleeping with a toy bunny |
+| `couple-hug-home.webp` | /goals (18+ eshigi) | 333960054 | 1600×1066 | Laughing couple hugging at home |
+| `couple-pregnancy-test-joy.webp` | /goals/pregnancy-planning | 241983025 | 1600×1066 | Happy couple looking at a pregnancy test |
+| `couple-smiling-sofa.webp` | /goals/women (bosqich) | 695518469 | 1600×1045 | Smiling couple on the sofa |
+| `courier-parcel-doorway.webp` | /checkout/success | 475063785 | 1600×1066 | Smiling courier with a parcel at the door |
+| `courier-smiling-customer.webp` | bosh sahifa | 252805407 | 1600×1068 | Courier hands a parcel to a smiling customer |
+| `doctor-senior-woman-bp.webp` | /goals/seniors (bosqich) | 371784840 | 1600×1067 | Doctor measures a senior woman’s pressure on the sofa |
+| `doctor-woman-bp-clinic.webp` | blog | 610866104 | 1600×1067 | Doctor measures a woman’s blood pressure |
+| `family-breakfast-juice.webp` | bosh sahifa (hero) | 476632463 | 1600×1066 | Father pours orange juice for his daughter, mother in a hijab |
+| `family-breakfast-kitchen-kids.webp` | kids-growth, blog | 396662962 | 1600×1066 | Family with three children at breakfast |
+| `family-breakfast-milk.webp` | /goals/men (bosqich) | 1193855647 | 1600×1066 | Family at breakfast, mother pours milk |
+| `family-hug-sofa.webp` | bosh sahifa (hero) | 470842927 | 1600×1212 | Family of three hugging on the sofa |
+| `father-laughing-baby.webp` | blog | 270412588 | 1600×1066 | Father with a laughing baby |
+| `father-son-ball-smile.webp` | /goals/kids (hero) | 428786097 | 1600×1066 | Father and son smile at each other with a football |
+| `grandfather-grandson-floor-game.webp` | /goals/seniors (bosqich) | 827735173 | 1600×1066 | Grandfather and grandson play a card game on the floor |
+| `hands-holding-support.webp` | /symptoms/numbness | 334081171 | 1600×900 | Hands of an older and a younger woman |
+| `kids-milk-toast.webp` | /goals/kids (bosqich) | 523809400 | 1600×1066 | Brother and sister clink glasses of milk |
+| `man-running-autumn-road.webp` | /goals/sport (bosqich), blog | 291507540 | 1600×1066 | Man running on a sunny road |
+| `man-running-river-smile.webp` | /goals/sport, /goals/sport (hero) | 665586746 | 1600×1067 | Smiling man running along a river |
+| `man-smile-arms-crossed.webp` | blog | 300312751 | 1600×1068 | Smiling dark-haired man with crossed arms |
+| `man-smile-green-tee.webp` | /quiz | 514217865 | 1600×1066 | Smiling dark-haired man |
+| `man-snow-smile.webp` | /goals/men (bosqich) | 321136020 | 1600×1066 | Smiling man in a hat under falling snow |
+| `mature-woman-blanket-mug.webp` | /goals/women (bosqich), /quiz | 466423507 | 1600×1067 | Middle-aged woman in a blanket with a mug at the window |
+| `mother-daughter-berries.webp` | /goals/kids (bosqich) | 288878072 | 1600×1066 | Mother feeds her daughter berries |
+| `mother-daughter-pink-hug.webp` | /goals/women | 336399957 | 1600×1333 | Mother and daughter hugging, pink background |
+| `mother-daughter-thermometer.webp` | blog | 366210332 | 1600×1067 | Mother with a thermometer beside her daughter |
+| `mother-daughter-wash-hands.webp` | /goals/kids (bosqich) | 408794424 | 1600×1068 | Mother and daughter wash their hands |
+| `mother-hijab-daughter-exercise.webp` | /goals/sport (bosqich) | 499177670 | 1600×1066 | Mother in a hijab exercises with her daughter in the park |
+| `mother-hugging-baby-sunny.webp` | /goals/breastfeeding, /care, /brands/picot | 394451197 | 1600×1066 | Mother hugging her baby by a sunny window |
+| `mother-newborn-white-wall.webp` | blog | 250999540 | 1600×945 | Mother cradling her newborn |
+| `mother-sick-boy-care.webp` | /symptoms/fever | 241545189 | 1600×1066 | Mother touches the forehead of her sick son |
+| `mother-toddler-crawling.webp` | /goals/kids (bosqich) | 447367166 | 1600×1064 | Mother crawls after her toddler |
+| `pediatrician-mother-toddler.webp` | /care | 606853445 | 1600×1045 | Smiling mother with a toddler at the pediatrician |
+| `pharmacist-smile-pharmacy.webp` | /partners | 197648872 | 1600×1066 | Smiling pharmacist with a bottle |
+| `pregnant-couple-window-light.webp` | /vitamins/folic-acid, /quiz, bosh sahifa (hero) | 314857593 | 1600×1051 | Husband hugging his pregnant wife in a bright room |
+| `pregnant-dreaming-window.webp` | /goals/pregnancy-trimesters, /care | 172881447 | 1600×1068 | Dreaming pregnant woman in a sunny room |
+| `pregnant-kitchen-phone-smile.webp` | /goals/pregnancy, blog | 397013288 | 1600×1067 | Smiling pregnant woman in a bright kitchen |
+| `pregnant-mom-daughter-kitchen.webp` | /care | 288878114 | 1600×1067 | Pregnant mother hugged by her daughter in a warm kitchen |
+| `schoolgirl-books-yellow.webp` | /goals/school-kids, /quiz | 555952345 | 1600×1066 | Schoolgirl with books on a yellow background |
+| `senior-couple-active-park.webp` | /symptoms/joint-pain | 218537061 | 1600×1067 | Active senior couple in the park |
+| `senior-couple-green-park.webp` | /goals/seniors, senior-health, /goals/seniors (bosqich) | 245163774 | 1600×982 | Senior couple hugging in a green park |
+| `senior-couple-hug-light.webp` | /goals/heart, /quiz | 622192681 | 1600×1066 | Smiling senior couple hugging in a light room |
+| `senior-couple-laughing.webp` | /goals/seniors (bosqich) | 328932056 | 1600×1067 | Laughing senior couple hugging |
+| `senior-nurse-high-five.webp` | /goals/blood-pressure | 839665147 | 1600×1066 | Senior woman and nurse high-five after a pressure check |
+| `seniors-warm-hug.webp` | blog | 518547035 | 1600×1067 | Senior friends hugging |
+| `student-books-smile.webp` | blog | 302931626 | 1600×1067 | Smiling student with books |
+| `teen-girl-backpack-smile.webp` | /goals/teens | 217309662 | 1600×1067 | Smiling teenage girl with a backpack |
+| `three-generations-women.webp` | womens-health | 957139886 | 1600×1066 | Girl, mother and grandmother together |
+| `woman-arms-open-park.webp` | /goals/women (bosqich) | 518269428 | 1600×1067 | Happy woman with open arms in the park |
+| `woman-blanket-sofa-tea.webp` | /symptoms/frequent-colds | 457079685 | 1600×1066 | Woman under a blanket with hot tea |
+| `woman-brushing-hair-smile.webp` | biotin, blog | 487529993 | 1600×1067 | Smiling woman brushing her hair |
+| `woman-brushing-teeth-laughing.webp` | /symptoms/bleeding-gums | 325945742 | 1600×1067 | Laughing woman brushing her teeth |
+| `woman-face-cream-mirror.webp` | healthy-skin | 355518094 | 1600×1066 | Woman applies cream at the mirror |
+| `woman-face-cream-smile.webp` | /goals/beauty, blog | 672719493 | 1600×1066 | Smiling woman applies face cream |
+| `woman-glasses-laptop-smile.webp` | /symptoms/eye-strain | 163267871 | 1600×1066 | Smiling woman in glasses at a laptop |
+| `woman-glasses-tablet.webp` | /goals/eyes | 386597640 | 1600×1066 | Smiling woman in glasses with a tablet |
+| `woman-hair-mirror-smile.webp` | /symptoms/hair-loss, /goals/women (bosqich), blog | 431748006 | 1600×1074 | Woman combing long hair at the mirror |
+| `woman-hands-heart-calm.webp` | /symptoms/stress-anxiety | 568474655 | 1600×1067 | Laughing woman with hands on her chest |
+| `woman-hijab-sport-mat.webp` | /goals/sport (bosqich), blog | 625088301 | 1600×1201 | Smiling woman in a sports hijab with a mat |
+| `woman-knit-sweater-window.webp` | /symptoms/fatigue | 260109049 | 1600×1066 | Smiling woman in a knitted sweater with a mug at the window |
+| `woman-mug-pink-sweater.webp` | bosh sahifa | 439114311 | 1600×1066 | Smiling woman in a pink sweater with a mug |
+| `woman-opening-parcel-smile.webp` | /delivery | 295092475 | 1600×1067 | Smiling woman opens a parcel |
+| `woman-reading-yellow-mug.webp` | stress-recovery | 475321488 | 1600×1067 | Woman reading with a yellow mug at the window |
+| `woman-relaxed-laptop-sofa.webp` | office-worker, blog | 749054617 | 1600×1067 | Smiling woman stretches on the sofa with a laptop |
+| `woman-sleeping-tshirt.webp` | /goals/sport (bosqich), blog | 487073577 | 1600×900 | Woman sleeping peacefully |
+| `woman-smile-pink.webp` | /goals/women (hero) | 222669232 | 1600×1066 | Smiling woman with hands on her heart, pink background |
+| `woman-stretching-bright-bed.webp` | /symptoms/insomnia, blog | 485459709 | 1600×1064 | Woman stretching in bed at a bright window |
+| `woman-sun-hat-laughing.webp` | vitamin-d3 | 211102930 | 1600×1066 | Laughing curly woman in a straw hat in the sun |
+| `woman-supplement-kitchen.webp` | blog | 305927546 | 1600×1066 | Smiling woman with a supplement jar in the kitchen |
+| `woman-sweater-arms-sun.webp` | /goals/energy | 520533035 | 1600×1066 | Woman in a mustard sweater, arms up in the sun |
+| `woman-tea-eyes-closed.webp` | /goals/stress, blog | 379237514 | 1600×1068 | Calm woman with a mug, eyes closed |
+| `woman-tired-eyes-laptop.webp` | blog | 408957859 | 1600×1066 | Woman rests her eyes at the laptop |
+| `woman-wakes-laughing.webp` | /goals/sleep, blog | 304057623 | 1600×1066 | Woman laughing in bed in the morning |
+| `woman-warm-bottle-sofa.webp` | /symptoms/period-pain | 1178438269 | 1600×1066 | Woman with a hot-water bottle on the sofa |
+| `woman-water-pink-sweater.webp` | /goals/women (bosqich) | 439114158 | 1600×1066 | Smiling woman in a pink sweater with a glass of water |
+| `woman-water-white-kitchen.webp` | /symptoms/digestive-bloat | 214468468 | 1600×1066 | Woman drinks water in a white kitchen |
+| `woman-yoga-mat-home.webp` | /symptoms/muscle-cramps | 588355096 | 1600×1067 | Woman in a hoodie rolls out a mat at home |

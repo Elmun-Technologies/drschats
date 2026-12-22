@@ -5,11 +5,11 @@
 */
 export const AUDIENCE_PHOTOS: Record<string, { src: string; position: string }> = {
   "self-woman": { src: "/images/bank/asian-woman-smiling.webp", position: "center 25%" },
-  "self-man": { src: "/images/bank/man-young-smiling.webp", position: "center 25%" },
-  child: { src: "/images/bank/girl-banana-thumbs-up.webp", position: "center 35%" },
-  expectant: { src: "/images/bank/pregnant-window.webp", position: "center 35%" },
-  parent: { src: "/images/bank/mature-woman-smile.webp", position: "center 25%" },
-  recovery: { src: "/images/bank/woman-blanket-tea.webp", position: "center 40%" },
+  "self-man": { src: "/images/bank/man-smile-green-tee.webp", position: "50% 15%" },
+  child: { src: "/images/bank/schoolgirl-books-yellow.webp", position: "center 30%" },
+  expectant: { src: "/images/bank/pregnant-couple-window-light.webp", position: "65% 35%" },
+  parent: { src: "/images/bank/senior-couple-hug-light.webp", position: "50% 25%" },
+  recovery: { src: "/images/bank/mature-woman-blanket-mug.webp", position: "60% 30%" },
 };
 
 /*

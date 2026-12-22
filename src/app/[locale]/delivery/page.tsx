@@ -141,7 +141,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
 
       <section aria-labelledby="delivery-track" className="grid gap-3 lg:grid-cols-2 lg:gap-4">
         <div className="relative hidden min-h-[340px] overflow-hidden rounded-[28px] lg:block">
-          <Image src="/images/bank/woman-unboxing-parcel.webp" alt="" fill sizes="(max-width: 1279px) 50vw, 520px" className="object-cover" />
+          <Image src="/images/bank/woman-opening-parcel-smile.webp" alt="" fill sizes="(max-width: 1279px) 50vw, 520px" className="object-cover" />
         </div>
         <div className="flex flex-col justify-center gap-3 rounded-[24px] bg-tint-peach p-6 lg:rounded-[28px] lg:p-10">
           <Kicker tone="peach">{t("delivery.trackKicker")}</Kicker>

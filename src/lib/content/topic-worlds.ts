@@ -26,6 +26,8 @@ interface RawWorldStep {
   /** Bank photo (`public/images/bank/<file>.webp`) — every step has one. */
   image: string;
   imageAlt: L;
+  /** object-position for the portrait tile, when the faces are off centre. */
+  imagePosition?: string;
   productSlug?: string;
   /** A deeper page for this step (route without locale). */
   href?: string;
@@ -66,9 +68,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
       hl: { uz: "oʻzingizga bergan soʻzingiz", ru: "слово, данное себе" },
     },
     hero: {
-      file: "woman-dumbbells-gym",
-      alt: { uz: "Ayol sport zalida gantel bilan mashq qilmoqda", ru: "Женщина тренируется с гантелью в зале" },
-      position: "50% 30%",
+      file: "man-running-river-smile",
+      alt: { uz: "Erkak daryo boʻyida tabassum bilan yugurmoqda", ru: "Мужчина с улыбкой бежит вдоль реки" },
+      position: "50% 25%",
     },
     stickers: ["dr-frei-antistress-magniy-20", "swiss-energy-vitamin-c-20"],
     stats: [
@@ -89,8 +91,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Mashgʻulotga suv bilan kiring. Ogʻir ovqat — bir necha soat oldin, yengil gazak — yaqinroq.",
           ru: "Приходите на тренировку с водой. Плотная еда — за несколько часов, лёгкий перекус — ближе к началу.",
         },
-        image: "woman-run-water-sweat",
-        imageAlt: { uz: "Ayol yugurishdan keyin shishadan suv ichmoqda", ru: "Женщина пьёт воду из бутылки после пробежки" },
+        image: "mother-hijab-daughter-exercise",
+        imageAlt: { uz: "Roʻmolli ona qizi bilan bogʻda mashq qilmoqda", ru: "Мама в хиджабе занимается с дочкой в парке" },
+        imagePosition: "40% 50%",
       },
       {
         time: { uz: "Mashgʻulot", ru: "Тренировка" },
@@ -99,8 +102,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Chanqoqni kutmasdan bir necha qultumdan iching — ayniqsa issiq zalda va uzoq mashgʻulotda.",
           ru: "Пейте по несколько глотков, не дожидаясь жажды, — особенно в жарком зале и на долгой тренировке.",
         },
-        image: "man-gym-dumbbells",
-        imageAlt: { uz: "Erkak sport zalida gantellar yonida mashq qilmoqda", ru: "Мужчина тренируется в зале рядом с гантелями" },
+        image: "woman-hijab-sport-mat",
+        imageAlt: { uz: "Sport hijobidagi ayol gilamcha bilan mashgʻulotga ketmoqda", ru: "Женщина в спортивном хиджабе идёт на тренировку с ковриком" },
       },
       {
         time: { uz: "Keyin", ru: "После" },
@@ -109,8 +112,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Vitamin C jismoniy faollik vaqtida va undan keyin immun tizimining normal ishlashiga hissa qoʻshadi.",
           ru: "Витамин C вносит вклад в нормальную работу иммунной системы во время и после физической нагрузки.",
         },
-        image: "running-sport",
-        imageAlt: { uz: "Erkak quyoshli yoʻlakda yugurmoqda", ru: "Мужчина бежит по солнечной дорожке" },
+        image: "man-running-autumn-road",
+        imageAlt: { uz: "Erkak quyoshli yoʻlda yugurmoqda", ru: "Мужчина бежит по солнечной дороге" },
+        imagePosition: "72% 50%",
         productSlug: "swiss-energy-vitamin-c-20",
       },
       {
@@ -131,8 +135,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Mashgʻulot kunining oxirgi qismi. Yaxshi uyqusiz eng yaxshi rejaning ham foydasi kam.",
           ru: "Последняя часть тренировочного дня. Без хорошего сна даже лучший план мало что даст.",
         },
-        image: "woman-sleeping",
-        imageAlt: { uz: "Ayol kechqurun yorugʻi oʻchgan xonada uxlamoqda", ru: "Женщина спит в спальне вечером" },
+        image: "woman-sleeping-tshirt",
+        imageAlt: { uz: "Ayol oq toʻshakda xotirjam uxlamoqda", ru: "Женщина спокойно спит в белой постели" },
       },
     ],
     bundle: {
@@ -158,8 +162,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
       hl: { uz: "Har kuni yonida boʻling", ru: "Будьте рядом каждый день" },
     },
     hero: {
-      file: "father-son-football",
-      alt: { uz: "Ota va oʻgʻil bogʻda futbol oʻynamoqda", ru: "Папа и сын играют в футбол в парке" },
+      file: "father-son-ball-smile",
+      alt: { uz: "Ota va oʻgʻil koptok bilan bir-biriga tabassum qilmoqda", ru: "Папа и сын с мячом улыбаются друг другу" },
+      position: "50% 20%",
     },
     stickers: ["dr-frei-kids-multivitamins-20"],
     stats: [
@@ -180,8 +185,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Oʻsish kuzatuvi, ovqatlanish va uy aptechkasi — alohida boʻlimda.",
           ru: "Наблюдение за ростом, питание и домашняя аптечка — в отдельном разделе.",
         },
-        image: "toddler-first-steps",
-        imageAlt: { uz: "Kichkintoy uyda ilk qadamlarini qoʻymoqda", ru: "Малыш делает первые шаги дома" },
+        image: "mother-toddler-crawling",
+        imageAlt: { uz: "Ona emaklayotgan kichkintoyi bilan oʻynamoqda", ru: "Мама играет с ползающим малышом" },
+        imagePosition: "88% 50%",
         href: "/care/baby",
       },
       {
@@ -191,8 +197,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Bu yosh uchun vitamin (tomchi, sirop) katalogda hozircha yoʻq. Qoʻshimcha haqida pediatr bilan maslahatlashing.",
           ru: "Витаминов для этого возраста (капли, сиропы) в каталоге пока нет. О добавках посоветуйтесь с педиатром.",
         },
-        image: "kids-fruit-snack",
-        imageAlt: { uz: "Bolalar stol atrofida meva yemoqda", ru: "Дети едят фрукты за столом" },
+        image: "mother-daughter-berries",
+        imageAlt: { uz: "Ona qizchasiga rezavor meva yedirmoqda", ru: "Мама угощает дочку ягодами" },
       },
       {
         time: { uz: "7+ yosh", ru: "7+ лет" },
@@ -201,8 +207,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "1 tabletkani 200 ml suvda eriting, kuniga 1 marta ovqatdan keyin — mevali ichimlik boʻladi.",
           ru: "1 таблетку растворить в 200 мл воды, 1 раз в день после еды — получается фруктовый напиток.",
         },
-        image: "child-milk",
-        imageAlt: { uz: "Qizcha stakandan ichimlik ichmoqda", ru: "Девочка пьёт из стакана" },
+        image: "kids-milk-toast",
+        imageAlt: { uz: "Bolalar sut toʻla stakanlarni choʻqishtirmoqda", ru: "Дети чокаются стаканами молока" },
         productSlug: "dr-frei-kids-multivitamins-20",
       },
       {
@@ -224,7 +230,7 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           ru: "Термометр и список нужного для ребёнка.",
         },
         href: "/goals/baby-first-aid",
-        image: "mother-daughter-handwash",
+        image: "mother-daughter-wash-hands",
         imageAlt: { uz: "Ona va qizi qoʻllarini yuvmoqda", ru: "Мама и дочка моют руки" },
       },
     ],
@@ -239,8 +245,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
       hl: { uz: "Endi navbat — oʻzingizga", ru: "время для себя" },
     },
     hero: {
-      file: "pilates-women",
-      alt: { uz: "Ayollar zalda pilates bilan shugʻullanmoqda", ru: "Женщины занимаются пилатесом в зале" },
+      file: "woman-smile-pink",
+      alt: { uz: "Ayol qoʻllarini yuragiga qoʻyib tabassum qilmoqda", ru: "Улыбающаяся женщина прижала руки к сердцу" },
+      position: "50% 15%",
     },
     stickers: ["swiss-energy-hair-nail-skin-30", "swiss-energy-nature-collagen"],
     stats: [
@@ -261,8 +268,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Ratsion bir xil boʻlsa — multivitamin: A, B guruhi, C, D3, E, 14 yoshdan, shipuchi tabletka.",
           ru: "При однообразном рационе — мультивитамин: A, группа B, C, D3, E, с 14 лет, шипучая таблетка.",
         },
-        image: "woman-glass-water",
-        imageAlt: { uz: "Ayol uyda stakandan suv ichmoqda", ru: "Женщина пьёт воду из стакана дома" },
+        image: "woman-water-pink-sweater",
+        imageAlt: { uz: "Ayol qoʻlida suv bilan tabassum qilmoqda", ru: "Улыбающаяся женщина со стаканом воды" },
         productSlug: "dr-frei-multivitamins-biotin-20",
       },
       {
@@ -272,8 +279,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Biotin va sink soch, teri va tirnoqlarning normal holatini saqlashga hissa qoʻshadi. Kuniga 1 kapsula ovqat bilan.",
           ru: "Биотин и цинк вносят вклад в поддержание нормального состояния волос, кожи и ногтей. 1 капсула в день во время еды.",
         },
-        image: "skin-care-woman",
-        imageAlt: { uz: "Ayol yelkasiga krem surtmoqda", ru: "Женщина наносит крем на плечо" },
+        image: "woman-hair-mirror-smile",
+        imageAlt: { uz: "Ayol oyna oldida uzun sochini taramoqda", ru: "Женщина расчёсывает длинные волосы у зеркала" },
         productSlug: "swiss-energy-hair-nail-skin-30",
       },
       {
@@ -283,8 +290,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Foliy kislotasi, tahlillar va shifokor bilan reja — alohida sahifada.",
           ru: "Фолиевая кислота, анализы и план с врачом — на отдельной странице.",
         },
-        image: "woman-milk-morning",
-        imageAlt: { uz: "Ayol ertalab deraza yonida sut ichmoqda", ru: "Женщина утром пьёт молоко у окна" },
+        image: "couple-smiling-sofa",
+        imageAlt: { uz: "Juftlik divanda quchoqlashib tabassum qilmoqda", ru: "Пара обнимается и улыбается на диване" },
+        imagePosition: "85% 50%",
         href: "/goals/pregnancy-planning",
       },
       {
@@ -294,8 +302,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Kalsiy va vitamin D normal suyaklarni saqlashga hissa qoʻshadi. Calcivit — kalsiy, D3, K2, sink, mis va marganets.",
           ru: "Кальций и витамин D вносят вклад в поддержание нормальных костей. Calcivit — кальций, D3, K2, цинк, медь и марганец.",
         },
-        image: "woman-garden-stairs",
-        imageAlt: { uz: "Ayol bogʻdagi tosh zinadan tushmoqda", ru: "Женщина спускается по каменной лестнице в саду" },
+        image: "woman-arms-open-park",
+        imageAlt: { uz: "Ayol bogʻda quchogʻini ochib quvonmoqda", ru: "Женщина радостно раскинула руки в парке" },
         productSlug: "swiss-energy-calcivit-30",
       },
       {
@@ -306,8 +314,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           ru: "Изменения, питание и разговор с врачом — на отдельной странице.",
         },
         href: "/goals/menopause",
-        image: "woman-window-pensive",
-        imageAlt: { uz: "Ayol deraza oldida oʻylanib turibdi", ru: "Женщина задумчиво стоит у окна" },
+        image: "mature-woman-blanket-mug",
+        imageAlt: { uz: "Oʻrta yoshli ayol deraza yonida choy bilan tabassum qilmoqda", ru: "Женщина средних лет улыбается у окна с чашкой чая" },
+        imagePosition: "60% 50%",
       },
     ],
     bundle: {
@@ -355,8 +364,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Ratsion bir xil boʻlsa, multivitamin qoʻshimcha boʻladi: A, B guruhi, C, D3, E.",
           ru: "При однообразном рационе мультивитамин станет дополнением: A, группа B, C, D3, E.",
         },
-        image: "man-breakfast-kitchen",
-        imageAlt: { uz: "Erkak oshxonada nonushta tayyorlamoqda", ru: "Мужчина готовит завтрак на кухне" },
+        image: "family-breakfast-milk",
+        imageAlt: { uz: "Ota-ona va qizcha birga nonushta qilmoqda", ru: "Родители с дочкой завтракают вместе" },
+        imagePosition: "72% 50%",
         productSlug: "dr-frei-multivitamins-biotin-20",
       },
       {
@@ -388,8 +398,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           ru: "Цинк вносит вклад в нормальную работу иммунной системы. В составе Swiss Energy ImmunoVit — 4,5 мг.",
         },
         productSlug: "swiss-energy-immunovit-30",
-        image: "man-running-snow",
-        imageAlt: { uz: "Erkak qishda qorli koʻprikda yugurmoqda", ru: "Мужчина бежит зимой по заснеженному мосту" },
+        image: "man-snow-smile",
+        imageAlt: { uz: "Shapkali erkak qor ostida tabassum qilmoqda", ru: "Мужчина в шапке улыбается под снегом" },
       },
       {
         time: { uz: "Erkaklar uchun", ru: "Для мужчин" },
@@ -439,8 +449,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Shifokor aytgan boʻlsa, bosimni uyda bir vaqtda oʻlchab, natijani yozib boring.",
           ru: "Если врач советовал, измеряйте давление дома в одно и то же время и записывайте результат.",
         },
-        image: "pensioner-reading-breakfast",
-        imageAlt: { uz: "Keksa erkak nonushtada gazeta oʻqimoqda", ru: "Пожилой мужчина читает газету за завтраком" },
+        image: "doctor-senior-woman-bp",
+        imageAlt: { uz: "Shifokor keksa ayolning qon bosimini oʻlchamoqda", ru: "Врач измеряет давление пожилой женщине" },
+        imagePosition: "36% 50%",
         productSlug: "dr-frei-tonometr-a20",
       },
       {
@@ -450,8 +461,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Yurish, suzish, bogʻdagi ish — har kuni ozgina harakat.",
           ru: "Прогулка, бассейн, работа в саду — немного движения каждый день.",
         },
-        image: "seniors-swimming",
-        imageAlt: { uz: "Keksa ayollar basseynda mashq qilmoqda", ru: "Пожилые женщины занимаются в бассейне" },
+        image: "senior-couple-green-park",
+        imageAlt: { uz: "Keksa juftlik yashil bogʻda sayr qilmoqda", ru: "Пожилая пара гуляет в зелёном парке" },
       },
       {
         time: { uz: "Ovqat bilan", ru: "С едой" },
@@ -461,8 +472,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           ru: "Кальций и витамин D вносят вклад в поддержание нормальных костей. Calcivit — кальций, D3, K2 в одной капсуле.",
         },
         productSlug: "swiss-energy-calcivit-30",
-        image: "doctor-xray-bones",
-        imageAlt: { uz: "Shifokor keksa bemorga rentgen natijasini koʻrsatmoqda", ru: "Врач показывает пожилому пациенту снимок" },
+        image: "senior-couple-laughing",
+        imageAlt: { uz: "Keksa juftlik quchoqlashib kulmoqda", ru: "Пожилая пара обнимается и смеётся" },
       },
       {
         time: { uz: "Kechqurun", ru: "Вечером" },
@@ -471,8 +482,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Vitamin A va sink normal koʻrishni saqlashga hissa qoʻshadi. Visiovit — lutein, A, E va sink.",
           ru: "Витамин A и цинк вносят вклад в поддержание нормального зрения. Visiovit — лютеин, A, E и цинк.",
         },
-        image: "senior-puzzle",
-        imageAlt: { uz: "Keksa ayol stolda boshqotirma yigʻmoqda", ru: "Пожилая женщина собирает пазл за столом" },
+        image: "grandfather-grandson-floor-game",
+        imageAlt: { uz: "Buva va nevara polda kartochkalar bilan oʻynamoqda", ru: "Дедушка с внуком играют в карточки на полу" },
+        imagePosition: "72% 50%",
         productSlug: "swiss-energy-visiovit-30",
       },
       {
@@ -505,7 +517,7 @@ export interface WorldStep {
   time: string;
   title: string;
   body: string;
-  image: { src: string; alt: string };
+  image: { src: string; alt: string; position?: string };
   productSlug?: string;
   href?: string;
 }
@@ -553,7 +565,7 @@ export function topicWorld(kind: HealthTopicKind, slug: string, locale: Locale):
       time: s.time[locale],
       title: s.title[locale],
       body: s.body[locale],
-      image: { src: bank(s.image), alt: s.imageAlt[locale] },
+      image: { src: bank(s.image), alt: s.imageAlt[locale], ...(s.imagePosition ? { position: s.imagePosition } : {}) },
       productSlug: s.productSlug,
       href: s.href,
     })),
