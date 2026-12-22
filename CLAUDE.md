@@ -53,7 +53,7 @@ Qisqacha (ishlab turgan saytdan sanaldi): `/vitamins` **22**, `/symptoms` **16**
 `/goals` **26** mavzu; `/programs` 7, `/blog` 41, `/ingredients` 12,
 `/where-to-buy` 11 ta dorixona tarmog'i. Mahsulot rasmlari **haqiqiy** — har bir SKU
 o'z fotosiga ega (`photos-coverage.test.ts`). 2026-12 da (#226 + 0045) asosiy rasmlar va
-galereyalar rasmiy manbalardan yangilandi; generatsiya qilingan packshot qolmadi. **Bazadagi mahsulot
+galereyalar rasmiy manbalardan yangilandi; generatsiya qilingan packshot qolmadi. **Kartochka va galereya** (2026-12-22): 39 mahsulot × 3 kadr × 2 til — `scripts/cards` dan render qilinadi, qoidalar [`docs/KARTOCHKALAR.md`](docs/KARTOCHKALAR.md). **Bazadagi mahsulot
 qatorlari seed'da bir marta yoziladi** — `PRODUCT_PHOTOS`/`mock.ts` o'zgarishi ishlab turgan saytga
 faqat migratsiya bilan yetadi (0045 namunasi: admin o'zgartirmagan qatorlargina yangilanadi).
 `/experts` va `/news` — **bo'sh, shuning uchun 404** (menyu, footer va sitemap'da yo'q):

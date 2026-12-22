@@ -20,6 +20,12 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Mahsulot kartochkalari qayta ishlandi (2026-12-22, branch `claude/sleepy-archimedes-xmtsb8`)
+
+Egasi: kartochkalar «AI qilgandek» va sovuq, Picot'da bola yoshi/koʻrinishi mos emas. 39 ta mahsulotga yangi muqova, foto va tarkib kadri (uz/ru):
+[`KARTOCHKALAR.md`](KARTOCHKALAR.md). Kartada yurakcha rasm ustida, brend va narx orasidagi boʻshliq kamaydi. Dolphi (18+) oʻz uslubida qoldi.
+**Qolgan**: eski `public/products/{govita,picot}` posterlari (~70 MB) endi ishlatilmaydi — egasi tasdiqlasa oʻchiriladi.
+
 ## Auditoriya soʻrovlari — SEO va AI (2026-12-15, branch `claude/govita-audience-seo`)
 
 Egasi: «vitamin для женщин / беременных / детей…» soʻrovlarini toʻliq olish, AI javoblarida chiqish. Sahifalar allaqachon bor edi
