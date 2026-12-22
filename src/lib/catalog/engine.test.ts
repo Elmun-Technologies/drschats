@@ -127,7 +127,7 @@ describe("Govita galleries", () => {
     const product = await catalog().getProduct(slug, locale);
     expect(product?.cutout).toBeNull();
     expect(product?.images.map((image) => image.url)).toEqual(
-      [1, 2, 3].map((frame) => `/products/cards/${slug}-${locale}-${frame}.webp`),
+      [1, 2, 3].map((frame) => `/products/cards-2/${slug}-${locale}-${frame}.webp`),
     );
   });
 
@@ -154,10 +154,10 @@ describe("Localized product photos", () => {
     let count = 0;
     for (const { slug } of products) {
       const p = await catalog.getProduct(slug, locale);
-      if (!p?.images[0]?.url.match(/^\/products\/(cards|dolphi)\//)) continue;
+      if (!p?.images[0]?.url.match(/^\/products\/(cards-2|dolphi)\//)) continue;
       count++;
       expect(p.cutout).toBeNull();
-      expect(p.images).toHaveLength(p.images[0].url.startsWith("/products/cards/") ? 3 : 5);
+      expect(p.images).toHaveLength(p.images[0].url.startsWith("/products/cards-2/") ? 3 : 5);
       p.images.forEach(({ url }, i) => {
         expect(url.endsWith(`/${slug}-${locale}-${i + 1}.webp`)).toBe(true);
         expect(existsSync("public" + url), url).toBe(true);

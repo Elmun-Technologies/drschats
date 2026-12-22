@@ -27,7 +27,7 @@ import { useLiveProduct } from "@/lib/shop/useLiveProduct";
 
   Tile-grey image block with the pack shot contained, heart top-right, "Xit" and
   "−N%" pills top-left; brand, a two-line name, price with the per-unit price,
-  the real subscription price, and a dark "Savatga" — which turns into a
+  the real subscription price, and a cocoa "Savatga" (no black on product cards) — which turns into a
   quantity stepper once the product is in the cart.
 
   "Xit" shows only when the catalogue itself says bestseller; the design's
@@ -83,7 +83,7 @@ export function ProductCardView({
       data-slug={product.slug}
       index={index % 4}
       className={cn(
-        "group flex h-full flex-col gap-1.5 text-ink lg:gap-2",
+        "group flex h-full flex-col gap-1.5 text-cocoa lg:gap-2",
         onCard && "rounded-[20px] bg-bg px-2.5 pb-3.5 pt-2.5",
       )}
     >
@@ -121,6 +121,7 @@ export function ProductCardView({
           )}
           <WishlistButton
             productId={product.id}
+            tone="cocoa"
             className={poster ? "absolute -right-1 top-0 h-11 w-11" : "absolute right-2 top-2 h-11 w-11 bg-bg md:right-2.5 md:top-2.5"}
           />
 
@@ -152,7 +153,7 @@ export function ProductCardView({
         {product.name}
       </Link>
       <div className="flex flex-col gap-0.5 px-0.5 pt-1 md:flex-row md:flex-wrap md:items-baseline md:gap-x-1.5">
-        <Price amount={product.price} oldAmount={product.oldPrice} locale={locale} layout="inline" />
+        <Price amount={product.price} oldAmount={product.oldPrice} locale={locale} layout="inline" className="[&>span:first-child]:text-cocoa" />
         {perUnit && (
           <span className="text-caption text-muted">
             <span aria-hidden className="max-md:hidden">· </span>
@@ -173,7 +174,7 @@ export function ProductCardView({
           {t("stockLeft", { count: left })}
         </span>
       ) : product.inStock && !isFormula(product) ? (
-        <span className="inline-flex items-center gap-1.5 self-start rounded-[9px] bg-tile px-2 py-1 text-xs text-ink-2 md:px-2.5 md:py-1.5 md:text-[13px]">
+        <span className="inline-flex items-center gap-1.5 self-start rounded-[9px] bg-tile px-2 py-1 text-xs text-cocoa md:px-2.5 md:py-1.5 md:text-[13px]">
           <svg viewBox="0 0 24 24" aria-hidden className="h-3.5 w-3.5 shrink-0 max-md:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" />
           </svg>
@@ -182,11 +183,11 @@ export function ProductCardView({
       ) : null}
 
       {product.cashOnly && product.inStock && (
-        <span className="self-start rounded-lg bg-tint-peach px-2 py-1 text-xs font-semibold text-ink">{tco("cashOnlyItem")}</span>
+        <span className="self-start rounded-lg bg-tint-peach px-2 py-1 text-xs font-semibold text-cocoa">{tco("cashOnlyItem")}</span>
       )}
       <div className="mt-auto pt-1.5">
         {inCart ? (
-          <div className="flex h-12 items-center justify-between rounded-sm border-2 border-ink">
+          <div className="flex h-12 items-center justify-between rounded-sm border-2 border-cocoa">
             <button
               type="button"
               onClick={() => setQuantity(lineId, qty - 1)}
@@ -214,7 +215,7 @@ export function ProductCardView({
             onClick={handleAdd}
             disabled={!product.inStock}
             aria-label={product.inStock ? `${t("addToCartShort")} · ${product.name}` : undefined}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink text-[15px] font-bold text-white hover:bg-ink-2 motion-safe:transition motion-safe:enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-tile disabled:text-muted"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-cocoa text-[15px] font-bold text-white hover:bg-cocoa-hover motion-safe:transition motion-safe:enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-tile disabled:text-muted"
           >
             {product.inStock && (
               <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

@@ -25,6 +25,7 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 Egasi: kartochkalar «AI qilgandek» va sovuq, Picot'da bola yoshi/koʻrinishi mos emas. 39 ta mahsulotga yangi muqova, foto va tarkib kadri (uz/ru):
 [`KARTOCHKALAR.md`](KARTOCHKALAR.md). Kartada yurakcha rasm ustida, brend va narx orasidagi boʻshliq kamaydi. Dolphi (18+) oʻz uslubida qoldi.
 Egasining ikkinchi izohi boʻyicha odamlar fotosi almashtirildi: koreys/xitoy koʻrinishidagi modellar oʻrniga mahalliy oilalarga oʻxshash odamlar.
+Uchinchi izoh — «kartochkada qora ishlatmaylik»: rasm matnlari fon tusida, qorongʻi fotolar almashtirildi (papka `cards-2`), kartadagi nom/narx/yurakcha/«Savatga» — `cocoa`.
 **Qolgan**: eski `public/products/{govita,picot}` posterlari (~70 MB) endi ishlatilmaydi — egasi tasdiqlasa oʻchiriladi.
 
 ## Auditoriya soʻrovlari — SEO va AI (2026-12-15, branch `claude/govita-audience-seo`)

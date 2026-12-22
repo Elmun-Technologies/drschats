@@ -48,7 +48,7 @@ const cards = new Set<string>(CARD_SLUGS);
 const dolphi = new Set<string>(DOLPHI_SLUGS);
 
 export function localizedGallery(slug: string, locale: Locale, images: string[] | undefined, defaults: string[]) {
-  const folder = cards.has(slug) ? "cards" : dolphi.has(slug) ? "dolphi" : null;
+  const folder = cards.has(slug) ? "cards-2" : dolphi.has(slug) ? "dolphi" : null;
   if (!folder) return undefined;
 
   // Dolphi galleries were seeded by SQL, separate from the built-in photo table.
@@ -58,6 +58,6 @@ export function localizedGallery(slug: string, locale: Locale, images: string[] 
       : images.length === defaults.length && images.every((url, i) => url === defaults[i]);
     if (!seeded) return undefined;
   }
-  const frames = folder === "cards" ? [1, 2, 3] : [1, 2, 3, 4, 5];
+  const frames = folder === "cards-2" ? [1, 2, 3] : [1, 2, 3, 4, 5];
   return frames.map((frame) => `/products/${folder}/${slug}-${locale}-${frame}.webp`);
 }

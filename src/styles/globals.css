@@ -91,6 +91,8 @@
   --color-on-tint-peach: #a24f1c;
   --color-on-tint-peri: #55569a;
   --color-on-tint-mocha: #6b4f42;
+  --color-cocoa: #6b4226; /* product card: button, name, price (owner: no black on product cards) */
+  --color-cocoa-hover: #5b3a29;
   --color-yellow-banner: #ffe58a;
   /* 18+ «night» world (/couples only, owner's decision 2026-12-11, after the Dolphi brand site):
      near-black ground and neon tones for large type, rings and glows. Not used elsewhere. */
