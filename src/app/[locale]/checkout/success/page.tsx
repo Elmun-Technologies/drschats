@@ -103,7 +103,7 @@ export default async function SuccessPage({
           </div>
         </div>
         <div className="relative hidden min-h-[420px] lg:block">
-          <Image src="/images/bank/courier-delivery.webp" alt="" fill priority sizes="560px" className="object-cover" />
+          <Image src="/images/bank/courier-parcel-doorway.webp" alt="" fill priority sizes="560px" className="object-cover" />
           {!pickup && (
             <span className="absolute inset-x-6 bottom-6 flex items-center gap-3 rounded-[18px] bg-bg p-4 text-[15px] font-bold">
               <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-tile">

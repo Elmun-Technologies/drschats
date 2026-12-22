@@ -9,7 +9,7 @@ import { BRAND } from "@/lib/brand";
 import { brandOf, cutoutOf } from "@/lib/catalog/product-facts";
 import { Link } from "@/lib/i18n/navigation";
 import { cn, formatMoney } from "@/lib/utils";
-import { H2 as HOME_H2, MARK, Marked, MoreLink } from "@/components/home/home-ui";
+import { H2 as HOME_H2, MARK, Marked, MoreLink, TEXT_VEIL } from "@/components/home/home-ui";
 
 /*
   Shared parts of the v2 health pages (GoalTopic, SymptomTopic, VitaminTopic,
@@ -171,11 +171,11 @@ export function HeroProductCard({ product, locale, className }: { product: Produ
 }
 
 /*
-  A topic opens like the home page: one photo edge to edge under a dark veil,
+  A topic opens like the home page: one photo edge to edge under a warm scrim on the text side,
   white text, the topic's first product on a card. An audience world adds the
   line about the person (`feel`, its key words in yellow) and keeps the page's
   own name as a small h1 above it; any other topic's name is the big line.
-  The section paints ink, so the white text measures against a dark ground
+  The section paints the veil colour, so the white text measures against a dark ground
   while the photo loads.
 */
 export function PhotoHero({
@@ -201,20 +201,19 @@ export function PhotoHero({
 }) {
   const BIG = "font-extrabold tracking-[-0.03em] text-[32px] leading-[36px] lg:text-[56px] lg:leading-[60px] xl:text-[64px] xl:leading-[68px]";
   return (
-    <section className="relative isolate overflow-hidden rounded-[24px] bg-ink text-white lg:rounded-[32px]">
+    <section className="relative isolate overflow-hidden rounded-[24px] bg-veil text-white lg:rounded-[32px]">
       <Image
         src={image.src}
         alt={image.alt}
         fill
         priority
         sizes="(min-width: 1296px) 1248px, calc(100vw - 32px)"
-        className="-z-10 object-cover"
+        className="-z-10 object-cover max-lg:h-[78%]! max-lg:mask-b-from-75% max-lg:mask-b-to-100% lg:left-auto! lg:w-[66%]! lg:mask-l-from-75% lg:mask-l-to-100%"
         style={image.position ? { objectPosition: image.position } : undefined}
       />
-      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-ink/50" />
-      <div className={cn("flex flex-col p-5 lg:p-[52px]", feel ? "min-h-[540px] lg:min-h-[600px]" : "min-h-[440px] lg:min-h-[520px]")}>
-        <span className="self-start rounded-full bg-ink/40 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.08em] lg:text-[13px]">{kicker}</span>
-        <div className="mt-auto flex max-w-[760px] flex-col gap-3 pt-10 lg:gap-4">
+      <div className={cn("flex flex-col p-5 lg:p-[52px]", feel ? "min-h-[580px] lg:min-h-[600px]" : "min-h-[480px] lg:min-h-[520px]")}>
+        <span className="self-start rounded-full bg-bg px-3 py-1.5 text-xs font-bold text-ink uppercase tracking-[0.08em] lg:text-[13px]">{kicker}</span>
+        <div className={cn(TEXT_VEIL, "relative mt-auto flex max-w-[760px] flex-col gap-3 pt-10 before:-inset-x-5 before:-bottom-5 before:-top-4 before:mask-t-from-[calc(100%-56px)] before:mask-t-to-100% lg:w-fit lg:max-w-[640px] lg:gap-4 lg:before:-bottom-[52px] lg:before:-left-[52px] lg:before:-right-20 lg:before:-top-10 lg:before:mask-t-from-[calc(100%-80px)] lg:before:mask-r-from-[calc(100%-80px)] lg:before:mask-r-to-100%")}>
           {feel ? (
             <>
               <h1 className="text-[17px] font-bold leading-6 lg:text-[21px] lg:leading-7">{title}</h1>

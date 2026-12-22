@@ -69,9 +69,9 @@ export async function generateMetadata({
 
 /* Built-in slides: a licensed photo (public/images/bank, docs/IMAGE-BANK.md) per product. */
 const SLIDE_LOOK: Record<string, { photo: string; position?: string; tone: HeroTone }> = {
-  "swiss-energy-prenatal-forte-60": { photo: "/images/bank/pregnant-bed-smile.webp", position: "50% 35%", tone: "peri" },
-  "swiss-energy-immunovit-30": { photo: "/images/bank/season-winter-family.webp", position: "50% 30%", tone: "blue" },
-  "swiss-energy-vitamin-c-20": { photo: "/images/bank/fizz-tablet-water.webp", tone: "peach" },
+  "swiss-energy-prenatal-forte-60": { photo: "/images/bank/pregnant-couple-window-light.webp", position: "50% 35%", tone: "peri" },
+  "swiss-energy-immunovit-30": { photo: "/images/bank/family-hug-sofa.webp", position: "50% 30%", tone: "blue" },
+  "swiss-energy-vitamin-c-20": { photo: "/images/bank/family-breakfast-juice.webp", tone: "peach" },
 };
 const TRAILING_SHELVES = new Set(["coffee", "devices"]);
 

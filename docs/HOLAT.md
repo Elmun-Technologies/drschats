@@ -109,7 +109,7 @@ Egasi 2026-12-07 da tasdiqlagan `Main` boardi boʻyicha qayta qurildi (faqat ko�
 - **Yon kartalar**: quiz (foto + oq savol kartasi) va yetkazish (foto)
 - **Statistika qatori olib tashlandi** (egasi: «kerak emas»); intro — faqat H1 + bir qator
 - Maqsad kartalari (Pantone tus, ikon, packshot), kategoriyalar + qora «Barcha», Ona va bola (matn + 2 foto), ishonch qatori, Swiss Energy qizil paneli (brend plitkalari oʻrniga), «Sara mahsulotlar», 2+1 chek bilan, «Kim uchun» foto kartalari, xizmatlar (Telegram, obuna, yetkazish, dorixonalar), foto maqolalar, FAQ + qora yordam kartasi
-- Umumiy qismlar: `components/home/home-ui.tsx` (`Marked`, `HomeHead`, `MoreLink`, `ArrowDot`, `PHOTO_TILE`, `VEIL`). Fotoning ustidagi matn `bg-ink` ota-element ichida (kontrast auditi)
+- Umumiy qismlar: `components/home/home-ui.tsx` (`Marked`, `HomeHead`, `MoreLink`, `ArrowDot`, `PHOTO_TILE`, `TEXT_VEIL`). Fotoning ustidagi matn `bg-veil` ota-element (iliq jigarrang, 2026-12-22) ichida (kontrast auditi)
 - Yangi fotolar (6 ta, 2026-12-07 litsenziyalangan): `docs/IMAGE-BANK.md` → «Bosh sahifa»
 
 ## Dizayn v2 — 4-bosqich: qolgan sahifalar (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)

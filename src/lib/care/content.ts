@@ -33,7 +33,7 @@ export const KIT_SLUGS = [
 export const KIT_DEFAULT = ["dr-frei-thermometer-t30", "hiew-cooling-plaster-16"] as const;
 
 export const CARE_PHOTO: Record<CareKind, string> = {
-  mom: "/images/bank/ultrasound-pregnant.webp",
+  mom: "/images/bank/pregnant-mom-daughter-kitchen.webp",
   baby: "/images/bank/baby-crawling.webp",
 };
 
@@ -618,7 +618,7 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
       trackerKicker: "Bu hafta",
       savedLabel: "Kiritilgan sana",
       sectionKickers: ["Homiladorlik davri", "Tugʻruqdan keyin"],
-      bannerAlt: "Ona chaqalogʻini oʻpmoqda",
+      bannerAlt: "Ona chaqalogʻini bagʻriga bosib turibdi",
       crossKicker: "Keyingi bosqich · 0→3 yosh",
       crossAlt: "Emaklayotgan chaqaloq",
       guideKinds: GUIDE_KINDS.uz,
@@ -643,7 +643,7 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
       trackerKicker: "Эта неделя",
       savedLabel: "Указанная дата",
       sectionKickers: ["Беременность", "После родов"],
-      bannerAlt: "Мама целует малыша",
+      bannerAlt: "Мама нежно обнимает малыша",
       crossKicker: "Следующий этап · 0→3 года",
       crossAlt: "Ползающий малыш",
       guideKinds: GUIDE_KINDS.ru,
@@ -670,9 +670,9 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
       trackerKicker: "Bu oy",
       savedLabel: "Tugʻilgan sana",
       sectionKickers: ["Uy uchun"],
-      bannerAlt: "Pediatr chaqaloqni koʻrikdan oʻtkazmoqda",
+      bannerAlt: "Ona kichkintoyi bilan pediatr qabulida",
       crossKicker: "Oldingi bosqich · 40 hafta",
-      crossAlt: "Deraza yonida homilador ayol",
+      crossAlt: "Quyoshli xonada homilador ayol",
       guideKinds: GUIDE_KINDS.uz,
     },
     ru: {
@@ -695,9 +695,9 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
       trackerKicker: "Этот месяц",
       savedLabel: "Дата рождения",
       sectionKickers: ["Для дома"],
-      bannerAlt: "Педиатр осматривает малыша",
+      bannerAlt: "Мама с малышом на приёме у педиатра",
       crossKicker: "Предыдущий этап · 40 недель",
-      crossAlt: "Беременная женщина у окна",
+      crossAlt: "Беременная женщина в солнечной комнате",
       guideKinds: GUIDE_KINDS.ru,
     },
   },
@@ -705,8 +705,8 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
 
 /** The second picture on each page: the after-birth banner (mom) or the kit panel (baby), and the cross-link photo. */
 export const CARE_PHOTO_V2: Record<CareKind, { banner: string; cross: string }> = {
-  mom: { banner: "/images/bank/mother-kiss-baby.webp", cross: "/images/bank/baby-crawling.webp" },
-  baby: { banner: "/images/bank/pediatrician-baby.webp", cross: "/images/bank/pregnant-window.webp" },
+  mom: { banner: "/images/bank/mother-hugging-baby-sunny.webp", cross: "/images/bank/baby-crawling.webp" },
+  baby: { banner: "/images/bank/pediatrician-mother-toddler.webp", cross: "/images/bank/pregnant-dreaming-window.webp" },
 };
 
 export function careCopy(kind: CareKind, locale: Locale): CareCopy {
