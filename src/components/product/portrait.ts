@@ -1,9 +1,9 @@
-// These localized posters have text up to the edges of the 1800 × 2400 artwork.
-export function isPortraitPhoto(url?: string) {
-  return !!url && /^\/products\/(govita|picot|dolphi)\/[^/]+-(ru|uz)-[1-5]\.webp$/.test(url);
+// Product cards made by `scripts/cards` (1500 × 2000): the top-right corner is left free for the heart.
+export function isCardPhoto(url?: string) {
+  return !!url && /^\/products\/cards\/[^/]+-(ru|uz)-[1-3]\.webp$/.test(url);
 }
 
-// Picot cover artwork has a white logo strip above the photograph.
-export function hasPicotHeader(url?: string) {
-  return !!url && /^\/products\/picot\/[^/]+-(ru|uz)-1\.webp$/.test(url);
+// Everything drawn 3:4. The Dolphi posters have text up to their edges, so nothing may sit on them.
+export function isPortraitPhoto(url?: string) {
+  return isCardPhoto(url) || (!!url && /^\/products\/dolphi\/[^/]+-(ru|uz)-[1-5]\.webp$/.test(url));
 }

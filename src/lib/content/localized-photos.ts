@@ -1,7 +1,8 @@
 import { DOLPHI_SLUGS } from "@/lib/catalog/adult";
 import type { Locale } from "@/lib/i18n/routing";
 
-const govita = new Set([
+// Rendered by `scripts/cards/render.mjs`; `localized-photos.test.ts` keeps this list and the files in step.
+export const CARD_SLUGS = [
   "aminomorin-forte-30",
   "delical-abrikos-200ml",
   "delical-shokolad-200ml",
@@ -17,6 +18,16 @@ const govita = new Set([
   "dr-frei-turbo-lex-ingalyator",
   "hiew-cooling-plaster-16",
   "peano-balzam-30g",
+  "picot-ar-1-400g",
+  "picot-ar-1-800g",
+  "picot-croissance-3-800g",
+  "picot-pepti-junior-caseine-400g",
+  "picot-pepti-junior-riz-800g",
+  "picot-picogest-1-800g",
+  "picot-picogest-2-800g",
+  "picot-trilacta-1-400g",
+  "picot-trilacta-1-800g",
+  "picot-trilacta-2-800g",
   "swiss-energy-calcivit-30",
   "swiss-energy-coffee-crema-250g",
   "swiss-energy-coffee-crema-500g",
@@ -31,25 +42,13 @@ const govita = new Set([
   "swiss-energy-prenatal-forte-60",
   "swiss-energy-visiovit-30",
   "swiss-energy-vitamin-c-20",
-]);
+] as const;
 
-const picot = new Set([
-  "picot-ar-1-400g",
-  "picot-ar-1-800g",
-  "picot-croissance-3-800g",
-  "picot-pepti-junior-caseine-400g",
-  "picot-pepti-junior-riz-800g",
-  "picot-picogest-1-800g",
-  "picot-picogest-2-800g",
-  "picot-trilacta-1-400g",
-  "picot-trilacta-1-800g",
-  "picot-trilacta-2-800g",
-]);
-
+const cards = new Set<string>(CARD_SLUGS);
 const dolphi = new Set<string>(DOLPHI_SLUGS);
 
 export function localizedGallery(slug: string, locale: Locale, images: string[] | undefined, defaults: string[]) {
-  const folder = govita.has(slug) ? "govita" : picot.has(slug) ? "picot" : dolphi.has(slug) ? "dolphi" : null;
+  const folder = cards.has(slug) ? "cards" : dolphi.has(slug) ? "dolphi" : null;
   if (!folder) return undefined;
 
   // Dolphi galleries were seeded by SQL, separate from the built-in photo table.
@@ -59,5 +58,6 @@ export function localizedGallery(slug: string, locale: Locale, images: string[] 
       : images.length === defaults.length && images.every((url, i) => url === defaults[i]);
     if (!seeded) return undefined;
   }
-  return [1, 2, 3, 4, 5].map((frame) => `/products/${folder}/${slug}-${locale}-${frame}.webp`);
+  const frames = folder === "cards" ? [1, 2, 3] : [1, 2, 3, 4, 5];
+  return frames.map((frame) => `/products/${folder}/${slug}-${locale}-${frame}.webp`);
 }
