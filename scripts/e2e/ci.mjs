@@ -80,7 +80,9 @@ async function placeOrder({ phone, pay, buyNow = false }) {
   });
   await p.goto(`${BASE}/uz/products`, { waitUntil: "networkidle" });
   await dismissConsent(p);
-  const hrefs = [...new Set(await p.locator('a[href*="/uz/product/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href"))))].slice(0, 4);
+  const hrefs = pay === "payme" || pay === "click"
+    ? ["/uz/product/swiss-energy-coffee-edel-500g"]
+    : [...new Set(await p.locator('a[href*="/uz/product/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href"))))].slice(0, 4);
   /*
     On a slow runner the button can be clicked before React has hydrated it,
     and the click does nothing; and after the first order the catalogue is
@@ -129,9 +131,13 @@ async function placeOrder({ phone, pay, buyNow = false }) {
       check(`${id} stays visible but disabled for missing fiscal codes`, await choice.isDisabled() && await choice.locator("..").isVisible());
     }
     check("cash-only cart explains the restriction", (await p.locator("#payment-note").innerText()).includes("Onlayn toʻlov"));
-    await sql`update products set mxik_code = '03304006007000000', package_code = '1343256' where mxik_code is null`;
+    await sql`update products set package_code = '1390942' where id = 'p-coffee-edel-500' and package_code is null`;
     await p.reload({ waitUntil: "networkidle" });
     await p.locator('input[autocomplete="name"]').waitFor();
+    for (const id of ["payme", "click"]) {
+      const choice = p.locator(`input[name="pay-choice"][value="${id}"]`);
+      check(`${id} is enabled for Edel after restoring the retail pack`, await choice.isEnabled());
+    }
   }
   await p.locator('input[autocomplete="name"]').fill("E2E Mijoz");
   await p.locator('input[autocomplete="tel"]').fill(phone);
@@ -231,8 +237,12 @@ check("forged tracking link is a 404", forged.status === 404, `status ${forged.s
 
 /* ---------- 3. Payme ---------- */
 
-// A fresh database is seeded after the migrations, so no product has fiscal codes yet; card payment is
-// offered only for products that do (payments/store.ts productIdsWithoutFiscalCodes), so give the test catalogue some.
+// Exercise both paths using the same SKU in the disposable CI database.
+// Assert the real seed pair before temporarily withholding just its package.
+const edel = await sql`update products set package_code = null
+  where id = 'p-coffee-edel-500' and mxik_code = '00901001001000000' and package_code = '1390942'
+  returning id`;
+check("Edel has the seeded receipt pair", edel.length === 1);
 await sql`insert into site_settings (key, value) values ('payments.payme', 'on'), ('payments.payme.test', 'on'), ('payments.click', 'on')
           on conflict (key) do update set value = excluded.value`;
 // Cached pages revalidate on their own; the checkout reads the switch fresh.

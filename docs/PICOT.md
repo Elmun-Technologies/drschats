@@ -49,6 +49,6 @@ cheklanadi (JSST kodeksi; Oʻzbekiston qonunchiligi — yurist tasdigʻi **olinm
 
 ## Ochiq masalalar
 
-- **Fiskal paket kodi**: MXIK `01901001008000000` (prays-varaqdan) yozilgan, paket kodi yoʻq → Picot bor savat faqat naqd. `tasnif.soliq.uz` dan olib `/admin/products` ga kiriting.
+- Fiskal chek uchun MXIK `01901001008000000`, qadoq kodi `30605` (bir dona). 0054 migratsiyasi mavjud kodlarni saqlaydi.
 - Excel'da Picot 1 400 g va 800 g bir xil shtrix-kod (3551101545343) bilan — prays-varaqni tekshirish kerak.
 - Rasm manbalari: packshotlar — pharma-gdd.com (rasmiy qadoq fotosi), brend elementlari — boutique-picot.fr, foto — Adobe Stock (litsenziyali, `docs/IMAGE-BANK.md`).

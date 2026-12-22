@@ -330,7 +330,7 @@ function PhotoSlide({ slide, priority, animate }: { slide: HeroSlide; priority: 
   if (!slide.photo) return null;
   return (
     <div className={cn(animate ? "hero-slide-in" : "hero-still", "group relative flex min-h-[254px] flex-1 flex-col justify-end overflow-hidden rounded-3xl bg-ink p-5 pt-14 text-white md:min-h-[356px] md:rounded-[32px] md:p-8 md:pt-24 lg:p-9 lg:pt-24")}>
-      <Image src={slide.photo.src} alt="" fill priority={priority} sizes="(max-width: 1023px) 100vw, 860px" className="object-cover" style={{ objectPosition: slide.photo.position }} />
+      <Image quality={88} src={slide.photo.src} alt="" fill priority={priority} sizes="(max-width: 1023px) 100vw, 860px" className="object-cover" style={{ objectPosition: slide.photo.position }} />
       <span aria-hidden className="absolute inset-0 bg-linear-to-r from-black/80 via-black/55 to-black/30" />
       {slide.image && (
         <span className="absolute right-[4%] top-[43%] aspect-square w-[31%] -translate-y-1/2 rounded-full bg-yellow md:top-[56%] md:w-[30%]">
@@ -506,14 +506,14 @@ function SlideCard({ slide, priority, animate }: { slide: HeroSlide; priority: b
   fetchpriority=high when the slide is the first one.
 */
 function ArtDirected({ desktop, mobile, priority }: { desktop: string; mobile: string; priority: boolean }) {
-  const common = { alt: "", fill: true, className: "object-contain", ...(priority ? { fetchPriority: "high" as const, loading: "eager" as const } : {}) };
+  const common = { alt: "", fill: true, quality: 88, className: "object-contain", ...(priority ? { fetchPriority: "high" as const, loading: "eager" as const } : {}) };
   const {
     props: { srcSet: phone },
   } = getImageProps({ ...common, src: mobile, sizes: "176px", unoptimized: !isLocal(mobile) });
   const { props } = getImageProps({ ...common, src: desktop, sizes: "330px", unoptimized: !isLocal(desktop) });
   return (
     <picture>
-      <source media="(max-width: 767px)" srcSet={phone ?? mobile} />
+      <source media="(max-width: 767px)" sizes="176px" srcSet={phone ?? mobile} />
       <img {...props} alt="" />
     </picture>
   );

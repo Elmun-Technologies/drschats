@@ -42,6 +42,8 @@ export async function listProducts(q?: string) {
       id: products.id,
       slug: products.slug,
       needsFiscalCodes: missingFiscalCodes,
+      mxikCode: products.mxikCode,
+      packageCode: products.packageCode,
       name: sql<string>`${products.content}->'name'->>'uz'`,
       categorySlug: products.categorySlug,
       brandSlug: products.brandSlug,

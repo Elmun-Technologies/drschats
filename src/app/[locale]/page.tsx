@@ -1,3 +1,7 @@
+import Image from "next/image";
+import { Link } from "@/lib/i18n/navigation";
+import { Disclaimer } from "@/components/legal/Disclaimer";
+import { isFormulaSlug } from "@/lib/catalog/formula";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n/routing";
@@ -99,6 +103,9 @@ export default async function HomePage({
   const lead = (p: Product) => (p.inStock && heroImage(p) && !TRAILING_SHELVES.has(p.categorySlug ?? "") ? 0 : 1);
   const catalogue = [...promotable(listing.items).filter((p) => !isAdult(p) && p.categorySlug !== "baby-formula")].sort((a, b) => lead(a) - lead(b));
   const shelves = categories.filter(isStocked);
+  // Separate catalogue navigation. Never include formula in deals or recommendations.
+  const picot = everything.items.filter((p) => isFormulaSlug(p.slug) && p.categorySlug === "baby-formula")
+    .sort((a, b) => a.name.localeCompare(b.name, locale, { numeric: true }));
   const deals = byDeepestDiscount(catalogue).slice(0, 6);
   const dealIds = new Set(deals.map((p) => p.id));
   // Deals have their own rail above; they only top the selection up when the rest is short.
@@ -208,6 +215,27 @@ export default async function HomePage({
         )}
 
         <HomeCategories categories={shelves} />
+
+        {picot.length > 0 && (
+          <section aria-labelledby="home-picot" className="wrap flex flex-col gap-4">
+            <HomeHead id="home-picot" title={t("picotShelf")} href="/brands/picot" label={t("v3.all")} />
+            <Disclaimer variant="formula" />
+            <ul className="grid grid-flow-col auto-cols-[calc(50%_-_6px)] grid-rows-2 gap-3 overflow-x-auto snap-x pb-2 sm:auto-cols-[calc(33.333%_-_8px)] lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible">
+              {picot.map((p) => {
+                const src = productCutout(p.slug) ?? p.images[0]?.url;
+                return (
+                  <li key={p.id} className="min-w-0 snap-start">
+                    <Link href={`/product/${p.slug}`} prefetch={false}
+                      className="flex h-full flex-col items-center gap-2 rounded-2xl border border-black/10 p-3 text-center text-sm font-semibold xl:flex-row xl:text-left hover:border-ink focus-visible:outline-offset-2">
+                      {src && <Image alt="" src={src} width={64} height={80} quality={88} className="h-20 w-16 shrink-0 object-contain" />}
+                      <span className="min-w-0 break-words">{p.name}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
         <div className="wrap grid gap-4 md:grid-cols-2">
           <HomeQuizCard locale={locale} id="home-quiz" />

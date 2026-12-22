@@ -104,6 +104,7 @@ export function ProductCardView({
               alt={product.images[0]?.alt ?? product.name}
               fill
               priority={priority}
+              quality={88}
               sizes="(max-width: 640px) 50vw, (max-width: 1023px) 33vw, 310px"
               className={portrait ? "object-contain" : "object-contain p-[10%] motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-[1.03]"}
             />

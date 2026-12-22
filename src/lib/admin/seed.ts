@@ -1,4 +1,5 @@
 import "server-only";
+import { receiptSeed } from "./receipt-seed";
 
 import { and, count, eq, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
@@ -93,6 +94,7 @@ export async function insertBuiltInCatalog(tx: Tx) {
       rawProducts.map((raw, i) => ({
         id: raw.id,
         slug: raw.slug,
+        ...receiptSeed(raw.slug),
         categorySlug: resolveCategorySlug(raw.categorySlug, rawCategories, dbCategories),
         brandSlug: productBrand(raw.slug)?.slug ?? null,
         price: raw.price,
