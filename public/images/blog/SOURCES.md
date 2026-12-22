@@ -59,7 +59,6 @@ Fayl -> Adobe Stock ID. Internetdan olingan yoki AI rasm yo'q. Yangi rasm qo'shi
 | woman-relaxed-laptop-sofa.webp (bank) | blog (2026-12-22) | 749054617 |
 | woman-sleeping-tshirt.webp (bank) | blog (2026-12-22) | 487073577 |
 | woman-stretching-bright-bed.webp (bank) | blog (2026-12-22) | 485459709 |
-| woman-supplement-kitchen.webp (bank) | blog (2026-12-22) | 305927546 |
 | woman-tea-eyes-closed.webp (bank) | blog (2026-12-22) | 379237514 |
 | woman-tired-eyes-laptop.webp (bank) | blog (2026-12-22) | 408957859 |
 | woman-wakes-laughing.webp (bank) | blog (2026-12-22) | 304057623 |

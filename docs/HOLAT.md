@@ -20,6 +20,14 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Sayt fotolari iliqlashtirildi (2026-12-22, branch `claude/sleepy-archimedes-xmtsb8`)
+
+Egasi: sayt boʻylab fotolar his-tuygʻuli boʻlsin. 96 ta eski foto 77 ta yangi litsenziyali Adobe Stock fotosiga almashdi
+(bosh sahifa, `/goals`, `/symptoms`, `/care`, dasturlar, quiz, Picot, blog); roʻyxat — [`IMAGE-BANK.md`](IMAGE-BANK.md).
+Odamlar — mahalliy koʻrinishga yaqin, kiyimi yopiq, kadr yorugʻ. Foto ustidagi matn ostida qora emas, `--color-veil`
+(#6B4226, `cocoa` bilan bir xil), `TEXT_VEIL` 92% — undan kam boʻlsa sariq matn 4.5:1 dan tushadi.
+Eski fayllar oʻchirilmagan: admin bannerlari ularga ishora qilishi mumkin. Bazadagi rasmlar (`st-*`, Yangi yil banneri) — faqat panelda.
+
 ## Mahsulot kartochkalari qayta ishlandi (2026-12-22, branch `claude/sleepy-archimedes-xmtsb8`)
 
 Egasi: kartochkalar «AI qilgandek» va sovuq, Picot'da bola yoshi/koʻrinishi mos emas. 39 ta mahsulotga yangi muqova, foto va tarkib kadri (uz/ru):

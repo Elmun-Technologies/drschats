@@ -417,7 +417,7 @@ Oldingi fotolar oʻchirilmagan: admin banner tanlagichi (`lib/admin/repo-images.
 | `woman-face-cream-mirror.webp` | healthy-skin | 355518094 | 1600×1066 | Woman applies cream at the mirror |
 | `woman-face-cream-smile.webp` | /goals/beauty, blog | 672719493 | 1600×1066 | Smiling woman applies face cream |
 | `woman-glasses-laptop-smile.webp` | /symptoms/eye-strain | 163267871 | 1600×1066 | Smiling woman in glasses at a laptop |
-| `woman-glasses-tablet.webp` | /goals/eyes | 386597640 | 1600×1066 | Smiling woman in glasses with a tablet |
+| `woman-glasses-tablet.webp` | /goals/eyes, blog | 386597640 | 1600×1066 | Smiling woman in glasses with a tablet |
 | `woman-hair-mirror-smile.webp` | /symptoms/hair-loss, /goals/women (bosqich), blog | 431748006 | 1600×1074 | Woman combing long hair at the mirror |
 | `woman-hands-heart-calm.webp` | /symptoms/stress-anxiety | 568474655 | 1600×1067 | Laughing woman with hands on her chest |
 | `woman-hijab-sport-mat.webp` | /goals/sport (bosqich), blog | 625088301 | 1600×1201 | Smiling woman in a sports hijab with a mat |
@@ -430,7 +430,6 @@ Oldingi fotolar oʻchirilmagan: admin banner tanlagichi (`lib/admin/repo-images.
 | `woman-smile-pink.webp` | /goals/women (hero) | 222669232 | 1600×1066 | Smiling woman with hands on her heart, pink background |
 | `woman-stretching-bright-bed.webp` | /symptoms/insomnia, blog | 485459709 | 1600×1064 | Woman stretching in bed at a bright window |
 | `woman-sun-hat-laughing.webp` | vitamin-d3 | 211102930 | 1600×1066 | Laughing curly woman in a straw hat in the sun |
-| `woman-supplement-kitchen.webp` | blog | 305927546 | 1600×1066 | Smiling woman with a supplement jar in the kitchen |
 | `woman-sweater-arms-sun.webp` | /goals/energy | 520533035 | 1600×1066 | Woman in a mustard sweater, arms up in the sun |
 | `woman-tea-eyes-closed.webp` | /goals/stress, blog | 379237514 | 1600×1068 | Calm woman with a mug, eyes closed |
 | `woman-tired-eyes-laptop.webp` | blog | 408957859 | 1600×1066 | Woman rests her eyes at the laptop |

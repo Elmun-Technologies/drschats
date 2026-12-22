@@ -98,7 +98,7 @@ const IMAGES: Record<string, string> = {
   "bank-magnesium-capsules": "/images/blog/magnesium-capsules.webp",
   "bank-folate-spinach": "/images/blog/folate-spinach.webp",
   "bank-seeds-jars": "/images/blog/seeds-nuts-jars.webp",
-  "bank-label-reading": "/images/bank/woman-supplement-kitchen.webp",
+  "bank-label-reading": "/images/bank/woman-glasses-tablet.webp",
   "bank-multivitamin-assorted": "/images/blog/multivitamin-assorted.webp",
   "bank-carrots-vitamin-a": "/images/blog/carrots-vitamin-a.webp",
   "bank-pumpkin-seeds-zinc": "/images/blog/pumpkin-seeds-zinc.webp",
