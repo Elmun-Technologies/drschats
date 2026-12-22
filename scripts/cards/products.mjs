@@ -2,23 +2,23 @@
  * Mahsulot kartochkalari: har bir SKU uchun 3 kadr (muqova, foto, tarkib).
  * Faqat katalogdagi faktlar — yangi raqam yoki va'da qo'shilmaydi.
  *
- * bg/table — devor va stol rangi; h — qadoq balandligi (2000 px dan);
+ * bg/table — devor va stol rangi; ink — matn: shu rangning toʻq tusi, qora emas (egasi qarori); h — qadoq balandligi (2000 px dan);
  * food — [rasm, x%, bottom px, kenglik px, burchak, orqada?];
  * wall — muqovada devor o'rniga foto; photo — 2-kadr. `pos` — object-position.
  */
 const C = {
-  peach: ["#F8D7BA", "#EDB88F"],
-  butter: ["#FCE7A8", "#F3CD6B"],
-  cream: ["#F6EADB", "#E4CCB0"],
-  rose: ["#F6D3C8", "#E6A897"],
-  coral: ["#F9C9B0", "#EE9F7D"],
-  lilac: ["#E6DAE8", "#C3AECB"],
-  latte: ["#EEDCC7", "#CBA27B"],
-  cocoa: ["#EBD0BA", "#C4936F"],
-  sky: ["#DCE7EE", "#B5CBD9"],
-  sand: ["#EFE0C8", "#D3B58C"],
+  peach: ["#F8D7BA", "#EDB88F", "#823509"],
+  butter: ["#FCE7A8", "#F3CD6B", "#754600"],
+  cream: ["#F6EADB", "#E4CCB0", "#6B4426"],
+  rose: ["#F6D3C8", "#E6A897", "#7A2B2F"],
+  coral: ["#F9C9B0", "#EE9F7D", "#772910"],
+  lilac: ["#E6DAE8", "#C3AECB", "#4E3A76"],
+  latte: ["#EEDCC7", "#CBA27B", "#5F3113"],
+  cocoa: ["#EBD0BA", "#C4936F", "#54290F"],
+  sky: ["#DCE7EE", "#B5CBD9", "#1C4F75"],
+  sand: ["#EFE0C8", "#D3B58C", "#664216"],
 };
-const c = (n) => ({ bg: C[n][0], table: C[n][1] });
+const c = (n) => ({ bg: C[n][0], table: C[n][1], ink: C[n][2] });
 const r = (uzK, uzV, ruK, ruV) => ({ uz: [uzK, uzV], ru: [ruK, ruV] });
 const bank = "public/images/bank/";
 const own = "design/cards/photo/";
@@ -60,6 +60,7 @@ const delical = (food, bg, uz, ru, photo, pos) => ({
 const picot = (age, wall, pos, photo, ppos, rows, extra = {}) => ({
   bg: "#F5E7D8",
   table: extra.table ?? "#E9CDB2",
+  ink: "#1F3B6F",
   h: extra.h ?? 1010,
   x: extra.x ?? 74,
   wall: { src: own + wall + ".webp", pos },
@@ -109,14 +110,14 @@ export const PRODUCTS = {
     ...c("rose"), h: 1230, x: 56,
     head: { uz: ["Biotin", "+ sink"], ru: ["Биотин", "+ цинк"] },
     food: [["avocado", 20, 260, 640, -4, 1], ["eggs", 84, 200, 500, 4, 1], ["almonds", 26, 50, 640, 6]],
-    photo: { src: bank + "hair-shiny.webp", pos: "52% 40%" },
+    photo: { src: own + "woman-long-hair.webp", pos: "60% 50%" },
     say: { uz: ["Soch, tirnoq va teri", "uchun vitaminlar"], ru: ["Витамины для волос,", "ногтей и кожи"] },
   },
   "swiss-energy-visiovit-30": {
     ...c("lilac"), h: 1230, x: 58,
     head: { uz: ["Lyutein", "+ chernika"], ru: ["Лютеин", "+ черника"] },
     food: [["blueberry", 22, 90, 640, -62], ["blueberry", 91, 260, 480, 58, 1]],
-    photo: { src: own + "woman-glasses-book.webp", pos: "92% 50%" },
+    photo: { src: own + "woman-glasses-blue.webp", pos: "50% 50%" },
     say: { uz: ["Lyutein va zeaksantin", "bitta kapsulada"], ru: ["Лютеин и зеаксантин", "в одной капсуле"] },
   },
   "swiss-energy-immunovit-30": {
@@ -331,16 +332,16 @@ export const PRODUCTS = {
     [yosh("6–12 oy", "6–12 мес."), r("Davr", "qoʻshimcha ovqat", "Период", "прикорм"), g(800), FR]),
   "picot-croissance-3-800g": picot(AGE.third, "baby-girl-white", "50% 40%", "family-baby-girl", "50% 50%",
     [yosh("10 oy – 3 yosh", "10 мес. – 3 года"), r("Temir", "bor", "Железо", "есть"), PALM, g(800), FR]),
-  "picot-ar-1-400g": picot(AGE.first, "mother-newborn-cheek", "50% 45%", "baby-checked-shirt", "100% 50%",
+  "picot-ar-1-400g": picot(AGE.first, "newborn-smile", "20% 50%", "mother-newborn-cheek", "50% 40%",
     [yosh("0–6 oy", "0–6 мес."), r("Quyuqlashtirilgan", "karob bilan", "Загуститель", "камедь рожкового дерева"), g(400), FR], { h: 900, say: doctor }),
   "picot-ar-1-800g": picot(AGE.first, "baby-white-bed", "45% 40%", "newborn-asleep", "35% 50%",
     [yosh("0–6 oy", "0–6 мес."), r("Quyuqlashtirilgan", "karob bilan", "Загуститель", "камедь рожкового дерева"), g(800), FR], { say: doctor }),
-  "picot-picogest-1-800g": picot(AGE.first, "mother-baby-cot", "60% 40%", "mother-newborn-close", "50% 40%",
+  "picot-picogest-1-800g": picot(AGE.first, "baby-white-towel", "70% 50%", "mother-window-newborn", "50% 20%",
     [yosh("0–6 oy", "0–6 мес."), r("Kraxmal", "bor", "Крахмал", "есть"), r("DHA (omega-3)", "bor", "DHA (омега-3)", "есть"), g(800), FR], { say: doctor }),
   "picot-picogest-2-800g": picot(AGE.second, "baby-pyramid", "92% 40%", "mother-baby-kiss", "90% 50%",
     [yosh("6–12 oy", "6–12 мес."), r("Kraxmal", "bor", "Крахмал", "есть"), g(800), FR], { say: doctor }),
   "picot-pepti-junior-caseine-400g": picot(AGE.all, "family-baby-girl", "50% 40%", "mother-boy-play", "20% 50%",
     [yosh("0–36 oy", "0–36 мес."), r("Oqsil", "kazein gidrolizati", "Белок", "гидролизат казеина"), g(400), FR], { h: 900, say: doctor }),
-  "picot-pepti-junior-riz-800g": picot(AGE.all, "mother-baby-carry", "75% 40%", "mother-boy-play", "20% 50%",
+  "picot-pepti-junior-riz-800g": picot(AGE.all, "mother-kiss-feet", "75% 40%", "mother-boy-play", "20% 50%",
     [yosh("0–36 oy", "0–36 мес."), r("Oqsil", "guruch gidrolizati", "Белок", "гидролизат рисового белка"), g(800), FR], { say: doctor }),
 };

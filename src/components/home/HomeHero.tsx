@@ -358,7 +358,7 @@ function PhotoSlide({ slide, priority, animate }: { slide: HeroSlide; priority: 
 
 export function QuickBuy({ product, image, index }: { product: CardProduct; image: string; index: number }) {
   return (
-    <div className={cn("group relative flex w-[88%] shrink-0 snap-start items-center gap-3 rounded-3xl p-3 md:w-[calc(50%-6px)] lg:w-full lg:gap-4 lg:p-4 xl:p-5", index ? "bg-tint-peach" : "bg-tint-peri")}>
+    <div className={cn("group relative flex w-[88%] shrink-0 snap-start items-center gap-3 rounded-3xl p-3 text-cocoa md:w-[calc(50%-6px)] lg:w-full lg:gap-4 lg:p-4 xl:p-5", index ? "bg-tint-peach" : "bg-tint-peri")}>
       <div className="relative aspect-square w-[30%] shrink-0">
         <Image src={image} alt="" fill sizes="145px" className="object-contain drop-shadow-lg motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105" />
       </div>
@@ -380,7 +380,7 @@ function HeroBuy({ product: listed, compact = false }: { product: CardProduct; c
   const checkout = useTranslations("checkout");
   const inCart = useCart((s) => s.lines.some((l) => l.productId === product.id));
   if (!product.inStock) return <span>{common("outOfStock")}</span>;
-  const style = cn("relative inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold motion-safe:transition-transform hover:-translate-y-0.5 active:scale-95", compact ? "bg-ink text-white" : "bg-yellow text-ink");
+  const style = cn("relative inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold motion-safe:transition-transform hover:-translate-y-0.5 active:scale-95", compact ? "bg-cocoa text-white" : "bg-yellow text-ink");
   return (
     <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-1", compact && "flex-col items-start")}>
       {product.cashOnly && <span className="rounded-lg bg-tint-peach px-2 py-1 text-xs font-bold text-ink">{checkout("cashOnlyItem")}</span>}

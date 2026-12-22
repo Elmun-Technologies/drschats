@@ -18,8 +18,8 @@ describe("product cards", () => {
 
   it("has every rendered frame on disk and nothing left over", () => {
     const expected = CARD_SLUGS.flatMap((s) => ["uz", "ru"].flatMap((l) => [1, 2, 3].map((f) => `${s}-${l}-${f}.webp`)));
-    expect(readdirSync("public/products/cards").sort()).toEqual(expected.sort());
-    expect(expected.every((f) => isCardPhoto(`/products/cards/${f}`) && isPortraitPhoto(`/products/cards/${f}`))).toBe(true);
+    expect(readdirSync("public/products/cards-2").sort()).toEqual(expected.sort());
+    expect(expected.every((f) => isCardPhoto(`/products/cards-2/${f}`) && isPortraitPhoto(`/products/cards-2/${f}`))).toBe(true);
   });
 
   it("keeps every source picture, so a card can be rendered again", () => {
