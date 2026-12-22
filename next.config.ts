@@ -1,6 +1,8 @@
+import { resolve } from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { REMOTE_IMAGE_HOSTS, adminCspHeader, cspHeaders, cspMode, framingHeaders, reportingHeaders } from "./src/lib/security/csp";
+import { studioInBuild } from "./src/sanity/studio-build";
 
 const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
 
@@ -91,6 +93,18 @@ const nextConfig: NextConfig = {
   // Harmless header, free information for anyone fingerprinting the stack.
   poweredByHeader: false,
   transpilePackages: ["sanity", "@sanity/ui", "@sanity/vision"],
+  /*
+    The Docker build runs on the production server. The Sanity Studio is about a
+    third of its peak memory, so an image with no Sanity project (where the
+    Studio cannot open anyway) gets a stub instead: src/sanity/studio-build.ts.
+  */
+  webpack(config, { webpack }) {
+    if (!studioInBuild(process.env)) {
+      const stub = resolve(process.cwd(), "src/sanity/studio-stub.ts");
+      config.plugins.push(new webpack.NormalModuleReplacementPlugin(/(\/sanity\.config|\/admin\/StudioFrame)$/, stub));
+    }
+    return config;
+  },
   experimental: {
     /*
       Lets app/global-not-found.tsx own the document for locale-less 404s. The

@@ -20,6 +20,13 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Build xotirasi: Studio image'dan tashqarida (2026-12-22, branch `claude/build-without-studio`)
+
+22-dekabr 12:39 atrofida, `main` ga ikki merge'dan keyin, server haddan tashqari yuklanib, undagi hamma sayt ochilmay qoldi
+(Coolify logi bilan hali tasdiqlanmagan). Production build'ning eng yuqori RAM'i 3.8 → 2.8 GB: Sanity loyihasi ulanmagan image'ga
+Studio kirmaydi (`src/sanity/studio-build.ts`). **Qolgan (egasidan)**: Coolify → Server → Advanced → Concurrent builds = 1;
+keyingi qadam — image'ni GitHub Actions'da yig'ish.
+
 ## Auditoriya soʻrovlari — SEO va AI (2026-12-15, branch `claude/govita-audience-seo`)
 
 Egasi: «vitamin для женщин / беременных / детей…» soʻrovlarini toʻliq olish, AI javoblarida chiqish. Sahifalar allaqachon bor edi
