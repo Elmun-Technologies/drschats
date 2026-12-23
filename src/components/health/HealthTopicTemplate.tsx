@@ -108,12 +108,8 @@ export async function HealthTopicTemplate({
     return /\d/.test(symbol) ? [name, symbol] : [name];
   });
 
-  // The hero is a photo: its buttons are white and outlined, not ink. Without a photo it is a tint, and they are ink and white.
-  const onPhoto = Boolean(heroImage);
-  const ctaClass = onPhoto ? cn(buttonVariants("light", "lg"), "bg-bg hover:bg-tile") : buttonVariants("primary", "lg");
-  const ghostClass = onPhoto
-    ? cn(buttonVariants("light", "lg"), "border border-white/40 bg-transparent text-white hover:bg-white/10")
-    : cn(buttonVariants("light", "lg"), "bg-bg hover:bg-bg/80");
+  const ctaClass = buttonVariants("primary", "lg");
+  const ghostClass = cn(buttonVariants("light", "lg"), "bg-bg hover:bg-bg/80");
   const actions = world ? (
     <>
       {bundle.length > 0 && world.ctaBundle && (
@@ -154,6 +150,7 @@ export async function HealthTopicTemplate({
           />
           {heroImage ? (
             <PhotoHero
+              tint={tint}
               kicker={world ? world.eyebrow : t(`${topic.kind}.singular`)}
               title={topic.name}
               feel={world?.feel}

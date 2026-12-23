@@ -13,7 +13,6 @@ import { Link } from "@/lib/i18n/navigation";
 import { useCart } from "@/lib/cart/store";
 import { useLiveProduct } from "@/lib/shop/useLiveProduct";
 import { cartLineOf, type CardProduct } from "@/components/product/card-product";
-import { TEXT_VEIL } from "./home-ui";
 import { useConsent } from "@/lib/analytics/consent";
 import { track } from "@/lib/analytics/events";
 
@@ -143,8 +142,7 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
 
   return (
     <div
-      // A photo slide's controls sit over the photo: the veil colour under them is what they read against.
-      className={cn("relative min-w-0 overflow-x-clip", slide.photo && "rounded-3xl bg-veil lg:rounded-[32px] flex flex-col")}
+      className={cn("relative min-w-0 overflow-x-clip", slide.photo && "flex flex-col")}
       ref={root}
       onClickCapture={(e) => {
         const target = (e.target as Element).closest("a, [data-hero-buy]");
@@ -185,26 +183,27 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
         />
       ) : (
         slide.photo ? (
-          <PhotoSlide key={slide.key} slide={slide} priority={index === 0} animate={moved} />
+          <PhotoSlide key={slide.key} slide={slide} priority={index === 0} animate={moved} solo={count < 2} />
         ) : (
           <SlideCard key={slide.key} slide={slide} priority={index === 0} animate={moved} />
         )
       )}
       {count > 1 && slide.photo ? (
         <>
-          <div className="pointer-events-none absolute left-5 top-5 z-[3] hidden items-center gap-3 rounded-full bg-veil/85 px-3 py-1 text-sm font-bold text-white md:flex lg:left-9 lg:top-8">
+          <div className="pointer-events-none absolute left-9 top-9 z-[3] hidden items-center gap-3 rounded-full bg-veil px-3 py-1 text-sm font-bold text-white xl:flex">
             <span>
               {pad(index + 1)} <span className="text-white/85">/ {pad(count)}</span>
             </span>
           </div>
-          <div className="absolute right-4 top-4 z-[3] hidden gap-2 md:flex lg:right-8 lg:top-7">
+          {/* On the text panel, not over the photo: they used to land on a face. */}
+          <div className="absolute left-7 top-6 z-[3] hidden gap-2 md:flex xl:left-auto xl:right-[calc(56%+24px)] xl:top-7">
             {!reduced && (
               <button
                 type="button"
                 onClick={() => setPaused(!paused)}
                 aria-label={paused ? t("v3.brand.play") : t("v3.brand.pause")}
                 aria-pressed={paused}
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-veil/80 text-white hover:bg-veil"
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-veil text-white transition-opacity hover:opacity-90"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
                   <path d={paused ? "M8 5v14l11-7z" : "M7 5h4v14H7zM13 5h4v14h-4z"} />
@@ -215,7 +214,7 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
               type="button"
               onClick={() => go(-1)}
               aria-label={t("v3.prevSlide")}
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-veil/80 text-white transition-colors hover:bg-veil"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-veil text-white transition-opacity hover:opacity-90"
             >
               <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19 12H5M11 6l-6 6 6 6" />
@@ -223,7 +222,7 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
             </button>
             <ArrowButton dir="next" size="sm" label={t("v3.nextSlide")} onClick={() => go(1)} className="h-12 w-12 shadow-none" />
           </div>
-          <div className="absolute left-3 top-3 z-[3] isolate flex items-center px-2 before:absolute before:inset-x-0 before:inset-y-[11px] before:-z-10 before:rounded-full before:bg-veil/80 md:hidden" role="group" aria-label={t("v3.slides")}>
+          <div className="absolute right-3 top-[214px] z-[3] isolate flex items-center px-2 before:absolute before:inset-x-0 before:inset-y-[11px] before:-z-10 before:rounded-full before:bg-veil md:hidden" role="group" aria-label={t("v3.slides")}>
             {!reduced && (
               <button
                 type="button"
@@ -326,33 +325,37 @@ export function HeroSlider({ slides: scheduled, fallback }: { slides: HeroSlide[
   );
 }
 
-function PhotoSlide({ slide, priority, animate }: { slide: HeroSlide; priority: boolean; animate: boolean }) {
+/* The photo stands beside the text, never under it: a scrim over the photo used to cover the people in it. */
+function PhotoSlide({ slide, priority, animate, solo }: { slide: HeroSlide; priority: boolean; animate: boolean; solo: boolean }) {
   const common = useTranslations("common");
   if (!slide.photo) return null;
+  const tone = TONES[slide.tone ?? "peach"];
   return (
-    <div className={cn(animate ? "hero-slide-in" : "hero-still", "group relative isolate flex min-h-[300px] flex-1 flex-col justify-end overflow-hidden rounded-3xl bg-veil p-5 pt-14 text-white md:min-h-[356px] md:rounded-[32px] md:p-8 md:pt-24 lg:p-9 lg:pt-24")}>
-      <Image quality={88} src={slide.photo.src} alt="" fill priority={priority} sizes="(max-width: 1023px) 100vw, 860px" className="-z-10 object-cover" style={{ objectPosition: slide.photo.position }} />
-      {slide.image && (
-        <span className="absolute right-[4%] top-[43%] aspect-square w-[31%] -translate-y-1/2 rounded-full bg-yellow md:top-[56%] md:w-[30%]">
-          <Image src={slide.image} alt="" fill sizes="(max-width: 767px) 32vw, 250px" className="object-contain drop-shadow-xl motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-105" />
-        </span>
-      )}
-      <div className={cn(TEXT_VEIL, "relative flex flex-col md:w-fit before:-inset-x-5 before:-bottom-5 before:-top-12 before:mask-t-from-[calc(100%-48px)] before:mask-t-to-100% md:before:-bottom-8 md:before:-left-8 md:before:-right-20 md:before:mask-r-from-[calc(100%-80px)] md:before:mask-r-to-100% lg:before:-bottom-9 lg:before:-left-9", slide.image && "md:max-w-[62%]")}>
-      <BannerLink href={slide.href} slot="hero" banner={slide.bannerId ? { id: slide.bannerId, title: slide.title } : undefined}
-        className="relative flex flex-col items-start gap-3 outline-offset-4 before:absolute before:-inset-[200%] md:gap-4">
-        <span className={cn("text-[26px] font-extrabold leading-[1.08] tracking-tight md:text-[40px] xl:text-[46px]", slide.image ? "max-w-[65%] md:max-w-none" : "max-w-[580px]")}>
-          {slide.product ? <><span className="mb-1 block text-sm font-bold tracking-normal text-yellow md:text-lg">{slide.product.brand}</span>{slide.product.name}</> : slide.title}
-        </span>
-        {!slide.buy && slide.subtitle && <span className="max-w-[470px] text-sm font-medium md:text-base">{slide.subtitle}</span>}
-        {slide.countdownTo && <SaleCountdown as="span" endsAt={slide.countdownTo} onDark />}
-        {!slide.buy && <span className="inline-flex min-h-11 items-center gap-3 rounded-full bg-yellow px-5 text-sm font-bold text-ink md:min-h-12 md:text-base">
-          {slide.cta || common("learnMore")} <span aria-hidden className="motion-safe:transition-transform group-hover:translate-x-1">→</span>
-        </span>}
-      </BannerLink>
-      {slide.buy && <div className="relative mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 self-start">
-        <HeroBuy product={slide.buy} />
-        <Link href={slide.href} className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">{common("learnMore")}</Link>
-      </div>}
+    <div className={cn(animate ? "hero-slide-in" : "hero-still", "group relative isolate flex flex-1 flex-col overflow-hidden rounded-3xl text-cocoa md:min-h-[370px] md:flex-row md:rounded-[32px]", tone.bg)}>
+      <div className="relative h-[210px] shrink-0 md:order-last md:h-auto md:w-[56%]">
+        <Image quality={88} src={slide.photo.src} alt="" fill priority={priority} sizes="(max-width: 767px) 100vw, (max-width: 1023px) 56vw, 480px" className="object-cover" style={{ objectPosition: slide.photo.position }} />
+        {slide.image && (
+          <span className="absolute bottom-3 left-3 aspect-square w-[104px] rounded-full bg-yellow md:bottom-5 md:left-5 md:w-[32%]">
+            <Image src={slide.image} alt="" fill sizes="170px" className="object-contain drop-shadow-xl motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-105" />
+          </span>
+        )}
+      </div>
+      <div className={cn("flex min-w-0 flex-1 flex-col p-5 md:p-7 xl:p-9", solo ? "justify-center" : "justify-end md:pt-20 xl:pt-20", !solo && !slide.product && "max-md:pt-14")}>
+        <BannerLink href={slide.href} slot="hero" banner={slide.bannerId ? { id: slide.bannerId, title: slide.title } : undefined}
+          className="relative flex flex-col items-start gap-3 outline-offset-4 before:absolute before:-inset-[300%] md:gap-4">
+          <span className="text-[26px] font-extrabold leading-[1.08] tracking-tight md:text-[32px] xl:text-[40px]">
+            {slide.product ? <><span className={cn("mb-1 block text-sm font-bold tracking-normal md:text-base", tone.kicker)}>{slide.product.brand}</span>{slide.product.name}</> : slide.title}
+          </span>
+          {!slide.buy && slide.subtitle && <span className="text-sm font-medium text-ink md:text-base">{slide.subtitle}</span>}
+          {slide.countdownTo && <SaleCountdown as="span" endsAt={slide.countdownTo} />}
+          {!slide.buy && <span className="inline-flex min-h-11 items-center gap-3 whitespace-nowrap rounded-full bg-yellow px-5 text-sm font-bold text-ink md:min-h-12 lg:gap-2 lg:px-4 xl:gap-3 xl:px-5 xl:text-base">
+            {slide.cta || common("learnMore")} <span aria-hidden className="motion-safe:transition-transform group-hover:translate-x-1">→</span>
+          </span>}
+        </BannerLink>
+        {slide.buy && <div className="relative mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 self-start">
+          <HeroBuy product={slide.buy} />
+          <Link href={slide.href} className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">{common("learnMore")}</Link>
+        </div>}
       </div>
     </div>
   );

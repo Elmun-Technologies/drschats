@@ -168,7 +168,7 @@ export default async function HomePage({
       cta: b.cta,
       href: b.href,
       image: photo ? null : b.image,
-      ...(photo ? { photo: { src: photo, position: "center 40%" }, tone: "peach" as const } : {}),
+      ...(photo ? { photo: { src: photo, position: "80% 40%" }, tone: "peach" as const } : {}),
       imageMobile: photo ? null : b.imageMobile,
       theme: b.theme,
       countdownTo: b.countdownTo,

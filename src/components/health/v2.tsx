@@ -9,12 +9,12 @@ import { BRAND } from "@/lib/brand";
 import { brandOf, cutoutOf } from "@/lib/catalog/product-facts";
 import { Link } from "@/lib/i18n/navigation";
 import { cn, formatMoney } from "@/lib/utils";
-import { H2 as HOME_H2, MARK, Marked, MoreLink, TEXT_VEIL } from "@/components/home/home-ui";
+import { H2 as HOME_H2, MARK, Marked, MoreLink } from "@/components/home/home-ui";
 
 /*
   Shared parts of the v2 health pages (GoalTopic, SymptomTopic, VitaminTopic,
   AudienceWorld, TopicsIndex, Ingredients boards), in the home page's language:
-  a photo hero under a dark veil, headings with the peach marker and a round
+  a photo hero with the text beside the photo, headings with the peach marker and a round
   arrow link, one light Pantone tint per page with a dark partner for kickers
   and numbers, the dark quiz banner. The figures row is `ui/FactTiles`.
 */
@@ -171,14 +171,13 @@ export function HeroProductCard({ product, locale, className }: { product: Produ
 }
 
 /*
-  A topic opens like the home page: one photo edge to edge under a warm scrim on the text side,
-  white text, the topic's first product on a card. An audience world adds the
-  line about the person (`feel`, its key words in yellow) and keeps the page's
+  A topic opens like the home page: the text on the page's own tint, the photo beside it (above it on a
+  phone) with nothing painted over the people, the topic's first product on a card. An audience world adds the
+  line about the person (`feel`, its key words in the tint's dark partner) and keeps the page's
   own name as a small h1 above it; any other topic's name is the big line.
-  The section paints the veil colour, so the white text measures against a dark ground
-  while the photo loads.
 */
 export function PhotoHero({
+  tint,
   kicker,
   title,
   feel,
@@ -189,6 +188,7 @@ export function PhotoHero({
   locale,
   actions,
 }: {
+  tint: Tint;
   kicker: string;
   title: string;
   feel?: string;
@@ -199,36 +199,36 @@ export function PhotoHero({
   locale: Locale;
   actions: ReactNode;
 }) {
-  const BIG = "font-extrabold tracking-[-0.03em] text-[32px] leading-[36px] lg:text-[56px] lg:leading-[60px] xl:text-[64px] xl:leading-[68px]";
+  const BIG = "font-extrabold tracking-[-0.03em] text-[32px] leading-[36px] lg:text-[44px] lg:leading-[48px] xl:text-[54px] xl:leading-[58px]";
   return (
-    <section className="relative isolate overflow-hidden rounded-[24px] bg-veil text-white lg:rounded-[32px]">
-      <Image
-        src={image.src}
-        alt={image.alt}
-        fill
-        priority
-        sizes="(min-width: 1296px) 1248px, calc(100vw - 32px)"
-        className="-z-10 object-cover max-lg:h-[78%]! max-lg:mask-b-from-75% max-lg:mask-b-to-100% lg:left-auto! lg:w-[66%]! lg:mask-l-from-75% lg:mask-l-to-100%"
-        style={image.position ? { objectPosition: image.position } : undefined}
-      />
-      <div className={cn("flex flex-col p-5 lg:p-[52px]", feel ? "min-h-[580px] lg:min-h-[600px]" : "min-h-[480px] lg:min-h-[520px]")}>
-        <span className="self-start rounded-full bg-bg px-3 py-1.5 text-xs font-bold text-ink uppercase tracking-[0.08em] lg:text-[13px]">{kicker}</span>
-        <div className={cn(TEXT_VEIL, "relative mt-auto flex max-w-[760px] flex-col gap-3 pt-10 before:-inset-x-5 before:-bottom-5 before:-top-4 before:mask-t-from-[calc(100%-56px)] before:mask-t-to-100% lg:w-fit lg:max-w-[640px] lg:gap-4 lg:before:-bottom-[52px] lg:before:-left-[52px] lg:before:-right-20 lg:before:-top-10 lg:before:mask-t-from-[calc(100%-80px)] lg:before:mask-r-from-[calc(100%-80px)] lg:before:mask-r-to-100%")}>
-          {feel ? (
-            <>
-              <h1 className="text-[17px] font-bold leading-6 lg:text-[21px] lg:leading-7">{title}</h1>
-              <p className={BIG}>
-                <Marked text={feel} part={feelHl} className="text-yellow" />
-              </p>
-            </>
-          ) : (
-            <h1 className={BIG}>{title}</h1>
-          )}
-          <p className={cn("max-w-[560px]", feel ? "text-[15px] leading-[22px] lg:text-[17px] lg:leading-[26px]" : "text-[17px] font-semibold leading-6 lg:text-[21px] lg:leading-[29px]")}>{headline}</p>
-          <div className="flex flex-wrap gap-2.5 pt-2 lg:pt-3">{actions}</div>
-        </div>
+    <section className={cn("relative flex flex-col overflow-hidden rounded-[24px] lg:min-h-[520px] lg:flex-row lg:rounded-[32px]", tint.bg)}>
+      <div className="relative h-[260px] shrink-0 sm:h-[340px] lg:order-last lg:h-auto lg:w-1/2">
+        <Image
+          src={image.src}
+          alt={image.alt}
+          fill
+          priority
+          sizes="(min-width: 1296px) 624px, (min-width: 1024px) 50vw, calc(100vw - 32px)"
+          className="object-cover"
+          style={image.position ? { objectPosition: image.position } : undefined}
+        />
       </div>
-      {product && <HeroProductCard product={product} locale={locale} className="absolute bottom-[52px] right-[52px] hidden xl:flex" />}
+      <div className="flex min-w-0 flex-1 flex-col gap-3 p-5 pb-6 lg:justify-center lg:gap-5 lg:p-10 xl:p-[52px]">
+        <span className={cn(KICKER, tint.fg)}>{kicker}</span>
+        {feel ? (
+          <>
+            <h1 className="text-[17px] font-bold leading-6 lg:text-[21px] lg:leading-7">{title}</h1>
+            <p className={BIG}>
+              <Marked text={feel} part={feelHl} className={tint.fg} />
+            </p>
+          </>
+        ) : (
+          <h1 className={BIG}>{title}</h1>
+        )}
+        <p className={cn("max-w-[520px]", feel ? "text-[15px] leading-[22px] lg:text-[17px] lg:leading-[26px]" : "text-[17px] font-semibold leading-6 lg:text-[21px] lg:leading-[29px]")}>{headline}</p>
+        <div className="flex flex-wrap gap-2.5 pt-2 lg:pt-3">{actions}</div>
+      </div>
+      {product && <HeroProductCard product={product} locale={locale} className="absolute bottom-8 right-8 hidden xl:flex" />}
     </section>
   );
 }
