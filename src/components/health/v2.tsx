@@ -228,7 +228,7 @@ export function PhotoHero({
         <p className={cn("max-w-[520px]", feel ? "text-[15px] leading-[22px] lg:text-[17px] lg:leading-[26px]" : "text-[17px] font-semibold leading-6 lg:text-[21px] lg:leading-[29px]")}>{headline}</p>
         <div className="flex flex-wrap gap-2.5 pt-2 lg:pt-3">{actions}</div>
       </div>
-      {product && <HeroProductCard product={product} locale={locale} className="absolute bottom-8 right-8 hidden xl:flex" />}
+      {product && <HeroProductCard product={product} locale={locale} className="absolute bottom-8 right-8 z-[1] hidden xl:flex" />}
     </section>
   );
 }
