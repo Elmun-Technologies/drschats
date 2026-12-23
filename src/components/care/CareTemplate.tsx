@@ -203,9 +203,9 @@ export async function CareTemplate({ kind, locale }: { kind: CareKind; locale: L
 
       {rest.map((s, si) => (
         <section key={s.id} aria-labelledby={`care-${s.id}`} className="flex flex-col gap-4 lg:gap-6">
-          <div className="relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-[24px] lg:min-h-[380px] lg:rounded-[32px]">
-            <Image src={CARE_PHOTO_V2[kind].banner} alt={v2.bannerAlt} fill sizes="(max-width: 1023px) 100vw, 1248px" className="object-cover" />
-            <div className="relative m-3 flex max-w-[720px] flex-col gap-2 rounded-[20px] bg-dark-panel p-5 text-white lg:m-6 lg:rounded-[24px] lg:p-8">
+          <div className="relative flex min-h-[360px] flex-col justify-end overflow-hidden rounded-[24px] bg-tint-peach lg:min-h-[380px] lg:rounded-[32px]">
+            <Image src={CARE_PHOTO_V2[kind].banner} alt={v2.bannerAlt} fill sizes="(max-width: 1023px) 100vw, 1248px" className="object-cover object-[35%_20%] lg:left-auto! lg:w-1/2! lg:object-[50%_30%]" />
+            <div className="relative m-3 flex max-w-[720px] flex-col gap-2 rounded-[20px] bg-veil p-5 text-white lg:m-6 lg:rounded-[24px] lg:p-8">
               <Kicker className="text-white">{v2.sectionKickers[si + 1] ?? v2.sectionKickers[0]}</Kicker>
               <h2 id={`care-${s.id}`} className="text-[26px] font-extrabold leading-8 tracking-[-0.02em] lg:text-[40px] lg:leading-[46px]">{s.title}</h2>
               <p className="max-w-[640px] text-[15px] leading-[22px] lg:text-[17px] lg:leading-[26px]">{s.lead}</p>

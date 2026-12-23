@@ -60,6 +60,8 @@
   --color-ink-2: #44494e;
   --color-muted: #63686e;
   --color-dark-panel: #1c1f22;
+  /* Warm brown scrim under white text on photos (owner, 2026-12-22: as little black as possible). */
+  --color-veil: #6b4226;
   --color-on-dark-2: #c9cdd1;
   --color-red: #c8161d;
   /* Swiss Energy brand panel only (owner's decision, 2026-10) — not a sale colour. */
@@ -512,7 +514,7 @@ html[data-miniapp] body {
     outline-offset: 2px;
   }
   /* On the dark panels an ink ring is ~1.1:1 and invisible; there it is white. */
-  :where(.bg-dark-panel, .bg-ink) :focus-visible {
+  :where(.bg-dark-panel, .bg-ink, .bg-veil) :focus-visible {
     outline-color: var(--color-bg);
   }
 

@@ -8,24 +8,24 @@ import type { TopicImage } from "./topic-images";
  * a photo.
  */
 const PROGRAM_IMAGES: Record<string, TopicImage> = {
-  "immunity-30": { file: "woman-winter-forest", alt: { uz: "Qishki oʻrmonda sharf va shapkadagi tabassum qilayotgan ayol", ru: "Улыбающаяся женщина в шапке и шарфе в зимнем лесу" } },
-  "stress-recovery": { file: "woman-couch-relax", alt: { uz: "Divanda koʻzini yumib xotirjam dam olayotgan ayol", ru: "Спокойная женщина отдыхает на диване с закрытыми глазами" } },
-  "healthy-skin": { file: "serum-woman-white", alt: { uz: "Ayol yuziga pipetkadan zardob tomizmoqda", ru: "Женщина наносит сыворотку на лицо из пипетки" } },
-  "office-worker": { file: "office-stretch-woman", alt: { uz: "Ofisda noutbuk yonida choʻzilib dam olayotgan ayol", ru: "Женщина потягивается за рабочим столом в офисе" } },
-  "womens-health": { file: "woman-white-tee-grey", alt: { uz: "Oq futbolkadagi tabassum qilayotgan ayol portreti", ru: "Портрет улыбающейся женщины в белой футболке" } },
-  "kids-growth": { file: "child-height-measure", alt: { uz: "Ota-ona bolaning boʻyini devorda oʻlchamoqda", ru: "Родитель измеряет рост ребёнка у стены" }, position: "50% 30%" },
-  "senior-health": { file: "elderly-couple-park", alt: { uz: "Keksa juftlik bogʻda sayr qilmoqda", ru: "Пожилая пара гуляет в парке" } },
+  "immunity-30": { file: "season-winter-family", alt: { uz: "Ota bolasini yelkasida koʻtarib qorda oʻynamoqda", ru: "Папа играет с ребёнком на снегу" }, position: "50% 25%" },
+  "stress-recovery": { file: "woman-reading-yellow-mug", alt: { uz: "Ayol deraza yonida choy bilan kitob oʻqimoqda", ru: "Женщина читает книгу с чашкой чая у окна" } },
+  "healthy-skin": { file: "woman-face-cream-mirror", alt: { uz: "Ayol oyna oldida yuziga krem surtmoqda", ru: "Женщина наносит крем на лицо перед зеркалом" }, position: "40% 30%" },
+  "office-worker": { file: "woman-relaxed-laptop-sofa", alt: { uz: "Ayol noutbuk bilan divanda choʻzilib dam olmoqda", ru: "Женщина с ноутбуком потягивается и отдыхает на диване" } },
+  "womens-health": { file: "three-generations-women", alt: { uz: "Buvi, ona va qizcha yonma-yon tabassum qilmoqda", ru: "Бабушка, мама и дочка улыбаются вместе" }, position: "50% 25%" },
+  "kids-growth": { file: "family-breakfast-kitchen-kids", alt: { uz: "Ota-ona va uch farzand oshxonada nonushta qilmoqda", ru: "Родители и трое детей завтракают на кухне" } },
+  "senior-health": { file: "senior-couple-green-park", alt: { uz: "Keksa juftlik yashil bogʻda quchoqlashib turibdi", ru: "Пожилая пара обнимается в зелёном парке" }, position: "50% 40%" },
 };
 
 const INGREDIENT_IMAGES: Record<string, TopicImage> = {
   "epa-dha": { file: "omega-bowl-white", alt: { uz: "Oq kosadagi omega-3 kapsulalari", ru: "Капсулы омега-3 в белой чаше" } },
-  "vitamin-d3": { file: "woman-sunlight-eyes-closed", alt: { uz: "Ayol koʻzini yumib quyosh nurida turibdi", ru: "Женщина с закрытыми глазами на солнце" } },
+  "vitamin-d3": { file: "woman-sun-hat-laughing", alt: { uz: "Somon shlyapali ayol quyoshda kulmoqda", ru: "Смеющаяся женщина в соломенной шляпе на солнце" } },
   "vitamin-k2": { file: "eggs-yolk-blue", alt: { uz: "Koʻk fonda tuxum va tuxum sarigʻi", ru: "Яйца и желток на синем фоне" } },
   magnesium: { file: "food-magnesium-2", alt: { uz: "Kosadagi qovoq urugʻlari", ru: "Тыквенные семечки в миске" } },
   "vitamin-c": { file: "mandarins-turquoise", alt: { uz: "Feruza fonda mandarin boʻlaklari", ru: "Дольки мандаринов на бирюзовом фоне" } },
   zinc: { file: "chickpea-seeds-bowl", alt: { uz: "Noʻxat, urugʻlar va sabzavotli kosa", ru: "Миска с нутом, семенами и овощами" } },
   collagen: { file: "woman-glowing-skin", alt: { uz: "Yuz terisiga qoʻl tekkizib turgan ayol", ru: "Женщина касается кожи лица" } },
-  biotin: { file: "hair-shiny", alt: { uz: "Yaltiroq sochli ayol", ru: "Женщина с блестящими волосами" } },
+  biotin: { file: "woman-brushing-hair-smile", alt: { uz: "Ayol uzun sochini tarab tabassum qilmoqda", ru: "Улыбающаяся женщина расчёсывает длинные волосы" }, position: "50% 30%" },
   "vitamin-b12": { file: "b12-animal-foods", alt: { uz: "Baliq, goʻsht, tuxum va pishloq", ru: "Рыба, мясо, яйца и сыр" } },
   iron: { file: "iron-foods-bowls", alt: { uz: "Kosalardagi jigar, dukkaklilar, yongʻoq va koʻkatlar", ru: "Печень, бобовые, орехи и зелень в мисках" } },
   calcium: { file: "milk-splash-color", alt: { uz: "Rangli fonda sut sachrayotgan stakan", ru: "Стакан молока с брызгами на цветном фоне" } },

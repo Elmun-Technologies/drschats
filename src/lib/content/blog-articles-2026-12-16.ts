@@ -257,7 +257,7 @@ export const articlesDec2026j: RawArticle[] = [
   {
     slug: "erkaklar-uchun-vitaminlar-40-yoshdan-keyin",
     date: "2026-12-16",
-    imageSeed: "bank4-blood-tests",
+    imageSeed: "bank6-man-40",
     category: { uz: "Vitaminlar", ru: "Витамины" },
     categoryKey: "nutrition",
     title: {

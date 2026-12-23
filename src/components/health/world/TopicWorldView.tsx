@@ -5,7 +5,7 @@ import type { Product } from "@/lib/shopflow/types";
 import { cutoutOf } from "@/lib/catalog/product-facts";
 import { Link } from "@/lib/i18n/navigation";
 import { cn, formatMoney } from "@/lib/utils";
-import { PACK, PHOTO_TILE, VEIL } from "@/components/home/home-ui";
+import { PACK, PHOTO_TILE } from "@/components/home/home-ui";
 import { Arrow, Head, KICKER, type Tint } from "../v2";
 import { BundleAddAll } from "./BundleAddAll";
 
@@ -31,12 +31,8 @@ export function WorldDay({ world, products, locale, tint }: { world: TopicWorld;
           return (
             <li key={step.title} className="flex w-[280px] shrink-0 snap-start flex-col gap-3 lg:w-auto">
               <div className={cn(PHOTO_TILE, "h-[260px] rounded-3xl lg:h-[300px] lg:rounded-[28px]")}>
-                <Image src={step.image.src} alt={step.image.alt} fill sizes="(min-width: 1296px) 300px, (min-width: 1024px) 25vw, 280px" className="object-cover" />
-                <span aria-hidden className={VEIL} />
-                <div className="absolute left-4 right-4 top-4 flex flex-col items-start gap-2 lg:left-5 lg:right-5 lg:top-5">
-                  <span className="rounded-full bg-bg px-2.5 py-1 text-[13px] font-bold text-ink">{step.time}</span>
-                  <h3 className={cn("font-bold tracking-[-0.02em]", world.large ? "text-[24px] leading-7" : "text-[22px] leading-[26px]")}>{step.title}</h3>
-                </div>
+                <Image src={step.image.src} alt={step.image.alt} fill sizes="(min-width: 1296px) 300px, (min-width: 1024px) 25vw, 280px" className="object-cover" style={step.image.position ? { objectPosition: step.image.position } : undefined} />
+                <span className="absolute bottom-4 left-4 rounded-full bg-bg px-2.5 py-1 text-[13px] font-bold text-ink">{step.time}</span>
                 {cutout && (
                   <span className={cn(PACK, "bottom-4 right-4 h-[76px] w-[76px] lg:h-[84px] lg:w-[84px]")}>
                     <span className="relative h-[82%] w-[82%]">
@@ -46,6 +42,7 @@ export function WorldDay({ world, products, locale, tint }: { world: TopicWorld;
                 )}
               </div>
               <div className="flex flex-1 flex-col gap-2">
+                <h3 className={cn("font-bold tracking-[-0.02em]", world.large ? "text-[24px] leading-7" : "text-[22px] leading-[26px]")}>{step.title}</h3>
                 <p className={cn("text-ink-2", world.large ? "text-[17px] leading-[25px]" : "text-[15px] leading-[22px]")}>{step.body}</p>
                 {(product || step.href) && (
                   <div className="mt-auto flex flex-col gap-1 pt-1">
