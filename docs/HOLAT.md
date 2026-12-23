@@ -20,12 +20,19 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Foto ustidagi jigarrang parda olib tashlandi (2026-12-23, branch `claude/sleepy-archimedes-xmtsb8`)
+
+Egasi Yangi yil bannerini koʻrsatdi: matn ostidagi `TEXT_VEIL` pardasi bola va otaning yuzini yopib qoʻygan edi. Endi matn och
+tusli panelda, foto yonida (telefonda ustida) — `PhotoSlide` (bosh sahifa bannerlari va slaydlari), `HomeQuizCard`,
+`HomeDeliveryCard`, `PhotoHero` (barcha `/goals`, `/symptoms`, `/vitamins` mavzulari). Slayder tugmalari ham panelda.
+`TEXT_VEIL` oʻchirildi: fotodagi odam ustiga parda qoʻymang.
+
 ## Sayt fotolari iliqlashtirildi (2026-12-22, branch `claude/sleepy-archimedes-xmtsb8`)
 
 Egasi: sayt boʻylab fotolar his-tuygʻuli boʻlsin. 96 ta eski foto 77 ta yangi litsenziyali Adobe Stock fotosiga almashdi
 (bosh sahifa, `/goals`, `/symptoms`, `/care`, dasturlar, quiz, Picot, blog); roʻyxat — [`IMAGE-BANK.md`](IMAGE-BANK.md).
-Odamlar — mahalliy koʻrinishga yaqin, kiyimi yopiq, kadr yorugʻ. Foto ustidagi matn ostida qora emas, `--color-veil`
-(#6B4226, `cocoa` bilan bir xil), `TEXT_VEIL` 92% — undan kam boʻlsa sariq matn 4.5:1 dan tushadi.
+Odamlar — mahalliy koʻrinishga yaqin, kiyimi yopiq, kadr yorugʻ. Foto ostidagi fon qora emas, `--color-veil`
+(#6B4226, `cocoa` bilan bir xil).
 Eski fayllar oʻchirilmagan: admin bannerlari ularga ishora qilishi mumkin. Bazadagi rasmlar (`st-*`, Yangi yil banneri) — faqat panelda.
 
 ## Mahsulot kartochkalari qayta ishlandi (2026-12-22, branch `claude/sleepy-archimedes-xmtsb8`)
@@ -118,7 +125,7 @@ Egasi 2026-12-07 da tasdiqlagan `Main` boardi boʻyicha qayta qurildi (faqat ko�
 - **Yon kartalar**: quiz (foto + oq savol kartasi) va yetkazish (foto)
 - **Statistika qatori olib tashlandi** (egasi: «kerak emas»); intro — faqat H1 + bir qator
 - Maqsad kartalari (Pantone tus, ikon, packshot), kategoriyalar + qora «Barcha», Ona va bola (matn + 2 foto), ishonch qatori, Swiss Energy qizil paneli (brend plitkalari oʻrniga), «Sara mahsulotlar», 2+1 chek bilan, «Kim uchun» foto kartalari, xizmatlar (Telegram, obuna, yetkazish, dorixonalar), foto maqolalar, FAQ + qora yordam kartasi
-- Umumiy qismlar: `components/home/home-ui.tsx` (`Marked`, `HomeHead`, `MoreLink`, `ArrowDot`, `PHOTO_TILE`, `TEXT_VEIL`). Fotoning ustidagi matn `bg-veil` ota-element (iliq jigarrang, 2026-12-22) ichida (kontrast auditi)
+- Umumiy qismlar: `components/home/home-ui.tsx` (`Marked`, `HomeHead`, `MoreLink`, `ArrowDot`, `PHOTO_TILE`). Fotoning ustidagi matn `bg-veil` ota-element (iliq jigarrang, 2026-12-22) ichida (kontrast auditi)
 - Yangi fotolar (6 ta, 2026-12-07 litsenziyalangan): `docs/IMAGE-BANK.md` → «Bosh sahifa»
 
 ## Dizayn v2 — 4-bosqich: qolgan sahifalar (2026-12-08, branch `claude/optimistic-hawking-t49pnb`)

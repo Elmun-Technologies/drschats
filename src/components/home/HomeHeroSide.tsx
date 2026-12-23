@@ -6,7 +6,7 @@ import { getCommerceSettings } from "@/lib/commerce/server";
 import { localizedOr } from "@/lib/commerce/settings";
 import { getQuizQuestions } from "@/lib/quiz/questions";
 import type { Locale } from "@/lib/i18n/routing";
-import { ARROW_RIGHT, ARROW_UP_RIGHT, ArrowDot, Icon, Marked, PHOTO_TILE, TEXT_VEIL } from "./home-ui";
+import { ARROW_RIGHT, ARROW_UP_RIGHT, ArrowDot, Icon, Marked } from "./home-ui";
 
 /*
   The hero's right column (approved 2026-12-07): two photo cards. The quiz
@@ -20,17 +20,19 @@ export async function HomeQuizCard({ locale, id, className }: { locale: Locale; 
   if (!who) return null;
   const steps = 5;
   return (
-    <section aria-labelledby={id} className={cn(PHOTO_TILE, "isolate flex min-h-[340px] flex-col rounded-3xl p-3.5 lg:rounded-[32px]", className)}>
-      <Image src="/images/bank/woman-mug-pink-sweater.webp" alt="" fill sizes="(max-width: 1279px) 100vw, 420px" className="-z-10 object-cover" style={{ objectPosition: "60% 0%" }} />
-      <div className={cn(TEXT_VEIL, "relative flex items-start justify-between gap-3 px-2.5 pt-2 before:-inset-x-3.5 before:-top-3.5 before:-bottom-14 before:mask-b-from-[calc(100%-56px)] before:mask-b-to-100%")}>
+    <section aria-labelledby={id} className={cn("flex flex-col rounded-3xl bg-tint-peri p-3.5 text-ink lg:rounded-[32px]", className)}>
+      <div className="flex items-start justify-between gap-3 px-2.5 pb-4 pt-2">
         <h2 id={id} className="text-[26px] font-bold leading-7 tracking-[-0.025em] lg:text-[28px] lg:leading-[30px]">
           <Link href="/quiz" className="hover:underline">
-            <Marked text={t("title")} part={t("titleHl")} className="text-yellow" />
+            <Marked text={t("title")} part={t("titleHl")} className="text-on-tint-peri" />
           </Link>
         </h2>
         <span className="mt-1 shrink-0 whitespace-nowrap rounded-full bg-bg px-2.5 py-1 text-xs font-bold text-ink">{t("kicker")}</span>
       </div>
-      <div className="relative mt-auto rounded-[20px] bg-bg p-3.5 text-ink">
+      <div className="relative min-h-[230px] flex-1 overflow-hidden rounded-t-[20px]">
+        <Image src="/images/bank/woman-mug-pink-sweater.webp" alt="" fill sizes="(max-width: 767px) 100vw, 620px" className="object-cover" style={{ objectPosition: "60% 20%" }} />
+      </div>
+      <div className="rounded-b-[20px] bg-bg p-3.5">
         <span aria-hidden className="flex gap-1">
           {Array.from({ length: steps }, (_, i) => (
             <span key={i} className={cn("h-1 flex-1 rounded-full", i === 0 ? "bg-pantone-peri" : "bg-line")} />
@@ -67,14 +69,16 @@ export async function HomeDeliveryCard({ locale }: { locale: Locale }) {
   const commerce = await getCommerceSettings();
   const regions = localizedOr(commerce.delivery.regionsNote, locale, t("regionsDefault"));
   return (
-    <Link href="/delivery" className={cn(PHOTO_TILE, "group isolate min-h-[240px] rounded-[32px]")}>
-      <Image src="/images/bank/courier-smiling-customer.webp" alt="" fill sizes="420px" className="-z-10 object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={{ objectPosition: "50% 15%" }} />
+    <Link href="/delivery" className="group relative flex flex-col overflow-hidden rounded-3xl bg-tint-peach text-ink lg:rounded-[32px]">
+      <span className="relative block min-h-[230px] flex-1 overflow-hidden">
+        <Image src="/images/bank/courier-smiling-customer.webp" alt="" fill sizes="(max-width: 767px) 100vw, 620px" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" style={{ objectPosition: "50% 25%" }} />
+      </span>
       <ArrowDot d={ARROW_UP_RIGHT} className="absolute right-5 top-5 h-12 w-12" />
-      <span className={cn(TEXT_VEIL, "absolute inset-x-7 bottom-6 flex flex-col gap-1.5 before:-inset-x-7 before:-bottom-6 before:-top-14 before:mask-t-from-[calc(100%-56px)] before:mask-t-to-100%")}>
+      <span className="flex flex-col gap-1.5 p-5 lg:px-7 lg:py-6">
         <span className="text-[30px] font-bold leading-8 tracking-[-0.025em]">
-          <Marked text={t("deliveryTitle")} part={t("deliveryHl")} className="text-yellow" />
+          <Marked text={t("deliveryTitle")} part={t("deliveryHl")} className="text-on-tint-peach" />
         </span>
-        <span className="text-sm leading-5 text-white">
+        <span className="text-sm leading-5 text-ink-2">
           {t("deliveryText", { hours: commerce.delivery.tashkentHours, regions, free: formatNumber(commerce.delivery.freeShippingOver) })}
         </span>
       </span>

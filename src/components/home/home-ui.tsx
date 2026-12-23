@@ -95,12 +95,5 @@ export function HomeHead({
 
 /** A photo tile: the parent paints the warm veil colour, so white text measures against a dark ground while the photo loads. */
 export const PHOTO_TILE = "relative block overflow-hidden bg-veil text-white";
-/**
- * A warm scrim that belongs to the text block, not to the tile: it follows the text's own height, so white text keeps
- * 4.5:1 on any photo and the faces beside it stay as bright as they were shot. The tile must be `isolate`, and the
- * caller sets how far it reaches past the text (`before:-inset-*`).
- */
-export const TEXT_VEIL = "before:pointer-events-none before:absolute before:-z-10 before:bg-veil/92";
-
 /** The white square a pack shot sits on over a photo. */
 export const PACK = "pointer-events-none absolute flex items-center justify-center rounded-[20px] bg-bg";
