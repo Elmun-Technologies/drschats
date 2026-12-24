@@ -8,7 +8,7 @@ export const AUDIENCE_PHOTOS: Record<string, { src: string; position: string }> 
   "self-man": { src: "/images/bank/man-smile-green-tee.webp", position: "50% 15%" },
   child: { src: "/images/bank/schoolgirl-books-yellow.webp", position: "center 30%" },
   expectant: { src: "/images/bank/pregnant-couple-window-light.webp", position: "65% 35%" },
-  parent: { src: "/images/bank/senior-couple-hug-light.webp", position: "50% 25%" },
+  parent: { src: "/images/bank/mature-couple-street-laugh.webp", position: "55% 25%" },
   recovery: { src: "/images/bank/mature-woman-blanket-mug.webp", position: "60% 30%" },
 };
 

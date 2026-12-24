@@ -20,6 +20,12 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## 15 ta foto mahalliy koʻrinishga yaqinlashtirildi (2026-12-24, branch `claude/sleepy-archimedes-xmtsb8`)
+
+Egasi soʻradi: odamlar Markaziy Osiyoga mos boʻlsin. `/goals/seniors`, `/goals/heart`, `/goals/beauty`, `/goals/blood-pressure`,
+`/symptoms/joint-pain`, `/symptoms/eye-strain`, `/care`, dasturlar, biotin, quiz va blogdagi 15 ta foto almashdi (alt matnlari ham);
+roʻyxat — [`IMAGE-BANK.md`](IMAGE-BANK.md). Aniq oʻzbek oilalari uchun oʻz suratga olishimiz kerak.
+
 ## Foto ustidagi jigarrang parda olib tashlandi (2026-12-23, branch `claude/sleepy-archimedes-xmtsb8`)
 
 Egasi Yangi yil bannerini koʻrsatdi: matn ostidagi `TEXT_VEIL` pardasi bola va otaning yuzini yopib qoʻygan edi. Endi matn och

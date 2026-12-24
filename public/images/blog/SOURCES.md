@@ -42,9 +42,9 @@ Fayl -> Adobe Stock ID. Internetdan olingan yoki AI rasm yo'q. Yangi rasm qo'shi
 | hair-loss-brush.webp (bank) | soch toʻkilishi (2026-11-25) | 647031276 |
 | stress-man-laptop.webp (bank) | stress, magniy va B (2026-11-25) | 293191257 |
 | baby-sleeping-bunny.webp (bank) | blog (2026-12-22) | 520193473 |
-| doctor-woman-bp-clinic.webp (bank) | blog (2026-12-22) | 610866104 |
+| bp-monitor-arm.webp (bank) | blog (2026-12-24) | 278744620 |
 | family-breakfast-kitchen-kids.webp (bank) | blog (2026-12-22) | 396662962 |
-| father-laughing-baby.webp (bank) | blog (2026-12-22) | 270412588 |
+| father-holding-baby.webp (bank) | blog (2026-12-24) | 345603232 |
 | man-running-autumn-road.webp (bank) | blog (2026-12-22) | 291507540 |
 | man-smile-arms-crossed.webp (bank) | blog (2026-12-22) | 300312751 |
 | mother-daughter-thermometer.webp (bank) | blog (2026-12-22) | 366210332 |
@@ -52,8 +52,8 @@ Fayl -> Adobe Stock ID. Internetdan olingan yoki AI rasm yo'q. Yangi rasm qo'shi
 | pregnant-kitchen-phone-smile.webp (bank) | blog (2026-12-22) | 397013288 |
 | seniors-warm-hug.webp (bank) | blog (2026-12-22) | 518547035 |
 | student-books-smile.webp (bank) | blog (2026-12-22) | 302931626 |
-| woman-brushing-hair-smile.webp (bank) | blog (2026-12-22) | 487529993 |
-| woman-face-cream-smile.webp (bank) | blog (2026-12-22) | 672719493 |
+| woman-brushing-hair-peach.webp (bank) | blog (2026-12-24) | 463148962 |
+| woman-cream-cheeks.webp (bank) | blog (2026-12-24) | 445862031 |
 | woman-hair-mirror-smile.webp (bank) | blog (2026-12-22) | 431748006 |
 | woman-hijab-sport-mat.webp (bank) | blog (2026-12-22) | 625088301 |
 | woman-relaxed-laptop-sofa.webp (bank) | blog (2026-12-22) | 749054617 |
@@ -62,3 +62,4 @@ Fayl -> Adobe Stock ID. Internetdan olingan yoki AI rasm yo'q. Yangi rasm qo'shi
 | woman-tea-eyes-closed.webp (bank) | blog (2026-12-22) | 379237514 |
 | woman-tired-eyes-laptop.webp (bank) | blog (2026-12-22) | 408957859 |
 | woman-wakes-laughing.webp (bank) | blog (2026-12-22) | 304057623 |
+| winter-coral-coat.webp (bank) | blog (2026-12-24) | 553422589 |
