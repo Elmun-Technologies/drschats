@@ -8,6 +8,7 @@ import { localizedOr } from "@/lib/commerce/settings";
 import { formatMoney, formatNumber } from "@/lib/utils";
 import { SITE_NAME } from "@/lib/config/site";
 import { buildPageMetadata } from "./metadata";
+import { brandOf } from "@/lib/catalog/product-facts";
 
 /*
   Search-result copy for every indexable page type, in one place.
@@ -90,6 +91,38 @@ export function firstFitting(candidates: string[], max = TITLE_MAX): string {
 }
 
 /*
+  When keyword + full name runs past 70 characters the title used to fall back
+  to the bare name («Swiss Energy Prenatal Forte 60 | govita») and lose the
+  search phrase; dropping the brand keeps it («Homiladorlar uchun vitaminlar —
+  Prenatal Forte 60 | govita»). The brand still appears in the H1 and JSON-LD.
+*/
+export function withoutBrand(product: Pick<Product, "name" | "slug"> & { brand?: Product["brand"] }): string {
+  const brand = brandOf(product)?.name;
+  if (!brand) return product.name;
+  const rest = product.name.startsWith(`${brand} `) ? product.name.slice(brand.length + 1).trim() : product.name;
+  return rest || product.name;
+}
+
+type ProductTitleKey = "product" | "productKeyword" | "productKeywordPrice" | "productKeywordShort";
+
+/** Pure, so the length rule is testable over the whole catalogue (page-meta.test.ts). */
+export function productTitle(
+  product: Pick<Product, "name" | "slug" | "keyword"> & { brand?: Product["brand"] },
+  format: (key: ProductTitleKey, name: string) => string,
+): string {
+  const keyword = product.keyword;
+  if (!keyword) return format("product", product.name);
+  return firstFitting([
+    format("productKeyword", product.name),
+    format("productKeywordPrice", product.name),
+    format("productKeywordShort", product.name),
+    format("productKeywordShort", withoutBrand(product)),
+    `${keyword} | ${SITE_NAME}`,
+    `${product.name} | ${SITE_NAME}`,
+  ]);
+}
+
+/*
   A product with a search keyword (content/product-keywords.ts) leads with it —
   «Kalsiy D3 K2, kapsula — Swiss Energy Calcivit 30» — because that is what
   buyers type; the brand name alone matched only people who already knew it.
@@ -97,15 +130,9 @@ export function firstFitting(candidates: string[], max = TITLE_MAX): string {
 export async function productMetadata(product: Product, locale: Locale): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "meta.seo" });
   const keyword = product.keyword;
-  const title = keyword
-    ? firstFitting([
-        t("productKeyword", { keyword, name: product.name }),
-        t("productKeywordPrice", { keyword, name: product.name }),
-        t("productKeywordShort", { keyword, name: product.name }),
-        `${keyword} — ${product.name} | ${SITE_NAME}`,
-        `${product.name} | ${SITE_NAME}`,
-      ])
-    : t("product", { name: product.name });
+  const title = productTitle(product, (key, name) =>
+    key === "product" ? t("product", { name }) : t(key, { keyword: keyword ?? "", name }),
+  );
   return buildPageMetadata({
     locale,
     path: `/product/${product.slug}`,
@@ -176,9 +203,10 @@ export async function listingMetadata({
   });
 }
 
+/** A long topic name («Homiladorlik trimestrlari va vitaminlar») drops the suffix rather than run past 70. */
 export async function topicTitle(locale: Locale, kind: HealthTopicKind, name: string) {
   const t = await getTranslations({ locale, namespace: "meta.seo" });
-  return t(kind, { name });
+  return firstFitting([t(kind, { name }), `${name} | ${SITE_NAME}`]);
 }
 
 /*
@@ -194,7 +222,12 @@ export async function audienceTopicSeo(
   products: Pick<Product, "price">[],
 ): Promise<{ title: string; description: string | null }> {
   const t = await getTranslations({ locale, namespace: "meta.seo" });
-  const title = firstFitting([t("audienceGoal", { name }), t("audienceGoalShort", { name }), t("goal", { name })]);
+  const title = firstFitting([
+    t("audienceGoal", { name }),
+    t("audienceGoalShort", { name }),
+    t("goal", { name }),
+    `${name} | ${SITE_NAME}`,
+  ]);
   if (products.length === 0) return { title, description: null };
   return {
     title,
