@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import uz from "@/messages/uz.json";
 import ru from "@/messages/ru.json";
 import { CATEGORY_SEO } from "@/lib/content/category-seo";
-import { clampDescription, DESCRIPTION_MAX, STATIC_PAGE_KEYS } from "./page-meta";
+import { clampDescription, DESCRIPTION_MAX, STATIC_PAGE_KEYS, productTitle, withoutBrand } from "./page-meta";
+import { rawProducts } from "@/lib/shopflow/mock";
+import { picotProducts } from "@/lib/shopflow/picot";
+import { productKeyword } from "@/lib/content/product-keywords";
 
 const MESSAGES = { uz, ru };
 
@@ -81,5 +84,31 @@ describe("category copy", () => {
     for (const copy of Object.values(CATEGORY_SEO)) {
       for (const p of [...copy.uz, ...copy.ru]) expect(p).not.toMatch(banned);
     }
+  });
+});
+
+describe("product titles keep the search keyword", () => {
+  const catalogue = [...rawProducts, ...picotProducts];
+  for (const locale of ["uz", "ru"] as const) {
+    const seo = MESSAGES[locale].meta.seo as Record<string, string>;
+    it(`${locale}: every product with a keyword leads with it and fits 70 chars`, () => {
+      for (const raw of catalogue) {
+        const keyword = productKeyword(raw.slug, locale);
+        if (!keyword) continue;
+        const name = raw.name[locale];
+        const title = productTitle({ slug: raw.slug, name, keyword }, (key, n) =>
+          seo[key].replace("{keyword}", keyword).replace("{name}", n),
+        );
+        expect(title.startsWith(keyword), `${raw.slug}: ${title}`).toBe(true);
+        expect(title.length, `${raw.slug}: ${title}`).toBeLessThanOrEqual(70);
+      }
+    });
+  }
+
+  it("drops a leading brand only", () => {
+    expect(withoutBrand({ slug: "swiss-energy-prenatal-forte-60", name: "Swiss Energy Prenatal Forte 60" })).toBe(
+      "Prenatal Forte 60",
+    );
+    expect(withoutBrand({ slug: "aminomorin-forte-30", name: "Forte 30" })).toBe("Forte 30");
   });
 });
