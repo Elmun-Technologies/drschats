@@ -10,6 +10,7 @@ import type {
 import { categoryCutout } from "@/lib/content/product-cutouts";
 import { CatalogEngine } from "@/lib/catalog/engine";
 import { picotCategory, picotProducts } from "./picot";
+import { sorbentCategory, sorbentProducts } from "./sorbents";
 
 export type L<T = string> = Record<Locale, T>;
 
@@ -150,6 +151,7 @@ export const rawCategories: RawCategory[] = [
   catSimple("cat-sport", "sport", "Sport va fitnes", "Спорт и фитнес"),
   catSimple("cat-joints", "joints", "Boʻgʻimlar", "Суставы"),
   picotCategory,
+  sorbentCategory,
   {
     id: "cat-adult",
     slug: "adult",
@@ -2379,6 +2381,7 @@ export const rawProducts: RawProduct[] = [
 
   // ─── Picot (bolalar sut aralashmalari, ./picot.ts) ─────────────────────────
   ...picotProducts,
+  ...sorbentProducts,
 ];
 
 export interface RawPromotion { id: string; type: Promotion["type"]; threshold?: number; percent?: number; productSlugs?: string[]; title: L; description: L }

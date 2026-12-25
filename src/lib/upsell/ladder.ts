@@ -158,8 +158,8 @@ export function relevantTo(offer: Offer, inCart: Offer[]): boolean {
   // A suggestion must not disable card payment on an otherwise eligible order.
   if (offer.cashOnly && !inCart.some((p) => p.cashOnly)) return false;
   const kind = productKind(offer);
-  // Infant formula is never pushed (lib/catalog/formula.ts).
-  if (kind === "formula") return false;
+  // Infant formula and sorbents are never pushed (lib/catalog/formula.ts, sorbent.ts).
+  if (kind === "formula" || kind === "sorbent") return false;
   if (kind !== "supplement" && !inCart.some((p) => productKind(p) === kind)) return false;
   const audience = audienceOf(offer);
   return audience === null || inCart.some((p) => audienceOf(p) === audience);

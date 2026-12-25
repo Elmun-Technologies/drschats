@@ -1,3 +1,4 @@
+import { isSorbent, takenOnItsOwn } from "./sorbent";
 import { ADULT_CATEGORY, isAdult } from "./adult";
 import { localizedGallery } from "@/lib/content/localized-photos";
 import { productKeyword } from "@/lib/content/product-keywords";
@@ -277,10 +278,10 @@ export class CatalogEngine implements ShopflowClient {
   async getUpsells(productId: string, locale: Locale): Promise<UpsellOffer[]> {
     const data = await this.load();
     const current = data.products.find((p) => p.id === productId);
-    if (!current) return [];
+    if (!current || isSorbent(current)) return [];
     const audience = audienceOf(current);
     const pool = data.products.filter(
-      (p) => p.id !== productId && p.inStock && (p.kind ?? "core") === "core" && audienceOf(p) === audience,
+      (p) => p.id !== productId && !takenOnItsOwn(p) && p.inStock && (p.kind ?? "core") === "core" && audienceOf(p) === audience,
     );
     // Rotated to start after the current product, so every page does not offer the same three.
     const at = data.products.indexOf(current);

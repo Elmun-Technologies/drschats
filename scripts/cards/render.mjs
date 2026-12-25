@@ -53,7 +53,7 @@ async function pack(slug, p, h, x, bottom) {
 }
 async function food([name, x, bottom, w, rot]) {
   const file = `design/cards/food/${name}.webp`;
-  const loose = ["almonds", "seeds", "spinach", "beans", "blueberry"].includes(name);
+  const loose = ["almonds", "seeds", "spinach", "beans", "blueberry", "barberry"].includes(name);
   const X = (x / 100) * 1500;
   return `${loose ? "" : shadow(X, bottom + w * 0.055, w * 0.8, 0.8)}<img class=o src="${url(file)}" style="width:${w}px;left:${X - w / 2}px;bottom:${bottom}px;transform:rotate(${rot}deg);${loose ? "filter:drop-shadow(8px 14px 9px rgba(74,42,20,.38))" : ""}">`;
 }

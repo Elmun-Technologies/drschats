@@ -53,6 +53,8 @@ export const PRODUCT_KEYWORDS: Record<string, { uz: string; ru: string }> = {
   "picot-picogest-2-800g": { uz: "Hazm uchun aralashma, 6–12 oy", ru: "Смесь для пищеварения 6–12 мес." },
   "picot-pepti-junior-caseine-400g": { uz: "Gidrolizat aralashma, kazein", ru: "Гидролизатная смесь, казеин" },
   "picot-pepti-junior-riz-800g": { uz: "Gidrolizat aralashma, guruch", ru: "Гидролизатная смесь, рис" },
+  "atoxil-gel-20": { uz: "Atoksil gel, enterosorbent", ru: "Атоксил гель, энтеросорбент" },
+  "eliminal-gel-20": { uz: "Sorbent gel, laktuloza bilan", ru: "Элиминаль гель с лактулозой" },
   // 18+, migration 0048: shown only on their own pages (title, H1, alt), never in shared search.
   "dolphi-mint-gel-100": { uz: "Intim gel va massaj geli", ru: "Гель-смазка и массажный гель" },
   "dolphi-ultra-comfort-gel-100": { uz: "Gel-lubrikant aloe vera bilan", ru: "Гель-смазка с алоэ вера" },

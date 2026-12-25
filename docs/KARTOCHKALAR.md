@@ -1,6 +1,6 @@
 # Mahsulot kartochkalari
 
-39 ta mahsulot (18+ dan tashqari hammasi) bitta tizimda: `public/products/cards-2/<slug>-<uz|ru>-<1..3>.webp`, 1500×2000.
+41 ta mahsulot (18+ dan tashqari hammasi) bitta tizimda: `public/products/cards-2/<slug>-<uz|ru>-<1..3>.webp`, 1500×2000.
 
 1. **Muqova** — katta haqiqiy qadoq, iliq bir tusli fon va «stol», tarkibdagi ingredient fotosi, 2 qatorli sarlavha. Picot'da fon oʻrnida shu yoshdagi bola fotosi va yosh.
 2. **Foto** — odam/oila fotosi + bitta fakt.
@@ -90,5 +90,9 @@ Yangi mahsulot: qadoq PNG/WebP, retsept, `CARD_SLUGS` ga slug. Admin oʻz rasmin
 | `food/beans.webp` | 299660055 |
 | `food/spinach.webp` | 303185795 |
 | `food/almonds.webp` | 599137932 |
+| `food/banana.webp` | 541891941 |
+| `food/barberry.webp` | 540449794 |
+
+`pack/atoxil-gel-20.webp` va `pack/eliminal-gel-20.webp` — liki.uz dagi qadoq fotosi (800 px) dan; oʻz suratimiz boʻlsa almashtiring.
 
 Qolgan fotolar — `public/images/bank/` ([`IMAGE-BANK.md`](IMAGE-BANK.md)).

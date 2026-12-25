@@ -12,6 +12,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   // so two categories in the same row drew identical icons.
   minerals: "M8 3h8l4 6-8 12L4 9l4-6zM4 9h16",
   omega: "M2 12c2-4 4-6 6-6s4 4 8 4-4 6-8 6-6-2-6-4zM18 6a2 2 0 100 4 2 2 0 000-4z",
+  digestion: "M8 2v5a4 4 0 004 4h2a5 5 0 010 10h-1a7 7 0 01-7-7v-3M12 2v4a2 2 0 002 2h1",
   probiotics: "M12 2C8 2 5 5 5 9s3 8 7 8 7-4 7-8-3-7-7-7zM9 9h6M12 6v6",
   immunity: "M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5l8-3zM9 11.5l2 2 4-4",
   beauty: "M12 2a4 4 0 014 4v1a4 4 0 01-8 0V6a4 4 0 014-4zM8 13a8 8 0 0010 2M6 15a8 8 0 0112 0",

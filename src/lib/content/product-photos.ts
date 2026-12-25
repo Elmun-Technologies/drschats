@@ -56,4 +56,6 @@ export const PRODUCT_PHOTOS: Record<string, string[]> = {
   "picot-picogest-2-800g": ["/products/picot-picogest-2.webp"],
   "picot-pepti-junior-caseine-400g": ["/products/picot-pepti-junior-caseine.webp"],
   "picot-pepti-junior-riz-800g": ["/products/picot-pepti-junior-riz.webp"],
+  "atoxil-gel-20": ["/products/atoxil-gel-20.webp"],
+  "eliminal-gel-20": ["/products/eliminal-gel-20.webp"],
 };

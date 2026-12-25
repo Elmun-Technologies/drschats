@@ -45,6 +45,8 @@ export const PRODUCT_CUTOUTS: Record<string, string> = {
   "picot-picogest-2-800g": "/images/products/c-picot-picogest-2.png",
   "picot-pepti-junior-caseine-400g": "/images/products/c-picot-pepti-junior-caseine.png",
   "picot-pepti-junior-riz-800g": "/images/products/c-picot-pepti-junior-riz.png",
+  "atoxil-gel-20": "/images/products/c-atoxil-gel-20.png",
+  "eliminal-gel-20": "/images/products/c-eliminal-gel-20.png",
 };
 
 export function productCutout(slug: string): string | undefined {
@@ -68,6 +70,7 @@ const CATEGORY_CUTOUT_SLUG: Record<string, string> = {
   collagen: "swiss-energy-nature-collagen",
   coffee: "swiss-energy-coffee-edel-250g",
   "baby-formula": "picot-trilacta-1-800g",
+  digestion: "atoxil-gel-20",
 };
 
 export function categoryCutout(slug: string): string | undefined {

@@ -421,7 +421,7 @@ const raw: RawHealthTopic[] = [
     },
     ingredientSlugs: ["probiotics", "zinc"],
     productSlugs: [],
-    categorySlugs: ["vitamins"],
+    categorySlugs: ["digestion", "vitamins"],
     relatedSlugs: ["digestive-bloat", "probiotics"],
     faq: {
       uz: [
