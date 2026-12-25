@@ -438,3 +438,27 @@ Oldingi fotolar oʻchirilmagan: admin banner tanlagichi (`lib/admin/repo-images.
 | `woman-water-pink-sweater.webp` | /goals/women (bosqich) | 439114158 | 1600×1066 | Smiling woman in a pink sweater with a glass of water |
 | `woman-water-white-kitchen.webp` | /symptoms/digestive-bloat | 214468468 | 1600×1066 | Woman drinks water in a white kitchen |
 | `woman-yoga-mat-home.webp` | /symptoms/muscle-cramps | 588355096 | 1600×1067 | Woman in a hoodie rolls out a mat at home |
+
+## Mahalliy koʻrinishga yaqinroq odamlar (2026-12-24)
+
+Egasi 15 ta fotoni almashtirishni tasdiqladi (yevropalik keksa juftliklar, sochi och bolalar, hind koʻrinishidagi ayollar va shifokor).
+Yangilari — Adobe Stock, bepul litsenziya, `isGenTech: false`. Adobe Stock'da bepul haqiqiy oʻzbek oilasi deyarli yoʻq, shuning uchun
+turk, arab va lotin koʻrinishidagi odamlar yoki yuzsiz kadrlar (qoʻl, oyoq) tanlangan. Eski fayllar oʻchirilmagan.
+
+| Fayl | Qayerda | Adobe ID | Oʻlcham | Tavsif | Oʻrniga |
+|---|---|---|---|---|---|
+| `baby-floor-smile.webp` | /care/baby, /care/mom | 358347046 | 1600×1067 | Dark-haired baby smiling on the floor | `baby-crawling` |
+| `bp-check-sofa.webp` | /goals/seniors (bosqich) | 318055688 | 1600×1067 | Blood pressure check on the sofa at home, no faces | `doctor-senior-woman-bp` |
+| `bp-cuff-self-home.webp` | /goals/blood-pressure | 506988468 | 1600×1067 | Hands putting on a blood pressure cuff at home | `senior-nurse-high-five` |
+| `bp-monitor-arm.webp` | blog | 278744620 | 1600×1067 | Arm with a cuff and a blood pressure monitor | `doctor-woman-bp-clinic` |
+| `father-holding-baby.webp` | blog | 345603232 | 1600×1067 | Dark-haired father holding a baby | `father-laughing-baby` |
+| `grandfather-grandson-ball.webp` | /goals/seniors, senior-health, /goals/seniors (bosqich) | 374725500 | 1600×1067 | Grandfather with a ball laughs with his grandson | `senior-couple-green-park` |
+| `mature-couple-street-laugh.webp` | /goals/heart, /quiz | 411173309 | 1600×1067 | Middle-aged couple laughing in the street | `senior-couple-hug-light` |
+| `mother-children-sofa.webp` | /goals/seniors (bosqich) | 338719804 | 1600×1067 | Mother in a headscarf hugged by her children | `senior-couple-laughing` |
+| `muslim-three-generations.webp` | womens-health | 501419910 | 1600×1067 | Grandmother, mother and girl take a selfie | `three-generations-women` |
+| `senior-man-courtyard.webp` | /goals/seniors (hero) | 498274018 | 1600×1067 | Smiling Turkish man in a courtyard | `senior-man-sunny` |
+| `walking-shoes-park.webp` | /symptoms/joint-pain | 238777848 | 1600×1067 | Walking shoes on a park path | `senior-couple-active-park` |
+| `winter-coral-coat.webp` | blog | 553422589 | 1600×1067 | Dark-haired woman in a coral coat in the snow | `winter-girl-smile` |
+| `woman-brushing-hair-peach.webp` | biotin, blog | 463148962 | 1600×1068 | Smiling woman brushing her hair, peach background | `woman-brushing-hair-smile` |
+| `woman-cream-cheeks.webp` | /goals/beauty, blog | 445862031 | 1600×1067 | Dark-haired woman with cream on her cheeks | `woman-face-cream-smile` |
+| `woman-hijab-glasses-laptop.webp` | /symptoms/eye-strain | 561896761 | 1600×1067 | Smiling woman in a headscarf and glasses at a laptop | `woman-glasses-laptop-smile` |

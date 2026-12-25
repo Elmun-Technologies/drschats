@@ -34,7 +34,7 @@ export const KIT_DEFAULT = ["dr-frei-thermometer-t30", "hiew-cooling-plaster-16"
 
 export const CARE_PHOTO: Record<CareKind, string> = {
   mom: "/images/bank/pregnant-mom-daughter-kitchen.webp",
-  baby: "/images/bank/baby-crawling.webp",
+  baby: "/images/bank/baby-floor-smile.webp",
 };
 
 export interface CareStageTile {
@@ -620,7 +620,7 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
       sectionKickers: ["Homiladorlik davri", "Tugʻruqdan keyin"],
       bannerAlt: "Ona chaqalogʻini bagʻriga bosib turibdi",
       crossKicker: "Keyingi bosqich · 0→3 yosh",
-      crossAlt: "Emaklayotgan chaqaloq",
+      crossAlt: "Tabassum qilayotgan chaqaloq polda",
       guideKinds: GUIDE_KINDS.uz,
     },
     ru: {
@@ -645,7 +645,7 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
       sectionKickers: ["Беременность", "После родов"],
       bannerAlt: "Мама нежно обнимает малыша",
       crossKicker: "Следующий этап · 0→3 года",
-      crossAlt: "Ползающий малыш",
+      crossAlt: "Улыбающийся малыш на полу",
       guideKinds: GUIDE_KINDS.ru,
     },
   },
@@ -705,7 +705,7 @@ const V2: Record<CareKind, Record<Locale, CareV2Copy>> = {
 
 /** The second picture on each page: the after-birth banner (mom) or the kit panel (baby), and the cross-link photo. */
 export const CARE_PHOTO_V2: Record<CareKind, { banner: string; cross: string }> = {
-  mom: { banner: "/images/bank/mother-hugging-baby-sunny.webp", cross: "/images/bank/baby-crawling.webp" },
+  mom: { banner: "/images/bank/mother-hugging-baby-sunny.webp", cross: "/images/bank/baby-floor-smile.webp" },
   baby: { banner: "/images/bank/pediatrician-mother-toddler.webp", cross: "/images/bank/pregnant-dreaming-window.webp" },
 };
 

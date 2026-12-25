@@ -426,9 +426,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
       hl: { uz: "Endi navbat bizniki", ru: "Теперь наша очередь" },
     },
     hero: {
-      file: "senior-man-sunny",
-      alt: { uz: "Tabassum qilayotgan keksa erkak quyoshli koʻchada", ru: "Улыбающийся пожилой мужчина на солнечной улице" },
-      position: "50% 30%",
+      file: "senior-man-courtyard",
+      alt: { uz: "Tabassum qilayotgan yoshi katta erkak hovlida", ru: "Улыбающийся мужчина в возрасте во дворе дома" },
+      position: "56% 30%",
     },
     stickers: ["dr-frei-tonometr-a20", "swiss-energy-calcivit-30"],
     stats: [
@@ -449,9 +449,9 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Shifokor aytgan boʻlsa, bosimni uyda bir vaqtda oʻlchab, natijani yozib boring.",
           ru: "Если врач советовал, измеряйте давление дома в одно и то же время и записывайте результат.",
         },
-        image: "doctor-senior-woman-bp",
-        imageAlt: { uz: "Shifokor keksa ayolning qon bosimini oʻlchamoqda", ru: "Врач измеряет давление пожилой женщине" },
-        imagePosition: "36% 50%",
+        image: "bp-check-sofa",
+        imageAlt: { uz: "Ayol uyda divanda yaqinining qon bosimini oʻlchamoqda", ru: "Женщина измеряет близкому давление дома на диване" },
+        imagePosition: "60% 50%",
         productSlug: "dr-frei-tonometr-a20",
       },
       {
@@ -461,8 +461,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           uz: "Yurish, suzish, bogʻdagi ish — har kuni ozgina harakat.",
           ru: "Прогулка, бассейн, работа в саду — немного движения каждый день.",
         },
-        image: "senior-couple-green-park",
-        imageAlt: { uz: "Keksa juftlik yashil bogʻda sayr qilmoqda", ru: "Пожилая пара гуляет в зелёном парке" },
+        image: "grandfather-grandson-ball",
+        imageAlt: { uz: "Bobo va nevara koptok bilan bogʻda kulib turibdi", ru: "Дедушка и внук с мячом смеются в саду" },
       },
       {
         time: { uz: "Ovqat bilan", ru: "С едой" },
@@ -472,8 +472,8 @@ const WORLDS: Partial<Record<`${HealthTopicKind}/${string}`, RawTopicWorld>> = {
           ru: "Кальций и витамин D вносят вклад в поддержание нормальных костей. Calcivit — кальций, D3, K2 в одной капсуле.",
         },
         productSlug: "swiss-energy-calcivit-30",
-        image: "senior-couple-laughing",
-        imageAlt: { uz: "Keksa juftlik quchoqlashib kulmoqda", ru: "Пожилая пара обнимается и смеётся" },
+        image: "mother-children-sofa",
+        imageAlt: { uz: "Ona farzandlari bilan divanda quchoqlashib oʻtiribdi", ru: "Мама в обнимку с детьми на диване" },
       },
       {
         time: { uz: "Kechqurun", ru: "Вечером" },
