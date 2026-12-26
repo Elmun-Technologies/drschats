@@ -10,6 +10,7 @@ govita — Laboratoires Picot (Lactalis Nutrition Santé, Fransiya) aralashmalar
 | Production bazasiga yozish (bir marta, faqat yoʻq boʻlsa) | `db/migrations/0049_picot_infant_formula.sql` — `picot.ts` dan generatsiya qilingan; `picot.test.ts` narxlar mosligini tekshiradi |
 | Sut aralashmasi qoidalari | `src/lib/catalog/formula.ts` (`isFormula`, `isFormulaSlug`) |
 | Landing `/brands/picot` | `src/components/brands/PicotLanding.tsx`, matn `pages.picot`, SEO `meta.seo.picot` |
+| Bosh sahifa bloki | `src/components/home/HomePicot.tsx`: 1/2/3-bosqich kartalari (800 g) + «Pediatr tavsiyasi bilan» roʻyxati; Picot 1 ning 400 g qutisi `/brands/picot` da |
 | Rasmlar | `public/products/picot-*.webp` (oq fon), `public/images/products/c-picot-*.png` (kesma), `public/brand/picot/` (logo, quyoncha, belgilar) |
 
 ## Narxlar
