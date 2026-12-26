@@ -237,6 +237,35 @@ export async function audienceTopicSeo(
   };
 }
 
+/*
+  A substance page whose shelf sells that substance as the main ingredient
+  (content/vitamin-hub-seo.ts) answers «магний б6 купить» / «kollagen narxi»
+  as well as «для чего»: the title carries both and the description the real
+  count and lowest price. Other substance pages keep the informational title.
+*/
+export async function vitaminTopicSeo(
+  locale: Locale,
+  name: string,
+  products: Pick<Product, "price">[],
+  sellsIt: boolean,
+): Promise<{ title: string; description: string | null }> {
+  const t = await getTranslations({ locale, namespace: "meta.seo" });
+  if (!sellsIt || products.length === 0) {
+    return { title: firstFitting([t("vitamin", { name }), `${name} | ${SITE_NAME}`]), description: null };
+  }
+  return {
+    title: firstFitting([
+      t("vitaminBuy", { name }),
+      t("vitaminBuyShort", { name }),
+      t("vitamin", { name }),
+      `${name} | ${SITE_NAME}`,
+    ]),
+    description: clampDescription(
+      t("vitaminBuyDescription", { name, ...listingFacts(products, locale), ...(await delivery()) }),
+    ),
+  };
+}
+
 export async function seoTitle(locale: Locale, key: "program" | "blogCategory" | "blogArticle", values: Record<string, string>) {
   const t = await getTranslations({ locale, namespace: "meta.seo" });
   return t(key, values);
