@@ -115,6 +115,13 @@ Planner: eng katta soʻzlar («магний б6» 6 600, «коллаген» 3 
 
 **Assortiment boʻshligʻi (kod emas, biznes qarori):** omega-3 — oyiga ~20 200 qidiruv («omega 3 narxi» 2 900), katalogda yoʻq; melatonin 8 260, ashvaganda 5 640, spirulina 5 310, ginkgo 4 920, L-karnitin 4 340, magniy sitrat 8 500.
 
+### Maqsad va belgi sahifalari — qidiruvdagi nom (2026-12-26)
+
+Google takliflari (gl=uz) boʻyicha tekshirildi: «Качественный сон», «Память и внимание» sarlavhalari boshqa maʼnoda qidiriladi,
+vitamin uchun — «витамины для сна», «витамины для памяти и внимания». Title'dagi nom — `content/topic-search-names.ts`
+(sarlavha oʻzgarmaydi). `shelf` — mahsulot bor boʻlsa «какие лучше, цены» shabloni; `title` — tonometr/termometr sahifalari
+(ilgari «Контроль давления дома: какие витамины выбрать» edi). Yangi mavzu yozganda avval qidiruv taklifini tekshiring.
+
 ## 2. Ishga tushirishda — sizdan (1-hafta)
 
 | # | ish | ta'sir | murakkablik |

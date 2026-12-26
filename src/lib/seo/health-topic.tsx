@@ -6,8 +6,9 @@ import type { HealthTopic, HealthTopicKind } from "@/lib/content/health-topics";
 import { TOPIC_BASE_PATH } from "@/lib/content/topic-paths";
 import { getHealthTopic } from "@/lib/content/health-topics.sanity";
 import { buildPageMetadata, SITE_URL } from "@/lib/seo/metadata";
-import { audienceTopicSeo, clampDescription, topicTitle, vitaminTopicSeo } from "@/lib/seo/page-meta";
+import { audienceTopicSeo, clampDescription, fixedTopicTitle, topicTitle, vitaminTopicSeo } from "@/lib/seo/page-meta";
 import { isAudienceGoal } from "@/lib/content/audience-topics";
+import { topicSearch } from "@/lib/content/topic-search-names";
 import { VITAMIN_BUY_HUBS, vitaminSearchName } from "@/lib/content/vitamin-hub-seo";
 import { loadHealthTopicPage } from "@/lib/content/health-topic-loader";
 import { JsonLd, breadcrumbLd, faqLd, organizationNode } from "@/lib/seo/jsonld";
@@ -31,8 +32,13 @@ export async function healthTopicMetadata(
   if (!topic || topic.kind !== kind) return {};
 
   const pageProducts = async () => (await loadHealthTopicPage(slug, locale, kind))?.products ?? [];
+  const search = topicSearch(kind, slug, locale);
+  // A «витамины для …» title promises a shelf: with nothing on sale the page keeps its own name.
+  const shelfProducts = search && "shelf" in search ? await pageProducts() : [];
   const seo = isAudienceGoal(kind, slug)
     ? await audienceTopicSeo(locale, topic.name, await pageProducts())
+    : search && "shelf" in search && shelfProducts.length > 0
+      ? await audienceTopicSeo(locale, search.shelf, shelfProducts)
     : kind === "vitamin"
       ? await vitaminTopicSeo(
           locale,
@@ -45,7 +51,11 @@ export async function healthTopicMetadata(
   return buildPageMetadata({
     locale,
     path: `${TOPIC_BASE_PATH[kind]}/${slug}`,
-    title: seo?.title ?? (await topicTitle(locale, kind, topic.name)),
+    title:
+      seo?.title ??
+      (search && "title" in search
+        ? fixedTopicTitle(search.title)
+        : await topicTitle(locale, kind, search && "name" in search ? search.name : topic.name)),
     description: seo?.description ?? clampDescription(topic.intro),
     image: heroUrl(kind, slug),
   });
