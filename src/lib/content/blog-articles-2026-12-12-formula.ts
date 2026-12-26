@@ -31,11 +31,11 @@ export const articlesDec2026formula: RawArticle[] = [
     category: { uz: "Bolalar", ru: "Дети" },
     categoryKey: "kids",
     title: {
-      uz: "Bolalar ovqati: qaysi sut aralashmasini tanlash",
+      uz: "Chaqaloq uchun smes: qaysi biri yaxshi",
       ru: "Детское питание: как выбрать смесь для малыша",
     },
     excerpt: {
-      uz: "Sut aralashmasi bolaning yoshiga qarab bosqichlarga boʻlinadi: 0–6 oy, 6–12 oy va 1 yoshdan keyin. Oddiy aralashma qachon yetadi, maxsus aralashmalar (AR, hazm qilish qulayligi, gidrolizat) kimga kerak va qadoqda nimani oʻqish kerak.",
+      uz: "Smes (sut aralashmasi) bolaning yoshiga qarab bosqichlarga boʻlinadi: 0–6 oy, 6–12 oy va 1 yoshdan keyin. Oddiy aralashma qachon yetadi, maxsus aralashmalar (AR, hazm qilish qulayligi, gidrolizat) kimga kerak va qadoqda nimani oʻqish kerak.",
       ru: "Детские смеси делятся по возрасту: 0–6 месяцев, 6–12 месяцев и после года. Когда достаточно обычной смеси, кому нужны специальные (AR, для комфортного пищеварения, на гидролизате) и что читать на банке.",
     },
     sections: [
@@ -127,11 +127,11 @@ export const articlesDec2026formula: RawArticle[] = [
     category: { uz: "Bolalar", ru: "Дети" },
     categoryKey: "kids",
     title: {
-      uz: "Sut aralashmasini qanday tayyorlash: qadamlar",
+      uz: "Smesni qanday tayyorlash: qadamma-qadam",
       ru: "Как приготовить детскую смесь: пошагово",
     },
     excerpt: {
-      uz: "Quruq sut aralashmasi steril emas, shuning uchun gigiyena va toʻgʻri nisbat muhim. JSST tavsiyalari: qoʻl va idish tozaligi, qaynatilgan suv, oʻlchov qoshigʻi, tayyor aralashmani qancha saqlash mumkin.",
+      uz: "Quruq smes (sut aralashmasi) steril emas, shuning uchun gigiyena va toʻgʻri nisbat muhim. JSST tavsiyalari: qoʻl va idish tozaligi, qaynatilgan suv, oʻlchov qoshigʻi, tayyor aralashmani qancha saqlash mumkin.",
       ru: "Сухая смесь не стерильна, поэтому важны гигиена и точная пропорция. Рекомендации ВОЗ: чистые руки и посуда, кипячёная вода, мерная ложка и сколько можно хранить готовую смесь.",
     },
     sections: [
@@ -210,7 +210,7 @@ export const articlesDec2026formula: RawArticle[] = [
     category: { uz: "Bolalar", ru: "Дети" },
     categoryKey: "kids",
     title: {
-      uz: "Chaqaloq koʻp qayt qilsa: AR aralashma nima",
+      uz: "Chaqaloq qayt qilishi va AR smes: qachon kerak",
       ru: "Ребёнок часто срыгивает: что такое смесь AR",
     },
     excerpt: {
@@ -298,7 +298,7 @@ export const articlesDec2026formula: RawArticle[] = [
     category: { uz: "Bolalar", ru: "Дети" },
     categoryKey: "kids",
     title: {
-      uz: "Sigir suti oqsiliga allergiya: qaysi aralashma",
+      uz: "Sigir suti oqsiliga allergiya: qaysi smes",
       ru: "Аллергия на белок коровьего молока: смеси",
     },
     excerpt: {

@@ -266,6 +266,21 @@ export async function vitaminTopicSeo(
   };
 }
 
+/* An infant formula stage page (content/formula-stages.ts): the age or need first, real count and lowest price. */
+export async function formulaStageSeo(
+  locale: Locale,
+  name: string,
+  products: Pick<Product, "price">[],
+): Promise<{ title: string; description: string }> {
+  const t = await getTranslations({ locale, namespace: "meta.seo" });
+  return {
+    title: firstFitting([t("formulaStage", { name }), t("formulaStageShort", { name }), t("formulaStageMin", { name }), `${name} | ${SITE_NAME}`]),
+    description: clampDescription(
+      t("formulaStageDescription", { name, ...listingFacts(products, locale), ...(await delivery()) }),
+    ),
+  };
+}
+
 export async function seoTitle(locale: Locale, key: "program" | "blogCategory" | "blogArticle", values: Record<string, string>) {
   const t = await getTranslations({ locale, namespace: "meta.seo" });
   return t(key, values);

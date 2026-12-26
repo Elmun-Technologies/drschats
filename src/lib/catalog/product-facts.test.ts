@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandOf, cutoutOf, dailyPriceOf, unitOf } from "./product-facts";
+import { brandOf, cutoutOf, dailyPriceOf, packshotOf, unitOf } from "./product-facts";
 
 const slug = "swiss-energy-visiovit-30";
 
@@ -14,6 +14,12 @@ describe("product facts", () => {
     expect(brandOf({ slug, brand: null })).toBeNull();
     expect(cutoutOf({ slug, cutout: null })).toBeUndefined();
     expect(unitOf({ slug, unit: null })).toBeNull();
+  });
+
+  it("still finds the bare pack for a brand panel when the list shows the card photo", () => {
+    expect(packshotOf({ slug: "picot-ar-1-800g", cutout: null })).toBe("/images/products/c-picot-ar-1.png");
+    expect(packshotOf({ slug, cutout: "/a.png" })).toBe("/a.png");
+    expect(packshotOf({ slug: "admin-added", cutout: null })).toBeUndefined();
   });
 
   it("prefers the product's own value", () => {

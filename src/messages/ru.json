@@ -1011,6 +1011,10 @@
       "picot": "Детская смесь Picot — купить в Ташкенте, цена | govita",
       "picotDescription": "Детские смеси Picot (Франция) от официального дилера: Trilacta, Croissance, AR, Picogest, Pepti-Junior — {count} позиций, от {min}. По Ташкенту за {hours} часа.",
       "formula": "Детское питание и смеси — купить в Ташкенте, цены | govita",
+      "formulaStage": "{name} — купить в Ташкенте, цена | govita",
+      "formulaStageShort": "{name} — цена в Ташкенте | govita",
+      "formulaStageMin": "{name}: цена | govita",
+      "formulaStageDescription": "{name}: товаров — {count}, цены от {min}. Официальный дилер Picot, доставка по Ташкенту за {hours} часа и в регионы.",
       "formulaDescription": "Детское питание: смеси Picot (Франция) от 0 до 3 лет — {count} позиций, от {min}. Официальный дилер, по Ташкенту за {hours} часа, доставка во все регионы."
     },
     "pages": {

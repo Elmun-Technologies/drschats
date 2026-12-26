@@ -27,6 +27,8 @@
 
 const SHOULD_BE_404 = [
   "/products/yoq-kategoriya-xyz",
+  "/products/baby-formula/yoq-bosqich-xyz",
+  "/products/vitamins/0-6-months",
   "/product/yoq-mahsulot-xyz",
   "/goals/yoq-maqsad-xyz",
   "/symptoms/yoq-belgi-xyz",
