@@ -344,4 +344,31 @@ export const PRODUCTS = {
     [yosh("0–36 oy", "0–36 мес."), r("Oqsil", "kazein gidrolizati", "Белок", "гидролизат казеина"), g(400), FR], { h: 900, say: doctor }),
   "picot-pepti-junior-riz-800g": picot(AGE.all, "mother-kiss-feet", "75% 40%", "mother-boy-play", "20% 50%",
     [yosh("0–36 oy", "0–36 мес."), r("Oqsil", "guruch gidrolizati", "Белок", "гидролизат рисового белка"), g(800), FR], { say: doctor }),
+  "atoxil-gel-20": {
+    ...c("butter"), h: 1230, x: 61,
+    head: { uz: ["Gel-sorbent", "20 stik"], ru: ["Гель-сорбент", "20 стиков"] },
+    food: [["banana", 24, 80, 760, -3]],
+    photo: { src: bank + "family-hug-sofa.webp", pos: "50% 50%" },
+    say: { uz: ["Banan taʼmli gel —", "3 yoshdan"], ru: ["Гель со вкусом банана —", "с 3 лет"] },
+    rows: [
+      r("Asosi", "kremniy dioksidi", "Основа", "диоксид кремния"),
+      r("Taʼmi", "banan", "Вкус", "банан"),
+      yosh("3 yoshdan", "с 3 лет"),
+      r("Qadoqda", "20 stik × 20 g", "В упаковке", "20 стиков × 20 г"),
+    ],
+  },
+  "eliminal-gel-20": {
+    ...c("sky"), h: 1250, x: 40,
+    head: { uz: ["Gel-sorbent", "+ laktuloza"], ru: ["Гель-сорбент", "+ лактулоза"] },
+    food: [["barberry", 74, 40, 900, -4]],
+    photo: { src: bank + "woman-water-pink-sweater.webp", pos: "50% 50%" },
+    say: { uz: ["Zirk taʼmli gel —", "6 yoshdan"], ru: ["Гель со вкусом", "барбариса — с 6 лет"] },
+    rows: [
+      r("Kremniy dioksidi", "1,6 g", "Диоксид кремния", "1,6 г"),
+      r("Laktuloza", "0,4 g", "Лактулоза", "0,4 г"),
+      r("Vitamin C", "10 mg", "Витамин C", "10 мг"),
+      yosh("6 yoshdan", "с 6 лет"),
+      r("Qadoqda", "20 stik × 20 g", "В упаковке", "20 стиков × 20 г"),
+    ],
+  },
 };

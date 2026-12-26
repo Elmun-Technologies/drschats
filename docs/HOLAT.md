@@ -20,6 +20,14 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Atoxil va Eliminal qoʻshildi (2026-12-25, branch `claude/clever-sagan-5bodva`)
+
+Egasi: ikkita mahsulotning rasmini internetdan topib, kartochka dizayn qilib joylash. Katalogda yoʻq edi — yangi «Hazm uchun» javoni
+(`/products/digestion`), ikkita brend va ikkita SKU (№20 gel), har biriga 3 kadr uz/ru kartochka; migratsiya 0055.
+**Egasi tasdiqlashi kerak**: narx (liki.uz, Toshkent dorixonalari: Atoxil 250 000, Eliminal 270 000 soʻm), sotuvdagi qadoq (№20; Atoxil
+eski yoki yangi dizayn), import hujjati va BAD roʻyxatdan oʻtgani (javon va brend sahifasi shabloni «rasmiy import» deydi), MXIK/paket kodi
+(hozir faqat naqd), qoldiq (hozir kuzatilmaydi). Qadoq fotosi liki.uz dan — oʻz suratimiz yaxshiroq.
+
 ## 15 ta foto mahalliy koʻrinishga yaqinlashtirildi (2026-12-24, branch `claude/sleepy-archimedes-xmtsb8`)
 
 Egasi soʻradi: odamlar Markaziy Osiyoga mos boʻlsin. `/goals/seniors`, `/goals/heart`, `/goals/beauty`, `/goals/blood-pressure`,

@@ -163,7 +163,7 @@ describe("Localized product photos", () => {
         expect(existsSync("public" + url), url).toBe(true);
       });
     }
-    expect(count).toBe(43);
+    expect(count).toBe(45);
   });
 });
 

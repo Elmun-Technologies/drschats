@@ -10,7 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import type { Locale } from "@/lib/i18n/routing";
 import type { RailProduct } from "@/components/product/card-product";
-import { isFormula } from "@/lib/catalog/formula";
+import { takenOnItsOwn } from "@/lib/catalog/sorbent";
 import type { OrderRequest } from "@/lib/shopflow/types";
 import { useCart, type PriceChange } from "@/lib/cart/store";
 import { useSaleClock } from "@/lib/cart/useSaleClock";
@@ -1067,7 +1067,7 @@ function EmptyCart({ recommended }: { recommended: RailProduct[] }) {
   const home = useTranslations("home");
   // Cut-out pack shots first, as on every other rail.
   const picks = recommended
-    .filter((p) => p.inStock && !isFormula(p) && (p.assortment ?? "core") === "core")
+    .filter((p) => p.inStock && !takenOnItsOwn(p) && (p.assortment ?? "core") === "core")
     .sort((a, b) => Number(!productCutout(a.slug)) - Number(!productCutout(b.slug)))
     .slice(0, 6);
   return (

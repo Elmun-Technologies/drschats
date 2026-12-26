@@ -1,5 +1,5 @@
 import type { Product } from "@/lib/shopflow/types";
-import { isFormula } from "@/lib/catalog/formula";
+import { takenOnItsOwn } from "@/lib/catalog/sorbent";
 import type { CartLine } from "./pricing";
 import { DEFAULT_COMMERCE_SETTINGS } from "@/lib/commerce/settings";
 
@@ -21,7 +21,7 @@ export function gapFillers<T extends Pick<Product, "id" | "slug" | "categorySlug
   if (remaining <= 0 || remaining > window) return [];
   const inCart = new Set(lines.map((l) => l.productId));
   return products
-    .filter((p) => p.inStock && !p.cashOnly && !isFormula(p) && !inCart.has(p.id) && p.price >= remaining && p.price <= remaining + 100_000)
+    .filter((p) => p.inStock && !p.cashOnly && !takenOnItsOwn(p) && !inCart.has(p.id) && p.price >= remaining && p.price <= remaining + 100_000)
     .sort((a, b) => a.price - b.price)
     .slice(0, limit);
 }

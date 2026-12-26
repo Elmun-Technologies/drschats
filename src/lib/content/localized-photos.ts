@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/i18n/routing";
 // Rendered by `scripts/cards/render.mjs`; `localized-photos.test.ts` keeps this list and the files in step.
 export const CARD_SLUGS = [
   "aminomorin-forte-30",
+  "atoxil-gel-20",
   "delical-abrikos-200ml",
   "delical-shokolad-200ml",
   "delical-vanil-200ml",
@@ -16,6 +17,7 @@ export const CARD_SLUGS = [
   "dr-frei-tonometr-a20",
   "dr-frei-turbo-base-ingalyator",
   "dr-frei-turbo-lex-ingalyator",
+  "eliminal-gel-20",
   "hiew-cooling-plaster-16",
   "peano-balzam-30g",
   "picot-ar-1-400g",

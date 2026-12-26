@@ -107,6 +107,7 @@ export async function insertBuiltInCatalog(tx: Tx) {
         images: PRODUCT_PHOTOS[raw.slug] ?? [],
         cutout: PRODUCT_CUTOUTS[raw.slug] ?? null,
         unit: PRODUCT_UNITS[raw.slug] ?? null,
+        facts: raw.facts ?? null,
         content: {
           name: raw.name,
           tagline: raw.tagline,

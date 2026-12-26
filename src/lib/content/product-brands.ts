@@ -12,6 +12,8 @@ const BRANDS: { prefix: string; slug: string; name: string }[] = [
   { prefix: "hamdard-", slug: "hamdard", name: "Hamdard" },
   { prefix: "hiew-", slug: "hiew", name: "HIEW" },
   { prefix: "picot-", slug: "picot", name: "Picot" },
+  { prefix: "atoxil-", slug: "atoxil", name: "Atoxil" },
+  { prefix: "eliminal-", slug: "eliminal", name: "Eliminal" },
 ];
 
 export interface ProductBrand {

@@ -105,6 +105,16 @@ export const CATEGORY_SEO: Record<string, Copy> = {
       "Выбирайте смесь по возрасту ребёнка — номер ступени указан на банке. Грудное молоко — лучшее питание для ребёнка; перед началом или сменой смеси проконсультируйтесь с педиатром. Упаковки — 400 г и 800 г. Доставка курьером по Ташкенту и через BTS по всему Узбекистану.",
     ],
   },
+  digestion: {
+    uz: [
+      "«Hazm uchun» boʻlimida gel shaklidagi enterosorbentlar turadi: Atoxil (banan taʼmli, 3 yoshdan) va Eliminal (zirk taʼmli, laktuloza va C vitamini bilan, 6 yoshdan). Asosiy modda — kremniy dioksidi. Gel 20 grammlik stiklarda tayyor holda keladi, suvda eritish shart emas.",
+      "Sorbent dori va vitaminlarni ham ushlab qolishi mumkin, shuning uchun uni ovqat va dorilardan alohida vaqtda iching — oraliq har bir mahsulot sahifasida yozilgan. Kurs qisqa, bir necha kun. Isitma, kuchli ogʻriq yoki suvsizlanish belgilari boʻlsa, shifokorga murojaat qiling.",
+    ],
+    ru: [
+      "В разделе «Для пищеварения» — энтеросорбенты в форме геля: Atoxil (Атоксил, вкус банана, с 3 лет) и Eliminal (Элиминаль, вкус барбариса, с лактулозой и витамином C, с 6 лет). Основа — диоксид кремния. Гель уже готов, в стиках по 20 г, разводить водой не нужно.",
+      "Сорбент может связывать и лекарства, и витамины, поэтому принимайте его отдельно от еды и препаратов — интервал указан на странице товара. Курс короткий, несколько дней. При температуре, сильной боли или признаках обезвоживания обратитесь к врачу.",
+    ],
+  },
   minerals: {
     uz: [
       "Minerallar boʻlimida magniy, kalsiy, sink va temir saqlovchi qoʻshimchalar bor. Mineralning shakli (sitrat, xelat, karbonat) uning qanday soʻrilishiga taʼsir qiladi — shakl har bir mahsulot tarkibida yozilgan.",

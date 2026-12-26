@@ -12,7 +12,7 @@ import type { Expert } from "@/lib/content/experts";
 import { ReviewedBy } from "@/components/product/ReviewedBy";
 import { OutOfStockNotify } from "@/components/product/OutOfStockNotify";
 import { SubscribeToSave } from "@/components/product/SubscribeToSave";
-import { isFormula } from "@/lib/catalog/formula";
+import { takenOnItsOwn } from "@/lib/catalog/sorbent";
 import { MAX_QTY, useAddToCart, useBuyNow, usePurchase } from "@/components/product/purchase";
 import { brandOf, dailyPriceOf, unitPriceOf } from "@/lib/catalog/product-facts";
 import { isOfficialBrand } from "@/lib/content/product-brands";
@@ -83,7 +83,7 @@ export function BuyBox({ product: listed, reviewer }: { product: Product; review
 
   return (
     <div className="flex flex-col gap-4">
-      {product.inStock && !isFormula(product) && <SubscribeToSave product={product} />}
+      {product.inStock && !takenOnItsOwn(product) && <SubscribeToSave product={product} />}
 
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">

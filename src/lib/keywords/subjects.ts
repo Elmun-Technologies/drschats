@@ -141,6 +141,11 @@ export const SUBJECTS: KeywordSubject[] = [
   { id: "goal-trimesters", kind: "goal", label: "Homiladorlik trimestrlari", ru: ["витамины по триместрам", "витамины в 1 триместре", "витамины во 2 триместре", "витамины в 3 триместре"], uz: ["homiladorlik trimestr vitamin"], site: { topic: "pregnancy-trimesters" } },
   { id: "goal-baby-first-aid", kind: "goal", label: "Bola uchun aptechka", ru: ["детская аптечка", "аптечка для новорожденного"], uz: ["bola uchun aptechka", "chaqaloq aptechkasi"], site: { topic: "baby-first-aid" } },
 
+  /* ---------- sorbents (Atoxil, Eliminal, 0055) ---------- */
+  { id: "sorbent", kind: "category", label: "Enterosorbentlar", ru: ["сорбент", "энтеросорбент", "сорбенты для детей", "сорбент гель"], uz: ["sorbent", "enterosorbent"], site: { terms: ["sorbent", "сорбент"], category: "digestion" } },
+  { id: "brand-atoxil", kind: "brand", label: "Atoxil", ru: ["атоксил", "атоксил гель"], uz: ["atoksil", "atoxil", "atoxil gel"], site: { terms: ["atoxil"], category: "digestion" } },
+  { id: "brand-eliminal", kind: "brand", label: "Eliminal", ru: ["элиминаль", "элиминал", "элиминаль гель"], uz: ["eliminal", "eliminal gel"], site: { terms: ["eliminal"], category: "digestion" } },
+
   /* ---------- baby food and infant formula (Picot, 0049) ---------- */
   { id: "baby-food", kind: "category", label: "Bolalar ovqati (umumiy)", ru: ["детское питание", "детское питание онлайн", "детское питание с доставкой", "детское питание ташкент", "магазин детского питания", "детское питание для новорожденных"], uz: ["bolalar ovqati", "chaqaloq ovqati", "bolalar oziq ovqati", "bolalar ovqati yetkazib berish"], uzCyr: ["болалар овқати"], site: { category: "baby-formula" } },
   { id: "infant-formula", kind: "category", label: "Bolalar sut aralashmasi", ru: ["детская смесь", "детские смеси", "смесь для новорожденных", "молочная смесь", "сухая смесь для детей", "детская молочная смесь", "лучшая смесь для новорожденных", "какую смесь выбрать новорожденному"], uz: ["bolalar suti", "bolalar sut aralashmasi", "chaqaloq uchun sut aralashmasi", "quruq sut aralashmasi", "chaqaloq suti", "qaysi sut aralashmasi yaxshi"], uzCyr: ["болалар сути", "сут аралашмаси"], site: { terms: ["picot"], category: "baby-formula" } },
