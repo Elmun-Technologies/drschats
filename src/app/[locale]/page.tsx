@@ -1,7 +1,5 @@
-import Image from "next/image";
-import { Link } from "@/lib/i18n/navigation";
-import { Disclaimer } from "@/components/legal/Disclaimer";
-import { isFormulaSlug } from "@/lib/catalog/formula";
+import { isFormula } from "@/lib/catalog/formula";
+import { SORBENT_CATEGORY } from "@/lib/catalog/sorbent";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n/routing";
@@ -17,6 +15,7 @@ import { QuickBuy, HeroSlider, type HeroSlide, type HeroTone } from "@/component
 import { HomeDeliveryCard, HomeQuizCard } from "@/components/home/HomeHeroSide";
 import { HomeIntro } from "@/components/home/HomeIntro";
 import { HomeBrands } from "@/components/home/HomeBrands";
+import { HomePicot } from "@/components/home/HomePicot";
 import { CuratedTabs, type CuratedItem } from "@/components/home/CuratedTabs";
 import { HomeCategories, HomeFaqHelp, HomeSeo, HomeTrust, ProductRow } from "@/components/home/HomeBlocks";
 import { HomeHead, MoreLink } from "@/components/home/home-ui";
@@ -64,6 +63,8 @@ export async function generateMetadata({
   - Sara mahsulotlar       — the rest of the catalogue, deals excluded, with
     category chips. The mobile artboard calls this "Xit mahsulotlar"; with no
     sales history behind it, that would be a claim, so it keeps this title.
+    The two new sorbent gels open it (owner, 2026-12-26).
+  - Picot                  — infant formula by the child's age (HomePicot)
   - Swiss Energy           — the lead brand's panel with four of its products
 */
 
@@ -73,6 +74,8 @@ const SLIDE_LOOK: Record<string, { photo: string; position?: string; tone: HeroT
   "swiss-energy-immunovit-30": { photo: "/images/bank/family-hug-sofa.webp", position: "50% 30%", tone: "blue" },
   "swiss-energy-vitamin-c-20": { photo: "/images/bank/family-breakfast-juice.webp", tone: "peach" },
 };
+/** The new arrivals that open "Sara mahsulotlar", in this order, while in stock. */
+const NEW_ARRIVALS = ["atoxil-gel-20", "eliminal-gel-20"];
 const TRAILING_SHELVES = new Set(["coffee", "devices"]);
 
 /* "Swiss Energy ImmunoVit 30" → "ImmunoVit 30" where the brand is printed just above it. */
@@ -103,9 +106,10 @@ export default async function HomePage({
   const lead = (p: Product) => (p.inStock && heroImage(p) && !TRAILING_SHELVES.has(p.categorySlug ?? "") ? 0 : 1);
   const catalogue = [...promotable(listing.items).filter((p) => !isAdult(p) && p.categorySlug !== "baby-formula")].sort((a, b) => lead(a) - lead(b));
   const shelves = categories.filter(isStocked);
-  // Separate catalogue navigation. Never include formula in deals or recommendations.
-  const picot = everything.items.filter((p) => isFormulaSlug(p.slug) && p.categorySlug === "baby-formula")
-    .sort((a, b) => a.name.localeCompare(b.name, locale, { numeric: true }));
+  // The new shelf takes the sixth category tile; the rest keep the panel's order.
+  const older = shelves.filter((c) => c.slug !== SORBENT_CATEGORY);
+  const tiles = [...older.slice(0, 5), ...shelves.filter((c) => c.slug === SORBENT_CATEGORY), ...older.slice(5)];
+  const arrivals = NEW_ARRIVALS.flatMap((slug) => catalogue.filter((p) => p.slug === slug && p.inStock));
   const deals = byDeepestDiscount(catalogue).slice(0, 6);
   const dealIds = new Set(deals.map((p) => p.id));
   // Deals have their own rail above; they only top the selection up when the rest is short.
@@ -118,8 +122,8 @@ export default async function HomePage({
     .filter((x) => x.items.length >= 4)
     .slice(0, 3);
   const heroHrefs = new Set((t.raw("slides") as HeroSlide[]).map((s) => s.href));
-  const quick = pool.filter((p) => lead(p) === 0 && !heroHrefs.has(`/product/${p.slug}`)).slice(0, 2);
-  const curatedAll = [...catalogue.filter((p) => !quick.includes(p)), ...quick].slice(0, CURATED);
+  const quick = pool.filter((p) => lead(p) === 0 && !arrivals.includes(p) && !heroHrefs.has(`/product/${p.slug}`)).slice(0, 2);
+  const curatedAll = [...arrivals, ...catalogue.filter((p) => !quick.includes(p) && !arrivals.includes(p)), ...quick].slice(0, CURATED);
   const curatedItems: CuratedItem[] = [];
   const seen = new Map<string, CuratedItem>();
   const addCurated = (list: typeof pool, tab: string) =>
@@ -214,28 +218,10 @@ export default async function HomePage({
           </section>
         )}
 
-        <HomeCategories categories={shelves} />
+        <HomeCategories categories={tiles} />
 
-        {picot.length > 0 && (
-          <section aria-labelledby="home-picot" className="wrap flex flex-col gap-4">
-            <HomeHead id="home-picot" title={t("picotShelf")} href="/brands/picot" label={t("v3.all")} />
-            <Disclaimer variant="formula" />
-            <ul className="grid grid-flow-col auto-cols-[calc(50%_-_6px)] grid-rows-2 gap-3 overflow-x-auto snap-x pb-2 sm:auto-cols-[calc(33.333%_-_8px)] lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible">
-              {picot.map((p) => {
-                const src = productCutout(p.slug) ?? p.images[0]?.url;
-                return (
-                  <li key={p.id} className="min-w-0 snap-start">
-                    <Link href={`/product/${p.slug}`} prefetch={false}
-                      className="flex h-full flex-col items-center gap-2 rounded-2xl border border-black/10 p-3 text-center text-sm font-semibold xl:flex-row xl:text-left hover:border-ink focus-visible:outline-offset-2">
-                      {src && <Image alt="" src={src} width={64} height={80} quality={88} className="h-20 w-16 shrink-0 object-contain" />}
-                      <span className="min-w-0 break-words">{p.name}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
+        {/* Its own block: formula never enters the deals or the recommendations. */}
+        <HomePicot locale={locale} products={everything.items.filter(isFormula)} />
 
         <div className="wrap grid gap-4 md:grid-cols-2">
           <HomeQuizCard locale={locale} id="home-quiz" />

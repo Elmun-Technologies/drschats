@@ -66,6 +66,7 @@ export function HomeHead({
   short,
   children,
   small = false,
+  onTint = false,
 }: {
   id?: string;
   title: string;
@@ -76,6 +77,8 @@ export function HomeHead({
   short?: string;
   children?: ReactNode;
   small?: boolean;
+  /** On a coloured panel: grey text there is under 4.5:1. */
+  onTint?: boolean;
 }) {
   return (
     <div className="flex items-end justify-between gap-4">
@@ -84,7 +87,7 @@ export function HomeHead({
           <h2 id={id} className={small ? "text-[20px] font-bold leading-7 tracking-[-0.02em] lg:text-[22px]" : H2}>
             <Marked text={title} part={mark} className={MARK} />
           </h2>
-          {sub && <p className="text-sm text-muted lg:text-[15px]">{sub}</p>}
+          {sub && <p className={cn("text-sm lg:text-[15px]", onTint ? "text-ink-2" : "text-muted")}>{sub}</p>}
         </div>
         {children}
       </div>
