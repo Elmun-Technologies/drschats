@@ -209,6 +209,11 @@ export async function topicTitle(locale: Locale, kind: HealthTopicKind, name: st
   return firstFitting([t(kind, { name }), `${name} | ${SITE_NAME}`]);
 }
 
+/** A topic page with a title of its own (content/topic-search-names.ts) — only the site name is added. */
+export function fixedTopicTitle(title: string): string {
+  return firstFitting([`${title} | ${SITE_NAME}`, title]);
+}
+
 /*
   An audience goal page («Витамины для женщин», «Ayollar uchun vitaminlar»)
   answers a buying query — «какие лучше», «narxi», «купить» — so its title says
