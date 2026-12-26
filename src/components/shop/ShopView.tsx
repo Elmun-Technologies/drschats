@@ -30,6 +30,7 @@ import { isStocked } from "@/lib/shop/categories";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { JsonLd, breadcrumbLd, collectionLd } from "@/lib/seo/jsonld";
 import { categorySeoCopy } from "@/lib/content/category-seo";
+import { FormulaStageNav } from "@/components/shop/FormulaStageNav";
 import { FORMULA_CATEGORY } from "@/lib/catalog/formula";
 import { cutoutOf, brandOf } from "@/lib/catalog/product-facts";
 import { FactTiles } from "@/components/ui/FactTiles";
@@ -222,6 +223,8 @@ export async function ShopView({
           />
         ))}
       </nav>
+
+      {activeCategory === FORMULA_CATEGORY && !search && <FormulaStageNav locale={locale} />}
 
       <div className="grid items-start gap-8 lg:grid-cols-[272px_minmax(0,1fr)]">
         <aside aria-label={t("filters")} className="hidden flex-col lg:flex">

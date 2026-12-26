@@ -1009,10 +1009,14 @@
       "blogArticle": "{title} | govita blogi",
       "regions": "1–3 kun",
       "page": "{page}-sahifa",
-      "picot": "Picot bolalar suti — narxi, Toshkentda sotib olish | govita",
-      "picotDescription": "Picot (Fransiya) bolalar quruq suti rasmiy dilerdan: Trilacta, Croissance, AR, Picogest, Pepti-Junior — {count} ta pozitsiya, {min}dan. Toshkentga {hours} soatda.",
-      "formula": "Bolalar ovqati va sut aralashmalari — narxi, Toshkentda | govita",
-      "formulaDescription": "Bolalar ovqati: Picot (Fransiya) sut aralashmalari 0–3 yosh — {count} ta pozitsiya, {min}dan. Rasmiy diler, Toshkentga {hours} soatda, viloyatlarga ham."
+      "picot": "Picot smes, bolalar suti — narxi, Toshkentda | govita",
+      "picotDescription": "Picot (Fransiya) bolalar smesi rasmiy dilerdan: Trilacta, Croissance, AR, Picogest, Pepti-Junior — {count} ta pozitsiya, {min}dan. Toshkentga {hours} soatda.",
+      "formula": "Bolalar ovqati va smes — narxi, Toshkentda sotib olish | govita",
+      "formulaStage": "{name} — narxi, Toshkentda sotib olish | govita",
+      "formulaStageShort": "{name} — narxi Toshkentda | govita",
+      "formulaStageMin": "{name}: narxi | govita",
+      "formulaStageDescription": "{name}: {count} ta mahsulot, narxi {min}dan. Picot rasmiy dileri, Toshkentda {hours} soatda va viloyatlarga yetkazish.",
+      "formulaDescription": "Bolalar ovqati: Picot (Fransiya) smeslari 0–3 yosh — {count} ta pozitsiya, {min}dan. Rasmiy diler, Toshkentga {hours} soatda, viloyatlarga ham."
     },
     "pages": {
       "about": {

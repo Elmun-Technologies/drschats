@@ -14,6 +14,7 @@ import { absoluteUrl } from "@/lib/config/site";
 import { isStocked } from "@/lib/shop/categories";
 import type { Product } from "@/lib/shopflow/types";
 import { brandOf } from "@/lib/catalog/product-facts";
+import { FORMULA_STAGES, formulaStagePath } from "@/lib/content/formula-stages";
 import { getCustomerStories } from "@/lib/content/stories.sanity";
 import { hasLicence, hasReviews, loyaltyProgrammeLive } from "@/lib/seo/indexable";
 import { getLoyaltyRules } from "@/lib/loyalty/settings";
@@ -36,6 +37,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // An empty shelf is a page with nothing on it — listed once it has a product.
   const categoryPaths = categories.filter(isStocked).map((c) => `/products/${c.slug}`);
+  // Infant formula by age and need: listed while the stage has a product on sale (the page 404s otherwise).
+  const formulaStagePaths = FORMULA_STAGES.filter((s) => s.productSlugs.some((slug) => products.some((p) => p.slug === slug && p.inStock))).map(
+    (s) => formulaStagePath(s.slug),
+  );
   const [blogSlugs, expertSlugs, healthTopics, programSlugs, stories, loyaltyRules] = await Promise.all([
     listArticleSlugs(),
     listExpertSlugs(),
@@ -103,7 +108,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Only categories with articles: an empty one answers 404.
   const blogCategoryPaths = usedCategoryKeys(articles).map((key) => `/blog/category/${key}`);
   const programPaths = programSlugs.map((slug) => `/programs/${slug}`);
-  const allPaths = [...staticPaths, ...categoryPaths, ...productPaths, ...brandPaths, ...blogPaths, ...expertPaths, ...topicPaths, ...programPaths, ...blogCategoryPaths];
+  const allPaths = [...staticPaths, ...categoryPaths, ...formulaStagePaths, ...productPaths, ...brandPaths, ...blogPaths, ...expertPaths, ...topicPaths, ...programPaths, ...blogCategoryPaths];
 
   /*
     Every language version is its own <url>, each listing all of them as

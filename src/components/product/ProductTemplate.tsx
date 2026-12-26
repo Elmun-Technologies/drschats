@@ -25,12 +25,14 @@ import { Collapsible, MobileFold, RowsFold, SectionNav } from "@/components/prod
 import { ProductReviews } from "@/components/product/ProductReviews";
 import { ReviewForm } from "@/components/product/ReviewForm";
 import { SupportButton } from "@/components/product/SupportButton";
+import { FormulaStageNav } from "@/components/shop/FormulaStageNav";
 import { HealthContext } from "@/components/product/HealthContext";
 import { DoctorVideo } from "@/components/product/DoctorVideo";
 import { UpsellRail } from "@/components/product/UpsellRail";
 import { RecentlyViewed } from "@/components/personalization/RecentlyViewed";
 import { cutoutOf, unitOf, brandOf } from "@/lib/catalog/product-facts";
 import { COUPLES_HREF, isAdult } from "@/lib/catalog/adult";
+import { isFormula } from "@/lib/catalog/formula";
 import { BRAND } from "@/lib/brand";
 import { reviewsAvailable } from "@/lib/reviews/server";
 import { TrackedRail } from "@/components/personalization/RecoTracking";
@@ -269,6 +271,7 @@ export async function ProductTemplate({
                   </ul>
                 )}
                 <HealthContext topics={topics} articles={articles} />
+                {isFormula(product) && <FormulaStageNav locale={locale} />}
               </div>
               {descriptionImage && (
                 <span className="relative hidden aspect-[3/4] overflow-hidden rounded-[20px] bg-tile xl:block">

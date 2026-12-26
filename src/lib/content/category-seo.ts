@@ -97,7 +97,7 @@ export const CATEGORY_SEO: Record<string, Copy> = {
   },
   "baby-formula": {
     uz: [
-      "Bolalar ovqati boʻlimida — Fransiyaning Picot (Laboratoires Picot, Lactalis) quruq sut aralashmalari jamlangan — govita Picotʼning Oʻzbekistondagi rasmiy dileri. Boshlangʻich (0–6 oy) va keyingi bosqich (6–12 oy) aralashmalari, 10 oydan 3 yoshgacha oʻsish suti hamda pediatr tavsiyasi bilan beriladigan maxsus aralashmalar: qaytarishga moyil chaqaloqlar uchun (AR), hazm qilish qulayligi uchun (Picogest) va sigir suti oqsiliga allergiyada gidrolizat asosidagi (Pepti-Junior).",
+      "Bolalar ovqati boʻlimida — Fransiyaning Picot (Laboratoires Picot, Lactalis) smeslari, yaʼni quruq sut aralashmalari jamlangan — govita Picotʼning Oʻzbekistondagi rasmiy dileri. Boshlangʻich (0–6 oy) va keyingi bosqich (6–12 oy) aralashmalari, 10 oydan 3 yoshgacha oʻsish suti hamda pediatr tavsiyasi bilan beriladigan maxsus aralashmalar: qaytarishga moyil chaqaloqlar uchun (AR), hazm qilish qulayligi uchun (Picogest) va sigir suti oqsiliga allergiyada gidrolizat asosidagi (Pepti-Junior).",
       "Aralashmani bolaning yoshiga qarab tanlang — bosqich raqami qutida yozilgan. Ona suti chaqaloq uchun eng yaxshi ozuqa; sut aralashmasini boshlash yoki almashtirishdan oldin pediatr bilan maslahatlashing. Qadoqlar — 400 g va 800 g. Toshkent boʻylab kuryer, viloyatlarga — BTS orqali butun Oʻzbekiston boʻylab yetkazamiz.",
     ],
     ru: [

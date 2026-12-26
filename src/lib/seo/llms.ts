@@ -9,6 +9,7 @@ import { getCommerceSettings } from "@/lib/commerce/server";
 import { DEFAULT_COMMERCE_SETTINGS, type CommerceSettings } from "@/lib/commerce/settings";
 import { getOnlineProviders } from "@/lib/payments/availability";
 import { formatNumber } from "@/lib/utils";
+import { FORMULA_STAGES, formulaStagePath } from "@/lib/content/formula-stages";
 
 const MAX_ARTICLES = 30;
 const MAX_PRODUCTS = 120;
@@ -29,7 +30,12 @@ export interface LlmsData {
   onlineProviders: string[];
   /** «Kim uchun / Для кого»: audience pages, in order. Empty — the section is left out. */
   audiences?: LlmsAudience[];
+  /** Infant formula by age and need (content/formula-stages.ts), with the products each lists. Empty — left out. */
+  formula?: (LlmsAudience & { products: string[] })[];
 }
+
+const FORMULA_NOTE_UZ = "Ona suti — chaqaloq uchun eng yaxshi ozuqa. AR, Picogest va Pepti-Junior — maxsus aralashmalar, faqat pediatr tavsiyasi bilan.";
+const FORMULA_NOTE_RU = "Грудное молоко — лучшее питание для младенца. AR, Picogest и Pepti-Junior — специальные смеси, только по рекомендации педиатра.";
 
 const som = (n: number) => `${formatNumber(n)} soʻm`;
 
@@ -42,6 +48,7 @@ export function renderLlmsTxt(siteUrl: string, data: LlmsData): string {
   const { freeShippingOver, courierFee, tashkentHours } = data.delivery;
   const online = data.onlineProviders.map((id) => PROVIDER_NAMES[id] ?? id);
   const audiences = data.audiences ?? [];
+  const formula = data.formula ?? [];
 
   const shipping =
     freeShippingOver > 0
@@ -86,6 +93,14 @@ export function renderLlmsTxt(siteUrl: string, data: LlmsData): string {
           "",
         ]
       : []),
+    ...(formula.length
+      ? [
+          "## Bolalar smeslari (sut aralashmalari) yosh boʻyicha — Picot, rasmiy diler",
+          FORMULA_NOTE_UZ,
+          ...formula.map((f) => `- [${f.uz}](${siteUrl}/uz${f.path}): ${f.products.join(", ")}`),
+          "",
+        ]
+      : []),
     ...(products.length
       ? [
           "## Mahsulotlar va narxlar",
@@ -110,6 +125,14 @@ export function renderLlmsTxt(siteUrl: string, data: LlmsData): string {
     "",
     ...(audiences.length
       ? ["### Для кого", ...audiences.map((a) => `- [${a.ru}](${siteUrl}/ru${a.path})`), ""]
+      : []),
+    ...(formula.length
+      ? [
+          "### Детские смеси по возрасту (Picot, официальный дилер)",
+          FORMULA_NOTE_RU,
+          ...formula.map((f) => `- [${f.ru}](${siteUrl}/ru${f.path}): ${f.products.join(", ")}`),
+          "",
+        ]
       : []),
     "## Til versiyalari",
     `- O'zbekcha: ${siteUrl}/uz`,
@@ -140,6 +163,17 @@ export async function llmsTxt(siteUrl: string = SITE_URL): Promise<string> {
     delivery: settings.delivery,
     onlineProviders,
     audiences: await audienceIndex(),
+    formula: formulaIndex(products),
+  });
+}
+
+/** The stage pages that have a product on sale, each with the names it lists. */
+export function formulaIndex(products: Pick<Product, "slug" | "name" | "inStock">[]): (LlmsAudience & { products: string[] })[] {
+  return FORMULA_STAGES.flatMap((stage) => {
+    const names = stage.productSlugs
+      .map((slug) => products.find((p) => p.slug === slug && p.inStock)?.name)
+      .filter((n): n is string => Boolean(n));
+    return names.length ? [{ path: formulaStagePath(stage.slug), uz: stage.name.uz, ru: stage.name.ru, products: names }] : [];
   });
 }
 
