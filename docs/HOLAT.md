@@ -20,7 +20,13 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
-## Atoxil va Eliminal qoʻshildi (2026-12-25, branch `claude/clever-sagan-5bodva`)
+## Bosh sahifa: Atoxil/Eliminal va Picot bloki (2026-12-26, branch `claude/clever-sagan-5bodva`)
+
+Egasi: ikkala gel bosh sahifada chiqsin, Picot joylashuvi yaxshilansin. «Sara mahsulotlar» shu ikkitasi bilan ochiladi (`NEW_ARRIVALS`),
+«Hazm uchun» — oltinchi kategoriya plitkasi (Qahva «Barcha kategoriyalar» da qoldi). Picot: 10 ta bir xil mayda plitka oʻrniga yosh
+boʻyicha 3 karta (narx, «Savatga») va pediatr tavsiyasi bilan beriladigan 6 tasi narxi bilan (`HomePicot`).
+
+## Atoxil va Eliminal qoʻshildi (2026-12-25, PR #295 — merge qilingan)
 
 Egasi: ikkita mahsulotning rasmini internetdan topib, kartochka dizayn qilib joylash. Katalogda yoʻq edi — yangi «Hazm uchun» javoni
 (`/products/digestion`), ikkita brend va ikkita SKU (№20 gel), har biriga 3 kadr uz/ru kartochka; migratsiya 0055.

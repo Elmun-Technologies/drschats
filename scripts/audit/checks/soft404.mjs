@@ -41,6 +41,13 @@ const SHOULD_BE_404 = [
   "/sahifa-umuman-yoq-xyz",
 ];
 
+/*
+  Paths with no locale. A first segment with a dot ("/humans.txt", "/.env",
+  "/x.y/blog") skipped the proxy and reached the [locale] pages as locale
+  "x.y", where the home page threw: crawlers and scanners got 500.
+*/
+const ROOT_SHOULD_BE_404 = ["/yoq-fayl-xyz.txt", "/.env", "/yoq.xyz/blog", "/yoq.xyz/vitamins/zinc"];
+
 /**
  * The other half of the assertion: a route that answers 200 for a slug it does
  * not know is only a bug if it still answers 200 for the ones it does. Without
@@ -54,8 +61,8 @@ export async function run(_browser, locale) {
   const base = process.env.BASE_URL ?? "http://localhost:3000";
   const findings = [];
 
-  const check = async (path, expected) => {
-    const url = `${base}/${locale}${path}`;
+  const check = async (path, expected, root = false) => {
+    const url = root ? `${base}${path}` : `${base}/${locale}${path}`;
     let status;
     try {
       // Redirects are followed so a soft-404 cannot hide behind one, and the
@@ -79,6 +86,7 @@ export async function run(_browser, locale) {
   await Promise.all([
     ...SHOULD_BE_404.map((p) => check(p, 404)),
     ...SHOULD_BE_200.map((p) => check(p, 200)),
+    ...(locale === "uz" ? ROOT_SHOULD_BE_404.map((p) => check(p, 404, true)) : []),
   ]);
 
   return findings;
