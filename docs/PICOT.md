@@ -48,6 +48,14 @@ cheklanadi (JSST kodeksi; Oʻzbekiston qonunchiligi — yurist tasdigʻi **olinm
 - **Maqolalar** (`blog-articles-2026-12-12-formula.ts`): tanlash, tayyorlash (JSST), qayt qilish va AR, sigir suti oqsiliga allergiya (ESPGHAN). Yakuni — BAD emas, «Ona suti…» eslatmasi; maqola sahifasi formula ogohlantirishini koʻrsatadi (bogʻlangan mahsulot formula boʻlsa). Landing pastida shu 4 maqola
 - **Siz tomondan**: Picot rasmiy saytida «Oʻzbekistondagi rasmiy diler» havolasi; Google Business Profile, Yandex Biznes, 2GIS kartochkasi
 
+### Yosh va ehtiyoj sahifalari (2026-12-26)
+
+`/products/baby-formula/<bosqich>` — 7 sahifa × 2 til: `0-6-months`, `6-12-months`, `from-10-months`, `anti-reflux`,
+`comfort-digestion`, `hydrolysate`, `without-palm-oil`. Matn — `src/lib/content/formula-stages.ts` (faqat qadoqdagi fakt; test
+bilan), title — `formulaStageSeo`. Havolalar `FormulaStageNav`: javon, landing, har Picot mahsuloti. Sitemap va `llms.txt` da.
+Sotuvda mahsulot qolmasa sahifa 404. **Suv harorati yozilmaydi**: JSST (70 °C) va qadoq farq qiladi, buni maqola tushuntiradi.
+Oʻzbekcha nom — «smes» ([soʻrovlar tahlili](KEYWORDS-2026-12-26-SUGGEST.md)).
+
 ## Ochiq masalalar
 
 - Fiskal chek uchun MXIK `01901001008000000`, qadoq kodi `30605` (bir dona). 0054 migratsiyasi mavjud kodlarni saqlaydi.

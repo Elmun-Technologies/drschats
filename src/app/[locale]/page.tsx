@@ -2,7 +2,8 @@ import { isFormula } from "@/lib/catalog/formula";
 import { SORBENT_CATEGORY } from "@/lib/catalog/sorbent";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import type { Locale } from "@/lib/i18n/routing";
+import { notFound } from "next/navigation";
+import { isLocale, type Locale } from "@/lib/i18n/routing";
 import { shopflow } from "@/lib/shopflow";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { JsonLd, localBusinessLd, organizationLd, websiteLd } from "@/lib/seo/jsonld";
@@ -39,6 +40,7 @@ export async function generateMetadata({
   params: Promise<{ locale: Locale }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   const t = await getTranslations({ locale, namespace: "meta" });
   return buildPageMetadata({
     locale,
@@ -89,6 +91,9 @@ export default async function HomePage({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
+  // Layout and page render in parallel: "/foo.txt" reaches here as locale "foo.txt"
+  // before the layout's notFound() lands, and localeCompare below threw a 500.
+  if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
 
   const [categories, listing, everything, t, heroBanners, dealOfDay] = await Promise.all([

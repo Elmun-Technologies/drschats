@@ -15,6 +15,14 @@ export function cutoutOf(p: Facts): string | undefined {
   return p.cutout !== undefined ? (p.cutout ?? undefined) : productCutout(p.slug);
 }
 
+/**
+ * The bare pack on a brand panel. `cutoutOf` is null for a product sold by its card photo
+ * (engine.ts), which is right in a list and wrong on a panel that composes the packs itself.
+ */
+export function packshotOf(p: Facts): string | undefined {
+  return cutoutOf(p) ?? productCutout(p.slug);
+}
+
 export function unitOf(p: Facts): { count: number; unit: DoseUnit } | null {
   return p.unit !== undefined ? p.unit : (PRODUCT_UNITS[p.slug] ?? null);
 }

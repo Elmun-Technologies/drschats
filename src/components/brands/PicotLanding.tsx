@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/lib/i18n/routing";
 import type { Product } from "@/lib/shopflow/types";
 import { Link } from "@/lib/i18n/navigation";
-import { cutoutOf } from "@/lib/catalog/product-facts";
+import { packshotOf } from "@/lib/catalog/product-facts";
 import { FORMULA_CATEGORY } from "@/lib/catalog/formula";
 import { categorySeoCopy } from "@/lib/content/category-seo";
 import { JsonLd, faqLd } from "@/lib/seo/jsonld";
@@ -12,6 +12,7 @@ import { InfoFaq } from "@/components/info/InfoShell";
 import { RegionsDelivery } from "@/components/info/RegionsDelivery";
 import { ArticleTile } from "@/components/blog/BlogIndex";
 import { getArticle } from "@/lib/content/blog";
+import { FormulaStageNav } from "@/components/shop/FormulaStageNav";
 import { ArrowIcon, Kicker } from "@/components/brands/BrandParts";
 import { cn, formatMoney } from "@/lib/utils";
 
@@ -61,7 +62,7 @@ export async function PicotLanding({ products, locale, hours }: { products: Prod
   const min = Math.min(...products.map((p) => p.price));
   const shot = (slug: string) => {
     const p = bySlug.get(slug);
-    return p ? cutoutOf(p) : undefined;
+    return p ? packshotOf(p) : undefined;
   };
 
   const faq = (t.raw("faq") as { question: string; answer: string }[]).map((f) => ({
@@ -135,7 +136,7 @@ export async function PicotLanding({ products, locale, hours }: { products: Prod
             const items = products.filter((p) => line.match.test(p.slug));
             if (items.length === 0) return null;
             const from = Math.min(...items.map((p) => p.price));
-            const src = items.map((p) => cutoutOf(p)).find(Boolean);
+            const src = items.map((p) => packshotOf(p)).find(Boolean);
             return (
               <li key={line.key} className="h-full">
                 <a href="#katalog" className="flex h-full flex-col gap-2 rounded-[24px] bg-tint-picot p-5 transition-opacity hover:opacity-90 lg:p-6">
@@ -182,6 +183,7 @@ export async function PicotLanding({ products, locale, hours }: { products: Prod
             );
           })}
         </ol>
+        <FormulaStageNav locale={locale} />
       </section>
 
       {/* Catalogue */}
