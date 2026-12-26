@@ -109,6 +109,12 @@ Qilingan ishlar va sababi:
    yoki `sale` bo'lsa ko'rsatiladi (`lib/marketing/campaign.ts`), aks holda 404;
    doim `noindex`.
 
+### Modda sahifalari — tijoriy title (2026-12-26)
+
+Planner: eng katta soʻzlar («магний б6» 6 600, «коллаген» 3 600, «kalsiy d3» 1 900, «biotin narxi» 170) aralash niyatli, landing — `/vitamins/*`. Asosiy tarkibi shu modda boʻlgan mahsulot bor 8 sahifa «купить / narxi» title va narxli description oldi (`content/vitamin-hub-seo.ts`). Moddani faqat tarkibida tutgan sahifalar (D3, sink, foliy, selen…) maʼlumot title'ida qoldi.
+
+**Assortiment boʻshligʻi (kod emas, biznes qarori):** omega-3 — oyiga ~20 200 qidiruv («omega 3 narxi» 2 900), katalogda yoʻq; melatonin 8 260, ashvaganda 5 640, spirulina 5 310, ginkgo 4 920, L-karnitin 4 340, magniy sitrat 8 500.
+
 ## 2. Ishga tushirishda — sizdan (1-hafta)
 
 | # | ish | ta'sir | murakkablik |
