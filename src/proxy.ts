@@ -8,6 +8,7 @@ import { REQUEST_ID_HEADER, requestIdFrom } from "@/lib/request-id";
 import { shelfRoute } from "@/lib/shop/shelf-rewrite";
 
 const intl = createMiddleware(routing);
+const DOTTED_FIRST_SEGMENT = /^\/[^/]*\.[^/]*\//;
 
 /*
   Locale routing, plus the A/B bucket cookie (lib/merch/ab.ts). The cookie is
@@ -22,6 +23,10 @@ const intl = createMiddleware(routing);
 */
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // "/x.y/blog", "/.git/config": a first segment with a dot is never a locale and
+  // never one of our folders. It skipped this proxy and reached [locale] pages
+  // with locale "x.y", which threw — crawlers and scanners got 500, not 404.
+  if (DOTTED_FIRST_SEGMENT.test(pathname)) return new NextResponse(null, { status: 404 });
   const requestId = requestIdFrom(request.headers.get(REQUEST_ID_HEADER));
   if (pathname.startsWith("/api/")) {
     const headers = new Headers(request.headers);
@@ -138,5 +143,5 @@ export const config = {
   // - files with an extension (e.g. /favicon.ico, /og.png)
   // - /admin is matched on its own and only passes through adminGate
   // - /api is matched on its own and only gets a request id
-  matcher: ["/((?!api|_next|_vercel|studio|admin|r/|s/|.*\\..*).*)", "/admin", "/admin/:path*", "/api/:path*"],
+  matcher: ["/((?!api|_next|_vercel|studio|admin|r/|s/|.*\\..*).*)", "/([^/]*\\.[^/]*/.*)", "/admin", "/admin/:path*", "/api/:path*"],
 };
