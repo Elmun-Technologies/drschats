@@ -197,3 +197,24 @@ Hub faqat katalogda haqiqiy mahsuloti bor mavzuga quriladi (mahsulotsiz hub traf
 - **Omega-3**: katalogda mahsulot yo'q; mavzu maqolada (`omega-3-nima-uchun-kerak`) qoladi, hub yo'q. Mahsulot qo'shilgach ochiladi.
 
 **Maqola ichki havolalari** (`lib/content/related-articles.ts`): maqola oxiridagi «Yana o'qing» endi ro'yxat tartibi bilan emas, mavzu bo'yicha tanlanadi: avval `relatedArticleSlugs` (muharrir tanlovi, masalan ikki magniy maqolasi bir-biriga), keyin umumiy mahsulotlar ulushi, keyin kategoriya, keyin sana. Yangi maqolada mavzudosh maqola bo'lsa `relatedArticleSlugs` ni yozing.
+
+## Search Console oʻqishi — 2026-12-27 (28 kun, 25-dekabrgacha)
+
+| | Klik | Koʻrsatish | CTR | Oʻrin |
+|---|---|---|---|---|
+| Hammasi | 119 | 14 300 | 0,8% | 22,1 |
+| **Faqat Oʻzbekiston** | **107** | 5 920 | 1,8% | **6,7** |
+| Google AI javoblari (hamma davlat) | 50 | 2 340 | 2,1% | — (238 sahifa) |
+
+- **Oʻrinni faqat `country=uzb` bilan baholang.** Ruscha maʼlumot maqolalari (magniy, sink, K2)
+  boshqa davlatlarda 25–60-oʻrinda turadi va umumiy oʻrtachani buzadi; ular xaridor emas.
+- Indeksda 499 sahifa. Yangi Picot yosh sahifalari chiqqanining ertasiga soʻrovsiz indekslangan —
+  «Request indexing» faqat eski, ikki haftadan beri kirmagan sahifaga kerak.
+- Oʻzbekistonda eng koʻp qidirilgan soʻzimiz — **«аминоморин форте»** (barcha yozilishi bilan
+  ~400 koʻrsatish, 5–9-oʻrin, CTR ~1%): «состав», «инструкция», «цена в ташкенте». Sarlavha nom bilan
+  boshlanadi (`productSearchName`), davlat Xitoyga tuzatildi (0056). Qolgani — toʻliq tarkib va
+  doza: qadoq ichidagi yoʻriqnoma rasmi kerak (egasidan).
+- Oʻzbekcha yozilish: «**A vitamini bor mahsulotlar**» (vitamin A qaysi… emas), «**ichish tartibi**»,
+  «qaysi payt ichiladi», «magniy **B6** qachon ichiladi». Maqola sarlavhasi (`<title>`) shularga
+  moslanadi — `content/article-search-titles.ts`; sahifadagi sarlavha oʻzgarmaydi.
+- Yandex: Alisa AI hisobotida hali maʼlumot yoʻq (koʻrsatish kam); sayt hududi belgilanmagan.

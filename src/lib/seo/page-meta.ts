@@ -9,6 +9,7 @@ import { formatMoney, formatNumber } from "@/lib/utils";
 import { SITE_NAME } from "@/lib/config/site";
 import { buildPageMetadata } from "./metadata";
 import { brandOf } from "@/lib/catalog/product-facts";
+import { productSearchName } from "@/lib/content/product-keywords";
 
 /*
   Search-result copy for every indexable page type, in one place.
@@ -109,7 +110,9 @@ type ProductTitleKey = "product" | "productKeyword" | "productKeywordPrice" | "p
 export function productTitle(
   product: Pick<Product, "name" | "slug" | "keyword"> & { brand?: Product["brand"] },
   format: (key: ProductTitleKey, name: string) => string,
+  searchName?: string,
 ): string {
+  if (searchName) return firstFitting([format("product", searchName), `${searchName} | ${SITE_NAME}`]);
   const keyword = product.keyword;
   if (!keyword) return format("product", product.name);
   return firstFitting([
@@ -130,8 +133,10 @@ export function productTitle(
 export async function productMetadata(product: Product, locale: Locale): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "meta.seo" });
   const keyword = product.keyword;
-  const title = productTitle(product, (key, name) =>
-    key === "product" ? t("product", { name }) : t(key, { keyword: keyword ?? "", name }),
+  const title = productTitle(
+    product,
+    (key, name) => (key === "product" ? t("product", { name }) : t(key, { keyword: keyword ?? "", name })),
+    productSearchName(product.slug, locale),
   );
   return buildPageMetadata({
     locale,
