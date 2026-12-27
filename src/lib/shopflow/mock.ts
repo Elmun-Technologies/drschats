@@ -1967,7 +1967,8 @@ export const rawProducts: RawProduct[] = [
     stockQty: 100,
     imageSeeds: ["aminomorin-a"],
     bespoke: true,
-    origin: { uz: "Yaponiya", ru: "Япония" },
+    origin: { uz: "Xitoy", ru: "Китай" },
+    searchAliases: { uz: ["aminomarin", "aminomorin", "аминоморин"], ru: ["аминомарин", "аминомарин форте", "aminomorin", "aminomarin"] },
     servings: { uz: "30 kapsula", ru: "30 капсул" },
     badges: { uz: ["Aminokislotalar + vitaminlar"], ru: ["Аминокислоты + витамины"] },
     name: { uz: "Aminomorin Forte 30", ru: "Аминоморин Форте 30" },
@@ -1976,12 +1977,12 @@ export const rawProducts: RawProduct[] = [
       ru: "Аминокислотный комплекс с витаминами — 30 капсул",
     },
     description: {
-      uz: "Aminomorin Forte — 30 kapsula. Qadoq: aminokislota kompleksi vitaminlar bilan. Ishlab chiqarish: Shenjjen Vanxe. Texnologiya: Morishita Pharmaceutical (Osaka, Yaponiya). Huquq egasi: Evrofarm (AQSH). Shtrix-kod: 6941472701894.",
-      ru: "Аминоморин Форте — 30 капсул. На пачке: аминокислотный комплекс с витаминами. Производитель: Шэньчжэнь Ваньхэ. Технология: Моришита (Осака, Япония). Правообладатель: Еврофарм (США). Штрихкод: 6941472701894.",
+      uz: "Aminomorin Forte — aminokislotalar va vitaminlar kompleksi, 30 kapsula. Xitoyda, Shenzhen Wanhe Pharmaceutical zavodida, Yaponiyaning Morishita Pharmaceutical (Osaka) texnologiyasi boʻyicha ishlab chiqariladi. Savdo belgisi egasi — Europharm (AQSH). Shtrix-kod: 6941472701894.",
+      ru: "Аминоморин Форте — аминокислотный комплекс с витаминами, 30 капсул. Производится в Китае, на заводе Шэньчжэнь Ваньхэ Фармасьютикал, по технологии японской компании Моришита Фармасьютикал (Осака). Правообладатель торговой марки — Еврофарм (США). Штрихкод: 6941472701894.",
     },
     highlights: {
-      uz: ["30 kapsula", "Aminokislotalar + vitaminlar", "Morishita", "Osaka"],
-      ru: ["30 капсул", "Аминокислоты + витамины", "Моришита", "Осака"],
+      uz: ["30 kapsula", "Aminokislotalar + vitaminlar", "Yaponiya texnologiyasi", "Retseptsiz"],
+      ru: ["30 капсул", "Аминокислоты + витамины", "Японская технология", "Без рецепта"],
     },
     benefits: {
       uz: [
@@ -1998,17 +1999,21 @@ export const rawProducts: RawProduct[] = [
       ru: [{ name: "Аминокислотный комплекс с витаминами", amount: "30 капсул" }],
     },
     howToUse: {
-      uz: "Ichki varaqa va qadoqdagi koʻrsatma boʻyicha.",
-      ru: "По вкладышу и инструкции на упаковке.",
+      uz: "Doza va tartib — qadoq ichidagi yoʻriqnomada. Homilador va emizikli ayollar, bolalar hamda boshqa vitamin yoki dori ichayotganlar avval shifokor bilan maslahatlashsin. Quruq, qorongʻi, bolalar yetolmaydigan joyda, 25 °C dan oshmagan haroratda saqlang.",
+      ru: "Дозировка и схема — в инструкции внутри упаковки. Беременным и кормящим, детям и тем, кто уже принимает витамины или лекарства, сначала нужна консультация врача. Хранить в сухом, тёмном, недоступном для детей месте при температуре не выше 25 °C.",
     },
     faq: {
       uz: [
-        { question: "Nechta kapsula?", answer: "30 kapsula." },
-        { question: "Qayerdan texnologiya?", answer: "Morishita, Osaka — qadoqda." },
+        { question: "Aminomorin Forte nima?", answer: "Aminokislotalar va vitaminlar kompleksi, kapsulada. Bitta qutida 30 kapsula." },
+        { question: "Aminomorin Forte qayerda ishlab chiqariladi?", answer: "Xitoyda, Shenzhen Wanhe Pharmaceutical zavodida — Yaponiyaning Morishita Pharmaceutical (Osaka) texnologiyasi boʻyicha. Bu qadoqda yozilgan." },
+        { question: "Retsept kerakmi?", answer: "Qadoqda «retseptsiz» deb koʻrsatilgan. Shunga qaramay, boshqa vitamin yoki dori ichayotgan boʻlsangiz, avval shifokor bilan maslahatlashing." },
+        { question: "Toʻliq tarkibi va yoʻriqnomasini qayerdan koʻrish mumkin?", answer: "Ular qadoq ichidagi yoʻriqnomada. Sotib olishdan oldin koʻrmoqchi boʻlsangiz, operatorga yozing." },
       ],
       ru: [
-        { question: "Сколько капсул?", answer: "30 капсул." },
-        { question: "Чья технология?", answer: "Моришита, Осака — на пачке." },
+        { question: "Что такое Аминоморин Форте?", answer: "Аминокислотный комплекс с витаминами в капсулах. В одной упаковке 30 капсул." },
+        { question: "Где производят Аминоморин Форте?", answer: "В Китае, на заводе Шэньчжэнь Ваньхэ Фармасьютикал, по технологии японской компании Моришита Фармасьютикал (Осака). Это указано на упаковке." },
+        { question: "Нужен ли рецепт?", answer: "На упаковке указано: без рецепта. Если вы уже принимаете витамины или лекарства, сначала посоветуйтесь с врачом." },
+        { question: "Где посмотреть полный состав и инструкцию?", answer: "Они в инструкции внутри упаковки. Если хотите увидеть их до покупки, напишите оператору." },
       ],
     },
     reviews: { uz: [], ru: [] },

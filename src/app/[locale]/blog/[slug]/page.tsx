@@ -20,6 +20,7 @@ import { ArticleToc } from "@/components/blog/ArticleToc";
 import { ArticleTile, toneOf } from "@/components/blog/BlogIndex";
 import { Crumbs, HeadLink, Kicker, SectionHead2 } from "@/components/editorial/Editorial";
 import { isBlogCategoryKey } from "@/lib/content/blog-categories";
+import { articleSearchTitle } from "@/lib/content/article-search-titles";
 import { clampDescription, seoTitle } from "@/lib/seo/page-meta";
 import { cutoutOf } from "@/lib/catalog/product-facts";
 import { isFormulaSlug } from "@/lib/catalog/formula";
@@ -46,7 +47,7 @@ export async function generateMetadata({
   return buildPageMetadata({
     locale,
     path: `/blog/${slug}`,
-    title: await seoTitle(locale, "blogArticle", { title: article.title }),
+    title: await seoTitle(locale, "blogArticle", { title: articleSearchTitle(slug, locale) ?? article.title }),
     description: clampDescription(article.excerpt),
     image: article.image,
     type: "article",
