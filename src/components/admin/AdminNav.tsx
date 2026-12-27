@@ -36,6 +36,7 @@ export const NAV_GROUPS = [
       { href: "/admin/storefront", label: "Vitrina", icon: "layout" },
       { href: "/admin/promotions", label: "Aksiyalar", icon: "percent" },
       { href: "/admin/promocodes", label: "Promokodlar", icon: "ticket" },
+      { href: "/admin/doctors", label: "Doktorlar", icon: "users" },
       { href: "/admin/loyalty", label: "Sodiqlik", icon: "gift" },
       { href: "/admin/reviews", label: "Sharhlar", icon: "message" },
       { href: "/admin/campaigns", label: "Kampaniyalar", icon: "megaphone" },

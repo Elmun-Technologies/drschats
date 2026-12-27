@@ -779,7 +779,13 @@
       "step4": "Buyurtmani tekshirib, qabul qilib olasiz.",
       "operator": "Savol boʻlsa — operator",
       "addDetails": "+ Xonadon, moʻljal yoki izoh (ixtiyoriy)",
-      "addNote": "+ Izoh qoʻshish (ixtiyoriy)"
+      "addNote": "+ Izoh qoʻshish (ixtiyoriy)",
+      "doctor": {
+        "toggle": "Shifokor kodingiz bormi?",
+        "label": "Shifokor kodi",
+        "hint": "Kartochkadagi kod, masalan DR-001. Ixtiyoriy.",
+        "invalid": "Kod DR-001 shaklida boʻladi."
+      }
     }
   },
   "checkout": {

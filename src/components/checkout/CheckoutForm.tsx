@@ -45,6 +45,9 @@ import { CarrierMark } from "@/components/ui/CarrierMark";
 import { telegramInitData } from "@/lib/telegram/mini-app";
 import type { FirstOrderOffer } from "@/lib/promo/rules";
 import { PromoCodeField } from "./PromoCodeField";
+import { DoctorCodeField } from "./DoctorCodeField";
+import { normalizeDoctorCode } from "@/lib/doctors/rules";
+import { isFormulaSlug } from "@/lib/catalog/formula";
 import { useCartDiscount } from "./useCartDiscount";
 import { PointsField } from "./PointsField";
 import { PhoneProofField } from "./PhoneProofField";
@@ -148,6 +151,9 @@ export function CheckoutForm({
   const commerce = useCommerce();
   const pricing = usePricingRules();
   const [submitting, setSubmitting] = useState(false);
+  // The code from a doctor's QR card (lib/doctors), offered only with infant formula in the cart.
+  const [doctorCode, setDoctorCode] = useState("");
+  const hasFormula = lines.some((l) => isFormulaSlug(l.slug));
   const [serverError, setServerError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -513,6 +519,7 @@ export function CheckoutForm({
         total: grandTotal,
       },
       promoCode: discount.orderCode,
+      doctorCode: hasFormula ? normalizeDoctorCode(doctorCode) ?? undefined : undefined,
       pointsToken: pointsApplied > 0 && pointsToken ? pointsToken : undefined,
       phoneToken,
       locale,
@@ -880,6 +887,7 @@ export function CheckoutForm({
                 onRemove={discount.remove}
               />
             )}
+            {hasFormula && <DoctorCodeField value={doctorCode} onChange={setDoctorCode} />}
             <SummaryRow label={tv("itemsRow", { count: totals.itemCount })} value={formatMoney(totals.subtotal, locale)} />
             {totals.discount > 0 && (
               <SummaryRow label={tc("discount")} value={`−${formatMoney(totals.discount, locale)}`} sale />

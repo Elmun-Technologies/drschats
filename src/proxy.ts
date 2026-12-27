@@ -139,9 +139,9 @@ async function adminGate(request: NextRequest, requestId: string) {
 
 export const config = {
   // Match all pathnames except for
-  // - /_next, /_vercel, /studio, /r/, /s/
+  // - /_next, /_vercel, /studio, /r/, /s/, /d/ (doctor QR, src/app/d)
   // - files with an extension (e.g. /favicon.ico, /og.png)
   // - /admin is matched on its own and only passes through adminGate
   // - /api is matched on its own and only gets a request id
-  matcher: ["/((?!api|_next|_vercel|studio|admin|r/|s/|.*\\..*).*)", "/([^/]*\\.[^/]*/.*)", "/admin", "/admin/:path*", "/api/:path*"],
+  matcher: ["/((?!api|_next|_vercel|studio|admin|r/|s/|d/|.*\\..*).*)", "/([^/]*\\.[^/]*/.*)", "/admin", "/admin/:path*", "/api/:path*"],
 };

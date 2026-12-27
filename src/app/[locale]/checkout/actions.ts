@@ -31,6 +31,8 @@ import { getCommerceSettings } from "@/lib/commerce/server";
 import { pricingRulesOf } from "@/lib/commerce/settings";
 import { linkOrderToVisitor, visitorIdFrom, VISITOR_COOKIE } from "@/lib/journey/collect";
 import { placeOrder } from "@/lib/promo/server";
+import { DOCTOR_COOKIE } from "@/lib/doctors/rules";
+import { creditOrderToDoctor } from "@/lib/doctors/store";
 import { discountAdjustment, phone9Of, pointsSpent, type PromoReason } from "@/lib/promo/rules";
 import { notifyOperatorOfOrder } from "@/lib/orders/notify";
 import { readLoyaltyRules } from "@/lib/loyalty/settings";
@@ -327,8 +329,15 @@ export async function submitOrder(
       pointsEarn = placed.pointsEarn;
       phoneProven = placed.phoneProven;
       result = { ok: true, orderId: placed.orderId };
+      // The doctor who recommended it (lib/doctors): typed code, the QR scan's cookie, or the phone's doctor. Never fails the order.
+      await creditOrderToDoctor({
+        orderNumber: placed.orderId,
+        phone9: phone9Of(order.customer.phone),
+        typed: request.doctorCode ?? null,
+        cookie: (await cookies()).get(DOCTOR_COOKIE)?.value ?? null,
+      });
     } else {
-      order = { ...order, promoCode: undefined, pointsToken: undefined, phoneToken: undefined };
+      order = { ...order, promoCode: undefined, pointsToken: undefined, phoneToken: undefined, doctorCode: undefined };
       result = await shopflow.createOrder(order);
     }
     if (result.ok && result.orderId) {
