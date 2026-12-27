@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import QRCode from "qrcode";
 import type { OrderStatus } from "@/lib/db/schema";
 import { toggleDoctor } from "@/app/admin/_actions/doctors";
 import { CopyButton } from "@/components/admin/CopyButton";
@@ -9,6 +8,7 @@ import { Card, EmptyState, Metric, Notice, PageHeader, Pill, TableWrap, buttonCl
 import { STATUS_LABEL, STATUS_TONE, formatDateTime } from "@/lib/admin/order-labels";
 import { SITE_URL } from "@/lib/config/site";
 import { doctorBonus, doctorLinkPath } from "@/lib/doctors/rules";
+import { brandedQrSvg } from "@/lib/doctors/qr-svg";
 import { doctorDailyScans, doctorOrders, doctorRepeatCustomers, doctorStats, getDoctor, readDoctorSettings } from "@/lib/doctors/store";
 import { formatNumber } from "@/lib/utils";
 import { requireAdmin } from "@/lib/admin/session";
@@ -30,7 +30,7 @@ export default async function DoctorPage({ params, searchParams }: { params: Pro
     doctorOrders(doctor.code),
     doctorRepeatCustomers(doctor.code),
     readDoctorSettings(),
-    QRCode.toString(link, { type: "svg", errorCorrectionLevel: "M", margin: 4, color: { dark: "#17191B", light: "#FFFFFF" } }),
+    brandedQrSvg(link),
   ]);
   const s = stats.get(doctor.code);
   const max = Math.max(1, ...daily.map((d) => d.scans), ...daily.map((d) => d.orders));
@@ -70,7 +70,7 @@ export default async function DoctorPage({ params, searchParams }: { params: Pro
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <a href={`/admin/doctors/${doctor.code}/qr?format=svg`} className={smallButtonClass}>SVG</a>
-            <a href={`/admin/doctors/${doctor.code}/qr?format=png`} className={smallButtonClass}>PNG</a>
+            <a href={`/admin/doctors/${doctor.code}/qr?format=png`} className={smallButtonClass}>{t("PNG (oddiy)")}</a>
           </div>
           <p className="mt-3 text-[13px] text-muted">{t("Skaner {days} kun saqlanadi; takroriy xaridlar {months} oy shu doktorga yoziladi.", { days: settings.cookieDays, months: settings.repeatMonths })}</p>
         </Card>

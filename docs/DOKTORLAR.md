@@ -20,8 +20,8 @@ Egasi soʻrovi (2026-12-27): 30–40 pediatrga shaxsiy QR kod; ular orqali kelga
 
 - `/admin/doctors` — roʻyxat (skaner, buyurtma, konversiya, tushum, hisoblangan bonus), davr 7/30/90/365, qidiruv, qoidalar
   (cookie kunlari 1–180, takroriy xarid oylari 0–24, yangi doktor bonusi 0–30%) — `site_settings` `doctors.rules`.
-- `/admin/doctors/[code]` — QR (SVG/PNG yuklab olish), kunlik grafik, buyurtmalar (telefon yashirilgan), tahrirlash, oʻchirish.
-- `/admin/doctors/[code]/card` — A6 kartochka (ikki tomon), brauzerda «Chop etish → PDF».
+- `/admin/doctors/[code]` — rasmli QR (Picot navy nuqtalar, markazda Picot quyonchasi, `lib/doctors/qr-svg.ts`, H darajali tuzatish — dekoder bilan tekshirilgan; SVG) va oddiy qora PNG, kunlik grafik, buyurtmalar (telefon yashirilgan), tahrirlash, oʻchirish.
+- `/admin/doctors/[code]/card` — A6 kartochka (ikki tomon: Picot fotosurati, rasmli QR, quyoncha; orqasi Picot navy), brauzerda «Chop etish → PDF» (fon ranglari yoqilgan boʻlsin). Fotosurat kichik (684 px) — bosmada biroz yumshoq chiqadi; yuqori sifatli rasm boʻlsa almashtiring.
 - Ruxsat: `marketing` (menejer va ega). Har saqlash `auditLog`.
 
 ## Anti-frod
@@ -34,7 +34,7 @@ Egasi soʻrovi (2026-12-27): 30–40 pediatrga shaxsiy QR kod; ular orqali kelga
 
 Sut aralashmasi — ona suti oʻrnini bosuvchi mahsulot. OʻRQ-574 (23.10.2019) 0–3 yoshli bolalar uchun bunday mahsulot
 reklamasini va onalarga reklama materiali tarqatishni cheklaydi; tibbiyot xodimlariga faqat ilmiy axborot. Doktor orqali
-kartochka va savdodan bonus shu cheklovlarga tushishi mumkin — ishga tushirishdan oldin yurist bilan tekshirilsin
+kartochka, undagi chaqaloq rasmi va savdodan bonus shu cheklovlarga tushishi mumkin (JSST kodeksi ham sut aralashmasi materiallarida chaqaloq rasmini cheklaydi) — ishga tushirishdan oldin yurist bilan tekshirilsin
 (`docs/PICOT.md` bilan bir qatorda). Kartochka matni faqat buyurtma yoʻriqnomasi, «Ona suti — eng yaxshi ozuqa» qatori bilan.
 
 ## Keyingi qadamlar

@@ -2490,4 +2490,5 @@ export const RU: Record<string, string> = {
   "{code} kodi va QR tayyor. Kartochkani chop eting yoki QR faylini yuklab oling.": "Код {code} и QR готовы. Распечатайте карточку или скачайте файл QR.",
   "{n} tasida hali skaner yoʻq": "у {n} ещё нет сканов",
   "← Doktorlar": "← Врачи",
+  "PNG (oddiy)": "PNG (простой)",
 };
