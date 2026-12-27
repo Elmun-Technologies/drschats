@@ -20,7 +20,13 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
-## Bosh sahifa: Atoxil/Eliminal va Picot bloki (2026-12-26, branch `claude/clever-sagan-5bodva`)
+## BTS: sozlama yetishmasa jim qolardi (2026-12-27, branch `claude/clever-sagan-5bodva`)
+
+GV-000025 (Payme, toʻlangan) BTSʼga ketmadi: panelda joʻnatuvchi nomi, telefoni, manzili va tumani boʻsh. Tasdiqlashda tizim buni hech kimga
+aytmagan edi — endi buyurtmada qizil xabar va operatorga Telegram. Forma: tuman roʻyxatdan, saqlashda yetishmaydigan maydonlar aytiladi,
+test serverida ogohlantirish. **Egasidan:** joʻnatuvchi maʼlumoti va (ishchi rejim uchun) BTSʼning ishchi API manzili. Haqiqiy BTS bilan hali sinalmagan.
+
+## Bosh sahifa: Atoxil/Eliminal va Picot bloki (2026-12-26, PR #298 — merge qilingan)
 
 Egasi: ikkala gel bosh sahifada chiqsin, Picot joylashuvi yaxshilansin. «Sara mahsulotlar» shu ikkitasi bilan ochiladi (`NEW_ARRIVALS`),
 «Hazm uchun» — oltinchi kategoriya plitkasi (Qahva «Barcha kategoriyalar» da qoldi). Picot: 10 ta bir xil mayda plitka oʻrniga yosh

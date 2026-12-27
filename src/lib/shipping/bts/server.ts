@@ -19,6 +19,7 @@ import {
   BTS_STATUS_NAMES,
   buildBtsOrder,
   codAmount,
+  isBtsTestServer,
   matchCity,
   missingBtsSettings,
   orderStatusFor,
@@ -84,6 +85,17 @@ async function storeCities(regionCode: string, cities: { code: string; name: str
       insert into bts_cities (code, region_code, name, office_exists, updated_at) values (${c.code}, ${regionCode}, ${c.name}, ${c.officeExists}, now())
       on conflict (code) do update set region_code = excluded.region_code, name = excluded.name, office_exists = excluded.office_exists, updated_at = now()`);
   }
+}
+
+/** The whole stored catalogue, for the admin's sender-district list. */
+export async function listBtsCities(): Promise<BtsCity[]> {
+  const rows = (await getDb().execute(sql`select code, region_code, name, office_exists from bts_cities order by region_code, name`)) as unknown as {
+    code: string;
+    region_code: string;
+    name: string;
+    office_exists: boolean;
+  }[];
+  return rows.map((r) => ({ code: r.code, regionCode: r.region_code, name: r.name, officeExists: r.office_exists }));
 }
 
 /** The region's cities, fetched from BTS the first time they are needed. */
@@ -222,6 +234,25 @@ const VERDICT_TEXT: Record<Exclude<ShipVerdict, "ok">, string> = {
 
 export type ShipResult = { ok: true; shipment: ShipmentRow; created: boolean } | { ok: false; reason: string; skipped?: boolean };
 
+const MAX_ATTEMPTS = 5;
+
+/**
+ * Settings are incomplete: the order must not pass in silence, so the reason
+ * goes on it and the operator hears once. The worker does not retry — by the
+ * time the settings are filled the parcel may have gone another way; the
+ * admin's button sends it.
+ */
+async function blockShipment(orderNumber: string, reason: string, manual: boolean): Promise<void> {
+  const rows = (await getDb().execute(sql`
+    insert into shipments (order_number, state, attempts, last_error) values (${orderNumber}, 'failed', ${MAX_ATTEMPTS}, ${reason})
+    on conflict (order_number) do update set state = 'failed', attempts = ${MAX_ATTEMPTS}, last_error = excluded.last_error, updated_at = now()
+      where shipments.provider_order_id is null and shipments.last_error is distinct from excluded.last_error
+    returning id`)) as unknown as { id: number }[];
+  if (rows.length && !manual) {
+    await notifyOperator(`⚠️ #${orderNumber}: BTSʼga yuborilmadi — ${reason}. Panel → Integratsiyalar → «Yetkazish — BTS Express» ni toʻldiring, keyin buyurtmada «BTSʼga qayta yuborish»ni bosing.`).catch(() => false);
+  }
+}
+
 /**
  * Hands the order to BTS. `manual` — the admin's button: the scope rule is
  * skipped and a cancelled or expired shipment may be sent again.
@@ -233,7 +264,11 @@ export async function shipOrder(orderNumber: string, options: { manual?: boolean
   if (!order) return { ok: false, reason: "Buyurtma topilmadi" };
   const verdict = shipVerdict(order, config, manual);
   if (verdict !== "ok") return { ok: false, reason: VERDICT_TEXT[verdict], skipped: true };
-  if (missing.length || !client) return { ok: false, reason: `BTS sozlamalari toʻliq emas: ${missing.join(", ")}` };
+  if (missing.length || !client) {
+    const reason = `BTS sozlamalari toʻliq emas: ${missing.join(", ")}`;
+    await blockShipment(orderNumber, reason, manual);
+    return { ok: false, reason };
+  }
 
   const db = getDb();
   await db.execute(sql`insert into shipments (order_number) values (${orderNumber}) on conflict (order_number) do nothing`);
@@ -303,6 +338,7 @@ export async function shipOrder(orderNumber: string, options: { manual?: boolean
     }
   }
   const lines = [
+    isBtsTestServer(config) ? "🧪 BTS TEST serveri — haqiqiy kuryer kelmaydi" : "",
     `📦 #${orderNumber} BTSʼga topshirildi${shipment.barcode ? ` — shtrix-kod ${shipment.barcode}` : ""}`,
     shipment.cost ? `Yetkazish narxi (BTS): ${formatMoney(shipment.cost, "uz")}` : "",
     shipment.codAmount > 0 ? `Kuryer naqd oladi: ${formatMoney(shipment.codAmount, "uz")}` : "Toʻlangan — kuryer pul olmaydi",
@@ -411,12 +447,11 @@ export async function onOrderPaid(orderNumber: string): Promise<void> {
   if (order && (order.status === "new" || order.status === "confirmed")) await shipOrder(orderNumber);
 }
 
-const MAX_ATTEMPTS = 5;
-
 /**
  * The worker's BTS job, at most every 10 minutes: retries shipments that
  * failed (BTS down, a timeout), then asks BTS for the status of parcels
- * the webhook has not spoken about for half an hour.
+ * the webhook has not spoken about for half an hour. An order already on its
+ * way without BTS («Yoʻlda» by hand) is not retried: that would be a second parcel.
  */
 export async function runBtsTick(): Promise<{ retried: number; synced: number } | null> {
   const config = await readBtsConfig();
@@ -424,9 +459,9 @@ export async function runBtsTick(): Promise<{ retried: number; synced: number } 
   if (!(await claimOnce("bts.tick", 10))) return null;
   const db = getDb();
   const failed = (await db.execute(sql`
-    select order_number from shipments
-    where state = 'failed' and attempts < ${MAX_ATTEMPTS} and updated_at < now() - interval '10 minutes'
-    order by id limit 10`)) as unknown as { order_number: string }[];
+    select s.order_number from shipments s join orders o on o.number = s.order_number
+    where s.state = 'failed' and s.attempts < ${MAX_ATTEMPTS} and s.updated_at < now() - interval '10 minutes' and o.status <> 'shipped'
+    order by s.id limit 10`)) as unknown as { order_number: string }[];
   let retried = 0;
   for (const row of failed) {
     const result = await shipOrder(row.order_number).catch((err: Error) => ({ ok: false as const, reason: err.message }));

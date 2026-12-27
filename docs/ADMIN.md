@@ -343,7 +343,7 @@ testli; `client.ts` — HTTP va token; `server.ts` — bazaga yozish, triggerlar
 1. BTS bergan login/parol, rejim (test — `apitest.bts.uz:28345`; ishchi — BTS bergan manzil), joʻnatuvchi
    (kompaniya, telefon, ombor manzili, tuman kodi), qadoq va bir dona ogʻirligi → «Saqlash». Login/parol shifrlanadi
    (env `BTS_LOGIN`/`BTS_PASSWORD` — zaxira).
-2. «Ulanishni tekshirish» — login qiladi va viloyat/tuman katalogini `bts_cities` ga yozadi.
+2. «Ulanishni tekshirish» — login qiladi va viloyat/tuman katalogini `bts_cities` ga yozadi; shundan keyin «Ombor tumani» — roʻyxat (kod yozilmaydi).
 3. «Webhookʼni BTSʼda roʻyxatdan oʻtkazish» — `/api/shipping/bts/<token>` (token `MESSAGE_LINK_SECRET` dan;
    BTS hech narsani imzolamaydi, manzilning oʻzi kalit; notoʻgʻri token — 404).
 4. «BTS integratsiyasini yoqish».
@@ -360,6 +360,9 @@ testli; `client.ts` — HTTP va token; `server.ts` — bazaga yozish, triggerlar
   operatorga xabar. Toʻlangan buyurtma bekor qilinsa operatorga «pulni Payme/Click kabinetidan qaytaring».
 
 **Qoidalar (kodda, `protocol.ts`):**
+- Sozlama toʻliq boʻlmasa buyurtma jim oʻtib ketmaydi: sabab `shipments.last_error` ga yoziladi (`blockShipment`), operatorga bir marta
+  Telegram xabari. Ishchi buni oʻzi qayta yubormaydi — sozlama toʻlgach «BTSʼga qayta yuborish» bosiladi. Qoʻlda «Yoʻlda» qilingan
+  buyurtma ham avtomatik qayta yuborilmaydi (ikkinchi joʻnatma boʻlmasin).
 - Kim BTS bilan ketadi: kuryer buyurtma, viloyat kaliti maʼlum; sukut — faqat viloyatlar (Toshkent — oʻz kuryerimiz,
   sozlamada «Hammasi»); «BTSʼga yuborish» tugmasi Toshkentni ham beradi. Onlayn buyurtma faqat toʻlov kelgach.
 - Pul: naqd buyurtmada `bringBackMoney=1`, `back_money` = buyurtma jami (BTS kuryeri oladi); onlayn toʻlanganda 0.

@@ -202,6 +202,11 @@ export function apiBase(config: Pick<BtsConfig, "apiUrl">): string {
   return config.apiUrl || BTS_TEST_URL;
 }
 
+/** The test server takes orders but no courier ever comes for them. */
+export function isBtsTestServer(config: Pick<BtsConfig, "apiUrl">): boolean {
+  return apiBase(config) === BTS_TEST_URL;
+}
+
 /** What is missing before a shipment can be created, as admin-readable names. */
 export function missingBtsSettings(config: BtsConfig, credentials: { login: string; password: string }): string[] {
   const missing: string[] = [];

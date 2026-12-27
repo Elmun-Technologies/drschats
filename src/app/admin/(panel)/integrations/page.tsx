@@ -16,7 +16,7 @@ import { BtsSettingsForm } from "@/components/admin/BtsSettingsForm";
 import { OnecSettingsForm } from "@/components/admin/OnecSettingsForm";
 import { readOnecConfig } from "@/lib/onec/server";
 import { DEFAULT_ONEC_CONFIG } from "@/lib/onec/protocol";
-import { btsWebhookUrl, readBtsConfig } from "@/lib/shipping/bts/server";
+import { btsWebhookUrl, listBtsCities, readBtsConfig } from "@/lib/shipping/bts/server";
 import { DEFAULT_BTS_CONFIG, missingBtsSettings } from "@/lib/shipping/bts/protocol";
 
 export const generateMetadata = () => adminTitle("Integratsiyalar");
@@ -56,13 +56,14 @@ function Row({ name, detail, on, label }: { name: string; detail: string; on: bo
 
 export default async function AdminIntegrationsPage() {
   await requireAdmin();
-  const [overview, health, online, noFiscal, system, bts, onec] = await Promise.all([
+  const [overview, health, online, noFiscal, system, bts, btsCities, onec] = await Promise.all([
     getIntegrationAdminOverview(),
     journeyHealth(),
     readOnlineProviders(),
     missingFiscal(),
     configStatus(),
     readBtsConfig().catch(() => DEFAULT_BTS_CONFIG),
+    listBtsCities().catch(() => []),
     readOnecConfig().catch(() => DEFAULT_ONEC_CONFIG),
   ]);
   const btsMissing = missingBtsSettings(bts, { login: overview.bts.login, password: overview.bts.passwordConfigured ? "set" : "" });
@@ -93,7 +94,7 @@ export default async function AdminIntegrationsPage() {
       <PaymentForms overview={overview} siteUrl={SITE_URL} ready={ready} ordersInDb={ORDERS_IN_DB} />
 
       <SectionTitle>{t("Yetkazish")}</SectionTitle>
-      <BtsSettingsForm overview={overview} config={bts} webhookUrl={btsWebhookUrl()} missing={btsMissing} />
+      <BtsSettingsForm overview={overview} config={bts} webhookUrl={btsWebhookUrl()} missing={btsMissing} cities={btsCities} />
 
       <SectionTitle>{t("Buxgalteriya va ombor — 1C")}</SectionTitle>
       <OnecSettingsForm overview={overview} config={onec} exchangeUrl={`${SITE_URL}/api/1c/exchange`} />

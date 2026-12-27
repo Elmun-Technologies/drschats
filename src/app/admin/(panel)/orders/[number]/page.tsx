@@ -19,6 +19,7 @@ import { requireAdmin } from "@/lib/admin/session";
 import { paymentsOfOrder } from "@/lib/payments/store";
 import { adminTitle, t } from "@/lib/admin/i18n/server";
 import { ShipmentCard } from "@/components/admin/BtsSettingsForm";
+import { isBtsTestServer } from "@/lib/shipping/bts/protocol";
 import { readBtsConfig, shipmentOf } from "@/lib/shipping/bts/server";
 
 export const generateMetadata = () => adminTitle("Buyurtma");
@@ -177,7 +178,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
-          {o.delivery.method !== "pickup" && (shipment || bts?.enabled) && <ShipmentCard number={o.number ?? ""} shipment={shipment} enabled={Boolean(bts?.enabled)} />}
+          {o.delivery.method !== "pickup" && (shipment || bts?.enabled) && <ShipmentCard number={o.number ?? ""} shipment={shipment} enabled={Boolean(bts?.enabled)} test={Boolean(bts && isBtsTestServer(bts))} />}
           <Card title={t("Qayerdan keldi")} actions={o.visitorId ? <Link href={`/admin/visitors/${o.visitorId}`} className={smallButtonClass}>{t("Saytdagi yoʻli")}</Link> : null}>
             <dl className="divide-y divide-line">
               <Row label={t("Manba")}>{describeAttribution(o.attribution ?? undefined) || t("Bevosita")}</Row>
