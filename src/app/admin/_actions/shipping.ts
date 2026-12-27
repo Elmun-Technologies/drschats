@@ -5,9 +5,9 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/session";
 import { auditLog } from "@/lib/admin/audit";
 import { isIntegrationEncryptionConfigured } from "@/lib/integrations/crypto";
-import { saveIntegrationSettings, type IntegrationSettingUpdates } from "@/lib/integrations/settings";
+import { getRuntimeIntegrationSettings, saveIntegrationSettings, type IntegrationSettingUpdates } from "@/lib/integrations/settings";
 import { SITE_SETTINGS_TAG } from "@/lib/integrations/site-settings";
-import { BTS_PACKAGES, normalizeApiUrl, type BtsConfig } from "@/lib/shipping/bts/protocol";
+import { BTS_PACKAGES, missingBtsSettings, normalizeApiUrl, type BtsConfig } from "@/lib/shipping/bts/protocol";
 import { cancelShipment, checkBtsConnection, refreshBtsCities, refreshShipment, registerBtsWebhook, saveBtsConfig, shipOrder } from "@/lib/shipping/bts/server";
 import type { FormState } from "./catalog";
 import { t } from "@/lib/admin/i18n/server";
@@ -92,6 +92,10 @@ export async function saveBtsIntegration(_: FormState, form: FormData): Promise<
   revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/admin/integrations");
   await auditLog(admin, "integration.save", "bts");
+  if (config.enabled) {
+    const missing = missingBtsSettings(config, (await getRuntimeIntegrationSettings()).bts);
+    if (missing.length) return { error: t("Saqlandi, lekin BTSʼga hali hech narsa ketmaydi. Yana kerak: {list}.", { list: missing.join(", ") }) };
+  }
   return { ok: config.enabled ? t("Saqlandi. BTS yoqildi.") : t("Saqlandi. BTS oʻchiq — joʻnatmalar yaratilmaydi.") };
 }
 
@@ -100,6 +104,7 @@ export async function testBtsIntegration(): Promise<FormState> {
   try {
     const { regions, missing } = await checkBtsConnection();
     const cities = await refreshBtsCities();
+    revalidatePath("/admin/integrations");
     const base = t("Ulanish ishlayapti: {regions} ta viloyat, {cities} ta tuman yangilandi.", { regions, cities });
     return missing.length ? { ok: `${base} ${t("Yana kerak: {list}.", { list: missing.join(", ") })}` } : { ok: base };
   } catch (err) {
