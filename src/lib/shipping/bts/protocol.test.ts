@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cityInAddress,
   BTS_DISCREET_PACKAGE,
   acceptsStatus,
   DEFAULT_BTS_CONFIG,
@@ -159,6 +160,16 @@ describe("city codes", () => {
     expect(matchCity("30", "Payariq qishlogʻi", cities)).toEqual({ code: "3001", guessed: true });
     expect(matchCity("01", undefined, cities)).toEqual({ code: "0102", guessed: true });
     expect(matchCity("95", "Nukus", cities)).toBeNull();
+  });
+  it("finds the sender's district in an address, Uzbek or Russian, and does not guess", () => {
+    const code = (address: string, list = cities) => cityInAddress(address, list)?.code ?? null;
+    expect(code("Toshkent shahri, Chilonzor tumani, Bunyodkor koʻchasi, 1")).toBe("0102");
+    expect(code("ГОРОД ТАШКЕНТ, ЧИЛАНЗАРСКИЙ РАЙОН, ул. Навои, 1")).toBe("0102");
+    expect(code("г. Ташкент, Мирзо-Улугбекский район, 5")).toBe("0105");
+    expect(code("Toshkent shahri, Chilonzor koʻchasi, 1")).toBeNull();
+    expect(code("Chilonzor tumani, Bektemir tumani")).toBeNull();
+    const more: BtsCity[] = [{ code: "0109", regionCode: "01", name: "Яккасарайский район", officeExists: true }, { code: "1000", regionCode: "10", name: "Toshkent tumani", officeExists: true }];
+    expect(code("Toshkent shahri, Yakkasaroy tumani, 1", more)).toBe("0109");
   });
   it("compares names without the district words", () => {
     expect(placeKey("Mirzo Ulugʻbek tumani")).toBe(placeKey("mirzo ulug'bek"));
