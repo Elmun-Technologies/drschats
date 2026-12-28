@@ -35,6 +35,8 @@ const units = new Map<string, readonly [string, string]>([
   ["swiss-energy-coffee-crema-250g", ["00901001002000000", "1390950"]],
   ["swiss-energy-coffee-edel-500g", ["00901001001000000", "1390942"]],
   ["swiss-energy-coffee-crema-500g", ["00901001002000000", "1390950"]],
+  ["atoxil-gel-20", ["02106999028000000", "1490779"]],
+  ["eliminal-gel-20", ["02106999028000000", "1490779"]],
   ["swiss-energy-neuroforce-30", ["02106999028329019", "1339749"]],
 ]);
 

@@ -52,8 +52,8 @@ boʻyicha 3 karta (narx, «Savatga») va pediatr tavsiyasi bilan beriladigan 6 t
 Egasi: ikkita mahsulotning rasmini internetdan topib, kartochka dizayn qilib joylash. Katalogda yoʻq edi — yangi «Hazm uchun» javoni
 (`/products/digestion`), ikkita brend va ikkita SKU (№20 gel), har biriga 3 kadr uz/ru kartochka; migratsiya 0055.
 **Egasi tasdiqlashi kerak**: narx (liki.uz, Toshkent dorixonalari: Atoxil 250 000, Eliminal 270 000 soʻm), sotuvdagi qadoq (№20; Atoxil
-eski yoki yangi dizayn), import hujjati va BAD roʻyxatdan oʻtgani (javon va brend sahifasi shabloni «rasmiy import» deydi), MXIK/paket kodi
-(hozir faqat naqd), qoldiq (hozir kuzatilmaydi). Qadoq fotosi liki.uz dan — oʻz suratimiz yaxshiroq.
+eski yoki yangi dizayn), import hujjati (javon va brend sahifasi shabloni «rasmiy import» deydi), qoldiq (hozir kuzatilmaydi). Qadoq fotosi liki.uz dan — oʻz suratimiz yaxshiroq.
+**2026-12-28**: egasi ikkalasini BAD deb tasdiqladi — BAD MXIK `02106999028000000`, qadoq 1490779 (0057), onlayn toʻlov va fiskal chek ochiq.
 
 ## 15 ta foto mahalliy koʻrinishga yaqinlashtirildi (2026-12-24, branch `claude/sleepy-archimedes-xmtsb8`)
 
