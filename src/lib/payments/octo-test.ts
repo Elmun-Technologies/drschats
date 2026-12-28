@@ -21,7 +21,9 @@ export function octoTestPath(): string {
 }
 
 export async function isOctoTester(): Promise<boolean> {
-  return verifyOctoTestToken((await cookies()).get(OCTO_TEST_COOKIE)?.value);
+  const token = (await cookies()).get(OCTO_TEST_COOKIE)?.value;
+  // No cookie, no signature to check: the cart must open on a server without a signing secret.
+  return token ? verifyOctoTestToken(token) : false;
 }
 
 /** What this browser may choose at checkout: the shop's providers, plus Octobank for a tester while it is in test mode. */
