@@ -1,4 +1,6 @@
 import { missingFiscalCodes } from "@/lib/payments/missing-fiscal";
+import { octoUsable } from "@/lib/payments/ready";
+import { octoTestPath } from "@/lib/payments/octo-test";
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
@@ -67,11 +69,11 @@ export default async function AdminIntegrationsPage() {
     readOnecConfig().catch(() => DEFAULT_ONEC_CONFIG),
   ]);
   const btsMissing = missingBtsSettings(bts, { login: overview.bts.login, password: overview.bts.passwordConfigured ? "set" : "" });
-  const ready = { payme: online.includes("payme"), click: online.includes("click") };
+  const ready = { payme: online.includes("payme"), click: online.includes("click"), octo: octoUsable(overview.octo.secretConfigured ? { ...overview.octo, secret: "set" } : { ...overview.octo, secret: "" }) };
   const a = overview.analytics;
   const telegramClub = Boolean(process.env.BOT_API_KEY && process.env.TELEGRAM_CLUB_BOT_TOKEN);
   const sanity = Boolean(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID && process.env.NEXT_PUBLIC_SANITY_PROJECT_ID !== "placeholder");
-  const items = [a.ga4, a.gtm, a.yandexMetrika, a.metaPixel, overview.verification.google, overview.verification.yandex, overview.operator.configured, overview.email.configured, overview.sms.configured, ready.payme, ready.click];
+  const items = [a.ga4, a.gtm, a.yandexMetrika, a.metaPixel, overview.verification.google, overview.verification.yandex, overview.operator.configured, overview.email.configured, overview.sms.configured, ready.payme, ready.click, ready.octo && !overview.octo.testMode];
   const connected = items.filter(Boolean).length;
 
   return (
@@ -91,7 +93,7 @@ export default async function AdminIntegrationsPage() {
 
       <SectionTitle>{t("Onlayn toʻlov")}</SectionTitle>
       {online.length > 0 && noFiscal > 0 && <div className="mb-4"><Notice>{t("{n} ta mahsulotda MXIK yoki qadoq kodi yetishmaydi yoki notoʻgʻri. Bu mahsulotlar savatda boʻlsa, onlayn toʻlov ishlamaydi.", { n: formatNumber(noFiscal) })} <Link href="/admin/products?filter=fiscal" className={linkClass}>{t("Kodlarni mahsulotlarda kiriting.")}</Link></Notice></div>}
-      <PaymentForms overview={overview} siteUrl={SITE_URL} ready={ready} ordersInDb={ORDERS_IN_DB} />
+      <PaymentForms overview={overview} siteUrl={SITE_URL} ready={ready} octoTestUrl={`${SITE_URL}${octoTestPath()}`} ordersInDb={ORDERS_IN_DB} />
 
       <SectionTitle>{t("Yetkazish")}</SectionTitle>
       <BtsSettingsForm overview={overview} config={bts} webhookUrl={btsWebhookUrl()} missing={btsMissing} cities={btsCities} />

@@ -6,22 +6,27 @@
 
   The server must run with the same DATABASE_URL, ADMIN_SETUP_TOKEN and the
   Payme/Click env keys (PAYME_MERCHANT_ID, PAYME_TEST_KEY, CLICK_SERVICE_ID,
-  CLICK_MERCHANT_ID, CLICK_SECRET_KEY). The script switches the gateways on
+  CLICK_MERCHANT_ID, CLICK_SECRET_KEY), and with OCTO_SHOP_ID, OCTO_SECRET and
+  OCTO_API_URL=http://localhost:<port>, where this script answers as Octobank
+  (octo-bank.mjs). The script switches the gateways on
   in site_settings itself. Run on an empty database (CI): it creates the first
   admin. Exit code 1 when any check fails.
 */
 import { createHash, createHmac } from "node:crypto";
 import { BASE, check, db, openBrowser, summary } from "./lib.mjs";
+import { startOctoBank } from "./octo-bank.mjs";
 
 const SETUP = process.env.ADMIN_SETUP_TOKEN ?? "";
 const PAYME_KEY = process.env.PAYME_TEST_KEY ?? "";
 const CLICK_SECRET = process.env.CLICK_SECRET_KEY ?? "";
 const CLICK_SERVICE = process.env.CLICK_SERVICE_ID ?? "";
+const OCTO_API = process.env.OCTO_API_URL || "http://localhost:4010";
 const OWNER = { email: "owner@e2e.local", password: "owner-parol-123456", name: "E2E Owner" };
 const OPERATOR = { email: "operator@e2e.local", password: "operator-parol-123456", name: "E2E Operator" };
 
 const sql = await db();
 const browser = await openBrowser();
+const bank = await startOctoBank({ port: Number(new URL(OCTO_API).port), base: BASE, shopId: process.env.OCTO_SHOP_ID ?? "", secret: process.env.OCTO_SECRET ?? "" });
 
 /* ---------- helpers ---------- */
 
@@ -72,15 +77,16 @@ async function dismissConsent(p) {
   One product into the cart and a pickup order with the given payment choice; returns the gateway URL if any.
   `buyNow`: the first-visit way — «Hoziroq sotib olish» on the product page, which must land on the short form (/cart?buy=now).
 */
-async function placeOrder({ phone, pay, buyNow = false }) {
+async function placeOrder({ phone, pay, buyNow = false, testLink = "", after = null }) {
   const p = await page();
   let gateway = null;
   p.on("request", (r) => {
-    if (/paycom\.uz|click\.uz/.test(r.url())) gateway = r.url();
+    if (/paycom\.uz|click\.uz/.test(r.url()) || r.url().startsWith(`${OCTO_API}/pay/`)) gateway = r.url();
   });
+  if (testLink) await p.goto(testLink);
   await p.goto(`${BASE}/uz/products`, { waitUntil: "networkidle" });
   await dismissConsent(p);
-  const hrefs = pay === "payme" || pay === "click"
+  const hrefs = ["payme", "click", "octo"].includes(pay)
     ? ["/uz/product/swiss-energy-coffee-edel-500g"]
     : [...new Set(await p.locator('a[href*="/uz/product/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href"))))].slice(0, 4);
   /*
@@ -152,8 +158,9 @@ async function placeOrder({ phone, pay, buyNow = false }) {
   await p.locator('button[type="submit"]:visible', { hasText: /buyurtmani yuborish/i }).first().click();
   await p.waitForTimeout(6000);
   const url = p.url();
+  const result = after ? await after(p) : undefined;
   await p.context().close();
-  return { gateway, url };
+  return { gateway, url, result };
 }
 
 async function latestOrder(phoneTail) {
@@ -286,7 +293,34 @@ if (clickOrder) {
   check("Click: a repeat is already paid", bad.error === -4, JSON.stringify(bad));
 }
 
-/* ---------- 5. admin: wall, setup, 2FA, roles, audit ---------- */
+/* ---------- 5. Octobank (Visa, Mastercard) ---------- */
+
+const offered = async () => (await (await fetch(`${BASE}/uz/cart`)).text()).includes("Octobank");
+await sql`insert into site_settings (key, value) values ('payments.octo', 'on'), ('payments.octo.test', 'on'), ('payments.tin', '123456789')
+          on conflict (key) do update set value = excluded.value`;
+check("Octobank: test mode is not offered to customers", !(await offered()));
+await sql`delete from site_settings where key = 'payments.octo.test'`;
+const card = await placeOrder({
+  phone: "+998901110004",
+  pay: "octo",
+  after: async (p) => {
+    await p.locator("#pay").click();
+    await p.waitForURL(/\/uz\/track\//, { timeout: 20000 }).catch(() => {});
+    return { url: p.url(), text: await p.locator("main").innerText().catch(() => "") };
+  },
+});
+const cardOrder = await latestOrder("901110004");
+check("checkout hands off to Octobank", Boolean(card.gateway), card.url);
+const asked = bank.seen.find((c) => "total_sum" in c.body)?.body;
+check("Octobank: a real payment of the saved total with its receipt", asked?.test === false && asked?.total_sum === cardOrder?.total && asked?.basket?.[0]?.inn === "123456789", JSON.stringify({ ...asked, octo_secret: "…" }));
+check("Octobank: the customer returns to a paid order", card.result?.url.includes("/uz/track/") && /toʻlangan|toʻlandi/i.test(card.result?.text ?? ""), card.result?.url);
+check("Octobank: order is paid", (await latestOrder("901110004"))?.payment_status === "paid");
+const forgedPay = await fetch(`${BASE}/api/payments/octo/start/${cardOrder?.number}.AAAAAAAAAAAA`, { redirect: "manual" });
+check("Octobank: a forged pay link is a 404", forgedPay.status === 404, `status ${forgedPay.status}`);
+const hook = await fetch(`${BASE}/api/payments/octo/notify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shop_transaction_id: "GV-000001-aaaaaaaaaa", status: "succeeded" }) });
+check("Octobank: a callback about an unknown payment changes nothing", hook.status === 200, `status ${hook.status}`);
+
+/* ---------- 6. admin: wall, setup, 2FA, roles, audit ---------- */
 
 const anon = await fetch(`${BASE}/admin/orders`, { redirect: "manual" });
 const anonBody = await anon.text();
@@ -361,6 +395,16 @@ await bts.getByRole("button", { name: "Saqlash" }).click();
 await bts.getByText("Saqlandi").waitFor({ timeout: 15000 }).catch(() => {});
 check("a saved select keeps the chosen option", (await bts.locator('[name="scope"]').inputValue()) === "all");
 
+// Octobank: the owner sends the money back from the order page.
+if (cardOrder) {
+  await owner.goto(`${BASE}/admin/orders/${cardOrder.number}`, { waitUntil: "networkidle" });
+  const refund = owner.locator("form").filter({ has: owner.locator('[name="sure"]') });
+  await refund.locator('[name="sure"]').check();
+  await refund.getByRole("button", { name: "Pulni qaytarish" }).click();
+  await owner.waitForTimeout(2500);
+  check("Octobank: the refund returns the whole sum and marks the order", (await latestOrder("901110004"))?.payment_status === "refunded" && [...bank.payments.values()][0]?.refunded === cardOrder.total);
+}
+
 // The owner adds an operator; the operator cannot open owner pages.
 await owner.goto(`${BASE}/admin/users`, { waitUntil: "networkidle" });
 const add = owner.locator("form", { has: owner.locator('input[name="password"]') }).last();
@@ -388,5 +432,6 @@ const actions = new Set(audit.map((r) => r.action));
 check("audit log records sign-in, 2FA and the new admin", ["login", "account.2fa_on", "admin.add"].every((a) => actions.has(a)), [...actions].join(","));
 
 await browser.close();
+bank.close();
 await sql.end();
 process.exit(summary() ? 0 : 1);

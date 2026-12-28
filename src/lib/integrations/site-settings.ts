@@ -30,6 +30,8 @@ export const PUBLIC_SETTING_KEYS = [
   "payments.payme.test",
   "payments.payme.account",
   "payments.click",
+  "payments.octo",
+  "payments.octo.test",
   "payments.shippingMxik",
   "payments.shippingPackage",
   "payments.vatPercent",

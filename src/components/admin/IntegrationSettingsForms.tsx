@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { saveAssistantIntegration, saveAnalyticsIntegration, saveClickIntegration, saveEmailIntegration, saveFiscalSettings, savePaymeIntegration, saveOperatorIntegration, saveSmsIntegration, saveVerificationCodes, sendResendTestEmail, sendTestSms, testOperatorTelegramConnection } from "@/app/admin/_actions/integrations";
+import { saveAssistantIntegration, saveAnalyticsIntegration, saveClickIntegration, saveEmailIntegration, saveFiscalSettings, saveOctoIntegration, savePaymeIntegration, saveOperatorIntegration, saveSmsIntegration, saveVerificationCodes, sendResendTestEmail, sendTestSms, testOperatorTelegramConnection } from "@/app/admin/_actions/integrations";
 import { ActionForm } from "@/components/admin/ActionForm";
-import { Card, Field, Notice, Pill, inputClass } from "@/components/admin/ui";
+import { Card, Field, Notice, Pill, inputClass, linkClass } from "@/components/admin/ui";
 import type { IntegrationAdminOverview } from "@/lib/integrations/settings";
 import { t } from "@/lib/admin/i18n/server";
 import { ASSISTANT_MODELS, assistantModelOf } from "@/lib/assistant/config";
@@ -208,8 +208,8 @@ function secretHint(configured: boolean, inAdmin: boolean, env: string): string 
   return inAdmin ? t("Shifrlangan holda saqlangan va qayta koʻrsatilmaydi. Almashtirish uchun yangisini kiriting.") : t("Deploy sozlamasidan ({env}) olinmoqda.", { env });
 }
 
-export function PaymentForms({ overview, siteUrl, ready, ordersInDb }: { overview: IntegrationAdminOverview; siteUrl: string; ready: { payme: boolean; click: boolean }; ordersInDb: boolean }) {
-  const { payme, click, fiscal } = overview;
+export function PaymentForms({ overview, siteUrl, ready, octoTestUrl, ordersInDb }: { overview: IntegrationAdminOverview; siteUrl: string; ready: { payme: boolean; click: boolean; octo: boolean }; octoTestUrl: string; ordersInDb: boolean }) {
+  const { payme, click, octo, fiscal } = overview;
   const status = (on: boolean, enabled: boolean, test = false) => <Status on={on} label={on ? (test ? t("Test rejimi") : t("Ishlayapti")) : enabled ? t("Kalit yetishmaydi") : t("Oʻchiq")} />;
   return (
     <>
@@ -264,10 +264,32 @@ export function PaymentForms({ overview, siteUrl, ready, ordersInDb }: { overvie
             <p className="text-[13px] leading-[18px] text-muted">{t("Har soʻrovning md5 imzosi Secret key bilan tekshiriladi; summa buyurtma jamiga teng boʻlmasa toʻlov rad etiladi.")}</p>
           </div>
         </Card>
+
+        <Card title={t("Octobank — Visa va Mastercard")} lead={t("Mijoz Octobank sahifasida kartasi bilan toʻlaydi va buyurtma sahifasiga qaytadi. Doʻkon ID va maxfiy kalitni shartnomadan keyin bank beradi.")} actions={status(ready.octo, octo.enabled, octo.testMode)}>
+          <ActionForm action={saveOctoIntegration} submitLabel={t("Saqlash")} className="flex flex-col gap-4">
+            <Field label={t("Doʻkon ID (octo_shop_id)")} hint={t("Faqat raqamlar — bank beradi.")}>
+              <input name="shopId" defaultValue={octo.shopId} inputMode="numeric" autoComplete="off" className={inputClass} />
+            </Field>
+            <Field label={t("Maxfiy kalit (octo_secret)")} hint={secretHint(octo.secretConfigured, octo.secretManagedInAdmin, "OCTO_SECRET")}>
+              <input name="secret" type="password" autoComplete="new-password" spellCheck={false} className={inputClass} />
+            </Field>
+            <Check name="testMode" defaultChecked={octo.testMode}>{t("Test rejimi — karta yechilmaydi. Mijozlarga koʻrinmaydi, faqat quyidagi sinov havolasini ochgan brauzerda chiqadi.")}</Check>
+            <Check name="enabled" defaultChecked={octo.enabled}>{t("Checkoutʼda Visa va Mastercard bilan toʻlashni yoqish")}</Check>
+            {octo.secretManagedInAdmin && <ClearOverride name="clearSecret" label={t("Paneldagi maxfiy kalitni oʻchirish")} />}
+          </ActionForm>
+          <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+            {ready.octo && octo.testMode && <Endpoint label={t("Sinov havolasi — oching va savatdan buyurtma bering (1 kun ishlaydi)")} url={octoTestUrl} />}
+            <p className="text-[13px] leading-[18px] text-muted">
+              {t("Bank har mahsulotning MXIK, qadoq kodi, QQS va STIRini oldindan roʻyxatdan oʻtkazadi — aks holda toʻlov ochilmaydi. Roʻyxatni bank menejeriga yuboring:")}{" "}
+              <a href="/admin/integrations/octobank-kodlar" download className={linkClass}>{t("roʻyxatni yuklab olish (CSV)")}</a>
+            </p>
+            <p className="text-[13px] leading-[18px] text-muted">{t("Toʻlov holatini sayt Octobankʼning oʻzidan soʻraydi, bankka manzil kiritish shart emas. Pulni qaytarish — buyurtma sahifasidagi «Pulni qaytarish» tugmasi.")}</p>
+          </div>
+        </Card>
       </div>
 
       <div className="mt-4">
-        <Card title={t("Fiskal chek (Payme, Click)")} lead={t("Har onlayn toʻlovga soliq cheki chiqadi: Payme uni toʻlov paytida oladi, Click — toʻlovdan keyin. Har mahsulotning MXIK (IKPU) va qadoq kodi mahsulot formasida («Fiskal chek») kiritiladi; bu yerda — yetkazib berish xizmati, QQS va kompaniya STIRi.")}>
+        <Card title={t("Fiskal chek (Payme, Click, Octobank)")} lead={t("Har onlayn toʻlovga soliq cheki chiqadi: Payme uni toʻlov paytida oladi, Click — toʻlovdan keyin. Har mahsulotning MXIK (IKPU) va qadoq kodi mahsulot formasida («Fiskal chek») kiritiladi; bu yerda — yetkazib berish xizmati, QQS va kompaniya STIRi.")}>
           <ActionForm action={saveFiscalSettings} submitLabel={t("Saqlash")} className="grid gap-4 md:grid-cols-4">
             <Field label={t("Yetkazish MXIK kodi")} hint={t("17 raqam, tasnif.soliq.uz")}>
               <input name="shippingMxik" defaultValue={fiscal.shippingMxik} inputMode="numeric" maxLength={17} autoComplete="off" className={inputClass} />
@@ -278,7 +300,7 @@ export function PaymentForms({ overview, siteUrl, ready, ordersInDb }: { overvie
             <Field label={t("QQS, %")} hint={t("QQS toʻlovchisi boʻlmasangiz 0.")}>
               <input name="vatPercent" defaultValue={String(fiscal.vatPercent)} inputMode="numeric" maxLength={3} autoComplete="off" className={inputClass} />
             </Field>
-            <Field label={t("Kompaniya STIRi (INN)")} hint={t("9 raqam. Click chekida majburiy.")}>
+            <Field label={t("Kompaniya STIRi (INN)")} hint={t("9 raqam. Click va Octobank chekida majburiy.")}>
               <input name="tin" defaultValue={fiscal.tin} inputMode="numeric" maxLength={9} autoComplete="off" className={inputClass} />
             </Field>
           </ActionForm>

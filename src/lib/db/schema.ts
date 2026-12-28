@@ -662,7 +662,7 @@ export const bannerExposures = pgTable("banner_exposures", {
 /* Online payments — db/migrations/0015_online_payments.sql, lib/payments/ */
 
 export type PaymentStatus = "unpaid" | "pending" | "paid" | "refunded";
-export type PaymentGateway = "payme" | "click";
+export type PaymentGateway = "payme" | "click" | "octo";
 
 export const payments = pgTable("payments", {
   id: bigserial("id", { mode: "number" }).primaryKey(),

@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/config/site";
 
 import { sql } from "drizzle-orm";
 import { regionName } from "@/lib/checkout/regions";
+import { ONLINE_PROVIDER_LABELS, isOnlineProviderId } from "@/lib/config/payments";
 import { notifyOperator } from "@/lib/notifications/operator";
 import { ordersFromPhone } from "@/lib/catalog/db";
 import { getDb, isDbConfigured } from "@/lib/db/client";
@@ -79,7 +80,7 @@ export function operatorOrderText(order: OrderRequest, orderId: string): Promise
       `🚚 ${order.delivery.method}`,
       order.delivery.discreet ? "🖤 MAXFIY QADOQ (18+): qora, shaffof boʻlmagan paket, ustida hech narsa yozilmasin" : "",
       order.payment
-        ? `💳 ${order.payment.method === "online" ? `Onlayn toʻlov: ${order.payment.provider === "click" ? "Click" : "Payme"} — kutilmoqda (toʻlansa alohida xabar keladi)` : "Yetkazishda toʻlov, naqd"}`
+        ? `💳 ${order.payment.method === "online" ? `Onlayn toʻlov: ${isOnlineProviderId(order.payment.provider) ? ONLINE_PROVIDER_LABELS[order.payment.provider] : "karta"} — kutilmoqda (toʻlansa alohida xabar keladi)` : "Yetkazishda toʻlov, naqd"}`
         : "",
       `\n${items}`,
       order.totals.discount > 0 ? `🏷 Chegirma: ${formatMoney(order.totals.discount, "uz")}` : "",

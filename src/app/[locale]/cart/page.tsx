@@ -9,7 +9,7 @@ import { getAllProducts } from "@/lib/shop/all-products";
 import { upsellPool } from "@/lib/upsell/pool";
 import { PROMO_CODES_ENABLED, firstOrderOffer } from "@/lib/promo/offer";
 import { publicLoyalty } from "@/lib/loyalty/settings";
-import { readOnlineProviders } from "@/lib/payments/availability";
+import { checkoutProviders } from "@/lib/payments/octo-test";
 import { productIdsWithoutFiscalCodes } from "@/lib/payments/store";
 import { ORDERS_IN_DB } from "@/lib/shopflow";
 import { firstParam } from "@/lib/search-params";
@@ -51,7 +51,7 @@ export default async function CartPage({
     getAllProducts({ locale, adult: "include" }),
     firstOrderOffer(),
     publicLoyalty(),
-    readOnlineProviders(),
+    checkoutProviders(),
     // Card payment needs a fiscal receipt; products without codes can only be paid in cash (see payments/store.ts).
     ORDERS_IN_DB ? productIdsWithoutFiscalCodes().catch(() => null) : Promise.resolve([] as string[]),
   ]);

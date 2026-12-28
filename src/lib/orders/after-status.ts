@@ -3,6 +3,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import type { OrderStatus } from "@/lib/db/schema";
+import { ONLINE_PROVIDER_LABELS, isOnlineProviderId } from "@/lib/config/payments";
 import { notifyOperator } from "@/lib/notifications/operator";
 import { onOrderStatus } from "@/lib/shipping/bts/server";
 
@@ -26,8 +27,9 @@ export async function afterStatusChange(orderNumber: string, from: OrderStatus, 
         provider: string | null;
       }[];
       if (row?.payment_status === "paid") {
-        const gateway = row.provider === "click" ? "Click" : "Payme";
-        await notifyOperator(`↩️ #${orderNumber} bekor qilindi, lekin ${gateway} orqali toʻlangan — pulni ${gateway} kabinetidan qaytaring.`).catch(() => false);
+        const gateway = isOnlineProviderId(row.provider) ? ONLINE_PROVIDER_LABELS[row.provider] : "onlayn toʻlov";
+        const how = row.provider === "octo" ? "buyurtma sahifasidagi «Pulni qaytarish» tugmasi bilan qaytaring" : `${gateway} kabinetidan qaytaring`;
+        await notifyOperator(`↩️ #${orderNumber} bekor qilindi, lekin ${gateway} orqali toʻlangan — pulni ${how}.`).catch(() => false);
       }
     } catch (err) {
       console.error(`[orders] ${orderNumber} refund reminder failed:`, (err as Error).message);

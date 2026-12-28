@@ -5,9 +5,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/lib/i18n/routing";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { JsonLd, faqLd, breadcrumbLd } from "@/lib/seo/jsonld";
-import { ONLINE_PROVIDER_LABELS } from "@/lib/config/payments";
+import { ONLINE_PROVIDER_LABELS, PROVIDER_MARKS, type OnlineProviderId } from "@/lib/config/payments";
 import { readOnlineProviders } from "@/lib/payments/availability";
-import { CARD_BRANDS, PAYMENT_BRANDS, SOON_CARD_BRANDS } from "@/lib/config/payment-brands";
+import { CARD_BRANDS, SOON_CARD_BRANDS } from "@/lib/config/payment-brands";
 import { PaymentMark, PaymentMarks } from "@/components/ui/PaymentMarks";
 import { InfoFaq, InfoHeader, InfoShell } from "@/components/info/InfoShell";
 import { cn } from "@/lib/utils";
@@ -27,8 +27,10 @@ export default async function PaymentPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("pages.v3");
-  const onlineProviders = await getOnlineProviders().catch(() => []);
+  const onlineProviders: OnlineProviderId[] = await getOnlineProviders().catch(() => []);
   const hasOnlinePayment = onlineProviders.length > 0;
+  // Visa and Mastercard stop being «tez orada» the moment Octobank is switched on.
+  const visa = onlineProviders.includes("octo");
   const faq = t.raw(hasOnlinePayment ? "payment.faqOnline" : "payment.faq") as { question: string; answer: string }[];
 
   // List only methods customers can actually use. Merchant IDs alone never
@@ -55,9 +57,11 @@ export default async function PaymentPage({ params }: { params: Promise<{ locale
         {methods.map((method) => (
           <div key={method.title} className="flex min-h-[150px] flex-col justify-between gap-6 rounded-[20px] bg-tile p-5 lg:min-h-[180px] lg:p-7">
             <div className="flex items-start justify-between gap-3">
-              {method.id && PAYMENT_BRANDS[method.id].src ? (
-                <h2>
-                  <PaymentMark id={method.id} size="lg" className="bg-transparent px-0" />
+              {method.id ? (
+                <h2 className="flex items-center gap-4">
+                  {PROVIDER_MARKS[method.id].map((mark) => (
+                    <PaymentMark key={mark} id={mark} size="lg" className="bg-transparent px-0" />
+                  ))}
                 </h2>
               ) : (
                 <h2 className="text-2xl font-bold lg:text-[30px] lg:leading-9">{method.title}</h2>
@@ -81,14 +85,16 @@ export default async function PaymentPage({ params }: { params: Promise<{ locale
           <section aria-labelledby="cards-title" className="flex flex-col gap-4 rounded-[20px] border border-line p-5 lg:flex-row lg:items-center lg:justify-between lg:px-8 lg:py-7">
             <div className="flex flex-col gap-1">
               <h2 id="cards-title" className="text-lg font-bold lg:text-xl">{t("payment.cardsTitle")}</h2>
-              <p className="text-[15px] leading-[22px] text-ink-2 lg:text-base lg:leading-6">{t("payment.cardsText")}</p>
+              <p className="text-[15px] leading-[22px] text-ink-2 lg:text-base lg:leading-6">{t(visa ? "payment.cardsTextVisa" : "payment.cardsText")}</p>
             </div>
             <div className="flex shrink-0 flex-col gap-2.5 lg:items-end">
-              <PaymentMarks ids={CARD_BRANDS} label={t("payment.cardsTitle")} chipClassName="bg-tile" />
-              <div className="flex items-center gap-2.5">
-                <span className="text-sm font-semibold text-muted">{t("payment.cardsSoon")}</span>
-                <PaymentMarks ids={SOON_CARD_BRANDS} label={t("payment.cardsSoon")} chipClassName="bg-tile opacity-60 grayscale-[30%]" />
-              </div>
+              <PaymentMarks ids={visa ? [...CARD_BRANDS, ...SOON_CARD_BRANDS] : CARD_BRANDS} label={t("payment.cardsTitle")} chipClassName="bg-tile" />
+              {!visa && (
+                <div className="flex items-center gap-2.5">
+                  <span className="text-sm font-semibold text-muted">{t("payment.cardsSoon")}</span>
+                  <PaymentMarks ids={SOON_CARD_BRANDS} label={t("payment.cardsSoon")} chipClassName="bg-tile opacity-60 grayscale-[30%]" />
+                </div>
+              )}
             </div>
           </section>
 

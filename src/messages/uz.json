@@ -1461,6 +1461,7 @@
         ],
         "cardsTitle": "Onlayn toʻlov uchun kartalar",
         "cardsText": "Hozir Payme va Click orqali Uzcard va Humo kartalari qabul qilinadi.",
+        "cardsTextVisa": "Uzcard, Humo, Visa va Mastercard kartalari qabul qilinadi.",
         "cardsSoon": "Tez orada"
       },
       "guarantee": {
@@ -2496,6 +2497,7 @@
     "payPendingHint": "Toʻlagan boʻlsangiz, bir daqiqadan keyin sahifani yangilang — holat toʻlov tizimi tasdiqlashi bilan oʻzgaradi.",
     "payTitle": "Buyurtma toʻlovni kutmoqda: {total}",
     "payNow": "{provider} orqali toʻlash",
+    "payFailed": "Toʻlov sahifasi ochilmadi. Bir daqiqadan keyin qayta bosing yoki bizga qoʻngʻiroq qiling — buyurtmangiz saqlangan.",
     "refunded": "Toʻlov qaytarildi",
     "reorder": "Takrorlash",
     "myOrders": "Buyurtmalarim",
