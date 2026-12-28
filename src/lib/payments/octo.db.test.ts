@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 /*
   Octobank payments against a real Postgres (TEST_DATABASE_URL, migrated) and
@@ -53,6 +53,10 @@ describe.skipIf(!url)("Octobank payments (Postgres)", () => {
     await getDb().execute(sql`
       insert into products (id, slug, price, content, mxik_code, package_code)
       values ('octo-p', 'octo-p', 79000, '{"name":{"uz":"Magniy"}}'::jsonb, '02106999028000000', '1500001') on conflict (id) do nothing`);
+  });
+  // The DB tests share one database, and the catalogue is only seeded into an empty products table.
+  afterAll(async () => {
+    await sqlRows((sql) => sql`delete from products where id = 'octo-p'`);
   });
   beforeEach(() => {
     Object.assign(state, { sent: [], testMode: false, shipped: [], noticed: [] });
