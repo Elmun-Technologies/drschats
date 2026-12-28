@@ -20,6 +20,21 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Serverni toʻxtatgan build — sabab va himoya (2026-12-28, branch `claude/build-ram-guard`)
+
+27-dek 23:35 – 28-dek 01:22: sayt va Coolify ochilmadi. Coolify logi va metrikasi: bitta `govita-web` build'i (PR #303) xotirani ~96% ga
+yetkazgan, yuklama 300+ ga chiqqan, build 1 soat 51 daqiqa osilib, timeout (3600 s) bilan toʻxtagach sayt oʻzi tiklangan. «Concurrent builds» = 1 —
+yaʼni ikki build ustma-ust tushmagan. PR #304 ning webhook'i shu payt yetib bormagan; ikkalasi keyingi merge (#305) bilan chiqdi.
+**Himoya:** Studio image'dan chiqarildi (quyida, PR #288) va `Dockerfile` da build 25 daqiqada majburan toʻxtaydi. Oddiy holatda serverning
+55–65% xotirasi band (23 ta resurs) — **toʻliq yechim: image'ni GitHub Actions'da yigʻib, Coolify faqat yuklab olishi**.
+
+## Build xotirasi: Studio image'dan tashqarida (2026-12-22, branch `claude/build-without-studio`)
+
+22-dekabr 12:39 atrofida, `main` ga ikki merge'dan keyin, server haddan tashqari yuklanib, undagi hamma sayt ochilmay qoldi
+(Coolify logi bilan hali tasdiqlanmagan). Production build'ning eng yuqori RAM'i 3.8 → 2.8 GB: Sanity loyihasi ulanmagan image'ga
+Studio kirmaydi (`src/sanity/studio-build.ts`). **Qolgan (egasidan)**: Coolify → Server → Advanced → Concurrent builds = 1;
+keyingi qadam — image'ni GitHub Actions'da yig'ish.
+
 ## BTS: sozlama yetishmasa jim qolardi (2026-12-27, branch `claude/clever-sagan-5bodva`)
 
 GV-000025 (Payme, toʻlangan) BTSʼga ketmadi: panelda joʻnatuvchi nomi, telefoni, manzili va tumani boʻsh. Tasdiqlashda tizim buni hech kimga
