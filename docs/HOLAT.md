@@ -20,6 +20,12 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Admin: deploydan keyin «Sahifani ochib boʻlmadi» (2026-12-28, branch `claude/clever-sagan-5bodva`)
+
+BTS sozlamasini saqlashda xato sahifasi chiqdi, kodi boʻsh («—»). Sabab: har deploy server action ID larini almashtiradi, deploydan oldin ochilgan
+sahifaning «Saqlash» tugmasini yangi server tanimaydi. `ActionForm` endi buni formada aytadi va yozilganini saqlaydi. Yoʻl-yoʻlakay topildi:
+saqlagandan keyin `select` lar eski qiymatga qaytib, **keyingi saqlash eskisini yozardi** — tuzatildi. CI: `scripts/e2e/ci.mjs` (2 ta tekshiruv).
+
 ## Serverni toʻxtatgan build — sabab va himoya (2026-12-28, branch `claude/build-ram-guard`)
 
 27-dek 23:35 – 28-dek 01:22: sayt va Coolify ochilmadi. Coolify logi va metrikasi: bitta `govita-web` build'i (PR #303) xotirani ~96% ga

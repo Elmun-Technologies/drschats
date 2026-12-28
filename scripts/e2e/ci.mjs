@@ -338,6 +338,29 @@ await owner.click('button[type="submit"]');
 await owner.waitForURL((u) => !u.pathname.startsWith("/admin/login"), { timeout: 20000 }).catch(() => {});
 check("the code completes the sign-in", !owner.url().includes("/admin/login"), owner.url());
 
+// A tab older than the last deploy: the server does not know its action. The form says so and keeps what was typed.
+// Then a save that works: a select keeps the chosen option instead of falling back to the one the page loaded with.
+await owner.goto(`${BASE}/admin/integrations`, { waitUntil: "networkidle" });
+const bts = owner.locator("form").filter({ has: owner.locator('[name="senderName"]') });
+const staleAction = (route) => {
+  const headers = route.request().headers();
+  if (headers["next-action"]) headers["next-action"] = `7f${"0".repeat(40)}`;
+  return route.continue({ headers });
+};
+await bts.locator('[name="senderName"]').fill("E2E Ombor");
+await bts.locator('[name="scope"]').selectOption("all");
+await owner.route("**/admin/integrations", staleAction);
+await bts.getByRole("button", { name: "Saqlash" }).click();
+await bts.getByText("Sayt yangilandi").waitFor({ timeout: 15000 }).catch(() => {});
+check(
+  "a stale admin tab says so and keeps what was typed",
+  (await bts.getByText("Sayt yangilandi").count()) === 1 && (await bts.locator('[name="senderName"]').inputValue()) === "E2E Ombor",
+);
+await owner.unroute("**/admin/integrations", staleAction);
+await bts.getByRole("button", { name: "Saqlash" }).click();
+await bts.getByText("Saqlandi").waitFor({ timeout: 15000 }).catch(() => {});
+check("a saved select keeps the chosen option", (await bts.locator('[name="scope"]').inputValue()) === "all");
+
 // The owner adds an operator; the operator cannot open owner pages.
 await owner.goto(`${BASE}/admin/users`, { waitUntil: "networkidle" });
 const add = owner.locator("form", { has: owner.locator('input[name="password"]') }).last();
