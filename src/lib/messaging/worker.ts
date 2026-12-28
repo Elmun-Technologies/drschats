@@ -12,6 +12,7 @@ import { expirePoints } from "@/lib/loyalty/server";
 import { notifyStartedDeals } from "@/lib/merch/deal-notify";
 import { sweepBotCarts } from "@/lib/bot/abandoned";
 import { submitDueClickFiscal } from "@/lib/payments/click-fiscal-server";
+import { runOctoTick } from "@/lib/payments/octo-server";
 import { runBtsTick } from "@/lib/shipping/bts/server";
 
 /*
@@ -92,6 +93,8 @@ export async function runMessagingTick(options: { now?: Date; flows?: boolean } 
       });
       flows = await runFlows(now);
       if (await isOperatorChannelConfigured().catch(() => false)) await job("operator pings", retryOperatorPings);
+      // Before the release: an expired Octobank page is closed first, so its order can go too.
+      await job("octobank payments", runOctoTick);
       await job("unpaid orders", releaseUnpaidOrders);
       await job("click fiscal receipts", submitDueClickFiscal);
       await job("bts shipments", runBtsTick);

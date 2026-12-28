@@ -35,7 +35,8 @@ export const PAYMENT_BRANDS: Record<PaymentBrandId, PaymentBrand> = {
 export const CARD_BRANDS: PaymentBrandId[] = ["uzcard", "humo"];
 
 /**
- * Visa and Mastercard acquiring is being connected (2026-11-30). Until it
- * works they appear only on /payment, marked «tez orada» — never as accepted.
+ * Visa and Mastercard are paid through Octobank (lib/payments/octo.ts). Until
+ * it is switched on they appear only on /payment, marked «tez orada» — never
+ * as accepted.
  */
 export const SOON_CARD_BRANDS: PaymentBrandId[] = ["visa", "mastercard"];

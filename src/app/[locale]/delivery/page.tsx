@@ -5,9 +5,9 @@ import { JsonLd, faqLd } from "@/lib/seo/jsonld";
 import Image from "next/image";
 import { cn, formatMoney } from "@/lib/utils";
 import { Link } from "@/lib/i18n/navigation";
-import { ONLINE_PROVIDER_LABELS } from "@/lib/config/payments";
+import { ONLINE_PROVIDER_LABELS, PROVIDER_MARKS } from "@/lib/config/payments";
 import { PAYMENT_BRANDS } from "@/lib/config/payment-brands";
-import { PaymentMark } from "@/components/ui/PaymentMarks";
+import { PaymentMarks } from "@/components/ui/PaymentMarks";
 import { HeadLink, Kicker, NoteBand, SectionHead2, TONES } from "@/components/editorial/Editorial";
 import { thousands } from "@/lib/config/commerce";
 import { getCommerceSettings } from "@/lib/commerce/server";
@@ -122,8 +122,8 @@ export default async function DeliveryPage({ params }: { params: Promise<{ local
           {methods.map((m) => (
             <div key={m.title} className="flex flex-col gap-3 rounded-[24px] border border-line p-5 lg:p-6">
               <div className="flex h-[76px] items-center justify-center rounded-[16px] border border-line">
-                {m.id && PAYMENT_BRANDS[m.id].src ? (
-                  <PaymentMark id={m.id} size="lg" className="bg-transparent" />
+                {m.id ? (
+                  <PaymentMarks ids={PROVIDER_MARKS[m.id]} size={PROVIDER_MARKS[m.id].length > 1 ? "md" : "lg"} chipClassName="bg-transparent" />
                 ) : (
                   <svg viewBox="0 0 24 24" aria-hidden className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="2.5" y="6" width="19" height="12" rx="2" />

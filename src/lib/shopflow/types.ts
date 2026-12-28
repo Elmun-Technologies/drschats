@@ -230,7 +230,7 @@ export interface OrderRequest {
    */
   payment?: {
     method: "online" | "cod";
-    provider?: "payme" | "click" | "uzum";
+    provider?: "payme" | "click" | "octo" | "uzum";
   };
   items: OrderRequestItem[];
   appliedUpsells: string[];

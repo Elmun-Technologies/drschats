@@ -8,6 +8,8 @@ import { getEmailConfig } from "@/lib/email/config";
 import { isIntegrationEncryptionConfigured } from "@/lib/integrations/crypto";
 import { getRuntimeIntegrationSettings, saveIntegrationSettings, type IntegrationSettingUpdates } from "@/lib/integrations/settings";
 import { SITE_SETTINGS_TAG, savePublicSettings, verificationCode } from "@/lib/integrations/site-settings";
+import { hasReceiptCodes } from "@/lib/payments/fiscal";
+import { octoKeysRefused } from "@/lib/payments/octo-server";
 import type { FormState } from "./catalog";
 import { t } from "@/lib/admin/i18n/server";
 import { ASSISTANT_MODELS, DEFAULT_ASSISTANT_MODEL, type AssistantModel } from "@/lib/assistant/config";
@@ -346,7 +348,7 @@ export async function sendTestSms(_: FormState, form: FormData): Promise<FormSta
 
 /* ---------- online payments (lib/payments) ---------- */
 
-const secretField = z.string().max(256).regex(/^[\x21-\x7e]*$/, "Kalitda boʻsh joy yoki notoʻgʻri belgi bor — Payme/Click kabinetidan qayta nusxalang.");
+const secretField = z.string().max(256).regex(/^[\x21-\x7e]*$/, "Kalitda boʻsh joy yoki notoʻgʻri belgi bor — toʻlov tizimi kabinetidan qayta nusxalang.");
 
 const paymeSchema = z.object({
   merchantId: z.string().trim().max(64).regex(/^$|^[A-Za-z0-9]{8,64}$/, "Merchant ID — Payme Business kabinetidagi kassa IDʼsi (lotin harf va raqamlar)."),
@@ -452,6 +454,56 @@ export async function saveClickIntegration(_: FormState, form: FormData): Promis
   return { ok: d.enabled ? t("Saqlandi. Click yoqildi — checkoutʼda koʻrinadi.") : t("Saqlandi. Click oʻchiq — checkoutʼda koʻrinmaydi.") };
 }
 
+const octoSchema = z.object({
+  shopId: z.string().trim().max(12).regex(/^$|^[1-9]\d{0,11}$/, "Doʻkon ID faqat raqamlardan iborat."),
+  secret: secretField,
+  enabled: z.boolean(),
+  testMode: z.boolean(),
+  clearSecret: z.boolean(),
+});
+
+export async function saveOctoIntegration(_: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireAdmin("integrations");
+  const given = form.get("secret");
+  const parsed = octoSchema.safeParse({
+    shopId: formString(form, "shopId"),
+    secret: typeof given === "string" ? given.trim() : "",
+    enabled: form.get("enabled") === "on",
+    testMode: form.get("testMode") === "on",
+    clearSecret: form.get("clearSecret") === "on",
+  });
+  if (!parsed.success) return { error: issue(parsed.error) ?? t("Octobank sozlamalarini tekshiring.") };
+  const d = parsed.data;
+
+  const updates: IntegrationSettingUpdates = { "octo.shopId": d.shopId || null };
+  if (d.clearSecret) updates["octo.secret"] = null;
+  else if (d.secret) updates["octo.secret"] = d.secret;
+  const { octo: current, fiscal } = await getRuntimeIntegrationSettings();
+  const secret = d.clearSecret ? "" : d.secret || current.secret;
+  if (d.enabled && (!d.shopId || !secret)) return { error: t("Yoqish uchun doʻkon ID va maxfiy kalit kerak.") };
+  // Octobank builds the receipt from these: without them every payment would be refused.
+  if (d.enabled && (!fiscal.tin || !hasReceiptCodes(fiscal.shippingMxik, fiscal.shippingPackage))) {
+    return { error: t("Avval «Fiskal chek» blokida kompaniya STIRi, yetkazish MXIK va qadoq kodini saqlang.") };
+  }
+
+  const unavailable = integrationSettingsError();
+  if (unavailable) return unavailable;
+  try {
+    await saveIntegrationSettings(updates, admin.id);
+    await savePublicSettings({ "payments.octo": d.enabled ? "on" : null, "payments.octo.test": d.testMode ? "on" : null }, admin.id);
+  } catch (error) {
+    return { error: saveErrorMessage(error) };
+  }
+  revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
+  revalidatePath("/admin/integrations");
+  await auditLog(admin, "integration.save", auditTarget(form));
+  if (d.shopId && secret && (await octoKeysRefused({ shopId: d.shopId, secret }))) {
+    return { error: t("Saqlandi, lekin Octobank doʻkon ID yoki maxfiy kalitni qabul qilmadi. Ikkalasini bank yuborgan xat bilan solishtiring.") };
+  }
+  if (!d.enabled) return { ok: t("Saqlandi. Octobank oʻchiq — checkoutʼda koʻrinmaydi.") };
+  return { ok: d.testMode ? t("Saqlandi. Test rejimi yoqildi — quyidagi sinov havolasini oching.") : t("Saqlandi. Visa va Mastercard yoqildi — checkoutʼda koʻrinadi.") };
+}
+
 const fiscalSchema = z.object({
   shippingMxik: z.string().trim().regex(/^$|^\d{17}$/, "MXIK kodi 17 ta raqam (tasnif.soliq.uz)."),
   shippingPackage: z.string().trim().regex(/^$|^\d{1,20}$/, "Qadoq kodi faqat raqamlar."),
@@ -484,7 +536,7 @@ export async function saveFiscalSettings(_: FormState, form: FormData): Promise<
   revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/admin/integrations");
   await auditLog(admin, "integration.save", auditTarget(form));
-  return { ok: t("Saqlandi. Keyingi Payme va Click toʻlovlari chekida shu kodlar ishlatiladi.") };
+  return { ok: t("Saqlandi. Keyingi onlayn toʻlovlar chekida shu kodlar ishlatiladi.") };
 }
 
 /* ---------- AI yordamchi (lib/assistant) ---------- */

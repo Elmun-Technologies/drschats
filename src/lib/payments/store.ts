@@ -1,4 +1,5 @@
 import { missingFiscalCodes } from "@/lib/payments/missing-fiscal";
+import { ONLINE_PROVIDER_LABELS as LABEL } from "@/lib/config/payments";
 import "server-only";
 
 import { sql } from "drizzle-orm";
@@ -9,7 +10,7 @@ import type { PaymentGateway, PaymentStatus } from "@/lib/db/schema";
 import type { OrderRequest } from "@/lib/shopflow/types";
 
 /*
-  The payments table and the order's payment status, for both gateways.
+  The payments table and the order's payment status, for every gateway.
   Marking a payment done and marking the order paid happen in one database
   transaction, with the order row locked: two callbacks racing for the same
   order (a retry, or Payme and Click at once) take turns, and the second one
@@ -28,6 +29,7 @@ export interface PayableOrder {
   items: OrderRequest["items"];
   totals: OrderRequest["totals"];
   locale: string;
+  payment: OrderRequest["payment"] | null;
 }
 
 export interface PaymentRow {
@@ -42,6 +44,7 @@ export interface PaymentRow {
   performTime: number | null;
   cancelTime: number | null;
   providerTime: number | null;
+  raw: Record<string, unknown> | null;
 }
 
 type RawPayment = {
@@ -56,6 +59,7 @@ type RawPayment = {
   perform_time: string | number | null;
   cancel_time: string | number | null;
   provider_time: string | number | null;
+  raw: Record<string, unknown> | null;
 };
 
 const n = (v: string | number | null) => (v == null ? null : Number(v));
@@ -73,24 +77,25 @@ function toRow(r: RawPayment): PaymentRow {
     performTime: n(r.perform_time),
     cancelTime: n(r.cancel_time),
     providerTime: n(r.provider_time),
+    raw: r.raw ?? null,
   };
 }
 
-type RawOrder = { number: string; total: number; status: string; payment_status: PaymentStatus; items: OrderRequest["items"]; totals: OrderRequest["totals"]; locale: string };
+type RawOrder = { number: string; total: number; status: string; payment_status: PaymentStatus; items: OrderRequest["items"]; totals: OrderRequest["totals"]; locale: string; payment: OrderRequest["payment"] | null };
 
 function toOrder(r: RawOrder): PayableOrder {
-  return { number: r.number, total: Number(r.total), status: r.status, paymentStatus: r.payment_status, items: r.items ?? [], totals: r.totals, locale: r.locale };
+  return { number: r.number, total: Number(r.total), status: r.status, paymentStatus: r.payment_status, items: r.items ?? [], totals: r.totals, locale: r.locale, payment: r.payment ?? null };
 }
 
 export async function findPayableOrder(number: string, exec: Db | Tx = getDb()): Promise<PayableOrder | null> {
   const rows = (await exec.execute(sql`
-    select number, total, status, payment_status, items, totals, locale from orders where number = ${number} limit 1`)) as unknown as RawOrder[];
+    select number, total, status, payment_status, items, totals, locale, payment from orders where number = ${number} limit 1`)) as unknown as RawOrder[];
   return rows[0] ? toOrder(rows[0]) : null;
 }
 
 async function lockOrder(tx: Tx, number: string): Promise<PayableOrder | null> {
   const rows = (await tx.execute(sql`
-    select number, total, status, payment_status, items, totals, locale from orders where number = ${number} for update`)) as unknown as RawOrder[];
+    select number, total, status, payment_status, items, totals, locale, payment from orders where number = ${number} for update`)) as unknown as RawOrder[];
   return rows[0] ? toOrder(rows[0]) : null;
 }
 
@@ -146,26 +151,30 @@ export class AlreadyPaid extends Error {}
  * state 2 and the order paid, together. Refused (AlreadyPaid) when another
  * payment has paid the order in the meantime — the money of this one is not
  * taken (the gateway is answered with an error and cancels it).
+ *
+ * `test`: no card was charged (Octobank's test mode) — the operator is told
+ * so, and nothing is shipped or announced to the customer.
  */
-export async function completePayment(id: number, time: number): Promise<PaymentRow> {
+export async function completePayment(id: number, time: number, options: { test?: boolean } = {}): Promise<PaymentRow> {
   const result = await getDb().transaction(async (tx) => {
     const [current] = (await tx.execute(sql`select * from payments where id = ${id} for update`)) as unknown as RawPayment[];
     if (!current) throw new Error("payment not found");
-    if (Number(current.state) === 2) return { row: toRow(current), fresh: false };
+    if (Number(current.state) === 2) return { row: toRow(current), fresh: false, cancelled: false };
     const order = await lockOrder(tx, current.order_number);
     if (order?.paymentStatus === "paid") throw new AlreadyPaid();
     const [row] = (await tx.execute(sql`
-      update payments set state = 2, perform_time = ${time}, updated_at = now(),
+      update payments set state = 2, perform_time = ${time}, cancel_time = null, reason = null, updated_at = now(),
         -- Click takes the fiscal receipt after the payment (click-fiscal-server.ts).
         fiscal_status = case when provider = 'click' then 'pending' else fiscal_status end
       where id = ${id} returning *`)) as unknown as RawPayment[];
     await tx.execute(sql`
       update orders set payment_status = 'paid', paid_at = to_timestamp(${time} / 1000.0), updated_at = now()
       where number = ${current.order_number}`);
-    return { row: toRow(row), fresh: true };
+    return { row: toRow(row), fresh: true, cancelled: order?.status === "cancelled" };
   });
   if (result.fresh) {
-    await announcePaid(result.row);
+    await announcePaid(result.row, { cancelled: result.cancelled, test: options.test });
+    if (options.test) return result.row;
     // BTS may take a paid order without the operator's call (its «toʻlov kelishi bilan» setting).
     await import("@/lib/shipping/bts/server")
       .then(({ onOrderPaid }) => onOrderPaid(result.row.orderNumber))
@@ -176,8 +185,9 @@ export async function completePayment(id: number, time: number): Promise<Payment
 
 /**
  * Cancelled: -1 before payment, -2 after it (a refund). A refund puts the
- * order to `refunded`; a cancelled unpaid attempt leaves the order waiting
- * for another one.
+ * order to `refunded`, unless another payment still pays for it (the money
+ * came twice and one of the two went back); a cancelled unpaid attempt leaves
+ * the order waiting for another one.
  */
 export async function cancelPayment(id: number, time: number, reason: number | null, state: -1 | -2): Promise<PaymentRow> {
   const row = await getDb().transaction(async (tx) => {
@@ -191,7 +201,8 @@ export async function cancelPayment(id: number, time: number, reason: number | n
     if (state === -2) {
       await tx.execute(sql`
         update orders set payment_status = 'refunded', updated_at = now()
-        where number = ${current.order_number} and payment_status = 'paid'`);
+        where number = ${current.order_number} and payment_status = 'paid'
+          and not exists (select 1 from payments p where p.order_number = ${current.order_number} and p.state = 2 and p.id <> ${id})`);
     }
     return toRow(updated);
   });
@@ -233,11 +244,38 @@ export async function productIdsWithoutFiscalCodes(): Promise<string[]> {
   return rows.map((r) => r.id);
 }
 
-const LABEL: Record<PaymentGateway, string> = { payme: "Payme", click: "Click" };
+/** Adds fields to the row's own notes (raw), keeping the rest. */
+export async function mergePaymentRaw(id: number, patch: Record<string, unknown>): Promise<void> {
+  await getDb().execute(sql`
+    update payments set raw = coalesce(raw, '{}'::jsonb) || ${JSON.stringify(patch)}::jsonb, updated_at = now() where id = ${id}`);
+}
 
-async function announcePaid(row: PaymentRow) {
+/**
+ * Money that came for an order already paid another way. The gateway has taken
+ * it, so it is recorded as performed; the order does not change. True for the
+ * call that recorded it.
+ */
+export async function recordSurplusPayment(id: number, time: number): Promise<boolean> {
+  const rows = (await getDb().execute(sql`
+    update payments set state = 2, perform_time = ${time}, cancel_time = null, reason = null,
+      raw = coalesce(raw, '{}'::jsonb) || '{"surplus":true}'::jsonb, updated_at = now()
+    where id = ${id} and state <> 2 returning id`)) as unknown as unknown[];
+  return rows.length > 0;
+}
+
+async function announcePaid(row: PaymentRow, { cancelled = false, test = false }: { cancelled?: boolean; test?: boolean } = {}) {
+  const sum = formatMoney(row.amount / 100, "uz");
+  if (test) {
+    await notifyOperator(`🧪 #${row.orderNumber}: ${LABEL[row.provider]} TEST toʻlovi — ${sum}. Pul tushmagan: buyurtmani yubormang, bekor qiling.`).catch(() => false);
+    return;
+  }
+  if (cancelled) {
+    // The customer paid on a page that was still open; «your order is being prepared» would be untrue.
+    await notifyOperator(`⚠️ #${row.orderNumber} bekor qilingan edi, lekin ${LABEL[row.provider]} orqali toʻlandi — ${sum}. Mijozga qoʻngʻiroq qiling yoki pulni qaytaring.`).catch(() => false);
+    return;
+  }
   await import("@/lib/bot/store").then(({ announceOrderNotice }) => announceOrderNotice(row.orderNumber, "paid", LABEL[row.provider])).catch(() => false);
-  await notifyOperator(`💳 #${row.orderNumber} toʻlandi — ${LABEL[row.provider]}, ${formatMoney(row.amount / 100, "uz")}. Kuryer naqd pul olmaydi.`).catch(() => false);
+  await notifyOperator(`💳 #${row.orderNumber} toʻlandi — ${LABEL[row.provider]}, ${sum}. Kuryer naqd pul olmaydi.`).catch(() => false);
 }
 
 

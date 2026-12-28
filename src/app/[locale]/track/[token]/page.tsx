@@ -39,8 +39,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   OrderDetailV3 — status timeline, lines, totals — without the account shell,
   and without anything personal: no name, phone or address.
 */
-export default async function TrackedOrderPage({ params }: { params: Promise<{ locale: Locale; token: string }> }) {
-  const { locale, token } = await params;
+export default async function TrackedOrderPage({ params, searchParams }: { params: Promise<{ locale: Locale; token: string }>; searchParams: Promise<{ pay?: string | string[] }> }) {
+  const [{ locale, token }, { pay }] = await Promise.all([params, searchParams]);
   const number = verifyOrderTrackToken(decodeURIComponent(token));
   if (!number) notFound();
   const order = await trackedOrder(number).catch(() => null);
@@ -121,7 +121,11 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
           <div className="flex flex-col gap-3 rounded-[20px] bg-tint-peach p-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:p-6">
             <span className="flex min-w-0 flex-col gap-1">
               <span className="text-lg font-bold leading-6 lg:text-xl">{t("payTitle", { total: formatMoney(order.total, locale) })}</span>
-              <span className="text-[13px] leading-[18px] text-ink-2">{t("payPendingHint")}</span>
+              {pay === "failed" ? (
+                <span role="alert" className="text-[15px] font-semibold leading-5 text-ink">{t("payFailed")}</span>
+              ) : (
+                <span className="text-[13px] leading-[18px] text-ink-2">{t("payPendingHint")}</span>
+              )}
             </span>
             <a href={payLink} className={cn(buttonVariants("primary"), "w-full shrink-0 lg:w-auto")}>
               {t("payNow", { provider: providerLabel })}

@@ -14,7 +14,7 @@ import { orderRequestSchema } from "@/lib/shopflow/schemas";
 import { repriceOrder, type OfferContext } from "@/lib/cart/reprice";
 import { lineTotal } from "@/lib/cart/pricing";
 import { getPrograms } from "@/lib/content/programs";
-import { readOnlineProviders } from "@/lib/payments/availability";
+import { checkoutProviders } from "@/lib/payments/octo-test";
 import { paymentUrl } from "@/lib/payments/links";
 import { productIdsWithoutFiscalCodes } from "@/lib/payments/store";
 import { isOnlineProviderId } from "@/lib/config/payments";
@@ -259,7 +259,7 @@ export async function submitOrder(
 
   // Reject online payment unless the provider has a complete, verified flow.
   const provider = request.payment?.provider;
-  if (request.payment?.method === "online" && !(isOnlineProviderId(provider) && (await readOnlineProviders()).includes(provider))) {
+  if (request.payment?.method === "online" && !(isOnlineProviderId(provider) && (await checkoutProviders()).includes(provider))) {
     return { ok: false, error: "payment_unavailable" };
   }
 

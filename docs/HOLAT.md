@@ -20,6 +20,13 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Octobank — Visa va Mastercard (2026-12-28, branch `claude/clever-sagan-5bodva`)
+
+Shartnoma ketyapti, toʻlov yangi yildan keyin yoqiladi. Kod tayyor, sukut **oʻchiq** (0058, `lib/payments/octo*.ts`), soxta bank bilan sinalgan; haqiqiy
+Octobank bilan hali emas. **Qolgani (egasi va bank):** doʻkon ID va maxfiy kalit → `/admin/integrations`; oʻsha kartadagi kodlar roʻyxati (CSV) → bank
+menejeriga; test toʻlovi (sinov havolasi); test rejimini oʻchirish. Qadamlar: [`ADMIN.md`](ADMIN.md#octobank--visa-va-mastercard-0058).
+Maxfiylik siyosatiga toʻlov tashkiloti sifatida Octobank qoʻshildi (tahrir 28-dekabr).
+
 ## Admin: deploydan keyin «Sahifani ochib boʻlmadi» (2026-12-28, branch `claude/clever-sagan-5bodva`)
 
 BTS sozlamasini saqlashda xato sahifasi chiqdi, kodi boʻsh («—»). Sabab: har deploy server action ID larini almashtiradi, deploydan oldin ochilgan

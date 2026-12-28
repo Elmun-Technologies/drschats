@@ -15,7 +15,7 @@ import { revalidateFromWorker } from "@/lib/ops/revalidate";
   abandoned at the gateway would hold its units for ever. After
   `orders.releaseUnpaidHours` (site_settings, standard 24, 0 = never) the
   worker cancels such an order — still `new`, unpaid, no payment in progress
-  or done at Payme/Click — and the units come back, exactly as an operator's
+  or done at the gateway — and the units come back, exactly as an operator's
   cancel would (stock once, points reversed, the customer told).
 
   Cash orders are never touched: the operator confirms those by phone.

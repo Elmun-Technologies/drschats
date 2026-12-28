@@ -333,6 +333,28 @@ mijozni imzolangan `/track/<raqam>.<imzo>` sahifasiga qaytaradi: holat, kerak bo
   (Payme `-31008`, Click `-4`) va pul yechilmaydi.
 - Qaytarish (refund) — toʻlov tizimi kabinetidan; Payme uni `CancelTransaction` bilan bizga aytadi.
 
+### Octobank — Visa va Mastercard (0058)
+
+OCTO API, hujjati [help.octo.uz](https://help.octo.uz/en/payment-via-web/two-stage.html). Sukut: **oʻchiq**. Kod: `octo.ts` (sof qoidalar),
+`octo-server.ts` (soʻrov, holat, qaytarish, ishchi), `octo-test.ts` (sinov rejimi), `/api/payments/octo/*`.
+**Haqiqiy Octobank serverida hali sinalmagan** — faqat hujjat boʻyicha yozilgan va soxta bank bilan (`scripts/e2e/octo-bank.mjs`) tekshirilgan.
+
+**Ulash:**
+1. Bankdan `octo_shop_id` va `octo_secret` — faqat `/admin/integrations` ga. «Fiskal chek» blokida STIR va yetkazish kodlari saqlangan boʻlsin.
+2. Bank menejeriga kodlar roʻyxati (oʻsha kartadagi CSV): MXIK, qadoq kodi, QQS, STIR. Bank ularni **oldindan roʻyxatdan oʻtkazmasa** toʻlov ochilmaydi
+   (xato 403). Yangi mahsulot yoki kod oʻzgarsa — yana yuboriladi.
+3. «Test rejimi» + «yoqish» → saqlash kalitni bankda tekshiradi. Test toʻlovi pul yechmaydi, shuning uchun u mijozlarga **koʻrinmaydi**: faqat kartadagi
+   imzolangan sinov havolasini ochgan brauzerda chiqadi (cookie `gv_octo_test`, 1 kun). Test buyurtma «TEST» deb belgilanadi va BTSʼga ketmaydi.
+4. Test rejimini oʻchirish — Visa va Mastercard checkout, footer va `/payment` da chiqadi. Bank doʻkonga haqiqiy toʻlovga ruxsat bergan boʻlishi kerak (xato 5).
+
+**Qoidalar (kodda):**
+- Toʻlov mijoz tugmani bosganda yaratiladi (`/api/payments/octo/start/<imzo>`), 30 daqiqa ochiq; buyurtmaga bitta ochiq sahifa.
+- Holat **faqat Octobankʼdan soʻraladi** (mijoz qaytganda, callbackʼda va ishchi har daqiqada) — callback matniga ishonilmaydi, hujjatdagi imzo
+  formulasi sahifalarda har xil. Summa yoki raqam mos kelmasa `paid` boʻlmaydi va operatorga xabar ketadi.
+- Chek toʻlov bilan birga ketadi; chegirma birlik narxiga singdiriladi, Σ = jami, boʻlmasa toʻlov ochilmaydi. Mijoz ismi, telefoni va manzili yuborilmaydi.
+- Bekor qilingan yoki allaqachon toʻlangan buyurtmaga pul tushsa — yoziladi va operatorga aytiladi («ikki marta toʻlandi»).
+- Qaytarish — buyurtma sahifasidagi «Pulni qaytarish» (faqat egasi, toʻliq summa, auditga yoziladi).
+
 ## Yetkazish — BTS Express (0040)
 
 `/admin/integrations` → «Yetkazish — BTS Express». Kod: `src/lib/shipping/bts/` (`protocol.ts` — sof qoidalar,

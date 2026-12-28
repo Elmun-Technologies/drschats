@@ -17,6 +17,10 @@ import { lineTotal } from "@/lib/cart/pricing";
 import { discountAdjustment, pointsSpent } from "@/lib/promo/rules";
 import { requireAdmin } from "@/lib/admin/session";
 import { paymentsOfOrder } from "@/lib/payments/store";
+import { octoPaymentView } from "@/lib/payments/octo-server";
+import { ONLINE_PROVIDER_LABELS, isOnlineProviderId } from "@/lib/config/payments";
+import { can } from "@/lib/admin/roles";
+import { OctoRefund } from "@/components/admin/OctoRefund";
 import { adminTitle, t } from "@/lib/admin/i18n/server";
 import { ShipmentCard } from "@/components/admin/BtsSettingsForm";
 import { isBtsTestServer } from "@/lib/shipping/bts/protocol";
@@ -35,7 +39,7 @@ function Row({ label, children }: { label: string; children?: React.ReactNode })
 }
 
 export default async function AdminOrderPage({ params }: { params: Promise<{ number: string }> }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const { number } = await params;
   const o = await getOrder(number);
   if (!o) notFound();
@@ -155,14 +159,14 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
                 </Row>
               ) : null}
               <Row label={t("Izoh")}>{o.delivery.note}</Row>
-              <Row label={t("Toʻlov")}>{o.payment ? `${PAYMENT_LABEL[o.payment.method] ?? o.payment.method}${o.payment.provider ? ` · ${o.payment.provider}` : ""}` : PAYMENT_LABEL.cod}</Row>
+              <Row label={t("Toʻlov")}>{o.payment ? `${PAYMENT_LABEL[o.payment.method] ?? o.payment.method}${o.payment.provider ? ` · ${isOnlineProviderId(o.payment.provider) ? ONLINE_PROVIDER_LABELS[o.payment.provider] : o.payment.provider}` : ""}` : PAYMENT_LABEL.cod}</Row>
               {(o.paymentStatus !== "unpaid" || payments.length > 0) && (
                 <Row label={t("Toʻlov holati")}>
                   <span className="flex flex-col gap-1">
                     <span className="font-semibold">{PAYMENT_STATUS_LABEL[o.paymentStatus]}{o.paidAt ? ` · ${formatDateTime(o.paidAt)}` : ""}</span>
                     {payments.map((p) => (
                       <span key={p.id} className="text-[13px] text-muted">
-                        {p.provider === "payme" ? "Payme" : "Click"} #{p.providerTxId.slice(-10)} · {som(p.amount / 100)} · {PAYMENT_STATE_LABEL[p.state]}
+                        {ONLINE_PROVIDER_LABELS[p.provider]} #{p.providerTxId.slice(-10)} · {som(p.amount / 100)} · {PAYMENT_STATE_LABEL[p.state]}{octoPaymentView(p)?.test ? ` · ${t("TEST")}` : ""}{octoPaymentView(p)?.surplus ? ` · ${t("ortiqcha toʻlov")}` : ""}
                       </span>
                     ))}
                   </span>
@@ -179,6 +183,11 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
 
         <div className="flex min-w-0 flex-col gap-4">
           {o.delivery.method !== "pickup" && (shipment || bts?.enabled) && <ShipmentCard number={o.number ?? ""} shipment={shipment} enabled={Boolean(bts?.enabled)} test={Boolean(bts && isBtsTestServer(bts))} />}
+          {can(admin.role, "integrations") &&
+            payments.map((p) => {
+              const octo = octoPaymentView(p);
+              return octo?.refundable ? <OctoRefund key={p.id} paymentId={p.id} number={o.number ?? ""} amount={som(p.amount / 100)} refund={octo.refund} error={octo.refundError} /> : null;
+            })}
           <Card title={t("Qayerdan keldi")} actions={o.visitorId ? <Link href={`/admin/visitors/${o.visitorId}`} className={smallButtonClass}>{t("Saytdagi yoʻli")}</Link> : null}>
             <dl className="divide-y divide-line">
               <Row label={t("Manba")}>{describeAttribution(o.attribution ?? undefined) || t("Bevosita")}</Row>

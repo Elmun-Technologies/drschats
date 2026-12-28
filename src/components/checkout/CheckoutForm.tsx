@@ -38,9 +38,8 @@ import { gapFillers } from "@/lib/cart/gap";
 import { FreeShippingFillers } from "@/components/cart/FreeShippingFillers";
 import { DeliveryCutoff } from "@/components/marketing/DeliveryCutoff";
 import { UpsellSavingsBar } from "@/components/upsell/UpsellSavingsBar";
-import { paymentMarks, type OnlineProviderId } from "@/lib/config/payments";
+import { ONLINE_PROVIDER_LABELS, PROVIDER_MARKS, paymentMarks, type OnlineProviderId } from "@/lib/config/payments";
 import { PaymentMark, PaymentMarks } from "@/components/ui/PaymentMarks";
-import { PAYMENT_BRANDS } from "@/lib/config/payment-brands";
 import { CarrierMark } from "@/components/ui/CarrierMark";
 import { telegramInitData } from "@/lib/telegram/mini-app";
 import type { FirstOrderOffer } from "@/lib/promo/rules";
@@ -111,7 +110,7 @@ export function CheckoutForm({
    * and no Telegram sign-in card, so nothing stands between the buyer and «Yuborish».
    */
   express?: boolean;
-  /** Payme / Click when switched on with keys in the admin (lib/payments/availability.ts). */
+  /** Payme / Click / Octobank when switched on with keys in the admin (lib/payments/availability.ts). */
   onlineProviders?: OnlineProviderId[];
   /** Products with no fiscal codes: a cart holding one is paid in cash only. */
   noFiscalIds?: string[];
@@ -849,8 +848,12 @@ export function CheckoutForm({
                   className={cashOnlyCart ? "cursor-not-allowed bg-tile p-3.5 lg:p-4" : "p-3.5 lg:p-4"}
                 >
                   <span className="flex flex-col items-start gap-1.5">
-                    <PaymentMark id={id} size="lg" className="h-8 justify-start bg-transparent px-0 text-xl" />
-                    <span className="text-[13px] leading-[18px] text-ink-2 lg:text-sm">{cashOnlyCart ? t("blockedOnline") : tv("online", { provider: PAYMENT_BRANDS[id].label })}</span>
+                    <span className="flex items-center gap-3">
+                      {PROVIDER_MARKS[id].map((mark) => (
+                        <PaymentMark key={mark} id={mark} size={PROVIDER_MARKS[id].length > 1 ? "md" : "lg"} className={cn("h-8 justify-start bg-transparent px-0 text-xl", PROVIDER_MARKS[id].length === 1 && "max-lg:[&_img]:!h-6")} />
+                      ))}
+                    </span>
+                    <span className="text-[13px] leading-[18px] text-ink-2 lg:text-sm">{cashOnlyCart ? t("blockedOnline") : tv("online", { provider: ONLINE_PROVIDER_LABELS[id] })}</span>
                   </span>
                 </RadioCard>
               ))}

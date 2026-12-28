@@ -16,6 +16,8 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = labels({
   "order.update": "Buyurtma tahrirlandi",
   "order.status": "Buyurtma holati",
   "integration.save": "Integratsiya sozlamalari",
+  "payment.refund": "Toʻlov qaytarildi",
+  "export.octobank": "Octobank uchun kodlar roʻyxati",
   "commerce.save": "Savdo qoidalari",
   "product.save": "Mahsulot saqlandi",
   "product.delete": "Mahsulot oʻchirildi",
