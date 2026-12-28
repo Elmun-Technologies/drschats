@@ -343,8 +343,10 @@ testli; `client.ts` — HTTP va token; `server.ts` — bazaga yozish, triggerlar
 1. BTS bergan login/parol, rejim (test — `apitest.bts.uz:28345`; ishchi — BTS bergan manzil), joʻnatuvchi
    (kompaniya, telefon, ombor manzili, tuman kodi), qadoq va bir dona ogʻirligi → «Saqlash». Login/parol shifrlanadi
    (env `BTS_LOGIN`/`BTS_PASSWORD` — zaxira).
-2. «Ulanishni tekshirish» — login qiladi va viloyat/tuman katalogini `bts_cities` ga yozadi; shundan keyin «Ombor tumani» — roʻyxat (kod yozilmaydi).
-3. «Webhookʼni BTSʼda roʻyxatdan oʻtkazish» — `/api/shipping/bts/<token>` (token `MESSAGE_LINK_SECRET` dan;
+   «Saqlash» qolganini oʻzi qiladi: BTSʼdan tuman katalogini oladi (`bts_cities`), ombor tumanini manzildan topadi (`cityInAddress`, uz/ru;
+   aniq topilmasa «Ombor tumani» roʻyxatidan tanlanadi) va birinchi toʻliq saqlashda webhookʼni roʻyxatdan oʻtkazadi. Nom va telefon oldindan toʻldirilgan.
+2. «Ulanishni tekshirish» — login va katalogni qoʻlda yangilash.
+3. «Webhookʼni BTSʼda roʻyxatdan oʻtkazish» (qoʻlda qayta) — `/api/shipping/bts/<token>` (token `MESSAGE_LINK_SECRET` dan;
    BTS hech narsani imzolamaydi, manzilning oʻzi kalit; notoʻgʻri token — 404).
 4. «BTS integratsiyasini yoqish».
 

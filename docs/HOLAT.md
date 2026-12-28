@@ -26,6 +26,12 @@ BTS sozlamasini saqlashda xato sahifasi chiqdi, kodi boʻsh («—»). Sabab: ha
 sahifaning «Saqlash» tugmasini yangi server tanimaydi. `ActionForm` endi buni formada aytadi va yozilganini saqlaydi. Yoʻl-yoʻlakay topildi:
 saqlagandan keyin `select` lar eski qiymatga qaytib, **keyingi saqlash eskisini yozardi** — tuzatildi. CI: `scripts/e2e/ci.mjs` (2 ta tekshiruv).
 
+## BTS sozlamasi — bitta «Saqlash» (2026-12-28, branch `claude/clever-sagan-5bodva`)
+
+Egasi formani toʻldira olmadi (tuman roʻyxati uchun avval saqlash, keyin tekshirish, keyin yana saqlash kerak edi). Endi «Saqlash» BTSʼga oʻzi ulanadi,
+ombor tumanini manzildan topadi (`cityInAddress`) va birinchi toʻliq saqlashda webhookʼni roʻyxatdan oʻtkazadi; nom, telefon va rejim oldindan qoʻyilgan.
+Haqiqiy BTS serverida hali sinalmagan (soxta server bilan tekshirilgan). Qolgani: egasi ombor manzilini saqlaydi, birinchi joʻnatma yuboriladi.
+
 ## Serverni toʻxtatgan build — sabab va himoya (2026-12-28, branch `claude/build-ram-guard`)
 
 27-dek 23:35 – 28-dek 01:22: sayt va Coolify ochilmadi. Coolify logi va metrikasi: bitta `govita-web` build'i (PR #303) xotirani ~96% ga

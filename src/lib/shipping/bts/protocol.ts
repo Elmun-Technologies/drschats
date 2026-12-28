@@ -306,6 +306,23 @@ export function matchCity(regionCode: string, district: string | undefined, citi
   return { code: main.code, guessed: true };
 }
 
+const CYRILLIC: Record<string, string> = {
+  а: "a", б: "b", в: "v", г: "g", ғ: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", қ: "q", л: "l", м: "m", н: "n", о: "o", п: "p",
+  р: "r", с: "s", т: "t", у: "u", ў: "o", ф: "f", х: "x", ҳ: "h", ц: "s", ч: "ch", ш: "sh", щ: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya",
+};
+
+/** One key for both spellings of a district: «Yakkasaroy tumani» and «Яккасарайский район». */
+function districtKey(name: string): string {
+  return [...placeKey(name)].map((ch) => CYRILLIC[ch] ?? ch).join("").replace(/skiy$/, "").replace(/o/g, "a").replace(/h/g, "x");
+}
+
+/** The BTS district a comma-separated address names, or null when none or several match. */
+export function cityInAddress(address: string, cities: BtsCity[]): BtsCity | null {
+  const parts = new Set(address.split(",").map(districtKey).filter((key) => key.length >= 4 && key !== districtKey("Toshkent")));
+  const found = cities.filter((c) => parts.has(districtKey(c.name)));
+  return found.length === 1 ? found[0] : null;
+}
+
 /* ---------- the order payload ---------- */
 
 export interface BtsOrderPayload {
