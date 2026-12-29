@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { TICKET_CATEGORIES } from "@/lib/db/schema";
+import { CHAT_KINDS } from "@/lib/db/schema";
 import * as store from "./store";
 import * as shop from "./shop";
+import { receiveMessage } from "./support";
 import { withinRateLimit } from "@/lib/rate-limit";
 import { confirmLogin, denyLogin, openLogin } from "@/lib/customer/telegram-login";
 import { LOGIN_TOKEN_RE } from "@/lib/customer/session";
@@ -42,10 +43,22 @@ const contactSchema = z.object({
   username: z.string().max(64).nullish(),
 });
 
-const ticketSchema = z.object({
-  category: z.enum(TICKET_CATEGORIES).default("operator"),
-  text: z.string().trim().min(1).max(3000),
-});
+const ticketSchema = z.object({ text: z.string().trim().min(1).max(3000) });
+
+/** Anything a customer sends the bot that is not a menu press: text, a photo, a voice message, a place on the map. */
+const messageSchema = z
+  .object({
+    kind: z.enum(CHAT_KINDS).default("text"),
+    text: z.string().trim().max(4096).optional(),
+    messageId: z.number().int().positive().optional(),
+    fileId: z.string().regex(/^[A-Za-z0-9_-]{10,200}$/).optional(),
+    fileName: z.string().max(200).optional(),
+    mime: z.string().max(100).optional(),
+    size: z.number().int().min(0).optional(),
+    /** Written after «Operatorga yozish»: not a product search, whatever it says. */
+    direct: z.boolean().default(false),
+  })
+  .refine((m) => (m.kind === "text" || m.kind === "location" ? Boolean(m.text) : Boolean(m.fileId)));
 
 const claimSchema = z.object({ limit: z.number().int().min(1).max(25).default(10) });
 
@@ -182,13 +195,22 @@ export async function handleBotApi(method: string, path: string[], body: unknown
       // Repeat deliveries are not run by the site yet (docs/BOT-ADMIN.md); the bot shows "none".
       return ok([]);
 
+    case "POST /customers/:id/messages": {
+      const chat = id(1);
+      const p = messageSchema.safeParse(body);
+      if (!chat.success || !p.success) return fail(422, "invalid");
+      if (!withinRateLimit("bot-message", String(chat.data), { limit: 60, windowMs: 10 * 60_000 })) return fail(429, "rate_limited");
+      const { fileId, fileName, mime, size, ...m } = p.data;
+      return ok({ reply: await receiveMessage(chat.data, { ...m, file: fileId ? { id: fileId, name: fileName, mime, size } : undefined }) });
+    }
+
+    // The bot of the previous release, while a deploy is rolling out.
     case "POST /customers/:id/tickets": {
       const chat = id(1);
       const p = ticketSchema.safeParse(body);
       if (!chat.success || !p.success) return fail(422, "invalid");
-      if (!(await store.memberLocale(chat.data))) return fail(404, "member_not_found");
-      const t = await store.createTicket(chat.data, p.data.category, p.data.text);
-      return ok({ id: t.id, status: "open" }, 201);
+      await receiveMessage(chat.data, { kind: "text", text: p.data.text, direct: true });
+      return ok({ status: "open" }, 201);
     }
 
     case "GET /customers/:id/orders/:code": {

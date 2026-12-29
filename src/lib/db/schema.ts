@@ -269,6 +269,29 @@ export const botTickets = pgTable("bot_tickets", {
   reply: text("reply"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   answeredAt: timestamp("answered_at", { withTimezone: true }),
+  /** 0061: when the customer started waiting, when the group last heard of the chat, when it was reminded. */
+  waitingSince: timestamp("waiting_since", { withTimezone: true }),
+  notifiedAt: timestamp("notified_at", { withTimezone: true }),
+  remindedAt: timestamp("reminded_at", { withTimezone: true }),
+});
+
+/* The support conversation, one per chat — db/migrations/0061_support_chat.sql, lib/bot/support.ts */
+export const CHAT_KINDS = ["text", "photo", "voice", "audio", "video", "document", "location"] as const;
+export type ChatKind = (typeof CHAT_KINDS)[number];
+
+export const botMessages = pgTable("bot_messages", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  chatId: bigint("chat_id", { mode: "number" }).notNull(),
+  ticketId: bigint("ticket_id", { mode: "number" }),
+  direction: text("direction").$type<"in" | "out" | "bot" | "note">().notNull(),
+  kind: text("kind").$type<ChatKind>().notNull().default("text"),
+  text: text("text"),
+  /** The file stays with Telegram; `id` opens it through /admin/bot/tickets/file/<message>. */
+  file: jsonb("file").$type<{ id: string; name?: string; mime?: string; size?: number }>(),
+  tgMessageId: bigint("tg_message_id", { mode: "number" }),
+  jobKey: text("job_key").unique(),
+  adminName: text("admin_name"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type BotJobPayload = {

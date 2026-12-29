@@ -21,6 +21,8 @@ export const RETENTION: { table: string; where: SQL; label: string }[] = [
   { table: "visitors", label: "anonymous visitors, 400 days", where: sql`last_seen_at < now() - interval '400 days' and phone9 is null and orders_count = 0` },
   { table: "outbound_messages", label: "sent/failed messages, 365 days", where: sql`created_at < now() - interval '365 days' and status in ('sent', 'failed', 'skipped')` },
   { table: "bot_jobs", label: "delivered bot jobs, 90 days", where: sql`created_at < now() - interval '90 days' and status in ('sent', 'failed', 'blocked')` },
+  { table: "bot_messages", label: "Telegram support messages, 365 days", where: sql`created_at < now() - interval '365 days'` },
+  { table: "bot_tickets", label: "answered Telegram support threads, 365 days", where: sql`coalesce(answered_at, created_at) < now() - interval '365 days' and status <> 'open'` },
   { table: "banner_exposures", label: "banner A/B exposures, 180 days", where: sql`created_at < now() - interval '180 days'` },
   { table: "stock_movements", label: "stock movements, 2 years", where: sql`created_at < now() - interval '730 days'` },
   { table: "loyalty_otps", label: "SMS codes, 7 days", where: sql`created_at < now() - interval '7 days'` },

@@ -81,7 +81,8 @@ async function lastMoves(numbers: string[]) {
 }
 
 /** «BTS · Kuryerda» / «Yandex» — only a parcel the carrier really has. */
-async function carrierLines(numbers: string[]) {
+/** «BTS · holati» or «Yandex» per order that a courier service already has. */
+export async function carrierLines(numbers: string[]) {
   return (await getDb().execute(sql`
     select order_number, concat_ws(' · ', 'BTS', status_name) as line from shipments
     where order_number in (${list(numbers)}) and provider_order_id is not null and state not in ('cancelled', 'expired', 'failed')

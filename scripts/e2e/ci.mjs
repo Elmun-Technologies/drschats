@@ -577,6 +577,21 @@ await op.goto(`${BASE}/admin/integrations`, { waitUntil: "networkidle" });
 check("operator is turned away from integrations", !op.url().endsWith("/admin/integrations") && (await op.content()).includes("rolingiz uchun yopiq"), op.url());
 await op.goto(`${BASE}/admin/orders`, { waitUntil: "networkidle" });
 check("operator works the orders", op.url().endsWith("/admin/orders") && (await op.content()).includes(cashOrder?.number ?? "∅"));
+// A customer wrote to the club bot: the operator sees the conversation and answers with a ready text.
+{
+  const chat = 7700000001;
+  const [ticket] = await sql`insert into bot_tickets (chat_id, category, text, waiting_since) values (${chat}, 'operator', 'E2E qachon keladi', now()) returning id`;
+  await sql`insert into bot_messages (chat_id, ticket_id, direction, text) values (${chat}, ${ticket.id}, 'in', 'E2E qachon keladi'), (${chat}, ${ticket.id}, 'in', 'E2E ikkinchi xabar')`;
+  await op.goto(`${BASE}/admin/bot/tickets`, { waitUntil: "networkidle" });
+  await op.locator(`a[href="/admin/bot/tickets/${ticket.id}"]`).click();
+  await op.getByText("E2E ikkinchi xabar").waitFor();
+  await op.getByRole("button", { name: "Bugun joʻnatamiz" }).click();
+  await op.getByRole("button", { name: "Javob yuborish" }).click();
+  await op.getByText("Javob navbatga qoʻyildi").waitFor();
+  const jobs = await sql`select payload from bot_jobs where chat_id = ${chat}`;
+  check("support: the operator's answer is queued for the bot once", jobs.length === 1 && jobs[0].payload.text.includes("отправим сегодня"), JSON.stringify(jobs));
+  check("support: the question no longer waits", (await sql`select status from bot_tickets where id = ${ticket.id}`)[0].status === "answered");
+}
 const keys = await fetch(`${BASE}/admin/users`, { headers: { cookie: (await op.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ") }, redirect: "manual" });
 check("operator gets no admin list", keys.status !== 200 || !(await keys.text()).includes(OWNER.email));
 await op.context().close();

@@ -11,6 +11,7 @@ import { WORKER_TICK_KEY } from "@/lib/ops/health";
 import { expirePoints } from "@/lib/loyalty/server";
 import { notifyStartedDeals } from "@/lib/merch/deal-notify";
 import { sweepBotCarts } from "@/lib/bot/abandoned";
+import { remindUnanswered } from "@/lib/bot/support";
 import { fetchDueClickReceipts, submitDueClickFiscal } from "@/lib/payments/click-fiscal-server";
 import { runOctoTick } from "@/lib/payments/octo-server";
 import { runBtsTick } from "@/lib/shipping/bts/server";
@@ -27,7 +28,7 @@ import { runYandexTick } from "@/lib/shipping/yandex/server";
   sale window just opened or closed, write the heartbeat /api/health reads.
   Every 5 minutes: flows — enroll and advance; retry operator pings Telegram
   did not take; cancel unpaid online orders past their time (stock comes
-  back); operator alerts. Every hour: cashback expiry rows, retention.
+  back); support questions left unanswered; operator alerts. Every hour: cashback expiry rows, retention.
 
   It must never take the server down: every tick is wrapped, errors are
   logged (without phone numbers or texts) and the next tick tries again.
@@ -100,6 +101,7 @@ export async function runMessagingTick(options: { now?: Date; flows?: boolean } 
       await job("click fiscal receipts", submitDueClickFiscal);
       await job("click receipt links", fetchDueClickReceipts);
       await job("bts shipments", runBtsTick);
+      await job("unanswered support", () => remindUnanswered(now));
       await job("alerts", runAlerts);
     }
     if (options.flows || Date.now() - lastExpire >= EXPIRE_EVERY_MS) {
