@@ -20,6 +20,12 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Fiskal chek panelda (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+Toʻlangan buyurtma sahifasida «Fiskal chekni koʻrish» — soliq saytidagi chek (Payme `SetFiscalData`, Click `ofd_data`). Soxta toʻlov bilan sinalgan;
+haqiqiy Payme va Click javobi bilan hali emas (rasmiy hujjat saytlari bizning serverni 403 bilan rad etadi, format qidiruvdagi rasmiy sahifa va ochiq
+kutubxonalardan). **Tekshirish:** ishga tushgach birinchi haqiqiy Payme toʻlovida tugma chiqishi kerak.
+
 ## Kassa manzili va joylashuv (2026-12-29, branch `claude/clever-sagan-5bodva`)
 
 Toʻlangan sinov buyurtmasida manzil «Dushanbe» boʻlib chiqdi. Sabab GPS emas: Chrome saqlangan eski manzilni shahar va koʻcha maydoniga oʻzi yozgan,

@@ -8,6 +8,7 @@ import { notifyOperator } from "@/lib/notifications/operator";
 import { formatMoney } from "@/lib/utils";
 import type { PaymentGateway, PaymentStatus } from "@/lib/db/schema";
 import type { OrderRequest } from "@/lib/shopflow/types";
+import type { FiscalReceipt, ReceiptKind } from "./receipt";
 
 /*
   The payments table and the order's payment status, for every gateway.
@@ -45,6 +46,9 @@ export interface PaymentRow {
   cancelTime: number | null;
   providerTime: number | null;
   raw: Record<string, unknown> | null;
+  /** Click only: how sending the receipt went (0036). */
+  fiscalStatus: string | null;
+  fiscalError: string | null;
 }
 
 type RawPayment = {
@@ -60,6 +64,8 @@ type RawPayment = {
   cancel_time: string | number | null;
   provider_time: string | number | null;
   raw: Record<string, unknown> | null;
+  fiscal_status: string | null;
+  fiscal_error: string | null;
 };
 
 const n = (v: string | number | null) => (v == null ? null : Number(v));
@@ -78,6 +84,8 @@ function toRow(r: RawPayment): PaymentRow {
     cancelTime: n(r.cancel_time),
     providerTime: n(r.provider_time),
     raw: r.raw ?? null,
+    fiscalStatus: r.fiscal_status ?? null,
+    fiscalError: r.fiscal_error ?? null,
   };
 }
 
@@ -254,6 +262,14 @@ export async function mergePaymentRaw(id: number, patch: Record<string, unknown>
     update payments set raw = coalesce(raw, '{}'::jsonb) || ${JSON.stringify(patch)}::jsonb, updated_at = now() where id = ${id}`);
 }
 
+/** The payment's fiscal receipt (or its refund's). A receipt with a link is not replaced by one without. */
+export async function recordReceipt(id: number, kind: ReceiptKind, receipt: FiscalReceipt): Promise<void> {
+  const key = kind === "PERFORM" ? "receipt" : "refundReceipt";
+  await getDb().execute(sql`
+    update payments set raw = coalesce(raw, '{}'::jsonb) || ${JSON.stringify({ [key]: receipt })}::jsonb, updated_at = now()
+    where id = ${id} and (${receipt.link !== null} or raw -> ${key}::text ->> 'link' is null)`);
+}
+
 /**
  * Money that came for an order already paid another way. The gateway has taken
  * it, so it is recorded as performed; the order does not change. True for the
@@ -312,5 +328,22 @@ export async function recordClickFiscal(id: number, status: ClickFiscalStatus, e
       fiscal_attempts = fiscal_attempts + ${attempted ? 1 : 0},
       fiscal_sent_at = case when ${status} = 'sent' then now() else fiscal_sent_at end,
       updated_at = now()
+    where id = ${id}`);
+}
+
+/** Receipts Click has accepted but whose link is not here yet. Asked again ever more rarely (n × 10 minutes), about three days long. */
+export async function dueClickReceipts(maxTries: number, limit: number): Promise<{ id: number; clickTransId: string }[]> {
+  const rows = (await getDb().execute(sql`
+    select id, provider_tx_id from payments
+    where provider = 'click' and state = 2 and fiscal_status = 'sent' and raw -> 'receipt' is null
+      and coalesce((raw ->> 'receiptTries')::int, 0) < ${maxTries}
+      and (raw ->> 'receiptTries' is null or updated_at < now() - (raw ->> 'receiptTries')::int * interval '10 minutes')
+    order by id desc limit ${limit}`)) as unknown as { id: string | number; provider_tx_id: string }[];
+  return rows.map((r) => ({ id: Number(r.id), clickTransId: r.provider_tx_id }));
+}
+
+export async function countReceiptTry(id: number): Promise<void> {
+  await getDb().execute(sql`
+    update payments set raw = coalesce(raw, '{}'::jsonb) || jsonb_build_object('receiptTries', coalesce((raw ->> 'receiptTries')::int, 0) + 1), updated_at = now()
     where id = ${id}`);
 }

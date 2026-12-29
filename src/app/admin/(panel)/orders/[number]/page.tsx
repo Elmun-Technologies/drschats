@@ -22,6 +22,7 @@ import { paymentsOfOrder } from "@/lib/payments/store";
 import { octoPaymentView } from "@/lib/payments/octo-server";
 import { ONLINE_PROVIDER_LABELS, isOnlineProviderId } from "@/lib/config/payments";
 import { can } from "@/lib/admin/roles";
+import { FiscalReceipt } from "@/components/admin/FiscalReceipt";
 import { OctoRefund } from "@/components/admin/OctoRefund";
 import { adminTitle, t } from "@/lib/admin/i18n/server";
 import { ShipmentCard } from "@/components/admin/BtsSettingsForm";
@@ -222,8 +223,9 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
                   <span className="flex flex-col gap-1">
                     <span className="font-semibold">{PAYMENT_STATUS_LABEL[o.paymentStatus]}{o.paidAt ? ` · ${formatDateTime(o.paidAt)}` : ""}</span>
                     {payments.map((p) => (
-                      <span key={p.id} className="text-[13px] text-muted">
-                        {ONLINE_PROVIDER_LABELS[p.provider]} #{p.providerTxId.slice(-10)} · {som(p.amount / 100)} · {PAYMENT_STATE_LABEL[p.state]}{octoPaymentView(p)?.test ? ` · ${t("TEST")}` : ""}{octoPaymentView(p)?.surplus ? ` · ${t("ortiqcha toʻlov")}` : ""}
+                      <span key={p.id} className="flex flex-col gap-2 text-[13px] text-muted">
+                        <span>{ONLINE_PROVIDER_LABELS[p.provider]} #{p.providerTxId.slice(-10)} · {som(p.amount / 100)} · {PAYMENT_STATE_LABEL[p.state]}{octoPaymentView(p)?.test ? ` · ${t("TEST")}` : ""}{octoPaymentView(p)?.surplus ? ` · ${t("ortiqcha toʻlov")}` : ""}</span>
+                        <FiscalReceipt payment={p} />
                       </span>
                     ))}
                   </span>

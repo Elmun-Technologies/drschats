@@ -11,7 +11,7 @@ import { WORKER_TICK_KEY } from "@/lib/ops/health";
 import { expirePoints } from "@/lib/loyalty/server";
 import { notifyStartedDeals } from "@/lib/merch/deal-notify";
 import { sweepBotCarts } from "@/lib/bot/abandoned";
-import { submitDueClickFiscal } from "@/lib/payments/click-fiscal-server";
+import { fetchDueClickReceipts, submitDueClickFiscal } from "@/lib/payments/click-fiscal-server";
 import { runOctoTick } from "@/lib/payments/octo-server";
 import { runBtsTick } from "@/lib/shipping/bts/server";
 import { runYandexTick } from "@/lib/shipping/yandex/server";
@@ -98,6 +98,7 @@ export async function runMessagingTick(options: { now?: Date; flows?: boolean } 
       await job("octobank payments", runOctoTick);
       await job("unpaid orders", releaseUnpaidOrders);
       await job("click fiscal receipts", submitDueClickFiscal);
+      await job("click receipt links", fetchDueClickReceipts);
       await job("bts shipments", runBtsTick);
       await job("alerts", runAlerts);
     }
