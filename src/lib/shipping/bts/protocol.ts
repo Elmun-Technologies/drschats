@@ -278,8 +278,9 @@ export function placeKey(name: string): string {
   return name
     .toLowerCase()
     .replace(/[ʻʼ'‘’`´ʹ]/g, "")
+    .replace(/р-н\.?/g, " район ")
     .replace(/[^a-zа-яё0-9]+/gi, " ")
-    .replace(/(^| )(tumani|tuman|shahri|shahar|sh|t|район|г|город|district|city)(?= |$)/g, " ")
+    .replace(/(^| )(tumani|tuman|shahri|shahar|sh|t|район|туман|тумани|г|город|district|city)(?= |$)/g, " ")
     .replace(/\s+/g, "")
     .trim();
 }
