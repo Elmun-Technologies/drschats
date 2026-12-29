@@ -20,6 +20,7 @@ import { startYandexDelivery } from "./yandex-delivery.mjs";
 
 const SETUP = process.env.ADMIN_SETUP_TOKEN ?? "";
 const PAYME_KEY = process.env.PAYME_TEST_KEY ?? "";
+const RECEIPT_LINK = "https://ofd.soliq.uz/check?t=EP000000000025&r=121&c=20261229111345&s=800031554082";
 const CLICK_SECRET = process.env.CLICK_SECRET_KEY ?? "";
 const CLICK_SERVICE = process.env.CLICK_SERVICE_ID ?? "";
 const OCTO_API = process.env.OCTO_API_URL || "http://localhost:4010";
@@ -310,6 +311,8 @@ if (payOrder) {
   check("Payme: perform", performed.result?.state === 2, JSON.stringify(performed));
   check("Payme: repeated perform returns the same answer", JSON.stringify((await payme("PerformTransaction", { id: "e2e-payme-1" })).result) === JSON.stringify(performed.result));
   check("Payme: order is paid", (await latestOrder("901110002"))?.payment_status === "paid");
+  const fiscal = await payme("SetFiscalData", { id: "e2e-payme-1", type: "PERFORM", fiscal_data: { receipt_id: 121, status_code: 0, message: "accepted", terminal_id: "EP000000000025", fiscal_sign: "800031554082", qr_code_url: RECEIPT_LINK, date: "20261229111345" } });
+  check("Payme: the fiscal receipt is taken", fiscal.result?.success === true, JSON.stringify(fiscal));
 }
 
 /* ---------- 4. Click ---------- */
@@ -433,6 +436,11 @@ check("a saved select keeps the chosen option", (await bts.locator('[name="scope
 
 // Octobank: the owner sends the money back from the order page.
 if (cardOrder) {
+  if (payOrder) {
+    await owner.goto(`${BASE}/admin/orders/${payOrder.number}`, { waitUntil: "networkidle" });
+    const receipt = owner.getByRole("link", { name: "Fiskal chekni koʻrish" });
+    check("the panel opens the paid order's fiscal receipt", (await receipt.count()) === 1 && (await receipt.getAttribute("href")) === RECEIPT_LINK, await receipt.getAttribute("href").catch(() => "no link"));
+  }
   await owner.goto(`${BASE}/admin/orders/${cardOrder.number}`, { waitUntil: "networkidle" });
   const refund = owner.locator("form").filter({ has: owner.locator('[name="sure"]') });
   await refund.locator('[name="sure"]').check();

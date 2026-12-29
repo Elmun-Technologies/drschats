@@ -198,9 +198,9 @@ describe.skipIf(!url)("Yandex Delivery (Postgres)", () => {
 
   it("at night the order waits for the morning", async () => {
     const { onOrderPaid, runYandexTick, yandexDeliveryOf } = await import("./server");
-    // A one-minute window that is never now.
-    const minute = new Date(Date.now() + 5 * 3600_000 + 12 * 3600_000).toISOString().slice(11, 16);
-    state.config = { ...config, from: minute === "23:59" ? "23:58" : minute, to: "23:59" };
+    // A one-minute window in the other half of the Tashkent day, so it is never now.
+    const morning = new Date(Date.now() + 5 * 3600_000).getUTCHours() < 12;
+    state.config = { ...config, ...(morning ? { from: "23:58", to: "23:59" } : { from: "00:00", to: "00:01" }) };
     const n = await newOrder();
     await onOrderPaid(n);
     await runYandexTick();

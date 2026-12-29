@@ -326,6 +326,11 @@ va `orders.payment_status`/`paid_at` (`0015_online_payments.sql`).
    `lib/payments/click-fiscal*.ts`): Complete'dan soʻng darhol va ishchi har daqiqada
    qayta urinadi (`payments.fiscal_status`, 0036). Kerak: Click «Merchant user ID»
    (Integratsiyalar → Click) va kompaniya STIRi (Fiskal chek bloki).
+   **Chekni paneldan koʻrish** (`lib/payments/receipt.ts`, `FiscalReceipt`): buyurtma sahifasida «Toʻlov holati» ostida «Fiskal chekni koʻrish» —
+   soliq saytidagi chekning oʻzi. Payme uni toʻlovdan keyin `SetFiscalData` bilan yuboradi (qaytarish cheki alohida, `CANCEL`), Click'dan ishchi
+   `GET ofd_data/{service_id}/{payment_id}` bilan soʻraydi (30 martagacha, tobora siyrakroq). `payments.raw` da saqlanadi (`receipt`, `refundReceipt`);
+   havola faqat soliq.uz / payme.uz / paycom.uz / click.uz ga chiziladi. Chek toʻlov holatini hech qachon oʻzgartirmaydi. Bu ishga tushgunga qadar
+   oʻtgan Payme toʻlovlarining cheki kelmagan — toʻlov raqamini nusxalab, Payme kabinetidan qidiriladi. Octobank cheki hali olinmaydi.
 
 **Oqim:** checkout buyurtmani `payment_status='pending'` bilan saqlaydi va mijozni
 toʻlov sahifasiga yuboradi (summa — serverdagi jami, brauzerdan emas). Toʻlov tizimi
