@@ -100,6 +100,10 @@ export const orders = pgTable("orders", {
   /** 0044: handed to 1C by sale/query, and confirmed by sale/success (lib/onec). */
   onecSentAt: timestamp("onec_sent_at", { withTimezone: true }),
   onecExportedAt: timestamp("onec_exported_at", { withTimezone: true }),
+  /** 0060: the operator's payment reminders for an unpaid online order (lib/orders/payment-reminder.ts). */
+  paymentReminders: smallint("payment_reminders").notNull().default(0),
+  paymentRemindedAt: timestamp("payment_reminded_at", { withTimezone: true }),
+  paymentRemindedVia: text("payment_reminded_via").$type<"telegram" | "sms">(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -722,6 +726,30 @@ export const btsCities = pgTable("bts_cities", {
   regionCode: text("region_code").notNull(),
   name: text("name").notNull(),
   officeExists: boolean("office_exists").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/* Yandex Delivery in Tashkent — db/migrations/0059_yandex_deliveries.sql (lib/shipping/yandex) */
+export const yandexDeliveries = pgTable("yandex_deliveries", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  orderNumber: text("order_number").notNull(),
+  state: text("state").notNull().default("waiting"),
+  requestId: text("request_id").notNull(),
+  claimId: text("claim_id"),
+  claimStatus: text("claim_status"),
+  claimVersion: integer("claim_version").notNull().default(1),
+  /** So'm. */
+  price: integer("price"),
+  maxPrice: integer("max_price"),
+  trackingUrl: text("tracking_url"),
+  courier: text("courier"),
+  sourcePointId: bigint("source_point_id", { mode: "number" }),
+  manual: boolean("manual").notNull().default(false),
+  sendAfter: timestamp("send_after", { withTimezone: true }),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

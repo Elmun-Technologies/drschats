@@ -64,6 +64,8 @@
   --color-veil: #6b4226;
   --color-on-dark-2: #c9cdd1;
   --color-red: #c8161d;
+  /* Admin only: money that has come (owner, 2026-12-29). The shop itself stays without green. */
+  --color-paid: #15803d;
   /* Swiss Energy brand panel only (owner's decision, 2026-10) — not a sale colour. */
   --color-swiss: #d52b1e;
   /* Picot landing only (/brands/picot, official dealer, 2026-12): the brand's label navy and its light tint. */

@@ -170,6 +170,10 @@ describe("city codes", () => {
     expect(code("Chilonzor tumani, Bektemir tumani")).toBeNull();
     const more: BtsCity[] = [{ code: "0109", regionCode: "01", name: "Яккасарайский район", officeExists: true }, { code: "1000", regionCode: "10", name: "Toshkent tumani", officeExists: true }];
     expect(code("Toshkent shahri, Yakkasaroy tumani, 1", more)).toBe("0109");
+    // The everyday Russian short form, as the warehouse address was really typed.
+    const yakkasaroy = (name: string): BtsCity[] => [{ code: "0109", regionCode: "01", name, officeExists: true }];
+    expect(code("Ташкент, Яккасарай р-н, 1", yakkasaroy("Yakkasaroy"))).toBe("0109");
+    expect(code("Ташкент, Яккасарай р-н, 1", yakkasaroy("Яккасарайский район"))).toBe("0109");
   });
   it("compares names without the district words", () => {
     expect(placeKey("Mirzo Ulugʻbek tumani")).toBe(placeKey("mirzo ulug'bek"));

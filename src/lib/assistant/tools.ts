@@ -519,7 +519,7 @@ export const TOOLS = [
       const before = await getOrder(number);
       if (!before) return { error: "Buyurtma topilmadi." };
       if (before.status === status) return { ok: true, note: "Holat allaqachon shunday edi." };
-      const r = await runAction(() => setOrderStatus(formOf({ number, status })));
+      const r = await runAction(() => setOrderStatus(undefined, formOf({ number, status })));
       if (r.error) return { error: r.error };
       const after = await getOrder(number);
       return after?.status === status ? { ok: true, from: before.status, to: status } : { error: "Holat oʻzgarmadi." };

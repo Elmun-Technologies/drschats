@@ -95,7 +95,7 @@ export default async function AdminFlowsPage() {
           </label>
           <label className="flex min-h-11 items-center gap-3 text-[15px] text-ink">
             <input type="checkbox" name="statusChanged" defaultChecked={orderSms.statusChanged} className="h-5 w-5 accent-ink" />
-            {t("Holat oʻzgarganda (tasdiqlandi, yoʻlda, yetkazildi, bekor qilindi)")}
+            {t("Holat oʻzgarganda (toʻlandi, tasdiqlandi, yoʻlda, yetkazildi, bekor qilindi)")}
           </label>
           <Notice>
             {t("Eskiz har bir SMS matnini oldindan tasdiqlaydi. Yoqishdan oldin quyidagi shablonlarni my.eskiz.uz → SMS → Shablonlar boʻlimiga yuboring; tasdiqlanmagan matn yuborilmaydi va jurnalda «failed» boʻladi.")}

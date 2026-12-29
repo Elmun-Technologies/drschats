@@ -7,11 +7,13 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { getOrder } from "@/lib/admin/queries";
 import { botOrderEvents, ORDER_STATUSES, products } from "@/lib/db/schema";
-import { DELIVERY_LABEL, LOCALE_LABEL, NEXT_STATUS, PAYMENT_LABEL, PAYMENT_STATE_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL, STATUS_TONE, formatDateTime } from "@/lib/admin/order-labels";
-import { setOrderStatus, updateOrder } from "@/app/admin/_actions/orders";
+import { DELIVERY_LABEL, LOCALE_LABEL, NEXT_STATUS, PAYMENT_LABEL, PAYMENT_MARK, PAYMENT_STATE_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL, STATUS_TONE, formatDateTime } from "@/lib/admin/order-labels";
+import { remindPayment, setOrderStatus, switchToCash, updateOrder } from "@/app/admin/_actions/orders";
+import { reminderDeliveries } from "@/lib/orders/payment-reminder";
+import { REMINDER_GAP_HOURS, REMINDER_LIMIT, awaitsPayment, moveBlock, paymentMark, reminderState } from "@/lib/orders/stage";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { CopyButton } from "@/components/admin/CopyButton";
-import { Card, Field, PageHeader, Pill, buttonClass, inputClass, secondaryButtonClass, smallButtonClass, som, textareaClass, timeAgo } from "@/components/admin/ui";
+import { Card, Field, PageHeader, Pill, inputClass, secondaryButtonClass, smallButtonClass, som, textareaClass, timeAgo } from "@/components/admin/ui";
 import { describeAttribution } from "@/lib/analytics/attribution";
 import { lineTotal } from "@/lib/cart/pricing";
 import { discountAdjustment, pointsSpent } from "@/lib/promo/rules";
@@ -25,6 +27,10 @@ import { adminTitle, t } from "@/lib/admin/i18n/server";
 import { ShipmentCard } from "@/components/admin/BtsSettingsForm";
 import { isBtsTestServer } from "@/lib/shipping/bts/protocol";
 import { readBtsConfig, shipmentOf } from "@/lib/shipping/bts/server";
+import { YandexCard } from "@/components/admin/YandexDelivery";
+import { readYandexConfig } from "@/lib/shipping/yandex/config";
+import { YANDEX_REGION } from "@/lib/shipping/yandex/protocol";
+import { yandexDeliveryOf } from "@/lib/shipping/yandex/server";
 
 export const generateMetadata = () => adminTitle("Buyurtma");
 
@@ -45,13 +51,20 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
   if (!o) notFound();
   const db = getDb();
   const slugs = [...new Set(o.items.map((i) => i.slug))];
-  const [history, pics, payments, shipment, bts] = await Promise.all([
+  const [history, pics, payments, shipment, bts, yandexDelivery, yandex, reminders] = await Promise.all([
     db.select().from(botOrderEvents).where(eq(botOrderEvents.orderId, o.id)).orderBy(desc(botOrderEvents.createdAt)),
     slugs.length ? db.select({ slug: products.slug, id: products.id, cutout: products.cutout, images: products.images }).from(products).where(inArray(products.slug, slugs)) : Promise.resolve([]),
     paymentsOfOrder(o.number!).catch(() => []),
     shipmentOf(o.number!).catch(() => null),
     readBtsConfig().catch(() => null),
+    yandexDeliveryOf(o.number!).catch(() => null),
+    readYandexConfig().catch(() => null),
+    reminderDeliveries([o]).catch(() => new Map<number, never>()),
   ]);
+  const mark = PAYMENT_MARK[paymentMark(o)];
+  const unpaid = awaitsPayment(o);
+  const reminded = reminders.get(o.id);
+  const reminder = reminderState(o, new Date(), reminded === "failed");
   const picOf = new Map(pics.map((p) => [p.slug, { id: p.id, src: p.cutout ?? p.images[0] ?? null }]));
   const phoneDigits = o.customer.phone.replace(/\D/g, "");
   const phone9 = phoneDigits.slice(-9);
@@ -69,29 +82,68 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
       <PageHeader
         eyebrow={`${formatDateTime(o.createdAt)} · ${timeAgo(o.createdAt)}`}
         title={t("Buyurtma {number}", { number: o.number ?? "" })}
-        lead={<span className="inline-flex items-center gap-2"><Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status]}</Pill>{o.paymentStatus !== "unpaid" && <Pill tone={o.paymentStatus === "paid" ? "dark" : "outline"}>{PAYMENT_STATUS_LABEL[o.paymentStatus]}</Pill>}{!o.operatorNotifiedAt && <Pill tone="outline">{t("Telegram xabari yetib bormagan")}</Pill>}<span className="text-ink-2">{t("{n} dona · {sum}", { n: units, sum: som(o.total) })}</span></span>}
+        lead={<span className="inline-flex flex-wrap items-center gap-2"><Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status]}</Pill><Pill tone={mark.tone}>{t(mark.label)}</Pill>{!o.operatorNotifiedAt && <Pill tone="outline">{t("Telegram xabari yetib bormagan")}</Pill>}<span className="text-ink-2">{t("{n} dona · {sum}", { n: units, sum: som(o.total) })}</span></span>}
         actions={<>
           <a href={`/admin/print/orders/${o.number}`} target="_blank" rel="noopener noreferrer" className={secondaryButtonClass}>{t("Yuk varagʻi")}</a>
           <Link href="/admin/orders" className={secondaryButtonClass}>{t("← Buyurtmalar")}</Link>
         </>}
       />
 
+      {unpaid && (
+        <section aria-label={t("Toʻlov")} className="mb-4 rounded-[20px] border-2 border-red bg-white p-5">
+          <h2 className="text-[22px] font-extrabold leading-7 text-red">{t("Toʻlanmadi: {sum}", { sum: som(o.total) })}</h2>
+          <p className="mt-1 text-[15px] leading-6 text-ink-2">
+            {o.status === "shipped" ? t("Buyurtma joʻnatilgan, lekin puli kelmagan. Mijoz bilan bogʻlaning.") : t("Mijoz onlayn toʻlovni tanlagan, lekin pul kelmagan. Pul kelmaguncha tasdiqlab, BTS yoki kuryerga berib boʻlmaydi.")}
+          </p>
+          <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
+            <div className="flex flex-col gap-2">
+              {reminder === "ready" ? (
+                <ActionForm action={remindPayment} submitLabel={t("Toʻlovni eslatish")} className="flex flex-col gap-2 [&_button]:h-14 [&_button]:w-full [&_button]:text-[17px]">
+                  <input type="hidden" name="number" value={o.number ?? ""} />
+                </ActionForm>
+              ) : (
+                <p className="rounded-[12px] bg-tile px-4 py-3 text-[14px] font-semibold text-ink">
+                  {reminder === "limit" ? t("{n} ta eslatma yuborilgan — endi mijozga qoʻngʻiroq qiling.", { n: REMINDER_LIMIT }) : t("Eslatma yaqinda yuborilgan. Keyingisini {n} soatdan keyin yuborish mumkin.", { n: REMINDER_GAP_HOURS })}
+                </p>
+              )}
+              <p className="text-[13px] leading-[18px] text-muted">
+                {o.paymentRemindedAt
+                  ? `${t("Eslatma {n}/{max}", { n: o.paymentReminders, max: REMINDER_LIMIT })} · ${o.paymentRemindedVia === "sms" ? "SMS" : "Telegram"} · ${reminded === "failed" ? t("yetib bormadi") : reminded === "sent" ? t("yuborildi") : t("navbatda")} · ${formatDateTime(o.paymentRemindedAt)}`
+                  : t("Mijoz botga ulangan boʻlsa Telegramʼga, boʻlmasa SMS boradi: toʻlov havolasi va bizning telefon bilan.")}
+              </p>
+            </div>
+            {o.status !== "shipped" && (
+              <details className="rounded-[12px] bg-tile px-4 py-1 text-[14px] text-ink-2">
+                <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-semibold text-ink">{t("Mijoz naqd toʻlamoqchi")}<span aria-hidden>▾</span></summary>
+                <ActionForm action={switchToCash} submitLabel={t("Naqd toʻlovga oʻtkazish")} className="flex flex-col gap-3 pb-3">
+                  <input type="hidden" name="number" value={o.number ?? ""} />
+                  <label className="flex min-h-11 items-start gap-3 text-[14px] leading-5 text-ink">
+                    <input type="checkbox" name="agreed" className="mt-0.5 h-5 w-5 shrink-0 accent-ink" />
+                    <span>{t("Mijoz bilan gaplashdim: {sum} ni olganda naqd toʻlaydi", { sum: som(o.total) })}</span>
+                  </label>
+                </ActionForm>
+              </details>
+            )}
+          </div>
+        </section>
+      )}
+
       {o.status !== "delivered" && o.status !== "cancelled" && (
         <section aria-label={t("Tezkor amallar")} className="mb-4 flex flex-wrap items-center gap-2 rounded-[20px] bg-tile p-4">
-          <span className="mr-2 text-[15px] font-semibold text-ink">{t("Keyingi qadam:")}</span>
-          {next && (
-            <form action={setOrderStatus}>
-              <input type="hidden" name="number" value={o.number ?? ""} />
-              <input type="hidden" name="status" value={next.status} />
-              <button type="submit" className={buttonClass}>{t(next.label)}</button>
-            </form>
+          {next && moveBlock(o, next.status) === null && (
+            <>
+              <span className="mr-2 text-[15px] font-semibold text-ink">{t("Keyingi qadam:")}</span>
+              <ActionForm action={setOrderStatus} submitLabel={t(next.label)} className="flex flex-col gap-2">
+                <input type="hidden" name="number" value={o.number ?? ""} />
+                <input type="hidden" name="status" value={next.status} />
+              </ActionForm>
+            </>
           )}
           <a href={`tel:+${phoneDigits.length === 9 ? `998${phoneDigits}` : phoneDigits}`} className={secondaryButtonClass.replace("bg-tile", "bg-white")}>{t("Qoʻngʻiroq qilish")}</a>
-          <form action={setOrderStatus} className="ml-auto">
+          <ActionForm action={setOrderStatus} submitLabel={t("Bekor qilish")} className="ml-auto flex flex-col gap-2 [&_button]:bg-transparent [&_button]:text-red [&_button:hover]:bg-white">
             <input type="hidden" name="number" value={o.number ?? ""} />
             <input type="hidden" name="status" value="cancelled" />
-            <button type="submit" className="inline-flex h-12 items-center rounded-[12px] px-4 text-[15px] font-semibold text-red hover:bg-white">{t("Bekor qilish")}</button>
-          </form>
+          </ActionForm>
         </section>
       )}
 
@@ -182,7 +234,10 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
-          {o.delivery.method !== "pickup" && (shipment || bts?.enabled) && <ShipmentCard number={o.number ?? ""} shipment={shipment} enabled={Boolean(bts?.enabled)} test={Boolean(bts && isBtsTestServer(bts))} />}
+          {(yandexDelivery || (!unpaid && yandex?.enabled && o.delivery.method !== "pickup" && o.delivery.region === YANDEX_REGION)) && (
+            <YandexCard order={{ number: o.number ?? "", status: o.status, paymentStatus: o.paymentStatus, delivery: o.delivery }} delivery={yandexDelivery} enabled={Boolean(yandex?.enabled)} maxPrice={yandex?.maxPrice ?? 0} />
+          )}
+          {o.delivery.method !== "pickup" && (shipment?.providerOrderId || (!unpaid && (shipment || bts?.enabled))) && <ShipmentCard number={o.number ?? ""} shipment={shipment} enabled={Boolean(bts?.enabled)} test={Boolean(bts && isBtsTestServer(bts))} />}
           {can(admin.role, "integrations") &&
             payments.map((p) => {
               const octo = octoPaymentView(p);

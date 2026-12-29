@@ -2,7 +2,7 @@ import "server-only";
 
 import { desc, gte, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { orders, type OrderStatus } from "@/lib/db/schema";
+import { orders, type OrderStatus, type PaymentStatus } from "@/lib/db/schema";
 import type { OrderAttribution, OrderRequest } from "@/lib/shopflow/types";
 import { t } from "@/lib/admin/i18n/server";
 
@@ -16,6 +16,8 @@ type AnalyticsOrder = {
   customer: OrderRequest["customer"];
   items: OrderRequest["items"];
   attribution: OrderAttribution | null;
+  payment: OrderRequest["payment"] | null;
+  paymentStatus: PaymentStatus;
   createdAt: Date;
 };
 
@@ -199,6 +201,8 @@ export async function getOrderMetrics(days: ReportRange = 30): Promise<OrderMetr
         customer: orders.customer,
         items: orders.items,
         attribution: orders.attribution,
+        payment: orders.payment,
+        paymentStatus: orders.paymentStatus,
         createdAt: orders.createdAt,
       })
       .from(orders)

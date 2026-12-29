@@ -11,6 +11,9 @@ import { notifyOperator } from "@/lib/notifications/operator";
 import { claimOnce } from "@/lib/ops/state";
 import { applyOrderStatus } from "@/lib/orders/status";
 import { formatMoney } from "@/lib/utils";
+import { carrierOf } from "@/lib/shipping/carrier";
+import { readYandexConfig } from "@/lib/shipping/yandex/config";
+import { YANDEX_REGION } from "@/lib/shipping/yandex/protocol";
 import { BtsClient, BtsError } from "./client";
 import {
   BTS_REGION_CODES,
@@ -264,6 +267,9 @@ export async function shipOrder(orderNumber: string, options: { manual?: boolean
   if (!order) return { ok: false, reason: "Buyurtma topilmadi" };
   const verdict = shipVerdict(order, config, manual);
   if (verdict !== "ok") return { ok: false, reason: VERDICT_TEXT[verdict], skipped: true };
+  // One parcel, one carrier: Tashkent is Yandex's while it is on, unless the operator sends the order here by hand.
+  if (!manual && order.delivery.region === YANDEX_REGION && (await readYandexConfig()).enabled) return { ok: false, reason: "Toshkent shahri — Yandex Dostavka", skipped: true };
+  if ((await carrierOf(orderNumber)) === "yandex") return { ok: false, reason: "Yandex kuryeri chaqirilgan — avval Yandexda bekor qiling", skipped: true };
   if (missing.length || !client) {
     const reason = `BTS sozlamalari toʻliq emas: ${missing.join(", ")}`;
     await blockShipment(orderNumber, reason, manual);

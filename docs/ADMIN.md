@@ -66,7 +66,7 @@ yashil yo'q (`src/components/admin/ui.tsx`).
 |---|---|
 | Bosh sahifa | hozir saytdagilar, tashrif / konversiya / buyurtma / savdo / o'rtacha chek (oldingi davr bilan), «E'tibor talab qiladi» (yangi buyurtmalar, tashlab ketilgan savatlar, kursi tugayotganlar, ochiq murojaatlar), kunlik grafiklar, sayt voronkasi, kanallar |
 | Analitika | tashrif, sessiya, sahifa ko'rish, konversiya; kanallar jadvali (tashrif → xaridor → savdo), mahsulot qiziqishi (ko'rdi / savatga / sotildi), qurilmalar, sahifalar, saytdagi qidiruvlar |
-| Buyurtmalar | holat chiplari (sonlari bilan), qidiruv, manba; tafsilotda mijoz profili va «Saytdagi yo'li» havolasi |
+| Buyurtmalar | sukut — **bosqichlar doskasi** ([pastda](#buyurtmalar-doskasi-0060)); «Roʻyxat va hisobot» (`?view=list`): toʻlov ustuni, holat va davr chiplari, qidiruv, manba, CSV; tafsilotda mijoz profili va «Saytdagi yo'li» havolasi |
 | Mijozlar | telefon bo'yicha birlashtirilgan mijozlar: bosqich (yangi / qayta / VIP / faolligi pasaygan), jami xarid, oxirgi xariddan beri kunlar; profilda buyurtmalar, xarid oralig'i, saytdagi harakatlari (barcha qurilmalar), izohlar |
 | Mijozlar yo'li | saytga kirgan har bir odam: manba, bosqich (kirdi → mahsulot ko'rdi → savat → rasmiylashtirish → sotib oldi), savatdagi mahsulotlar, tashriflar bo'yicha harakatlar tarixi |
 | Voronka | sayt voronkasi va har bosqichdagi yo'qotish (retarget segmentiga havola) + buyurtma bajarilishi va holatlar kanbani |
@@ -161,6 +161,20 @@ mumkin, lekin **narx serverda har doim to'g'ri**.
   qurilmasi telefon bo'yicha birlashadi.
 - O'qish: `src/lib/admin/crm.ts` (voronka, kanallar, mahsulot qiziqishi),
   `segments.ts` (auditoriyalar), `segment-export.ts` (CSV, xesh).
+
+## Buyurtmalar doskasi (0060)
+
+`/admin/orders` — chapdan oʻngga bosqichlar (`lib/orders/stage.ts` sof qoida, `lib/admin/order-board.ts` oʻqish, `components/admin/OrderBoard.tsx`):
+
+1. **Buyurtma bermadi** (`lib/admin/warm-leads.ts`) — faqat **telefoni maʼlum** odamlar: savatga solgan / buyurtma formasini ochgan (14 kun), bot savati, yangi ariza, mahsulot koʻrgan (7 kun). Anonim tashriflar chiqmaydi. Mijoz formaga yozib, yubormagan raqam **yigʻilmaydi** (siyosat 3-boʻlim).
+2. **Toʻlanmadi** (qizil) — onlayn toʻlov tanlangan, pul kelmagan (`awaitsPayment`).
+3. **Yangi buyurtma** — toʻlangan yoki naqd. 4. **Tasdiqlandi**. 5. **Yoʻlda** (tashuvchi bilan). 6–7. **Yetkazildi**, **Bekor qilindi** — oxirgi 7 kun.
+
+- Har kartada toʻlov belgisi (`PAYMENT_MARK`), keyingi qadam tugmasi va holatni kim oʻzgartirgani (audit jurnalidan; tashuvchi oʻzi oʻzgartirgan boʻlsa — yozilmaydi).
+- **Himoya**: `moveOrder` (`_actions/orders.ts`) toʻlanmagan yoki puli qaytarilgan onlayn buyurtmani tasdiqlash / joʻnatishga oʻtkazmaydi — doska, buyurtma sahifasi, «Holat va izoh» va AI yordamchi uchun bitta yoʻl. BTS va Yandex kartalari ham bunday buyurtmada chiqmaydi. Mijoz naqd toʻlamoqchi boʻlsa — sahifada «Naqd toʻlovga oʻtkazish» (belgi bilan, auditda).
+- **«Toʻlovni eslatish»** (`lib/orders/payment-reminder.ts`): bot chati boʻlsa Telegram, boʻlmasa SMS (Eskizda shablon tasdiqlangan boʻlishi shart). Toʻlov havolasi (`/track`) va doʻkon telefoni bilan. 3 soatda bir, jami 3 marta; yetib bormagan boʻlsa darhol qayta mumkin. SMS 22:00–08:00 da ertalabga suriladi. Eslatmadan keyin 6 soat davomida avtomatik bekor qilish toʻxtab turadi.
+- **Mijozga xabarlar** har bosqichda oʻzi ketadi: qabul qilindi → toʻlov qabul qilindi (`notifyCustomerOfPayment`) → tasdiqlandi → yoʻlda → yetkazildi / bekor qilindi. Botda boʻlsa Telegram, boʻlmasa SMS (Eskiz ulangan va `/admin/flows` → «Buyurtma SMS'lari» yoqilgan boʻlsa).
+- **«Savatni eslatish»**: buyurtma yoʻq — qonunan reklama, shuning uchun marketing navbati qoidalari (rozilik, STOP, 09:00–18:00, chastota). Rozilik boʻlmasa tugma «faqat qoʻngʻiroq» deydi.
 
 ## Promokodlar
 
@@ -397,6 +411,34 @@ testli; `client.ts` — HTTP va token; `server.ts` — bazaga yozish, triggerlar
   operatorga BTS raqami bilan 🚨 xabar (qayta yubormaslik uchun).
 - BTS hujjatidagi noaniqliklar: webhook formatida maydon nomi berilmagan (har maydon JSON sifatida sinab koʻriladi),
   ishchi server manzili hujjatda yoʻq — shartnoma bilan olinadi.
+
+## Yetkazish — Yandex Dostavka, Toshkent (0059)
+
+`/admin/integrations` → «Yetkazish — Yandex Dostavka (Toshkent)», sukut **oʻchiq**. Kod: `src/lib/shipping/yandex/` (`protocol.ts` — sof
+qoidalar, testli; `client.ts` — HTTP; `config.ts`; `server.ts` — qator, triggerlar, ishchi), jadval `yandex_deliveries` (buyurtmaga bitta).
+Haqiqiy Yandex bilan **hali sinalmagan**: test serveri yoʻq, har tasdiqlangan chaqiruv — haqiqiy kuryer va pul. Soxta server bilan sinov:
+`delivery.db.test.ts`, `scripts/e2e/yandex-delivery.mjs`.
+
+**Ulash (bir marta):** Yandex Dostavka kabineti (delivery.yandex.uz, shartnoma) → «Integratsiya» → token → panelga (shifrlanadi; env
+`YANDEX_DELIVERY_TOKEN` — zaxira) → ombor manzili va nuqtasi (Yandex xaritadan koordinata), masʼul, telefon, email → «Saqlash» → «Narxni soʻrab
+tekshirish» (kuryer chaqirilmaydi) → «yoqish» → bitta haqiqiy buyurtma bilan sinash.
+
+**Oqim:**
+- Toʻlov keldi (yoki sozlamaga qarab «Tasdiqlash») → faqat qator yoziladi; Yandexʼga ishchi har daqiqada murojaat qiladi (`runYandexTick`), toʻlov
+  callbacki kutmaydi: `claims/create` → narx → chegaradan oshmasa `claims/accept` → holatni soʻrab turish (webhook yoʻq: Yandex uni eskirgan deydi).
+- Kuryer olib ketdi → «Yoʻlda», topshirdi → «Yetkazildi» (`applyOrderStatus`, faqat oldinga). `/track` da kuryer xaritasi havolasi.
+- Operatorga xabar (mijoz maʼlumotisiz): kuryer chaqirildi, omborga kelmoqda, nuqta yoʻq, narx qimmat, topilmadi, qaytmoqda, qaytdi.
+- «Kuryerni hozir chaqirish» (buyurtma sahifasi) — ish vaqtini kutmaydi. Naqd buyurtma faqat shu tugma bilan va «Mijoz pulni oldindan toʻladi» belgisi bilan.
+
+**Qoidalar:**
+- Faqat Toshkent shahri, kuryer usuli, toʻlangan. Yoqilganda BTS Toshkentni avtomatik olmaydi; bitta buyurtma — bitta tashuvchi (`lib/shipping/carrier.ts`).
+- Nuqta: mijozning GPS nuqtasi ≤ 150 m aniqlikda va shahar ichida boʻlsa; boʻlmasa «Sizni kutmoqda» — operator koordinata yoki xarita havolasini qoʻyadi.
+  Kassada nuqta majburiy emas (GPSʼni rad etgan mijoz buyurtmasiz qolmasin).
+- Narx chegaradan (sukut 40 000 soʻm) qimmat boʻlsa kuryer chaqirilmaydi, operator rozi boʻlgach qayta soʻraladi (kelishilgan narx +10%).
+- Ombor yopiq boʻlsa (sukut 09:00–18:00, yakshanba dam) ochilish vaqtiga qoldiriladi.
+- Ikki kuryer boʻlmaydi: javobsiz qolgan chaqiruv oʻsha `request_id` bilan takrorlanadi; bekor qilingan qatorning kech tasdigʻi Yandexda ham bekor qilinadi.
+- Bekor qilish kuryer omborga kelguncha bepul; keyin pullik — faqat operator belgilasa.
+- Kuryerga mahsulot nomi yuborilmaydi (hammaga, 18+ dan qatʼi nazar), faqat buyurtma raqami.
 
 ## 1C — «Обмен с сайтом» (0044)
 

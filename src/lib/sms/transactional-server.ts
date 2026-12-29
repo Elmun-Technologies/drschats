@@ -7,7 +7,7 @@ import { SITE_HOST } from "@/lib/config/site";
 import { BRAND } from "@/lib/brand";
 import { queueMessage } from "@/lib/messaging/outbox";
 import { orderTrackToken } from "@/lib/messaging/tokens";
-import { announceOrderStatus } from "@/lib/bot/store";
+import { announceOrderNotice, announceOrderStatus } from "@/lib/bot/store";
 import type { OrderStatus } from "@/lib/db/schema";
 import {
   TRANSACTIONAL_SMS_KEY,
@@ -78,4 +78,10 @@ export async function notifyCustomerOfOrder(
   const viaTelegram = await announceOrderStatus(orderNumber, status, extra);
   if (viaTelegram) return;
   await queueOrderSms(orderNumber, status).catch((err: Error) => console.error(`[sms] order ${orderNumber} ${status} not queued:`, err.message));
+}
+
+/** The money has come: the customer hears it the same way — the bot, otherwise an SMS. Never throws. */
+export async function notifyCustomerOfPayment(orderNumber: string, provider: string): Promise<void> {
+  if (await announceOrderNotice(orderNumber, "paid", provider)) return;
+  await queueOrderSms(orderNumber, "paid").catch((err: Error) => console.error(`[sms] order ${orderNumber} paid not queued:`, err.message));
 }

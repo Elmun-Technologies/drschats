@@ -14,6 +14,7 @@ import { sweepBotCarts } from "@/lib/bot/abandoned";
 import { submitDueClickFiscal } from "@/lib/payments/click-fiscal-server";
 import { runOctoTick } from "@/lib/payments/octo-server";
 import { runBtsTick } from "@/lib/shipping/bts/server";
+import { runYandexTick } from "@/lib/shipping/yandex/server";
 
 /*
   The message worker. Runs inside the Next.js server process (started from
@@ -105,6 +106,8 @@ export async function runMessagingTick(options: { now?: Date; flows?: boolean } 
       await expirePoints(now).catch((err: Error) => console.error("[loyalty] expiry job failed:", err.message));
       await job("retention", runRetention);
     }
+    // Every tick: a price is good for ten minutes and a courier arrives in fifteen.
+    await job("yandex deliveries", runYandexTick);
     await job("clock events", () => refreshOnClockEvents(options.now ?? new Date()));
     // Messages the flows just queued go out in the same tick.
     const outbox = options.now ? await drainOutboxFor(0, () => options.now!) : await drainOutboxFor(DRAIN_BUDGET_MS);

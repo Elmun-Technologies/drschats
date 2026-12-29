@@ -38,6 +38,8 @@ export const INTEGRATION_SETTING_KEYS = [
   // BTS Express (lib/shipping/bts): the API account; the rest of its settings are plain (site_settings "shipping.bts").
   "bts.login",
   "bts.password",
+  // Yandex Delivery (lib/shipping/yandex): the account's OAuth token; the rest is plain (site_settings "shipping.yandex").
+  "yandexDelivery.token",
   // 1C «Обмен с сайтом» (lib/onec): the login and password 1C's exchange node uses on the site.
   "onec.login",
   "onec.password",
@@ -66,6 +68,8 @@ export interface RuntimeIntegrationSettings {
   assistant: { apiKey: string; model: string };
   /** BTS Express API account; empty — the integration cannot run. Other options: site_settings "shipping.bts" (lib/shipping/bts/server.ts). */
   bts: { login: string; password: string };
+  /** Yandex Delivery; empty — no courier can be called. Other options: site_settings "shipping.yandex". */
+  yandexDelivery: { token: string };
   /** The credentials 1C's exchange node sends; empty — the exchange answers «failure». */
   onec: { login: string; password: string };
 }
@@ -107,6 +111,7 @@ const ENVIRONMENT: Record<IntegrationSettingKey, string> = {
   "assistant.model": "",
   "bts.login": process.env.BTS_LOGIN?.trim() ?? "",
   "bts.password": process.env.BTS_PASSWORD?.trim() ?? "",
+  "yandexDelivery.token": process.env.YANDEX_DELIVERY_TOKEN?.trim() ?? "",
   "onec.login": process.env.ONEC_LOGIN?.trim() ?? "",
   "onec.password": process.env.ONEC_PASSWORD?.trim() ?? "",
 };
@@ -216,6 +221,7 @@ async function loadEffectiveSettings(): Promise<LoadedSettings> {
       },
       assistant: { apiKey: value("assistant.apiKey"), model: value("assistant.model") },
       bts: { login: value("bts.login"), password: value("bts.password") },
+      yandexDelivery: { token: value("yandexDelivery.token") },
       onec: { login: value("onec.login"), password: value("onec.password") },
     },
     storedKeys: stored.keys,
@@ -287,6 +293,7 @@ export interface IntegrationAdminOverview {
   fiscal: { shippingMxik: string; shippingPackage: string; vatPercent: number; tin: string };
   assistant: { configured: boolean; keyManagedInAdmin: boolean; model: string };
   bts: { login: string; loginManagedInAdmin: boolean; passwordConfigured: boolean; passwordManagedInAdmin: boolean };
+  yandexDelivery: { tokenConfigured: boolean; tokenManagedInAdmin: boolean };
   onec: { login: string; loginManagedInAdmin: boolean; passwordConfigured: boolean; passwordManagedInAdmin: boolean };
 }
 
@@ -382,6 +389,7 @@ export async function getIntegrationAdminOverview(): Promise<IntegrationAdminOve
       passwordConfigured: Boolean(settings.bts.password),
       passwordManagedInAdmin: adminOverride("bts.password"),
     },
+    yandexDelivery: { tokenConfigured: Boolean(settings.yandexDelivery.token), tokenManagedInAdmin: adminOverride("yandexDelivery.token") },
     onec: {
       login: settings.onec.login,
       loginManagedInAdmin: adminOverride("onec.login"),
