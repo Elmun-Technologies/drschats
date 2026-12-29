@@ -405,8 +405,13 @@ testli; `client.ts` — HTTP va token; `server.ts` — bazaga yozish, triggerlar
   sozlamada «Hammasi»); «BTSʼga yuborish» tugmasi Toshkentni ham beradi. Onlayn buyurtma faqat toʻlov kelgach.
 - Pul: naqd buyurtmada `bringBackMoney=1`, `back_money` = buyurtma jami (BTS kuryeri oladi); onlayn toʻlanganda 0.
 - 18+ (`delivery.discreet`): qadoq 91 «Черный пакет», mahsulot nomlari (`postTypes`) yuborilmaydi.
-- Tuman: mijoz yozgan tuman `bts_cities` dan nomi boʻyicha (apostrof va «tumani/shahri» soʻzlarisiz) topiladi;
-  topilmasa viloyat markazi qoʻyiladi va admin/operatorga «tumanni aniqlang» chiqadi.
+- Mahsulot nomi va kodi (`postTypes`) — BTSʼda koʻpi bilan **20 belgi**, uzun boʻlsa BTS butun buyurtmani rad etadi (hujjatda yozilmagan,
+  haqiqiy serverda chiqdi, 2026-12-29). Nom kesiladi, kod kesilib oxiriga nazorat belgisi qoʻshiladi — oʻxshash mahsulotlar aralashmaydi.
+- Tuman: buyurtmadagi tuman `bts_cities` dan nomi boʻyicha topiladi (oʻzbek yoki rus yozuvi, shahar va tuman ajratiladi). **Topilmasa
+  joʻnatma yaratilmaydi** — taxminan viloyat markaziga yuborilmaydi: operatorga bir marta xabar, buyurtma sahifasida «BTS tumani» roʻyxati
+  chiqadi. Topilsa, tugmadan oldin «BTS olib boradi: …» koʻrinadi.
+- **«Manzilni tuzatish»** (buyurtma sahifasi, `updateOrderAddress`): viloyat, tuman, koʻcha, xonadon, moʻljal; kerak boʻlsa xaritadagi
+  nuqta olib tashlanadi. Posilka kuryer xizmatida boʻlsa yoki buyurtma yopilgan boʻlsa — mumkin emas. Narx va toʻlov oʻzgarmaydi, auditga yoziladi.
 - Bitta buyurtmaga bitta joʻnatma: qator BTS chaqirilayotganda qulflanadi. BTS yaratib, bazaga yozib boʻlmasa —
   operatorga BTS raqami bilan 🚨 xabar (qayta yubormaslik uchun).
 - BTS hujjatidagi noaniqliklar: webhook formatida maydon nomi berilmagan (har maydon JSON sifatida sinab koʻriladi),

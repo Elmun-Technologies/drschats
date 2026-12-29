@@ -70,4 +70,44 @@ describe.skipIf(!url)("BTS shipments (Postgres)", () => {
     expect((await shipmentOf(confirmed))?.attempts).toBe(2);
     expect((await shipmentOf(shipped))?.attempts).toBe(1);
   });
+
+  it("holds an order whose district BTS does not list, and sends it once the address or the district is set", async () => {
+    const { getDb } = await import("@/lib/db/client");
+    const { sql } = await import("drizzle-orm");
+    const { btsCityFor, runBtsTick, shipOrder, shipmentOf } = await import("./server");
+    state.config = { ...DEFAULT_BTS_CONFIG, enabled: true, scope: "all", sender } satisfies BtsConfig;
+    const orders: { receiver: { city_code: string }; cargo: { postTypes: { name: string; code: string }[] } }[] = [];
+    vi.stubGlobal("fetch", async (input: string | URL, init?: RequestInit) => {
+      const path = new URL(String(input)).pathname;
+      if (path === "/auth/login") return Response.json({ status: true, data: { access_token: "t" } });
+      if (path === "/v1/directory/cities") return Response.json({ status: true, data: { items: [{ code: "9901", name: "Urgut tumani" }, { code: "9902", name: "Samarqand shahri" }] } });
+      if (path === "/v1/order/add") {
+        orders.push(JSON.parse(String(init?.body)));
+        return Response.json({ status: true, data: { orderId: 7_000_000 + Math.floor(Math.random() * 1e6), barcode: "B1", status: { code: 100 }, cost: 20_000 } });
+      }
+      return Response.json({ status: false }, { status: 404 });
+    });
+    const setDistrict = (number: string, district: string) =>
+      getDb().execute(sql`update orders set delivery = delivery || ${JSON.stringify({ district })}::jsonb, items = ${JSON.stringify([{ productId: "x", slug: "dr-frei-kids-multivitamins-20", name: "Dr. Frei Kids Multivitaminlar 20", quantity: 1, unitPrice: 76000 }])}::jsonb where number = ${number}`);
+    const [first, second] = [await paidOrder("confirmed"), await paidOrder("confirmed")];
+    await setDistrict(first, "Dushanbe");
+    await setDistrict(second, "Dushanbe");
+
+    expect((await btsCityFor({ region: "samarkand", district: "Dushanbe" }))?.city).toBeNull();
+    const held = await shipOrder(first);
+    expect(held).toMatchObject({ ok: false });
+    await runBtsTick();
+    expect(orders).toHaveLength(0);
+    expect((await shipmentOf(first))?.lastError).toContain("Dushanbe");
+    expect(state.sent.filter((s) => s.includes(first))).toHaveLength(1);
+
+    await setDistrict(first, "Urgut tumani");
+    expect(await shipOrder(first, { manual: true })).toMatchObject({ ok: true, created: true });
+    // A code that is not BTS's is refused like an unknown district; a listed one sends the parcel there.
+    expect(await shipOrder(second, { manual: true, cityCode: "0000" })).toMatchObject({ ok: false });
+    expect(await shipOrder(second, { manual: true, cityCode: "9902" })).toMatchObject({ ok: true, created: true });
+    vi.unstubAllGlobals();
+    expect(orders.map((o) => o.receiver.city_code)).toEqual(["9901", "9902"]);
+    expect(orders[0].cargo.postTypes[0].name.length).toBeLessThanOrEqual(20);
+  });
 });

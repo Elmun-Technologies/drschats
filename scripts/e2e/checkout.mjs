@@ -38,7 +38,7 @@ await page.locator('input[autocomplete="name"]').fill("Aziza Karimova");
 await page.locator('input[autocomplete="tel"]').fill("+998901234567");
 await page.locator('input[autocomplete="email"]').fill("aziza@example.com");
 await page.locator('select').first().selectOption({ index: 1 });
-await page.locator('input[autocomplete="street-address"]').fill("Chilonzor 9-42");
+await page.locator('input[name="street"]').fill("Chilonzor 9-42");
 await page.screenshot({ path: "/home/user/e2e/cart-filled.png", fullPage: false });
 const submit = page.locator('#checkout-form button[type="submit"]').first();
 log("submit label", await submit.innerText());

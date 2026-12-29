@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { googleMapsUrl, inUzbekistan, normalisePoint, type GeoPoint, type ReverseAddress } from "@/lib/checkout/location";
+import { MAX_ACCURACY_M, STREET_ACCURACY_M, googleMapsUrl, inUzbekistan, normalisePoint, type GeoPoint, type ReverseAddress } from "@/lib/checkout/location";
 import { cn } from "@/lib/utils";
 
-type Status = "idle" | "locating" | "denied" | "outside" | "failed";
+type Status = "idle" | "locating" | "denied" | "outside" | "imprecise" | "failed";
 
 /*
   «Joylashuvimni aniqlash»: the phone's own position, asked once on a tap
@@ -37,7 +37,14 @@ export function LocationPicker({
       (pos) => {
         const point = normalisePoint({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy });
         if (!inUzbekistan(point)) {
+          onChange(null);
           setStatus("outside");
+          return;
+        }
+        const accuracy = point.accuracy ?? 0;
+        if (accuracy > MAX_ACCURACY_M) {
+          onChange(null);
+          setStatus("imprecise");
           return;
         }
         onChange(point);
@@ -47,25 +54,34 @@ export function LocationPicker({
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ lat: point.lat, lng: point.lng, locale }),
         })
-          .then((res) => (res.ok ? (res.json() as Promise<ReverseAddress>) : null))
-          .then((address) => {
-            if (address) onAddress(address);
+          .then(async (res) => {
+            // The map says another country (Dushanbe is inside our box): not a place we deliver to.
+            if (res.status === 422) {
+              onChange(null);
+              setStatus("outside");
+              return;
+            }
+            if (!res.ok) return;
+            const address = (await res.json()) as ReverseAddress;
+            onAddress(accuracy > STREET_ACCURACY_M ? { ...address, street: undefined } : address);
           })
           .catch(() => {
             // The pin is already on the order; the street is typed by hand.
           });
       },
       (err) => setStatus(err.code === err.PERMISSION_DENIED ? "denied" : "failed"),
-      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
     );
   }
+
+  const problem = status === "denied" || status === "outside" || status === "imprecise" || status === "failed" ? t(status) : null;
 
   if (value) {
     const span = 0.003;
     const embed =
       `https://www.openstreetmap.org/export/embed.html?bbox=${value.lng - span * 1.6},${value.lat - span},${value.lng + span * 1.6},${value.lat + span}` +
       `&layer=mapnik&marker=${value.lat},${value.lng}`;
-    const rough = typeof value.accuracy === "number" && value.accuracy > 150;
+    const rough = typeof value.accuracy === "number" && value.accuracy > STREET_ACCURACY_M;
     return (
       <div className="flex flex-col gap-3 rounded-[14px] bg-tile p-4">
         <span className="flex items-start gap-3">
@@ -82,18 +98,13 @@ export function LocationPicker({
           tabIndex={-1}
           className="h-44 w-full rounded-[12px] border-0 bg-bg lg:h-56"
         />
-        <p className="text-[13px] leading-[18px] text-ink-2" role={rough || status === "denied" || status === "failed" || status === "outside" ? "status" : undefined}>
-          {status === "denied"
-            ? t("denied")
-            : status === "outside"
-              ? t("outside")
-              : status === "failed"
-                ? t("failed")
-                : rough
-                  ? t("rough", { meters: Math.round(value.accuracy ?? 0) })
-                  : typeof value.accuracy === "number"
-                    ? t("accurate", { meters: Math.max(5, Math.round(value.accuracy)) })
-                    : t("confirm")}
+        <p className="text-[13px] leading-[18px] text-ink-2" role={rough || problem ? "status" : undefined}>
+          {problem ??
+            (rough
+              ? t("rough", { meters: Math.round(value.accuracy ?? 0) })
+              : typeof value.accuracy === "number"
+                ? t("accurate", { meters: Math.max(5, Math.round(value.accuracy)) })
+                : t("confirm"))}
         </p>
         <span className="-mx-3 -mb-2 flex flex-wrap items-center gap-1">
           <button
@@ -138,8 +149,8 @@ export function LocationPicker({
         <PinIcon className="h-5 w-5" />
         {status === "locating" ? t("locating") : t("button")}
       </button>
-      <p className="text-[13px] leading-[18px] text-muted" role={status === "idle" || status === "locating" ? undefined : "status"}>
-        {status === "denied" ? t("denied") : status === "outside" ? t("outside") : status === "failed" ? t("failed") : t("hint")}
+      <p className="text-[13px] leading-[18px] text-muted" role={problem ? "status" : undefined}>
+        {problem ?? t("hint")}
       </p>
     </div>
   );

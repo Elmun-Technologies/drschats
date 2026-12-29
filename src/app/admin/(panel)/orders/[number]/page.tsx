@@ -25,8 +25,10 @@ import { can } from "@/lib/admin/roles";
 import { OctoRefund } from "@/components/admin/OctoRefund";
 import { adminTitle, t } from "@/lib/admin/i18n/server";
 import { ShipmentCard } from "@/components/admin/BtsSettingsForm";
+import { OrderAddressForm } from "@/components/admin/OrderAddressForm";
 import { isBtsTestServer } from "@/lib/shipping/bts/protocol";
-import { readBtsConfig, shipmentOf } from "@/lib/shipping/bts/server";
+import { carrierOf } from "@/lib/shipping/carrier";
+import { btsCityFor, readBtsConfig, shipmentOf } from "@/lib/shipping/bts/server";
 import { YandexCard } from "@/components/admin/YandexDelivery";
 import { readYandexConfig } from "@/lib/shipping/yandex/config";
 import { YANDEX_REGION } from "@/lib/shipping/yandex/protocol";
@@ -71,6 +73,9 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
   const next = NEXT_STATUS[o.status];
   const changes = history.filter((event) => event.status !== "new").reverse();
   const address = [regionName(o.delivery.region), o.delivery.address].filter(Boolean).join(", ");
+  // Correctable until a courier service holds the parcel.
+  const addressOpen = o.delivery.method === "courier" && o.status !== "delivered" && o.status !== "cancelled" && (await carrierOf(o.number!).catch(() => null)) === null;
+  const btsChoice = addressOpen && bts?.enabled ? await btsCityFor(o.delivery).catch(() => null) : null;
   const units = o.items.reduce((sum, item) => sum + item.quantity, 0);
   // The order-level discount (promo code or first order) is part of totals.discount; shown as its own line.
   const adjustment = discountAdjustment(o.totals.adjustments);
@@ -230,6 +235,12 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
               </Row>
               <Row label={t("Telegram")}>{o.telegramChatId ? t("Holat botda xabar qilinadi") : null}</Row>
             </dl>
+            {addressOpen && (
+              <OrderAddressForm
+                number={o.number ?? ""}
+                address={{ region: o.delivery.region, district: o.delivery.district, street: o.delivery.street ?? (o.delivery.district ? "" : o.delivery.address), house: o.delivery.house, apartment: o.delivery.apartment, landmark: o.delivery.landmark, hasPin: Boolean(o.delivery.location) }}
+              />
+            )}
           </Card>
         </div>
 
@@ -237,7 +248,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
           {(yandexDelivery || (!unpaid && yandex?.enabled && o.delivery.method !== "pickup" && o.delivery.region === YANDEX_REGION)) && (
             <YandexCard order={{ number: o.number ?? "", status: o.status, paymentStatus: o.paymentStatus, delivery: o.delivery }} delivery={yandexDelivery} enabled={Boolean(yandex?.enabled)} maxPrice={yandex?.maxPrice ?? 0} />
           )}
-          {o.delivery.method !== "pickup" && (shipment?.providerOrderId || (!unpaid && (shipment || bts?.enabled))) && <ShipmentCard number={o.number ?? ""} shipment={shipment} enabled={Boolean(bts?.enabled)} test={Boolean(bts && isBtsTestServer(bts))} />}
+          {o.delivery.method !== "pickup" && (shipment?.providerOrderId || (!unpaid && (shipment || bts?.enabled))) && <ShipmentCard number={o.number ?? ""} shipment={shipment} enabled={Boolean(bts?.enabled)} test={Boolean(bts && isBtsTestServer(bts))} choice={btsChoice} />}
           {can(admin.role, "integrations") &&
             payments.map((p) => {
               const octo = octoPaymentView(p);

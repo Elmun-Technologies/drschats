@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { composeAddress } from "@/lib/checkout/address";
+import { matchDistrict } from "@/lib/checkout/districts";
+import { REGION_KEYS } from "@/lib/checkout/regions";
 import { getDb } from "@/lib/db/client";
 import { ORDER_STATUSES, orders, type OrderStatus } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/admin/session";
@@ -14,6 +17,7 @@ import { afterStatusChange } from "@/lib/orders/after-status";
 import { remindPayment as sendReminder } from "@/lib/orders/payment-reminder";
 import { REMINDER_GAP_HOURS, REMINDER_LIMIT, awaitsPayment, moveBlock } from "@/lib/orders/stage";
 import { remindCart as sendCartReminder } from "@/lib/admin/warm-leads";
+import { carrierOf } from "@/lib/shipping/carrier";
 import { formatDateTime } from "@/lib/admin/order-labels";
 import type { FormState } from "./catalog";
 import { t } from "@/lib/admin/i18n/server";
@@ -98,6 +102,39 @@ export async function setOrderStatus(_: FormState, form: FormData): Promise<Form
 }
 
 const numberSchema = z.string().min(1).max(20);
+
+const addressSchema = z.object({
+  number: z.string().min(1).max(20),
+  region: z.enum(REGION_KEYS),
+  district: z.string().trim().min(1).max(80),
+  street: z.string().trim().min(3).max(160),
+  apartment: z.string().trim().max(40),
+  landmark: z.string().trim().max(200),
+});
+
+/* «Manzilni tuzatish»: before a courier has the parcel; the price and the payment stay as they are. */
+export async function updateOrderAddress(_: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireAdmin("orders");
+  const parsed = addressSchema.safeParse(Object.fromEntries(form));
+  const district = parsed.success ? matchDistrict(parsed.data.region, parsed.data.district) : null;
+  if (!parsed.success || !district) return { error: t("Viloyat, tuman va koʻchani toʻldiring.") };
+  const { number, region, street, apartment, landmark } = parsed.data;
+  const carrier = await carrierOf(number);
+  if (carrier) return { error: t("Joʻnatma allaqachon kuryer xizmatida. Avval uni bekor qiling, keyin manzilni tuzating.") };
+  const parts = { district, street, apartment: apartment || undefined, landmark: landmark || undefined };
+  const patch = JSON.stringify({ region, address: composeAddress(parts), ...parts });
+  const dropPin = form.get("dropPin") === "on";
+  const rows = (await getDb().execute(sql`
+    update orders set delivery = (delivery - 'house' - 'apartment' - 'landmark' - ${dropPin ? "location" : "house"}::text) || ${patch}::jsonb, updated_at = now()
+    where number = ${number} and status not in ('delivered', 'cancelled') and delivery->>'method' = 'courier'
+    returning number`)) as unknown as { number: string }[];
+  if (!rows.length) return { error: t("Bu buyurtmaning manzilini oʻzgartirib boʻlmaydi.") };
+  // What BTS said about the old address no longer applies.
+  await getDb().execute(sql`update shipments set state = 'pending', attempts = 0, last_error = null, updated_at = now() where order_number = ${number} and provider_order_id is null`);
+  await auditLog(admin, "order.address", number);
+  refresh(number);
+  return { ok: t("Manzil saqlandi.") };
+}
 
 /* «Toʻlovni eslatish»: Telegram when the customer is in the bot, an SMS otherwise. */
 export async function remindPayment(_: FormState, form: FormData): Promise<FormState> {
