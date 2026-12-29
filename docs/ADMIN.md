@@ -66,7 +66,7 @@ yashil yo'q (`src/components/admin/ui.tsx`).
 |---|---|
 | Bosh sahifa | hozir saytdagilar, tashrif / konversiya / buyurtma / savdo / o'rtacha chek (oldingi davr bilan), «E'tibor talab qiladi» (yangi buyurtmalar, tashlab ketilgan savatlar, kursi tugayotganlar, ochiq murojaatlar), kunlik grafiklar, sayt voronkasi, kanallar |
 | Analitika | tashrif, sessiya, sahifa ko'rish, konversiya; kanallar jadvali (tashrif → xaridor → savdo), mahsulot qiziqishi (ko'rdi / savatga / sotildi), qurilmalar, sahifalar, saytdagi qidiruvlar |
-| Buyurtmalar | holat chiplari (sonlari bilan), qidiruv, manba; tafsilotda mijoz profili va «Saytdagi yo'li» havolasi |
+| Buyurtmalar | sukut — **bosqichlar doskasi** ([pastda](#buyurtmalar-doskasi-0060)); «Roʻyxat va hisobot» (`?view=list`): toʻlov ustuni, holat va davr chiplari, qidiruv, manba, CSV; tafsilotda mijoz profili va «Saytdagi yo'li» havolasi |
 | Mijozlar | telefon bo'yicha birlashtirilgan mijozlar: bosqich (yangi / qayta / VIP / faolligi pasaygan), jami xarid, oxirgi xariddan beri kunlar; profilda buyurtmalar, xarid oralig'i, saytdagi harakatlari (barcha qurilmalar), izohlar |
 | Mijozlar yo'li | saytga kirgan har bir odam: manba, bosqich (kirdi → mahsulot ko'rdi → savat → rasmiylashtirish → sotib oldi), savatdagi mahsulotlar, tashriflar bo'yicha harakatlar tarixi |
 | Voronka | sayt voronkasi va har bosqichdagi yo'qotish (retarget segmentiga havola) + buyurtma bajarilishi va holatlar kanbani |
@@ -161,6 +161,20 @@ mumkin, lekin **narx serverda har doim to'g'ri**.
   qurilmasi telefon bo'yicha birlashadi.
 - O'qish: `src/lib/admin/crm.ts` (voronka, kanallar, mahsulot qiziqishi),
   `segments.ts` (auditoriyalar), `segment-export.ts` (CSV, xesh).
+
+## Buyurtmalar doskasi (0060)
+
+`/admin/orders` — chapdan oʻngga bosqichlar (`lib/orders/stage.ts` sof qoida, `lib/admin/order-board.ts` oʻqish, `components/admin/OrderBoard.tsx`):
+
+1. **Buyurtma bermadi** (`lib/admin/warm-leads.ts`) — faqat **telefoni maʼlum** odamlar: savatga solgan / buyurtma formasini ochgan (14 kun), bot savati, yangi ariza, mahsulot koʻrgan (7 kun). Anonim tashriflar chiqmaydi. Mijoz formaga yozib, yubormagan raqam **yigʻilmaydi** (siyosat 3-boʻlim).
+2. **Toʻlanmadi** (qizil) — onlayn toʻlov tanlangan, pul kelmagan (`awaitsPayment`).
+3. **Yangi buyurtma** — toʻlangan yoki naqd. 4. **Tasdiqlandi**. 5. **Yoʻlda** (tashuvchi bilan). 6–7. **Yetkazildi**, **Bekor qilindi** — oxirgi 7 kun.
+
+- Har kartada toʻlov belgisi (`PAYMENT_MARK`), keyingi qadam tugmasi va holatni kim oʻzgartirgani (audit jurnalidan; tashuvchi oʻzi oʻzgartirgan boʻlsa — yozilmaydi).
+- **Himoya**: `moveOrder` (`_actions/orders.ts`) toʻlanmagan yoki puli qaytarilgan onlayn buyurtmani tasdiqlash / joʻnatishga oʻtkazmaydi — doska, buyurtma sahifasi, «Holat va izoh» va AI yordamchi uchun bitta yoʻl. BTS va Yandex kartalari ham bunday buyurtmada chiqmaydi. Mijoz naqd toʻlamoqchi boʻlsa — sahifada «Naqd toʻlovga oʻtkazish» (belgi bilan, auditda).
+- **«Toʻlovni eslatish»** (`lib/orders/payment-reminder.ts`): bot chati boʻlsa Telegram, boʻlmasa SMS (Eskizda shablon tasdiqlangan boʻlishi shart). Toʻlov havolasi (`/track`) va doʻkon telefoni bilan. 3 soatda bir, jami 3 marta; yetib bormagan boʻlsa darhol qayta mumkin. SMS 22:00–08:00 da ertalabga suriladi. Eslatmadan keyin 6 soat davomida avtomatik bekor qilish toʻxtab turadi.
+- **Mijozga xabarlar** har bosqichda oʻzi ketadi: qabul qilindi → toʻlov qabul qilindi (`notifyCustomerOfPayment`) → tasdiqlandi → yoʻlda → yetkazildi / bekor qilindi. Botda boʻlsa Telegram, boʻlmasa SMS (Eskiz ulangan va `/admin/flows` → «Buyurtma SMS'lari» yoqilgan boʻlsa).
+- **«Savatni eslatish»**: buyurtma yoʻq — qonunan reklama, shuning uchun marketing navbati qoidalari (rozilik, STOP, 09:00–18:00, chastota). Rozilik boʻlmasa tugma «faqat qoʻngʻiroq» deydi.
 
 ## Promokodlar
 

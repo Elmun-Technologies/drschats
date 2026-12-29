@@ -12,6 +12,7 @@ describe("order SMS settings", () => {
     const placedOnly = { orderPlaced: true, statusChanged: false };
     expect(smsWanted("new", placedOnly)).toBe(true);
     expect(smsWanted("shipped", placedOnly)).toBe(false);
+    expect(smsWanted("paid", placedOnly)).toBe(false);
     expect(smsWanted("cancelled", { orderPlaced: false, statusChanged: true })).toBe(true);
   });
 });
@@ -26,8 +27,8 @@ describe("order SMS texts", () => {
 
   it("carries a link exactly when the template has one", () => {
     for (const tpl of orderSmsTemplates()) {
-      expect(tpl.uz.includes("{havola}")).toBe(smsHasLink(tpl.status));
-      expect(tpl.ru.includes("{havola}")).toBe(smsHasLink(tpl.status));
+      expect(tpl.uz.includes("{havola}")).toBe(tpl.status === "payment_reminder" || smsHasLink(tpl.status));
+      expect(tpl.ru.includes("{havola}")).toBe(tpl.status === "payment_reminder" || smsHasLink(tpl.status));
     }
   });
 

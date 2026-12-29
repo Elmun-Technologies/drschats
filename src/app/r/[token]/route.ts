@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { sql } from "drizzle-orm";
 import { getDb, isDbConfigured } from "@/lib/db/client";
 import { SITE_URL } from "@/lib/config/site";
+import { CART_REMINDER_CAMPAIGN } from "@/lib/messaging/keys";
 import { verifyClickToken } from "@/lib/messaging/tokens";
 import { siteTarget, attributionKey } from "@/lib/messaging/outbox";
 
@@ -57,7 +58,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
     if (row.flow_step != null) url.searchParams.set("utm_content", `step-${Number(row.flow_step) + 1}`);
     // A cart link carries its own signed token on, so /cart can put the cart back in a browser that never had it.
-    if (/^\/(?:(?:uz|ru)\/)?cart(?:[/?#]|$)/.test(row.link || "") && row.flow_id) url.searchParams.set("restore", token);
+    if (/^\/(?:(?:uz|ru)\/)?cart(?:[/?#]|$)/.test(row.link || "") && (row.flow_id || row.link?.includes(CART_REMINDER_CAMPAIGN))) url.searchParams.set("restore", token);
     return redirect(url.toString());
   } catch (err) {
     console.error("[messages] click not recorded:", (err as Error).message);

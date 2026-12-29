@@ -453,6 +453,52 @@ if (cardOrder) {
   check("Yandex: delivered — the order is closed", (await sql`select status from orders where number = ${order.number}`)[0].status === "delivered");
 }
 
+// The orders board: an unpaid online order is red, cannot be confirmed, is reminded once, and may turn into a cash one.
+{
+  const insert = async (phone, paymentStatus) => (await sql`
+    insert into orders (status, total, payment_status, customer, delivery, items, totals, locale, payment)
+    values ('new', 98400, ${paymentStatus}, ${sql.json({ name: "E2E Doska", phone })}, ${sql.json({ region: "samarkand", address: "E2E, 1", method: "courier" })},
+      ${sql.json([{ productId: "x", slug: "x", name: "E2E mahsulot", quantity: 1, unitPrice: 98400 }])}, ${sql.json({ subtotal: 98400, total: 98400 })}, 'uz', ${sql.json({ method: "online", provider: "payme" })})
+    returning id, number`)[0];
+  const row = async (o) => (await sql`select status, payment, payment_reminders, payment_reminded_via from orders where id = ${o.id}`)[0];
+  const debt = await insert("+998901110006", "pending");
+  const paid = await insert("+998901110007", "paid");
+  await sql`insert into visitors (id, phone9, name, cart_value, cart_items, cart_at) values (gen_random_uuid(), '901110008', 'E2E Savat', 50000, ${sql.json([{ slug: "x", name: "E2E savatdagi", quantity: 1, price: 50000 }])}, now())`;
+  await sql`insert into telegram_links (chat_id, phone, name) values (777000111, '998901110006', 'E2E') on conflict do nothing`;
+
+  const card = (o) => owner.locator(`article[aria-label="${o.number}"]`);
+  await owner.goto(`${BASE}/admin/orders`, { waitUntil: "networkidle" });
+  check("board: the unpaid order stands in «Toʻlanmadi», without a confirm button",
+    (await owner.locator("#stage-unpaid").locator(card(debt)).count()) === 1 && (await card(debt).getByText("Toʻlanmadi").count()) === 1 && (await card(debt).getByRole("button", { name: "Tasdiqlash" }).count()) === 0);
+  check("board: the paid order is new, marked paid and may be confirmed",
+    (await owner.locator("#stage-new").locator(card(paid)).count()) === 1 && (await card(paid).getByText("Toʻlandi").count()) === 1 && (await card(paid).getByRole("button", { name: "Tasdiqlash" }).count()) === 1);
+  check("board: a known phone with a left cart is in the first column", (await owner.locator("#stage-leads").getByText("E2E Savat", { exact: true }).count()) === 1);
+
+  await card(debt).getByRole("button", { name: "Toʻlovni eslatish" }).click();
+  for (let i = 0; i < 20 && !(await row(debt)).payment_reminded_via; i++) await owner.waitForTimeout(300);
+  const jobs = await sql`select payload from bot_jobs where dedupe_key = ${`order:${debt.id}:pay-reminder:1`}`;
+  check("board: one click sends the reminder to Telegram with the pay link and the phone",
+    (await row(debt)).payment_reminded_via === "telegram" && jobs.length === 1 && jobs[0].payload.text.includes(debt.number) && jobs[0].payload.text.includes("+998 71 200 70 80") && jobs[0].payload.buttons[0][0].url.includes(`/track/${debt.number}.`));
+
+  await owner.goto(`${BASE}/admin/orders/${debt.number}`, { waitUntil: "networkidle" });
+  const edit = owner.locator("form").filter({ has: owner.locator('[name="adminNote"]') });
+  await edit.locator('[name="status"]').selectOption("confirmed");
+  await edit.getByRole("button", { name: "Saqlash" }).click();
+  await edit.getByText("Pul hali toʻlanmagan").waitFor({ timeout: 15000 }).catch(() => {});
+  check("guard: the status form does not confirm an unpaid order either", (await edit.getByText("Pul hali toʻlanmagan").count()) === 1 && (await row(debt)).status === "new");
+
+  await owner.getByText("Mijoz naqd toʻlamoqchi").click();
+  await owner.locator('[name="agreed"]').check();
+  await owner.getByRole("button", { name: "Naqd toʻlovga oʻtkazish" }).click();
+  for (let i = 0; i < 20 && (await row(debt)).payment.method !== "cod"; i++) await owner.waitForTimeout(300);
+  await owner.goto(`${BASE}/admin/orders`, { waitUntil: "networkidle" });
+  await owner.locator("#stage-new").locator(card(debt)).getByRole("button", { name: "Tasdiqlash" }).click();
+  for (let i = 0; i < 20 && (await row(debt)).status !== "confirmed"; i++) await owner.waitForTimeout(300);
+  await owner.goto(`${BASE}/admin/orders`, { waitUntil: "networkidle" });
+  check("board: agreed on cash, confirmed, and the card says who did it",
+    (await row(debt)).status === "confirmed" && (await owner.locator("#stage-confirmed").locator(card(debt)).getByText("Menejer: E2E Owner").count()) === 1);
+}
+
 // The owner adds an operator; the operator cannot open owner pages.
 await owner.goto(`${BASE}/admin/users`, { waitUntil: "networkidle" });
 const add = owner.locator("form", { has: owner.locator('input[name="password"]') }).last();

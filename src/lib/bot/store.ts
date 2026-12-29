@@ -19,7 +19,7 @@ import {
 import { notifyOperator } from "@/lib/notifications/operator";
 import { redactPhone } from "@/lib/privacy";
 import { DEFAULT_CLUB, readClubConfig, type ClubConfig } from "./config";
-import { orderNoticeMessage, orderStatusMessage, statusLabel, ticketReplyMessage, type OrderNotice } from "./messages";
+import { orderNoticeMessage, orderStatusMessage, paymentReminderMessage, statusLabel, ticketReplyMessage, type OrderNotice } from "./messages";
 import { normalizeUzPhone, phoneTail } from "./phone";
 
 /*
@@ -335,6 +335,15 @@ export async function announceOrderNotice(orderNumber: string, kind: OrderNotice
     console.error("[bot] order notice not queued:", (err as Error).message);
     return false;
   }
+}
+
+/** The operator's payment reminder in the customer's Telegram; false when they cannot be reached there. */
+export async function sendPaymentReminder(order: typeof orders.$inferSelect, payUrl: string, phone: string, dedupeKey: string): Promise<boolean> {
+  const chatId = await chatOfOrder(getDb(), order);
+  if (!chatId) return false;
+  const locale = (await memberLocale(chatId)) ?? (order.locale === "ru" ? "ru" : "uz");
+  await enqueue(chatId, paymentReminderMessage({ number: order.number ?? "", total: order.total, payUrl, phone }, locale), { kind: "order_status", dedupeKey });
+  return true;
 }
 
 /**

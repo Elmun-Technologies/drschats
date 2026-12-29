@@ -36,6 +36,8 @@ export async function releaseUnpaidOrders(): Promise<{ released: number }> {
       where status = 'new' and payment_status in ('unpaid', 'pending')
         and payment ->> 'method' = 'online'
         and created_at < now() - (${hours}::int * interval '1 hour')
+        -- A customer just reminded to pay gets time to do it.
+        and (payment_reminded_at is null or payment_reminded_at < now() - interval '6 hours')
         and not exists (select 1 from payments p where p.order_number = orders.number and p.state in (1, 2))
       order by created_at
       limit ${BATCH}

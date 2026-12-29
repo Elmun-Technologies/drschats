@@ -100,6 +100,10 @@ export const orders = pgTable("orders", {
   /** 0044: handed to 1C by sale/query, and confirmed by sale/success (lib/onec). */
   onecSentAt: timestamp("onec_sent_at", { withTimezone: true }),
   onecExportedAt: timestamp("onec_exported_at", { withTimezone: true }),
+  /** 0060: the operator's payment reminders for an unpaid online order (lib/orders/payment-reminder.ts). */
+  paymentReminders: smallint("payment_reminders").notNull().default(0),
+  paymentRemindedAt: timestamp("payment_reminded_at", { withTimezone: true }),
+  paymentRemindedVia: text("payment_reminded_via").$type<"telegram" | "sms">(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

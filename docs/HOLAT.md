@@ -20,6 +20,12 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Buyurtmalar doskasi va toʻlov nazorati (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+`/admin/orders` — bosqichlar doskasi (0060): toʻlanmagan qizil ustunda, uni tasdiqlab yoki BTSʼga berib boʻlmaydi, «Toʻlovni eslatish» bitta tugma
+(Telegram, boʻlmasa SMS). «Toʻlov qabul qilindi» endi botda yoʻq mijozga SMS bilan ham boradi. **Qolgani (egasi):** Eskiz login/paroli `/admin/integrations` ga,
+14 ta SMS shabloni (`/admin/flows` → Shablonlar) Eskizda tasdiqlansin, soʻng «Buyurtma SMS'lari» yoqilsin — ungacha faqat Telegram yetib boradi. Qoidalar: [`ADMIN.md`](ADMIN.md#buyurtmalar-doskasi-0060).
+
 ## Yandex Dostavka — Toshkent (2026-12-28, branch `claude/clever-sagan-5bodva`)
 
 Toshkentdagi toʻlangan buyurtmaga kuryer oʻzi chaqiriladi (0059, `lib/shipping/yandex/`), sukut **oʻchiq**. Soxta server bilan sinalgan, haqiqiy

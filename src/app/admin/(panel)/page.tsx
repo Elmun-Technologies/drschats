@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { paymentMark } from "@/lib/orders/stage";
 import { requireAdmin } from "@/lib/admin/session";
 import { can } from "@/lib/admin/roles";
 import { getDb } from "@/lib/db/client";
@@ -11,7 +12,7 @@ import { getOrderMetrics } from "@/lib/admin/metrics";
 import { FUNNEL_STEPS, channels, devices, liveNow, parseRange, percent, siteFunnel, type Range } from "@/lib/admin/crm";
 import { activityHeatmap, categorySales, customerMix, topProducts, trafficSeries } from "@/lib/admin/dashboard";
 import { segmentCounts } from "@/lib/admin/segments";
-import { STATUS_LABEL, STATUS_TONE, formatDateTime } from "@/lib/admin/order-labels";
+import { PAYMENT_MARK, STATUS_LABEL, STATUS_TONE, formatDateTime } from "@/lib/admin/order-labels";
 import { ORDER_STATUSES } from "@/lib/db/schema";
 import { FunnelBars, RangeTabs, ShareBar, Sparkline } from "@/components/admin/charts";
 import { TrendChart } from "@/components/admin/TrendChart";
@@ -196,14 +197,15 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
             <EmptyState title={t("Bu davrda buyurtma yoʻq")} />
           ) : (
             <TableWrap>
-              <table className={cn(tableClass, "min-w-[520px]")}>
-                <thead><tr><th className={thClass}>{t("Buyurtma")}</th><th className={thClass}>{t("Mijoz")}</th><th className={thClass}>{t("Qachon")}</th><th className={thClass}>{t("Holat")}</th><th className={`${thClass} text-right`}>{t("Jami")}</th></tr></thead>
+              <table className={cn(tableClass, "min-w-[620px]")}>
+                <thead><tr><th className={thClass}>{t("Buyurtma")}</th><th className={thClass}>{t("Mijoz")}</th><th className={thClass}>{t("Qachon")}</th><th className={thClass}>{t("Toʻlov")}</th><th className={thClass}>{t("Holat")}</th><th className={`${thClass} text-right`}>{t("Jami")}</th></tr></thead>
                 <tbody>
                   {current.recentOrders.slice(0, 7).map((order) => (
                     <tr key={order.number ?? order.createdAt.toISOString()}>
                       <td className={tdClass}><Link href={`/admin/orders/${order.number}`} className={linkClass}>{order.number}</Link></td>
                       <td className={`${tdClass} max-w-[160px] truncate`}>{order.customer.name}</td>
                       <td className={`${tdClass} whitespace-nowrap text-ink-2`} title={formatDateTime(order.createdAt)}>{timeAgo(order.createdAt)}</td>
+                      <td className={tdClass}><Pill tone={PAYMENT_MARK[paymentMark(order)].tone}>{t(PAYMENT_MARK[paymentMark(order)].label)}</Pill></td>
                       <td className={tdClass}><Pill tone={STATUS_TONE[order.status]}>{STATUS_LABEL[order.status]}</Pill></td>
                       <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums`}>{som(order.total)}</td>
                     </tr>

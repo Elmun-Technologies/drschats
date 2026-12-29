@@ -78,6 +78,18 @@ export function orderNoticeMessage(
   return { text, buttons: [[{ text: DETAILS[locale], callback_data: `ord:${order.number}` }]] };
 }
 
+/** The operator's payment reminder: what happened, where to pay, whom to call. */
+export function paymentReminderMessage(order: { number: string; total: number; payUrl: string; phone: string }, locale: Locale): BotJobPayload {
+  const n = `№${escapeHtml(order.number)}`;
+  const total = formatMoney(order.total, locale);
+  const phone = escapeHtml(order.phone);
+  const text =
+    locale === "ru"
+      ? `💳 Вы выбрали товары на govita, но заказ <b>${n}</b> (${total}) ещё не оплачен.\n\nОплатить можно по кнопке ниже. Если что-то не получилось — позвоните: ${phone}, поможем оформить заказ заново.`
+      : `💳 Siz govitaʼda mahsulot tanladingiz, lekin <b>${n}</b> buyurtma (${total}) hali toʻlanmagan.\n\nPastdagi tugma orqali toʻlashingiz mumkin. Biror muammo boʻlsa, qoʻngʻiroq qiling: ${phone} — buyurtmani qayta rasmiylashtirishga yordam beramiz.`;
+  return { text, buttons: [[{ text: locale === "ru" ? "💳 Оплатить" : "💳 Toʻlash", url: order.payUrl }]] };
+}
+
 export function ticketReplyMessage(reply: string, locale: Locale): BotJobPayload {
   const head = locale === "ru" ? "💬 Ответ оператора govita:" : "💬 govita operatori javobi:";
   return { text: `${head}\n\n${escapeHtml(reply)}` };
