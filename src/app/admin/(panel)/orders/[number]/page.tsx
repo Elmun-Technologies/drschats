@@ -25,6 +25,10 @@ import { adminTitle, t } from "@/lib/admin/i18n/server";
 import { ShipmentCard } from "@/components/admin/BtsSettingsForm";
 import { isBtsTestServer } from "@/lib/shipping/bts/protocol";
 import { readBtsConfig, shipmentOf } from "@/lib/shipping/bts/server";
+import { YandexCard } from "@/components/admin/YandexDelivery";
+import { readYandexConfig } from "@/lib/shipping/yandex/config";
+import { YANDEX_REGION } from "@/lib/shipping/yandex/protocol";
+import { yandexDeliveryOf } from "@/lib/shipping/yandex/server";
 
 export const generateMetadata = () => adminTitle("Buyurtma");
 
@@ -45,12 +49,14 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
   if (!o) notFound();
   const db = getDb();
   const slugs = [...new Set(o.items.map((i) => i.slug))];
-  const [history, pics, payments, shipment, bts] = await Promise.all([
+  const [history, pics, payments, shipment, bts, yandexDelivery, yandex] = await Promise.all([
     db.select().from(botOrderEvents).where(eq(botOrderEvents.orderId, o.id)).orderBy(desc(botOrderEvents.createdAt)),
     slugs.length ? db.select({ slug: products.slug, id: products.id, cutout: products.cutout, images: products.images }).from(products).where(inArray(products.slug, slugs)) : Promise.resolve([]),
     paymentsOfOrder(o.number!).catch(() => []),
     shipmentOf(o.number!).catch(() => null),
     readBtsConfig().catch(() => null),
+    yandexDeliveryOf(o.number!).catch(() => null),
+    readYandexConfig().catch(() => null),
   ]);
   const picOf = new Map(pics.map((p) => [p.slug, { id: p.id, src: p.cutout ?? p.images[0] ?? null }]));
   const phoneDigits = o.customer.phone.replace(/\D/g, "");
@@ -69,7 +75,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
       <PageHeader
         eyebrow={`${formatDateTime(o.createdAt)} · ${timeAgo(o.createdAt)}`}
         title={t("Buyurtma {number}", { number: o.number ?? "" })}
-        lead={<span className="inline-flex items-center gap-2"><Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status]}</Pill>{o.paymentStatus !== "unpaid" && <Pill tone={o.paymentStatus === "paid" ? "dark" : "outline"}>{PAYMENT_STATUS_LABEL[o.paymentStatus]}</Pill>}{!o.operatorNotifiedAt && <Pill tone="outline">{t("Telegram xabari yetib bormagan")}</Pill>}<span className="text-ink-2">{t("{n} dona · {sum}", { n: units, sum: som(o.total) })}</span></span>}
+        lead={<span className="inline-flex flex-wrap items-center gap-2"><Pill tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status]}</Pill>{o.paymentStatus !== "unpaid" && <Pill tone={o.paymentStatus === "paid" ? "dark" : "outline"}>{PAYMENT_STATUS_LABEL[o.paymentStatus]}</Pill>}{!o.operatorNotifiedAt && <Pill tone="outline">{t("Telegram xabari yetib bormagan")}</Pill>}<span className="text-ink-2">{t("{n} dona · {sum}", { n: units, sum: som(o.total) })}</span></span>}
         actions={<>
           <a href={`/admin/print/orders/${o.number}`} target="_blank" rel="noopener noreferrer" className={secondaryButtonClass}>{t("Yuk varagʻi")}</a>
           <Link href="/admin/orders" className={secondaryButtonClass}>{t("← Buyurtmalar")}</Link>
@@ -182,6 +188,9 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
+          {(yandexDelivery || (yandex?.enabled && o.delivery.method !== "pickup" && o.delivery.region === YANDEX_REGION)) && (
+            <YandexCard order={{ number: o.number ?? "", status: o.status, paymentStatus: o.paymentStatus, delivery: o.delivery }} delivery={yandexDelivery} enabled={Boolean(yandex?.enabled)} maxPrice={yandex?.maxPrice ?? 0} />
+          )}
           {o.delivery.method !== "pickup" && (shipment || bts?.enabled) && <ShipmentCard number={o.number ?? ""} shipment={shipment} enabled={Boolean(bts?.enabled)} test={Boolean(bts && isBtsTestServer(bts))} />}
           {can(admin.role, "integrations") &&
             payments.map((p) => {

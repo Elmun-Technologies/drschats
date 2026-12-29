@@ -398,6 +398,34 @@ testli; `client.ts` — HTTP va token; `server.ts` — bazaga yozish, triggerlar
 - BTS hujjatidagi noaniqliklar: webhook formatida maydon nomi berilmagan (har maydon JSON sifatida sinab koʻriladi),
   ishchi server manzili hujjatda yoʻq — shartnoma bilan olinadi.
 
+## Yetkazish — Yandex Dostavka, Toshkent (0059)
+
+`/admin/integrations` → «Yetkazish — Yandex Dostavka (Toshkent)», sukut **oʻchiq**. Kod: `src/lib/shipping/yandex/` (`protocol.ts` — sof
+qoidalar, testli; `client.ts` — HTTP; `config.ts`; `server.ts` — qator, triggerlar, ishchi), jadval `yandex_deliveries` (buyurtmaga bitta).
+Haqiqiy Yandex bilan **hali sinalmagan**: test serveri yoʻq, har tasdiqlangan chaqiruv — haqiqiy kuryer va pul. Soxta server bilan sinov:
+`delivery.db.test.ts`, `scripts/e2e/yandex-delivery.mjs`.
+
+**Ulash (bir marta):** Yandex Dostavka kabineti (delivery.yandex.uz, shartnoma) → «Integratsiya» → token → panelga (shifrlanadi; env
+`YANDEX_DELIVERY_TOKEN` — zaxira) → ombor manzili va nuqtasi (Yandex xaritadan koordinata), masʼul, telefon, email → «Saqlash» → «Narxni soʻrab
+tekshirish» (kuryer chaqirilmaydi) → «yoqish» → bitta haqiqiy buyurtma bilan sinash.
+
+**Oqim:**
+- Toʻlov keldi (yoki sozlamaga qarab «Tasdiqlash») → faqat qator yoziladi; Yandexʼga ishchi har daqiqada murojaat qiladi (`runYandexTick`), toʻlov
+  callbacki kutmaydi: `claims/create` → narx → chegaradan oshmasa `claims/accept` → holatni soʻrab turish (webhook yoʻq: Yandex uni eskirgan deydi).
+- Kuryer olib ketdi → «Yoʻlda», topshirdi → «Yetkazildi» (`applyOrderStatus`, faqat oldinga). `/track` da kuryer xaritasi havolasi.
+- Operatorga xabar (mijoz maʼlumotisiz): kuryer chaqirildi, omborga kelmoqda, nuqta yoʻq, narx qimmat, topilmadi, qaytmoqda, qaytdi.
+- «Kuryerni hozir chaqirish» (buyurtma sahifasi) — ish vaqtini kutmaydi. Naqd buyurtma faqat shu tugma bilan va «Mijoz pulni oldindan toʻladi» belgisi bilan.
+
+**Qoidalar:**
+- Faqat Toshkent shahri, kuryer usuli, toʻlangan. Yoqilganda BTS Toshkentni avtomatik olmaydi; bitta buyurtma — bitta tashuvchi (`lib/shipping/carrier.ts`).
+- Nuqta: mijozning GPS nuqtasi ≤ 150 m aniqlikda va shahar ichida boʻlsa; boʻlmasa «Sizni kutmoqda» — operator koordinata yoki xarita havolasini qoʻyadi.
+  Kassada nuqta majburiy emas (GPSʼni rad etgan mijoz buyurtmasiz qolmasin).
+- Narx chegaradan (sukut 40 000 soʻm) qimmat boʻlsa kuryer chaqirilmaydi, operator rozi boʻlgach qayta soʻraladi (kelishilgan narx +10%).
+- Ombor yopiq boʻlsa (sukut 09:00–18:00, yakshanba dam) ochilish vaqtiga qoldiriladi.
+- Ikki kuryer boʻlmaydi: javobsiz qolgan chaqiruv oʻsha `request_id` bilan takrorlanadi; bekor qilingan qatorning kech tasdigʻi Yandexda ham bekor qilinadi.
+- Bekor qilish kuryer omborga kelguncha bepul; keyin pullik — faqat operator belgilasa.
+- Kuryerga mahsulot nomi yuborilmaydi (hammaga, 18+ dan qatʼi nazar), faqat buyurtma raqami.
+
 ## 1C — «Обмен с сайтом» (0044)
 
 `/admin/integrations` → «Buxgalteriya va ombor — 1C» (login/parol, narx turi, qaysi sanadan buyurtma, valyuta, kalitlar)

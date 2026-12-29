@@ -39,6 +39,8 @@ export const PUBLIC_SETTING_KEYS = [
   "admin.require2fa",
   // BTS Express: switches, sender, defaults — one JSON (lib/shipping/bts/protocol.ts → BtsConfig). The login is encrypted.
   "shipping.bts",
+  // Yandex Delivery in Tashkent (lib/shipping/yandex/protocol.ts → YandexConfig). The token is encrypted.
+  "shipping.yandex",
   // 1C «Обмен с сайтом»: switches and price options — one JSON (lib/onec/protocol.ts → OnecConfig). The login is encrypted.
   "integrations.onec",
 ] as const;

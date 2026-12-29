@@ -175,6 +175,10 @@ export async function completePayment(id: number, time: number, options: { test?
   if (result.fresh) {
     await announcePaid(result.row, { cancelled: result.cancelled, test: options.test });
     if (options.test) return result.row;
+    // Tashkent, paid: the row the worker calls the Yandex courier from. Yandex itself is not waited for here.
+    await import("@/lib/shipping/yandex/server")
+      .then(({ onOrderPaid }) => onOrderPaid(result.row.orderNumber))
+      .catch((err: Error) => console.error(`[yandex] ${result.row.orderNumber} after payment:`, err.message));
     // BTS may take a paid order without the operator's call (its «toʻlov kelishi bilan» setting).
     await import("@/lib/shipping/bts/server")
       .then(({ onOrderPaid }) => onOrderPaid(result.row.orderNumber))

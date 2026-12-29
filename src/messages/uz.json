@@ -2528,6 +2528,9 @@
     },
     "courier": "BTS Express orqali yetkaziladi · shtrix-kod {barcode}",
     "courierTrack": "BTS saytida kuzatish",
+    "yandexComing": "Yandex Dostavka kuryeri buyurtmangizni olib ketish uchun omborga kelmoqda.",
+    "yandexOnWay": "Yandex Dostavka kuryeri buyurtmangizni olib kelmoqda.",
+    "yandexTrack": "Kuryerni xaritada koʻrish",
     "v2": {
       "kicker": "Kirishsiz",
       "question": "Savol boʻlsa —",

@@ -8,25 +8,29 @@
   Payme/Click env keys (PAYME_MERCHANT_ID, PAYME_TEST_KEY, CLICK_SERVICE_ID,
   CLICK_MERCHANT_ID, CLICK_SECRET_KEY), and with OCTO_SHOP_ID, OCTO_SECRET and
   OCTO_API_URL=http://localhost:<port>, where this script answers as Octobank
-  (octo-bank.mjs). The script switches the gateways on
+  (octo-bank.mjs), and YANDEX_DELIVERY_API_URL=http://localhost:<port>, where it
+  answers as Yandex Delivery (yandex-delivery.mjs). The script switches the gateways on
   in site_settings itself. Run on an empty database (CI): it creates the first
   admin. Exit code 1 when any check fails.
 */
 import { createHash, createHmac } from "node:crypto";
 import { BASE, check, db, openBrowser, summary } from "./lib.mjs";
 import { startOctoBank } from "./octo-bank.mjs";
+import { startYandexDelivery } from "./yandex-delivery.mjs";
 
 const SETUP = process.env.ADMIN_SETUP_TOKEN ?? "";
 const PAYME_KEY = process.env.PAYME_TEST_KEY ?? "";
 const CLICK_SECRET = process.env.CLICK_SECRET_KEY ?? "";
 const CLICK_SERVICE = process.env.CLICK_SERVICE_ID ?? "";
 const OCTO_API = process.env.OCTO_API_URL || "http://localhost:4010";
+const YANDEX_API = process.env.YANDEX_DELIVERY_API_URL || "http://localhost:4011";
 const OWNER = { email: "owner@e2e.local", password: "owner-parol-123456", name: "E2E Owner" };
 const OPERATOR = { email: "operator@e2e.local", password: "operator-parol-123456", name: "E2E Operator" };
 
 const sql = await db();
 const browser = await openBrowser();
 const bank = await startOctoBank({ port: Number(new URL(OCTO_API).port), base: BASE, shopId: process.env.OCTO_SHOP_ID ?? "", secret: process.env.OCTO_SECRET ?? "" });
+const yandex = await startYandexDelivery({ port: Number(new URL(YANDEX_API).port), token: "e2e-yandex-token" });
 
 /* ---------- helpers ---------- */
 
@@ -405,6 +409,50 @@ if (cardOrder) {
   check("Octobank: the refund returns the whole sum and marks the order", (await latestOrder("901110004"))?.payment_status === "refunded" && [...bank.payments.values()][0]?.refunded === cardOrder.total);
 }
 
+// Yandex Delivery in Tashkent: the owner switches it on, checks the price, and the order page calls and follows the courier.
+{
+  await owner.goto(`${BASE}/admin/integrations`, { waitUntil: "networkidle" });
+  const form = owner.locator("form").filter({ has: owner.locator('[name="taxiClass"]') });
+  await form.locator('[name="token"]').fill("e2e-yandex-token");
+  await form.locator('[name="address"]').fill("Toshkent, E2E koʻchasi, 1");
+  await form.locator('[name="point"]').fill("41.311081, 69.240562");
+  await form.locator('[name="enabled"]').check();
+  await form.getByRole("button", { name: "Saqlash" }).click();
+  await form.getByText("Yandex yoqildi").waitFor({ timeout: 15000 }).catch(() => {});
+  check("Yandex: saved, switched on, the token encrypted", (await form.getByText("Yandex yoqildi").count()) === 1 && !JSON.stringify(await sql`select * from integration_settings`).includes("e2e-yandex-token"));
+  await owner.getByRole("button", { name: "Narxni soʻrab tekshirish" }).click();
+  await owner.getByText("Yandex javob berdi").waitFor({ timeout: 15000 }).catch(() => {});
+  check("Yandex: the connection check shows a price and calls nobody", (await owner.getByText("Yandex javob berdi").count()) === 1 && yandex.claims.size === 0);
+
+  const delivery = { region: "tashkentCity", address: "Chilonzor, 1", method: "courier" };
+  const [order] = await sql`
+    insert into orders (status, total, payment_status, customer, delivery, items, totals, locale, payment)
+    values ('confirmed', 98400, 'paid', ${sql.json({ name: "E2E Mijoz", phone: "+998901110005" })}, ${sql.json(delivery)},
+      ${sql.json([{ productId: "x", slug: "x", name: "E2E mahsulot", quantity: 1, unitPrice: 98400 }])}, ${sql.json({ subtotal: 98400, total: 98400 })}, 'uz', ${sql.json({ method: "online", provider: "payme" })})
+    returning number`;
+  await owner.goto(`${BASE}/admin/orders/${order.number}`, { waitUntil: "networkidle" });
+  const call = owner.locator("form").filter({ has: owner.locator('[name="point"]') });
+  await call.locator('[name="point"]').fill("41.281234, 69.201234");
+  await call.getByRole("button", { name: "Kuryerni hozir chaqirish" }).click();
+  const state = async () => (await sql`select state, price, tracking_url from yandex_deliveries where order_number = ${order.number}`)[0];
+  for (let i = 0; i < 30 && (await state())?.state !== "active"; i++) await owner.waitForTimeout(500);
+  const claim = [...yandex.claims.values()][0];
+  check("Yandex: the button prices the order and calls the courier", (await state())?.state === "active" && (await state())?.price === 20160 && yandex.calls.filter((c) => c.path === "claims/accept").length === 1);
+  check("Yandex: the courier gets the number, not the products", claim?.body.items?.[0]?.title.includes(order.number) && !JSON.stringify(claim.body).includes("E2E mahsulot"));
+  const refresh = async (status) => {
+    yandex.move(status);
+    await owner.goto(`${BASE}/admin/orders/${order.number}`, { waitUntil: "networkidle" });
+    await owner.getByRole("button", { name: "Holatni yangilash" }).last().click();
+    await owner.waitForTimeout(2000);
+  };
+  await refresh("performer_found");
+  check("Yandex: the courier and the map link are on the order", (await owner.content()).includes("E2E Kuryer") && Boolean((await state())?.tracking_url));
+  await refresh("pickuped");
+  check("Yandex: picked up — the order is on its way", (await sql`select status from orders where number = ${order.number}`)[0].status === "shipped");
+  await refresh("delivered_finish");
+  check("Yandex: delivered — the order is closed", (await sql`select status from orders where number = ${order.number}`)[0].status === "delivered");
+}
+
 // The owner adds an operator; the operator cannot open owner pages.
 await owner.goto(`${BASE}/admin/users`, { waitUntil: "networkidle" });
 const add = owner.locator("form", { has: owner.locator('input[name="password"]') }).last();
@@ -433,5 +481,6 @@ check("audit log records sign-in, 2FA and the new admin", ["login", "account.2fa
 
 await browser.close();
 bank.close();
+yandex.close();
 await sql.end();
 process.exit(summary() ? 0 : 1);

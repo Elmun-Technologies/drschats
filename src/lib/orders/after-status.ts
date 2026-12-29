@@ -5,20 +5,23 @@ import { getDb } from "@/lib/db/client";
 import type { OrderStatus } from "@/lib/db/schema";
 import { ONLINE_PROVIDER_LABELS, isOnlineProviderId } from "@/lib/config/payments";
 import { notifyOperator } from "@/lib/notifications/operator";
-import { onOrderStatus } from "@/lib/shipping/bts/server";
+import { onOrderStatus as btsOnOrderStatus } from "@/lib/shipping/bts/server";
+import { onOrderStatus as yandexOnOrderStatus } from "@/lib/shipping/yandex/server";
 
 /**
  * What follows any status change, whoever made it (admin form, quick button,
- * the courier): BTS gets the confirmed order or the cancellation, and a paid
+ * the courier): BTS or Yandex gets the confirmed order or the cancellation, and a paid
  * order that was cancelled reminds the operator that the money goes back
  * through the gateway's cabinet. Never throws.
  */
 export async function afterStatusChange(orderNumber: string, from: OrderStatus, to: OrderStatus): Promise<void> {
   if (from === to) return;
-  try {
-    await onOrderStatus(orderNumber, to);
-  } catch (err) {
-    console.error(`[bts] ${orderNumber} ${from}→${to}:`, (err as Error).message);
+  for (const [carrier, run] of [["yandex", yandexOnOrderStatus], ["bts", btsOnOrderStatus]] as const) {
+    try {
+      await run(orderNumber, to);
+    } catch (err) {
+      console.error(`[${carrier}] ${orderNumber} ${from}→${to}:`, (err as Error).message);
+    }
   }
   if (to === "cancelled") {
     try {

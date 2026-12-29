@@ -20,6 +20,12 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Yandex Dostavka — Toshkent (2026-12-28, branch `claude/clever-sagan-5bodva`)
+
+Toshkentdagi toʻlangan buyurtmaga kuryer oʻzi chaqiriladi (0059, `lib/shipping/yandex/`), sukut **oʻchiq**. Soxta server bilan sinalgan, haqiqiy
+Yandex bilan hali emas (test serveri yoʻq). **Qolgani (egasi):** delivery.yandex.uz shartnomasi va API tokeni → `/admin/integrations`, ombor nuqtasi,
+bitta haqiqiy buyurtma bilan sinash. Qadamlar: [`ADMIN.md`](ADMIN.md#yetkazish--yandex-dostavka-toshkent-0059).
+
 ## Octobank — Visa va Mastercard (2026-12-28, branch `claude/clever-sagan-5bodva`)
 
 Shartnoma ketyapti, toʻlov yangi yildan keyin yoqiladi. Kod tayyor, sukut **oʻchiq** (0058, `lib/payments/octo*.ts`), soxta bank bilan sinalgan; haqiqiy

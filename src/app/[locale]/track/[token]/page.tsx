@@ -22,6 +22,7 @@ import { cn, formatDate, formatMoney, formatNumber } from "@/lib/utils";
 import { ONLINE_PROVIDER_LABELS, isOnlineProviderId } from "@/lib/config/payments";
 import { paymentUrl } from "@/lib/payments/links";
 import { shipmentOf } from "@/lib/shipping/bts/server";
+import { yandexDeliveryOf } from "@/lib/shipping/yandex/server";
 import { CarrierMark } from "@/components/ui/CarrierMark";
 import { Kicker } from "@/components/editorial/Editorial";
 
@@ -54,10 +55,11 @@ export default async function TrackedOrderPage({ params, searchParams }: { param
     getTranslations("contact"),
     getTranslations("checkout.success.loyalty"),
   ]);
-  const [products, loyalty, shipment] = await Promise.all([
+  const [products, loyalty, shipment, yandex] = await Promise.all([
     Promise.all(order.items.map((i) => shopflow.getProduct(i.slug, locale).catch(() => null))),
     trackedLoyalty(order.number).catch(() => null),
     shipmentOf(order.number).catch(() => null),
+    yandexDeliveryOf(order.number).catch(() => null),
   ]);
   const signed = decodeURIComponent(token);
   const canCancel = selfCancelVerdict(order.status, order.paymentStatus) === "ok";
@@ -73,6 +75,7 @@ export default async function TrackedOrderPage({ params, searchParams }: { param
   const cancelled = order.status === "cancelled";
   // The courier's own tracking, once BTS has the parcel and while it is on its way.
   const courier = shipment?.providerOrderId && !cancelled && (shipment.state === "created" || shipment.state === "in_transit" || shipment.state === "delivered") ? shipment : null;
+  const yandexCourier = yandex && !cancelled && (yandex.state === "active" || yandex.state === "in_transit") ? yandex : null;
   const known = KNOWN.has(order.status) ? (order.status as (typeof ORDER_STEPS)[number] | "cancelled") : null;
   const hint = known ? t(`hint.${known}`, { hours: tc("workHours") }) : null;
   /*
@@ -172,6 +175,17 @@ export default async function TrackedOrderPage({ params, searchParams }: { param
             {courier.trackingUrl && (
               <a href={courier.trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
                 {t("courierTrack")}
+              </a>
+            )}
+          </p>
+        )}
+
+        {yandexCourier && (
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[16px] bg-tint-peach px-5 py-4 text-base leading-6 text-ink">
+            <span>{t(yandexCourier.state === "active" ? "yandexComing" : "yandexOnWay")}</span>
+            {yandexCourier.trackingUrl && (
+              <a href={yandexCourier.trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+                {t("yandexTrack")}
               </a>
             )}
           </p>

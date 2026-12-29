@@ -725,6 +725,30 @@ export const btsCities = pgTable("bts_cities", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/* Yandex Delivery in Tashkent — db/migrations/0059_yandex_deliveries.sql (lib/shipping/yandex) */
+export const yandexDeliveries = pgTable("yandex_deliveries", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  orderNumber: text("order_number").notNull(),
+  state: text("state").notNull().default("waiting"),
+  requestId: text("request_id").notNull(),
+  claimId: text("claim_id"),
+  claimStatus: text("claim_status"),
+  claimVersion: integer("claim_version").notNull().default(1),
+  /** So'm. */
+  price: integer("price"),
+  maxPrice: integer("max_price"),
+  trackingUrl: text("tracking_url"),
+  courier: text("courier"),
+  sourcePointId: bigint("source_point_id", { mode: "number" }),
+  manual: boolean("manual").notNull().default(false),
+  sendAfter: timestamp("send_after", { withTimezone: true }),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /* Keyword research — db/migrations/0030_keyword_research.sql */
 export const keywordImports = pgTable("keyword_imports", {
   id: bigserial("id", { mode: "number" }).primaryKey(),

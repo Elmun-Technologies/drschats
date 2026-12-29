@@ -20,6 +20,9 @@ import { readOnecConfig } from "@/lib/onec/server";
 import { DEFAULT_ONEC_CONFIG } from "@/lib/onec/protocol";
 import { btsWebhookUrl, listBtsCities, readBtsConfig } from "@/lib/shipping/bts/server";
 import { DEFAULT_BTS_CONFIG, missingBtsSettings } from "@/lib/shipping/bts/protocol";
+import { YandexSettingsForm } from "@/components/admin/YandexDelivery";
+import { readYandexConfig } from "@/lib/shipping/yandex/config";
+import { DEFAULT_YANDEX_CONFIG, missingYandexSettings } from "@/lib/shipping/yandex/protocol";
 
 export const generateMetadata = () => adminTitle("Integratsiyalar");
 export const dynamic = "force-dynamic";
@@ -58,7 +61,7 @@ function Row({ name, detail, on, label }: { name: string; detail: string; on: bo
 
 export default async function AdminIntegrationsPage() {
   await requireAdmin();
-  const [overview, health, online, noFiscal, system, bts, btsCities, onec] = await Promise.all([
+  const [overview, health, online, noFiscal, system, bts, btsCities, onec, yandex] = await Promise.all([
     getIntegrationAdminOverview(),
     journeyHealth(),
     readOnlineProviders(),
@@ -67,8 +70,10 @@ export default async function AdminIntegrationsPage() {
     readBtsConfig().catch(() => DEFAULT_BTS_CONFIG),
     listBtsCities().catch(() => []),
     readOnecConfig().catch(() => DEFAULT_ONEC_CONFIG),
+    readYandexConfig().catch(() => DEFAULT_YANDEX_CONFIG),
   ]);
   const btsMissing = missingBtsSettings(bts, { login: overview.bts.login, password: overview.bts.passwordConfigured ? "set" : "" });
+  const yandexMissing = missingYandexSettings(yandex, overview.yandexDelivery.tokenConfigured ? "set" : "");
   const ready = { payme: online.includes("payme"), click: online.includes("click"), octo: octoUsable(overview.octo.secretConfigured ? { ...overview.octo, secret: "set" } : { ...overview.octo, secret: "" }) };
   const a = overview.analytics;
   const telegramClub = Boolean(process.env.BOT_API_KEY && process.env.TELEGRAM_CLUB_BOT_TOKEN);
@@ -97,6 +102,9 @@ export default async function AdminIntegrationsPage() {
 
       <SectionTitle>{t("Yetkazish")}</SectionTitle>
       <BtsSettingsForm overview={overview} config={bts} webhookUrl={btsWebhookUrl()} missing={btsMissing} cities={btsCities} />
+      <div className="mt-4">
+        <YandexSettingsForm overview={overview} config={yandex} missing={yandexMissing} warehouse={bts.sender.address} />
+      </div>
 
       <SectionTitle>{t("Buxgalteriya va ombor — 1C")}</SectionTitle>
       <OnecSettingsForm overview={overview} config={onec} exchangeUrl={`${SITE_URL}/api/1c/exchange`} />
@@ -162,7 +170,7 @@ export default async function AdminIntegrationsPage() {
         <Card title={t("Yetkazish")} lead={t("Kuryer xizmatlari")}>
           <ul className="divide-y divide-line">
             <Row name="BTS Express" detail={t("API orqali — sozlamalar yuqorida")} on={bts.enabled && btsMissing.length === 0} label={bts.enabled ? undefined : t("Oʻchiq")} />
-            <Row name="Yandex Dostavka" detail={t("Operator qoʻlda boshqaradi — API ulanmagan")} on={false} label={t("Qoʻlda")} />
+            <Row name="Yandex Dostavka" detail={t("Toshkent shahri — sozlamalar yuqorida")} on={yandex.enabled && yandexMissing.length === 0} label={yandex.enabled ? undefined : t("Oʻchiq")} />
           </ul>
         </Card>
       </div>
