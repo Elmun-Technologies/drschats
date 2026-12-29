@@ -26,7 +26,7 @@ export const generateMetadata = () => adminTitle("Bosh sahifa");
 const PERIOD: Record<Range, string> = labels({ 1: "kun", 7: "7 kun", 30: "30 kun", 90: "90 kun" });
 
 async function openTickets(): Promise<number> {
-  const rows = (await getDb().execute(sql`select count(*) as n from bot_tickets where status = 'open'`)) as unknown as { n: string }[];
+  const rows = (await getDb().execute(sql`select count(distinct chat_id) as n from bot_tickets where status = 'open'`)) as unknown as { n: string }[];
   return Number(rows[0]?.n ?? 0);
 }
 

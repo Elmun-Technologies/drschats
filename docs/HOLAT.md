@@ -20,6 +20,13 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Bot murojaatlari — suhbat (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+Mijoz botga yozgan har bir xabar (ketma-ket yozilgani, rasm, ovozli xabar, joylashuv) endi saqlanadi va panelda suhbat boʻlib chiqadi; ilgari 30 soniya
+ichidagi ikkinchi xabar va hamma media yoʻqolardi. «Qachon / qayerda» savoliga bot buyurtma holati bilan oʻzi javob beradi, 30 daqiqa javobsiz qolsa
+operator guruhiga eslatadi (0061). Qoidalar: [`BOT-ADMIN.md`](BOT-ADMIN.md#murojaatlar-suhbat-0061). **Tekshirish:** deploydan keyin haqiqiy botga matn,
+rasm va ovozli xabar yuborib, panelda ochilishini koʻrish.
+
 ## Fiskal chek panelda (2026-12-29, branch `claude/clever-sagan-5bodva`)
 
 Toʻlangan buyurtma sahifasida «Fiskal chekni koʻrish» — soliq saytidagi chek (Payme `SetFiscalData`, Click `ofd_data`). Soxta toʻlov bilan sinalgan;

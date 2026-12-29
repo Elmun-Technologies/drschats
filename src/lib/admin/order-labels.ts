@@ -83,3 +83,6 @@ export const PAYMENT_STATE_LABEL: Record<number, string> = labels({
   [-1]: "bekor (toʻlanmagan)",
   [-2]: "qaytarildi",
 });
+
+/** A support conversation in the club bot (lib/bot/support.ts). */
+export const THREAD_STATE: Record<"open" | "answered" | "closed", string> = labels({ open: "Javob kutmoqda", answered: "Javob berilgan", closed: "Yopilgan" });

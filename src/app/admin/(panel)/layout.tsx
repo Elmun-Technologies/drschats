@@ -12,12 +12,14 @@ async function navBadges(): Promise<Record<string, number>> {
   try {
     const [row] = (await getDb().execute(sql`
       select (select count(*) from orders where status = 'new') as orders,
-             (select count(*) from bot_tickets where status = 'open') as tickets,
+             (select count(distinct chat_id) from bot_tickets where status = 'open') as tickets,
              (select count(*) from restock_requests where status = 'waiting') as waitlist,
              (select count(*) from reviews where status = 'pending') as reviews`)) as unknown as { orders: string; tickets: string; waitlist: string; reviews: string }[];
     return {
       "/admin/orders": Number(row?.orders ?? 0),
+      // The owner's menu has the club, an operator's only its conversations (AdminNav).
       "/admin/bot": Number(row?.tickets ?? 0),
+      "/admin/bot/tickets": Number(row?.tickets ?? 0),
       "/admin/waitlist": Number(row?.waitlist ?? 0),
       "/admin/reviews": Number(row?.reviews ?? 0),
     };

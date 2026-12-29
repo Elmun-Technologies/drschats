@@ -50,6 +50,11 @@ export async function anonymiseCustomer(phone9: string): Promise<AnonymiseResult
     await count("referrals", sql`delete from referrals where referrer_phone9 = ${phone9} or referred_phone9 = ${phone9} returning 1`);
     await count("referral_code", sql`delete from referral_codes where phone9 = ${phone9} returning 1`);
     await count("birthday", sql`delete from customer_birthdays where phone9 = ${phone9} returning 1`);
+    // What they wrote to the bot, and our answers, before the link that says whose chat it was.
+    const chats = sql`select chat_id from telegram_links where ${phone9Sql("phone")} = ${phone9}`;
+    await count("support", sql`delete from bot_messages where chat_id in (${chats}) returning 1`);
+    await tx.execute(sql`delete from bot_tickets where chat_id in (${chats})`);
+    await tx.execute(sql`delete from bot_jobs where kind = 'support' and chat_id in (${chats})`);
     await count("telegram", sql`delete from telegram_links where ${phone9Sql("phone")} = ${phone9} returning 1`);
     // Personal promo codes stop working; redemptions keep their count, not the number.
     await count("promo_codes", sql`update promo_codes set phone9 = null, active = false where phone9 = ${phone9} returning 1`);
