@@ -405,6 +405,8 @@ testli; `client.ts` — HTTP va token; `server.ts` — bazaga yozish, triggerlar
   sozlamada «Hammasi»); «BTSʼga yuborish» tugmasi Toshkentni ham beradi. Onlayn buyurtma faqat toʻlov kelgach.
 - Pul: naqd buyurtmada `bringBackMoney=1`, `back_money` = buyurtma jami (BTS kuryeri oladi); onlayn toʻlanganda 0.
 - 18+ (`delivery.discreet`): qadoq 91 «Черный пакет», mahsulot nomlari (`postTypes`) yuborilmaydi.
+- Mahsulot nomi va kodi (`postTypes`) — BTSʼda koʻpi bilan **20 belgi**, uzun boʻlsa BTS butun buyurtmani rad etadi (hujjatda yozilmagan,
+  haqiqiy serverda chiqdi, 2026-12-29). Nom kesiladi, kod kesilib oxiriga nazorat belgisi qoʻshiladi — oʻxshash mahsulotlar aralashmaydi.
 - Tuman: mijoz yozgan tuman `bts_cities` dan nomi boʻyicha (apostrof va «tumani/shahri» soʻzlarisiz) topiladi;
   topilmasa viloyat markazi qoʻyiladi va admin/operatorga «tumanni aniqlang» chiqadi.
 - Bitta buyurtmaga bitta joʻnatma: qator BTS chaqirilayotganda qulflanadi. BTS yaratib, bazaga yozib boʻlmasa —

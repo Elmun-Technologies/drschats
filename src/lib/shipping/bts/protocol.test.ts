@@ -101,6 +101,21 @@ describe("the order payload", () => {
     expect(p.cargo.postTypes).toBeUndefined();
     expect(JSON.stringify(p)).not.toContain("Calcivit");
   });
+  it("keeps product names and codes within the 20 characters BTS accepts, and different products apart", () => {
+    const items = [
+      { name: "Dr. Frei Kids Multivitaminlar 20", slug: "dr-frei-kids-multivitamins-20", unitPrice: 76_000, quantity: 1 },
+      { name: "Dr. Frei Kids Multivitaminlar 40", slug: "dr-frei-kids-multivitamins-40", unitPrice: 90_000, quantity: 1 },
+      { name: "Calcivit", slug: "calcivit", unitPrice: 10_000, quantity: 1 },
+    ];
+    const sent = buildBtsOrder(order({ items }), config, "3001").cargo.postTypes!;
+    for (const row of sent) {
+      expect(row.name.length).toBeLessThanOrEqual(20);
+      expect(row.code.length).toBeLessThanOrEqual(20);
+    }
+    expect(sent[0].name).toBe("Dr. Frei Kids Multiv");
+    expect(new Set(sent.map((row) => row.code)).size).toBe(3);
+    expect(sent[2]).toMatchObject({ name: "Calcivit", code: "calcivit" });
+  });
   it("refuses a phone that is not Uzbek", () => {
     expect(btsPhone("901234567")).toBe("+998901234567");
     expect(btsPhone("+7 912 345 67 89")).toBeNull();

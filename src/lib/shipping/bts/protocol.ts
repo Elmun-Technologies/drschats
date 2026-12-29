@@ -354,6 +354,19 @@ export function btsPhone(phone: string): string | null {
   return nine ? `+998${nine}` : null;
 }
 
+/** BTS refuses the whole order when a product's name or code is longer. */
+const BTS_ITEM_MAX = 20;
+
+const btsItemName = (name: string) => name.trim().slice(0, BTS_ITEM_MAX).trimEnd();
+
+/** The slug, shortened with a checksum so that two long slugs with one beginning stay apart. */
+function btsItemCode(slug: string): string {
+  if (slug.length <= BTS_ITEM_MAX) return slug;
+  let hash = 0;
+  for (const ch of slug) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return `${slug.slice(0, BTS_ITEM_MAX - 6)}-${hash.toString(36).slice(-5).padStart(5, "0")}`;
+}
+
 export function buildBtsOrder(order: ShippableOrder, config: BtsConfig, receiverCityCode: string): BtsOrderPayload {
   const phone = btsPhone(order.customer.phone);
   if (!phone) throw new Error("receiver phone is not an Uzbek number");
@@ -388,7 +401,7 @@ export function buildBtsOrder(order: ShippableOrder, config: BtsConfig, receiver
       ...(config.postTypeId > 0 ? { postTypeId: config.postTypeId } : {}),
       ...(discreet
         ? {}
-        : { postTypes: order.items.map((item) => ({ name: item.name.slice(0, 100), code: item.slug.slice(0, 50), count: item.quantity, cost: item.unitPrice })) }),
+        : { postTypes: order.items.map((item) => ({ name: btsItemName(item.name), code: btsItemCode(item.slug), count: item.quantity, cost: item.unitPrice })) }),
     },
     ready_to_take: true,
   };

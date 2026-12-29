@@ -49,7 +49,7 @@ saqlagandan keyin `select` lar eski qiymatga qaytib, **keyingi saqlash eskisini 
 
 Egasi formani toʻldira olmadi (tuman roʻyxati uchun avval saqlash, keyin tekshirish, keyin yana saqlash kerak edi). Endi «Saqlash» BTSʼga oʻzi ulanadi,
 ombor tumanini manzildan topadi (`cityInAddress`) va birinchi toʻliq saqlashda webhookʼni roʻyxatdan oʻtkazadi; nom, telefon va rejim oldindan qoʻyilgan.
-Haqiqiy BTS serverida hali sinalmagan (soxta server bilan tekshirilgan). Qolgani: egasi ombor manzilini saqlaydi, birinchi joʻnatma yuboriladi.
+Sozlama saqlandi, haqiqiy BTS serveri javob beradi (2026-12-29). Birinchi joʻnatmani BTS rad etdi: mahsulot nomi va kodi 20 belgidan uzun — tuzatildi. Qolgani: birinchi joʻnatmani qayta yuborish.
 
 ## Serverni toʻxtatgan build — sabab va himoya (2026-12-28, branch `claude/build-ram-guard`)
 
