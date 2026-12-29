@@ -158,7 +158,9 @@ export async function shipToBts(_: FormState, form: FormData): Promise<FormState
   const admin = await requireAdmin("orders");
   const number = orderNumberOf(form);
   if (!number) return { error: t("Buyurtma topilmadi.") };
-  const result = await shipOrder(number, { manual: true }).catch((err: Error) => ({ ok: false as const, reason: err.message }));
+  const cityCode = text(form, "cityCode");
+  if (cityCode && !/^[A-Za-z0-9]{1,10}$/.test(cityCode)) return { error: t("Tumanni tanlang.") };
+  const result = await shipOrder(number, { manual: true, cityCode: cityCode || undefined }).catch((err: Error) => ({ ok: false as const, reason: err.message }));
   revalidatePath(`/admin/orders/${number}`);
   if (!result.ok) return { error: t("BTSʼga yuborilmadi: {reason}", { reason: result.reason }) };
   await auditLog(admin, "order.ship", number, { provider: "bts", created: result.created });

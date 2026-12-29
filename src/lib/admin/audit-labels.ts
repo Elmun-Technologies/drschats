@@ -17,6 +17,7 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = labels({
   "order.status": "Buyurtma holati",
   "order.ship": "Kuryer chaqirildi / joʻnatma yaratildi",
   "order.ship_cancel": "Kuryer yoki joʻnatma bekor qilindi",
+  "order.address": "Yetkazish manzili tuzatildi",
   "order.point": "Mijoz nuqtasi (xarita) oʻzgardi",
   "order.remind": "Toʻlov eslatmasi yuborildi",
   "order.cash": "Naqd toʻlovga oʻtkazildi",

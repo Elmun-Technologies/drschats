@@ -1,3 +1,4 @@
+import { findPlace, scriptKey } from "@/lib/checkout/districts";
 import { googleMapsUrl } from "@/lib/checkout/location";
 import type { RegionKey } from "@/lib/checkout/regions";
 import type { OrderStatus } from "@/lib/db/schema";
@@ -273,54 +274,20 @@ export interface BtsCity {
   officeExists: boolean;
 }
 
-/** Lowercase latin without apostrophes and the "district/city" words, for comparing place names. */
-export function placeKey(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[ʻʼ'‘’`´ʹ]/g, "")
-    .replace(/р-н\.?/g, " район ")
-    .replace(/[^a-zа-яё0-9]+/gi, " ")
-    .replace(/(^| )(tumani|tuman|shahri|shahar|sh|t|район|туман|тумани|г|город|district|city)(?= |$)/g, " ")
-    .replace(/\s+/g, "")
-    .trim();
-}
-
 /**
- * The BTS city for a delivery: the district the customer named, matched by
- * name; failing that, the region's main city (its lowest code with a BTS
- * office), marked `guessed` so the operator checks it.
+ * The BTS city the customer's district is, or null. Never a guess: a parcel
+ * sent to the region's centre "for now" arrives in the wrong town, so an
+ * unknown district waits for the operator to choose (shipOrder).
  */
-export function matchCity(regionCode: string, district: string | undefined, cities: BtsCity[]): { code: string; guessed: boolean } | null {
-  const inRegion = cities.filter((c) => c.regionCode === regionCode).sort((a, b) => a.code.localeCompare(b.code));
-  if (inRegion.length === 0) return null;
-  const key = district ? placeKey(district) : "";
-  if (key.length >= 3) {
-    const exact = inRegion.find((c) => placeKey(c.name) === key);
-    if (exact) return { code: exact.code, guessed: false };
-    const partial = inRegion.filter((c) => {
-      const k = placeKey(c.name);
-      return k.length >= 3 && (k.startsWith(key) || key.startsWith(k));
-    });
-    if (partial.length === 1) return { code: partial[0].code, guessed: false };
-  }
-  const main = inRegion.find((c) => c.officeExists) ?? inRegion[0];
-  return { code: main.code, guessed: true };
-}
-
-const CYRILLIC: Record<string, string> = {
-  а: "a", б: "b", в: "v", г: "g", ғ: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", қ: "q", л: "l", м: "m", н: "n", о: "o", п: "p",
-  р: "r", с: "s", т: "t", у: "u", ў: "o", ф: "f", х: "x", ҳ: "h", ц: "s", ч: "ch", ш: "sh", щ: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya",
-};
-
-/** One key for both spellings of a district: «Yakkasaroy tumani» and «Яккасарайский район». */
-function districtKey(name: string): string {
-  return [...placeKey(name)].map((ch) => CYRILLIC[ch] ?? ch).join("").replace(/skiy$/, "").replace(/o/g, "a").replace(/h/g, "x");
+export function matchCity(regionCode: string, district: string | undefined, cities: BtsCity[]): string | null {
+  if (!district) return null;
+  return findPlace(district, cities.filter((c) => c.regionCode === regionCode), (c) => [c.name])?.code ?? null;
 }
 
 /** The BTS district a comma-separated address names, or null when none or several match. */
 export function cityInAddress(address: string, cities: BtsCity[]): BtsCity | null {
-  const parts = new Set(address.split(",").map(districtKey).filter((key) => key.length >= 4 && key !== districtKey("Toshkent")));
-  const found = cities.filter((c) => parts.has(districtKey(c.name)));
+  const parts = new Set(address.split(",").map(scriptKey).filter((key) => key.length >= 4 && key !== scriptKey("Toshkent")));
+  const found = cities.filter((c) => parts.has(scriptKey(c.name)));
   return found.length === 1 ? found[0] : null;
 }
 

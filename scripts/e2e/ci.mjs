@@ -81,7 +81,7 @@ async function dismissConsent(p) {
   One product into the cart and a pickup order with the given payment choice; returns the gateway URL if any.
   `buyNow`: the first-visit way — «Hoziroq sotib olish» on the product page, which must land on the short form (/cart?buy=now).
 */
-async function placeOrder({ phone, pay, buyNow = false, testLink = "", after = null }) {
+async function placeOrder({ phone, pay, buyNow = false, testLink = "", after = null, locate = false }) {
   const p = await page();
   let gateway = null;
   p.on("request", (r) => {
@@ -156,7 +156,12 @@ async function placeOrder({ phone, pay, buyNow = false, testLink = "", after = n
     if (await label.count()) await label.click();
     else await p.locator(`input[type="radio"][value="${value}"]`).first().check({ force: true });
   };
-  await pick("method", "pickup");
+  if (locate) {
+    await pick("method", "courier");
+    await liveAddress(p);
+  } else {
+    await pick("method", "pickup");
+  }
   await pick("pay-choice", pay);
   // Desktop and phone each draw a submit button; the visible one is the customer's.
   await p.locator('button[type="submit"]:visible', { hasText: /buyurtmani yuborish/i }).first().click();
@@ -165,6 +170,33 @@ async function placeOrder({ phone, pay, buyNow = false, testLink = "", after = n
   const result = after ? await after(p) : undefined;
   await p.context().close();
   return { gateway, url, result };
+}
+
+/** «Joylashuvimni aniqlash»: the live place replaces an autofilled address, and a point abroad leaves no pin. */
+async function liveAddress(p) {
+  let reply = { status: 422, json: { error: "outside" } };
+  await p.route("**/api/geo/reverse", (route) => route.fulfill(reply));
+  await p.context().grantPermissions(["geolocation"]);
+  const values = () => p.evaluate(() => ["region", "district", "street"].map((n) => document.querySelector(`#checkout-form [name="${n}"]`)?.value));
+  const locate = p.getByRole("button", { name: /joylashuvimni aniqlash|qayta aniqlash/i });
+
+  await p.locator('select[name="region"]').selectOption("tashkent");
+  const towns = await p.locator('select[name="district"] option').allInnerTexts();
+  check("checkout: the town is chosen from the region's list", towns.includes("Chirchiq shahri") && towns.includes("Qibray tumani") && !towns.includes("Dushanbe"));
+  await p.locator('select[name="district"]').selectOption("Chirchiq shahri");
+  await p.locator('input[name="street"]').fill("Old Street 1, Apt 2");
+
+  await p.context().setGeolocation({ latitude: 38.5737, longitude: 68.7864, accuracy: 20 });
+  await locate.click();
+  await p.getByText("Oʻzbekistondan tashqarida").waitFor({ timeout: 15000 }).catch(() => {});
+  check("checkout: a point abroad is refused and leaves no pin", (await p.getByText("Oʻzbekistondan tashqarida").count()) === 1 && (await p.locator("#checkout-form iframe").count()) === 0);
+
+  reply = { status: 200, json: { region: "tashkentCity", district: "yangihayot", street: "Yangi koʻcha, 8" } };
+  await p.context().setGeolocation({ latitude: 41.2, longitude: 69.22, accuracy: 20 });
+  await locate.click();
+  await p.waitForFunction(() => document.querySelector('#checkout-form [name="street"]')?.value.startsWith("Yangi"), null, { timeout: 15000 }).catch(() => {});
+  const live = await values();
+  check("checkout: the live place replaces the old address, district included", live.join("|") === "tashkentCity|yangihayot|Yangi koʻcha, 8", live.join("|"));
 }
 
 async function latestOrder(phoneTail) {
@@ -451,6 +483,26 @@ if (cardOrder) {
   check("Yandex: picked up — the order is on its way", (await sql`select status from orders where number = ${order.number}`)[0].status === "shipped");
   await refresh("delivered_finish");
   check("Yandex: delivered — the order is closed", (await sql`select status from orders where number = ${order.number}`)[0].status === "delivered");
+}
+
+// A courier order from the live place, and the operator's correction of an address BTS cannot read.
+{
+  await placeOrder({ phone: "+998901110009", pay: "cod", locate: true });
+  const located = await latestOrder("901110009");
+  const delivery = async () => (await sql`select delivery from orders where number = ${located?.number ?? ""}`)[0]?.delivery;
+  const first = await delivery();
+  check("order: the live district, street and pin are on it", first?.region === "tashkentCity" && first?.district === "yangihayot" && first?.address === "Yangihayot, Yangi koʻcha, 8" && first?.location?.lat === 41.2, JSON.stringify(first));
+
+  await sql`update orders set delivery = delivery || ${sql.json({ region: "tashkent", district: "Dushanbe", street: "Old Street 1, Apt 2", address: "Dushanbe, Old Street 1, Apt 2" })} where number = ${located.number}`;
+  await owner.goto(`${BASE}/admin/orders/${located.number}`, { waitUntil: "networkidle" });
+  const form = owner.locator("form").filter({ has: owner.locator('select[name="district"]') });
+  await form.locator('select[name="region"]').selectOption("tashkentCity");
+  await form.locator('select[name="district"]').selectOption("chilonzor");
+  await form.locator('input[name="street"]').fill("Bunyodkor, 12");
+  await form.getByRole("button", { name: "Manzilni saqlash" }).click();
+  await form.getByText("Manzil saqlandi.").waitFor({ timeout: 15000 }).catch(() => {});
+  const fixed = await delivery();
+  check("admin: a wrong address is corrected on the order page, the pin stays", (await form.getByText("Manzil saqlandi.").count()) === 1 && fixed.region === "tashkentCity" && fixed.district === "chilonzor" && fixed.address === "Chilonzor, Bunyodkor, 12" && Boolean(fixed.location), JSON.stringify(fixed));
 }
 
 // The orders board: an unpaid online order is red, cannot be confirmed, is reminded once, and may turn into a cash one.

@@ -20,6 +20,13 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Kassa manzili va joylashuv (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+Toʻlangan sinov buyurtmasida manzil «Dushanbe» boʻlib chiqdi. Sabab GPS emas: Chrome saqlangan eski manzilni shahar va koʻcha maydoniga oʻzi yozgan,
+«Joylashuvimni aniqlash» esa faqat boʻsh maydonni toʻldirgan. Endi: jonli joylashuv manzilni almashtiradi, chet eldagi nuqta rad etiladi, tuman hamma
+viloyatda roʻyxatdan tanlanadi, avtotoʻldirish yopilgan, BTS nomaʼlum tumanga yubormaydi, panelda «Manzilni tuzatish» bor. Yandex xarita (nuqtani qoʻlda
+surish) — keyingi qadam, Yandex Maps API kaliti kerak.
+
 ## Buyurtmalar doskasi va toʻlov nazorati (2026-12-29, branch `claude/clever-sagan-5bodva`)
 
 `/admin/orders` — bosqichlar doskasi (0060): toʻlanmagan qizil ustunda, uni tasdiqlab yoki BTSʼga berib boʻlmaydi, «Toʻlovni eslatish» bitta tugma

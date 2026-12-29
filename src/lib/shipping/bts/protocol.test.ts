@@ -17,7 +17,6 @@ import {
   parseCreated,
   parseStatus,
   parseWebhook,
-  placeKey,
   shipVerdict,
   shipmentStateOf,
   type BtsCity,
@@ -25,6 +24,7 @@ import {
   type ShippableOrder,
 } from "./protocol";
 import { REGION_KEYS } from "@/lib/checkout/regions";
+import { placeKey } from "@/lib/checkout/districts";
 import { BTS_REGION_CODES } from "./protocol";
 
 const config: BtsConfig = {
@@ -166,14 +166,22 @@ describe("city codes", () => {
     { code: "0101", regionCode: "01", name: "Bektemir tumani", officeExists: false },
     { code: "0102", regionCode: "01", name: "Chilonzor tumani", officeExists: true },
   ];
-  it("finds the district by name, whatever the apostrophe", () => {
-    expect(matchCity("30", "Kattaqo'rg'on", cities)).toEqual({ code: "3003", guessed: false });
-    expect(matchCity("01", "Mirzo Ulugʻbek", cities)).toEqual({ code: "0105", guessed: false });
-    expect(matchCity("30", "urgut", cities)).toEqual({ code: "3002", guessed: false });
+  it("finds the district by name, whatever the apostrophe or the script", () => {
+    expect(matchCity("30", "Kattaqo'rg'on", cities)).toBe("3003");
+    expect(matchCity("01", "Mirzo Ulugʻbek", cities)).toBe("0105");
+    expect(matchCity("01", "mirzo-ulugbek", cities)).toBe("0105");
+    expect(matchCity("30", "urgut", cities)).toBe("3002");
+    expect(matchCity("30", "Ургутский район", cities)).toBe("3002");
   });
-  it("falls back to the region's main city, flagged", () => {
-    expect(matchCity("30", "Payariq qishlogʻi", cities)).toEqual({ code: "3001", guessed: true });
-    expect(matchCity("01", undefined, cities)).toEqual({ code: "0102", guessed: true });
+  it("tells a city from the district around it", () => {
+    const both = [...cities, { code: "3000", regionCode: "30", name: "Samarqand tumani", officeExists: false }];
+    expect(matchCity("30", "Samarqand shahri", both)).toBe("3001");
+    expect(matchCity("30", "Samarqand tumani", both)).toBe("3000");
+  });
+  it("never guesses: an unknown place is the operator's to choose", () => {
+    expect(matchCity("30", "Dushanbe", cities)).toBeNull();
+    expect(matchCity("30", "Payariq qishlogʻi", cities)).toBeNull();
+    expect(matchCity("01", undefined, cities)).toBeNull();
     expect(matchCity("95", "Nukus", cities)).toBeNull();
   });
   it("finds the sender's district in an address, Uzbek or Russian, and does not guess", () => {

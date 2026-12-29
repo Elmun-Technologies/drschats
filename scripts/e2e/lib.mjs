@@ -133,12 +133,12 @@ export async function fillCheckout(page, { name = "Aziza Karimova", phone = "+99
     await sel.selectOption({ label: region }).catch(async () => {
       await sel.selectOption({ index: 1 });
     });
-    await page.locator('input[autocomplete="street-address"]').fill(address);
+    await page.locator('input[name="street"]').fill(address);
   } else {
     // Pickup asks for no address at all: the form shows the collection point.
     await pick("pickup");
-    if (await page.locator('input[autocomplete="street-address"]').isVisible()) {
-      await page.locator('input[autocomplete="street-address"]').fill(address || "Doʻkon: Toshkent, Amir Temur 107");
+    if (await page.locator('input[name="street"]').isVisible()) {
+      await page.locator('input[name="street"]').fill(address || "Doʻkon: Toshkent, Amir Temur 107");
     }
   }
   if (note) {
