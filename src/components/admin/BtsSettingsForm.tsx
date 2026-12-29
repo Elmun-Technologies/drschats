@@ -153,7 +153,7 @@ export function ShipmentCard({ number, shipment, enabled, test, choice }: { numb
             {hidden}
             {choice?.city && <p className="text-[14px] leading-5 text-ink">{t("BTS olib boradi:")} <span className="font-semibold">{choice.city.name}</span></p>}
             {choice && !choice.city && (
-              <Field label={t("BTS tumani")} hint={t("Manzildagi tuman BTS roʻyxatida topilmadi. Mijoz bilan aniqlab, tanlang.")}>
+              <Field label={t("BTS tumani")} hint={t("Manzildagi tuman BTS roʻyxatida yoʻq. Avval manzilni tuzating; manzil toʻgʻri boʻlsa, tumanni shu yerda tanlang.")}>
                 <select name="cityCode" defaultValue="" required className={inputClass}>
                   <option value="">{t("Tumanni tanlang")}</option>
                   {choice.cities.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}

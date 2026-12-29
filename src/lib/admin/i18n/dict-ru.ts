@@ -2633,7 +2633,7 @@ export const RU: Record<string, string> = {
   "Savat eslatmasi yuborildi": "Отправлено напоминание о корзине",
   "BTS olib boradi:": "BTS доставит в:",
   "BTS tumani": "Район BTS",
-  "Manzildagi tuman BTS roʻyxatida topilmadi. Mijoz bilan aniqlab, tanlang.": "Район из адреса не найден в списке BTS. Уточните у клиента и выберите.",
+  "Manzildagi tuman BTS roʻyxatida yoʻq. Avval manzilni tuzating; manzil toʻgʻri boʻlsa, tumanni shu yerda tanlang.": "Района из адреса нет в списке BTS. Сначала исправьте адрес; если адрес верный — выберите район здесь.",
   "Tumanni tanlang": "Выберите район",
   "Tumanni tanlang.": "Выберите район.",
   "Viloyat, tuman va koʻchani toʻldiring.": "Заполните область, район и улицу.",
