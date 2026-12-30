@@ -1029,7 +1029,8 @@ function FirstOrderNote({
   const tv = useTranslations("cart.v3");
   const percent = offer.percent;
   let text: string | null = null;
-  if (offer.mode === "operator") text = tv("firstOrderNote", { percent });
+  // A code is not added to the first-order discount, so once one is applied the note would promise a second one.
+  if (offer.mode === "operator") text = applied === "promo" ? null : tv("firstOrderNote", { percent });
   else if (offer.mode === "auto") {
     if (applied === "first_order") text = promoEntered ? tv("firstOrderWins") : tv("firstOrderApplied", { percent });
     else if ((applied === "promo" || applied === "referral") && state === "applies") text = tv("promoWins");
