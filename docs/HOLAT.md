@@ -13,12 +13,20 @@ Ish branch'i: `claude/dreamy-ride-p434h5` (asosiy: `main`). Rebrend va Hetzner t
 
 **Deploy (2026-11-14): sayt Hetzner/Coolify'da jonli.** `www.govita.uz` → Coolify `govita-web`
 (server `2.29.137.243`); baza `govita-postgres` (oʻsha asosiy baza), 6 soatlik backup, bot `@go_vitabot`
-(`govita-bot`) yangi saytga ulangan. `main` ga merge → GitHub webhook → Coolify avtomatik deploy;
-ishlamasa Coolify → `govita-web` → Redeploy. Vercel `drschats` loyihasida domen, cron va Git ulanishi olib tashlangan.
+(`govita-bot`) yangi saytga ulangan. `main` ga merge → image GitHub'da → `production` branch → Coolify;
+qarang: «Image GitHub'da yigʻiladi». Vercel `drschats` loyihasida domen, cron va Git ulanishi olib tashlangan.
 DNS hozircha Vercel nameserverlarida (Pro tarif 2026-12-14 gacha toʻlangan) — `@` va `www` A yozuvi serverga;
 keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Payme/Click kalitlari
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
+
+## Image GitHub'da yigʻiladi, server build qilmaydi (2026-12-28, branch `claude/image-build-on-github`)
+
+Egasi: «sayt umuman qotmasligi kerak». Build serverning 8 GB xotirasidan ~3 GB olardi. Endi `.github/workflows/image.yml`: GitHub'da
+build → image ochib tekshiriladi → `production` branch'i → Coolify `govita-web` tayyor image'ni almashtiradi → `/version.txt` tekshiriladi.
+Tartib, orqaga qaytarish va zaxira yoʻl: [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Deploy (avtomatik…)». Shu kuni Coolify'da ortiqcha
+loyihalar toʻxtatildi (Comfort, Forest, original-agents, SOF, Sofo, Tinglovchi, travel-buddy, Yeppo — maʼlumotlari saqlangan).
+Qolgan xavf: shu serverdagi boshqa saytlar (Gulf, SPS, launch-cv) hali oʻsha yerda yigʻiladi; baza nusxalari serverning oʻzida.
 
 ## Bot murojaatlari — suhbat (2026-12-29, branch `claude/clever-sagan-5bodva`)
 
