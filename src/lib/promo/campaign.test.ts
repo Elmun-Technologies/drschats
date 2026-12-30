@@ -12,6 +12,7 @@ const row = (over: Partial<CampaignRow> = {}): CampaignRow => ({
   maxUses: null,
   uses: 0,
   phone9: null,
+  productSlugs: null,
   ...over,
 });
 
@@ -20,6 +21,9 @@ describe("liveCampaign", () => {
     const rows = [row(), row({ code: "NOVYYGOD" })];
     expect(liveCampaign(rows, "uz", NOW)).toMatchObject({ code: "YANGIYIL", display: "YANGIYIL", percent: 10, endsAt: "2026-12-31T18:59:59Z" });
     expect(liveCampaign(rows, "ru", NOW)).toMatchObject({ code: "NOVYYGOD", display: "НОВЫЙ ГОД", percent: 10 });
+  });
+  it("tells the cart which products the code covers", () => {
+    expect(liveCampaign([row({ productSlugs: ["a"] })], "uz", NOW)?.productSlugs).toEqual(["a"]);
   });
   it("falls back to the other language's code while only that one runs", () => {
     expect(liveCampaign([row()], "ru", NOW)).toMatchObject({ code: "YANGIYIL", display: "YANGIYIL" });

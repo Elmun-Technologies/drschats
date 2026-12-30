@@ -18,6 +18,7 @@ export function PromoCodeField({
   amount,
   failure,
   pending,
+  offer = null,
   onApply,
   onRemove,
 }: {
@@ -27,6 +28,8 @@ export function PromoCodeField({
   amount: number | null;
   failure: PromoFailure | null;
   pending: boolean;
+  /** A running campaign code this cart qualifies for: one tap instead of typing what the banner said. */
+  offer?: { code: string; display: string; amount: number } | null;
   onApply: (code: string) => void;
   onRemove: () => void;
 }) {
@@ -49,6 +52,17 @@ export function PromoCodeField({
 
   return (
     <div className="flex flex-col gap-2">
+      {!code && offer && (
+        <div className="flex items-center gap-3 rounded-sm bg-bg p-3">
+          <p className="min-w-0 flex-1 text-[15px] leading-5">
+            <span className="block text-ink-2">{t("offer", { code: offer.display })}</span>
+            <span className="block font-bold text-red">−{formatMoney(offer.amount, locale)}</span>
+          </p>
+          <Button type="button" variant="primary" size="md" className="shrink-0 px-5" onClick={() => onApply(offer.code)} disabled={pending}>
+            {pending ? t("checking") : t("apply")}
+          </Button>
+        </div>
+      )}
       {code ? (
         <div className="flex items-center gap-2">
           <span className="inline-flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-sm border-[1.5px] border-line-strong bg-bg px-3.5 text-[15px]">
