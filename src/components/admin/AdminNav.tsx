@@ -23,6 +23,7 @@ export const NAV_GROUPS = [
     items: [
       { href: "/admin/orders", label: "Buyurtmalar", icon: "orders" },
       { href: "/admin/customers", label: "Mijozlar", icon: "users" },
+      { href: "/admin/doctors", label: "Doktorlar QR", icon: "qr" },
       { href: "/admin/leads", label: "Arizalar", icon: "inbox" },
       { href: "/admin/subscriptions", label: "Obunalar", icon: "bell" },
       { href: "/admin/visitors", label: "Mijozlar yoʻli", icon: "route" },
@@ -99,6 +100,7 @@ export function NavIcon({ name, className }: { name: string; className?: string 
     file: <><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v5h5M9 12h6M9 16h6" /></>,
     plug: <><path d="M8 4v5M16 4v5M6 9h12v2a6 6 0 0 1-6 6v4" /></>,
     sliders: <><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>,
+    qr: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2.5v2.5M20 14v2.5M14 20h2.5M20 20h-.01" /></>,
     lock: <><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></>,
     settings: <><circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" /></>,
   };

@@ -592,6 +592,25 @@ check("operator works the orders", op.url().endsWith("/admin/orders") && (await 
   check("support: the operator's answer is queued for the bot once", jobs.length === 1 && jobs[0].payload.text.includes("отправим сегодня"), JSON.stringify(jobs));
   check("support: the question no longer waits", (await sql`select status from bot_tickets where id = ${ticket.id}`)[0].status === "answered");
 }
+// A doctor's QR card: the scan is counted and remembered in the browser; the operator writes the name at hand-over.
+{
+  const [card] = await sql`select number, code from doctor_qrs where number = 7`;
+  const scan = await fetch(`${BASE}/d/${card.code}`, { redirect: "manual" });
+  const target = new URL(scan.headers.get("location") ?? BASE);
+  const patient = await page(390);
+  await patient.goto(`${BASE}${target.pathname}${target.search}`, { waitUntil: "networkidle" });
+  await patient.goto(`${BASE}/uz/products?utm_source=instagram`, { waitUntil: "networkidle" });
+  const kept = await patient.evaluate(() => JSON.parse(localStorage.getItem("govita-attribution") ?? "{}"));
+  check("doctor QR: a later ad does not take the patient from the doctor", kept.doctor?.code === card.code && kept.last?.utmSource === "instagram", JSON.stringify(kept));
+  await patient.context().close();
+  await op.goto(`${BASE}/admin/doctors`, { waitUntil: "networkidle" });
+  await op.locator('select[name="number"]').selectOption("7");
+  await op.locator('input[name="name"]').fill("E2E Doktor");
+  await op.getByRole("button", { name: "Saqlash" }).click();
+  await op.getByText("№07 — E2E Doktor. Saqlandi.").waitFor();
+  const [saved] = await sql`select name, scans, assigned_by from doctor_qrs where number = 7`;
+  check("doctor QR: the operator writes the doctor on the card at hand-over", saved.name === "E2E Doktor" && saved.scans === 1 && Boolean(saved.assigned_by), JSON.stringify(saved));
+}
 const keys = await fetch(`${BASE}/admin/users`, { headers: { cookie: (await op.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ") }, redirect: "manual" });
 check("operator gets no admin list", keys.status !== 200 || !(await keys.text()).includes(OWNER.email));
 await op.context().close();

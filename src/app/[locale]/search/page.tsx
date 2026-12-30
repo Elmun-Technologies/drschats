@@ -39,7 +39,7 @@ type Query = Promise<RawSearchParams>;
   The side column lists ingredients, articles and programmes whose own
   names match the query (lib/search/match.ts) — shown only when one does.
 */
-const TRY_TERMS = ["Vitamin C", "Magniy", "Kalsiy", "Biotin", "Vitamin D", "Omega", "Kollagen", "Swiss Energy", "Dr. Frei", "Delical"];
+const TRY_TERMS = ["Vitamin C", "Magniy", "Kalsiy", "Picot", "Biotin", "Vitamin D", "Omega", "Kollagen", "Swiss Energy", "Dr. Frei", "Delical"];
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale } = await params;

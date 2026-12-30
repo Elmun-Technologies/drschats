@@ -20,6 +20,11 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Doktorlar QR (2026-12-30, branch `claude/clever-sagan-5bodva`)
+
+50 ta unikal QR karta (0062): `/d/<kod>` skanerni sanaydi, buyurtma kartaga bogʻlanadi, doktor ismi topshirish paytida `/admin/doctors` da yoziladi.
+Bosma fayl egasiga chatda berilgan (repoda yoʻq). Qoidalar: [`ADMIN.md`](ADMIN.md#doktorlar-qr). **Kartalarni faqat deploydan keyin tarqatish kerak.**
+
 ## Image GitHub'da yigʻiladi, server build qilmaydi (2026-12-28, branch `claude/image-build-on-github`)
 
 Egasi: «sayt umuman qotmasligi kerak». Build serverning 8 GB xotirasidan ~3 GB olardi. Endi `.github/workflows/image.yml`: GitHub'da

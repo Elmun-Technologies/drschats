@@ -16,6 +16,7 @@ describe("robots.txt", () => {
         "Disallow: /api/",
         "Disallow: /r/",
         "Disallow: /s/",
+        "Disallow: /d/",
       ].join("\n"),
     );
     expect(txt).toMatch(/\n\nSitemap: https:\/\/www\.govita\.uz\/sitemap\.xml\n$/);

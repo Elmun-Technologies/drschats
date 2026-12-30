@@ -193,6 +193,8 @@ export interface OrderAttribution {
   referrer?: string;
   /** The first-touch source, when it differs from the latest one. */
   firstSource?: string;
+  /** The doctor's QR card that brought the customer (lib/doctors); kept beside later campaigns. */
+  doctor?: string;
 }
 
 export interface OrderRequest {
