@@ -43,7 +43,8 @@ import { ONLINE_PROVIDER_LABELS, PROVIDER_MARKS, paymentMarks, type OnlineProvid
 import { PaymentMark, PaymentMarks } from "@/components/ui/PaymentMarks";
 import { CarrierMark } from "@/components/ui/CarrierMark";
 import { telegramInitData } from "@/lib/telegram/mini-app";
-import type { FirstOrderOffer } from "@/lib/promo/rules";
+import type { CartCampaign } from "@/lib/promo/campaign";
+import { eligibleSubtotal, promoDiscount, type FirstOrderOffer } from "@/lib/promo/rules";
 import { PromoCodeField } from "./PromoCodeField";
 import { useCartDiscount } from "./useCartDiscount";
 import { PointsField } from "./PointsField";
@@ -107,6 +108,7 @@ export function CheckoutForm({
   recommended,
   prices,
   promoCodes = false,
+  campaign = null,
   firstOrder = { mode: "operator", percent: COMMERCE.discounts.firstOrderPercent },
   loyalty = LOYALTY_OFF,
   onlineProviders: allProviders = [],
@@ -127,6 +129,8 @@ export function CheckoutForm({
   prices: Record<string, { price: number; oldPrice?: number; saleEndsAt?: string; inStock: boolean }>;
   /** Promo codes are counted in our database; without it the field is not offered. */
   promoCodes?: boolean;
+  /** The running campaign code, offered in one tap when the cart has a product it covers. */
+  campaign?: CartCampaign | null;
   /** How the first-order discount works on this deployment (lib/promo/offer.ts). */
   firstOrder?: FirstOrderOffer;
   /** Cashback rules the cart may show (lib/loyalty/settings.ts → publicLoyalty). */
@@ -437,6 +441,7 @@ export function CheckoutForm({
     server priced it. Shipping is measured before it, as on the server.
   */
   const applied = discount.applied;
+  const campaignAmount = campaign ? promoDiscount({ kind: "percent", value: campaign.percent }, eligibleSubtotal(lines, promotions, campaign.productSlugs)) : 0;
   const extra = applied ? Math.min(applied.amount, Math.max(0, totals.total - totals.shipping)) : 0;
   /*
     Points come after the discount and pay for goods only, up to the share
@@ -889,6 +894,7 @@ export function CheckoutForm({
                 amount={applied?.kind === "promo" || applied?.kind === "referral" ? extra : null}
                 failure={discount.failure}
                 pending={discount.pending}
+                offer={campaign && campaignAmount > 0 ? { code: campaign.code, display: campaign.display, amount: campaignAmount } : null}
                 onApply={discount.apply}
                 onRemove={discount.remove}
               />
@@ -1023,7 +1029,8 @@ function FirstOrderNote({
   const tv = useTranslations("cart.v3");
   const percent = offer.percent;
   let text: string | null = null;
-  if (offer.mode === "operator") text = tv("firstOrderNote", { percent });
+  // A code is not added to the first-order discount, so once one is applied the note would promise a second one.
+  if (offer.mode === "operator") text = applied === "promo" ? null : tv("firstOrderNote", { percent });
   else if (offer.mode === "auto") {
     if (applied === "first_order") text = promoEntered ? tv("firstOrderWins") : tv("firstOrderApplied", { percent });
     else if ((applied === "promo" || applied === "referral") && state === "applies") text = tv("promoWins");

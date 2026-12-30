@@ -700,6 +700,7 @@
       "firstOrderWins": "Birinchi buyurtma chegirmasi kattaroq — u qoʻllandi. Chegirmalar qoʻshilmaydi, promokod keyingi buyurtmaga qoladi.",
       "promoWins": "Promokod chegirmasi kattaroq — u qoʻllandi. Birinchi buyurtma chegirmasi bilan qoʻshilmaydi.",
       "promo": {
+        "offer": "{code} promokodi bilan",
         "toggle": "Promokodingiz bormi?",
         "label": "Promokod",
         "placeholder": "Masalan, GV-7K3P9Q",
