@@ -28,11 +28,56 @@ Tartib, orqaga qaytarish va zaxira yoʻl: [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.m
 loyihalar toʻxtatildi (Comfort, Forest, original-agents, SOF, Sofo, Tinglovchi, travel-buddy, Yeppo — maʼlumotlari saqlangan).
 Qolgan xavf: shu serverdagi boshqa saytlar (Gulf, SPS, launch-cv) hali oʻsha yerda yigʻiladi; baza nusxalari serverning oʻzida.
 
+## Bot murojaatlari — suhbat (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+Mijoz botga yozgan har bir xabar (ketma-ket yozilgani, rasm, ovozli xabar, joylashuv) endi saqlanadi va panelda suhbat boʻlib chiqadi; ilgari 30 soniya
+ichidagi ikkinchi xabar va hamma media yoʻqolardi. «Qachon / qayerda» savoliga bot buyurtma holati bilan oʻzi javob beradi, 30 daqiqa javobsiz qolsa
+operator guruhiga eslatadi (0061). Qoidalar: [`BOT-ADMIN.md`](BOT-ADMIN.md#murojaatlar-suhbat-0061). **Tekshirish:** deploydan keyin haqiqiy botga matn,
+rasm va ovozli xabar yuborib, panelda ochilishini koʻrish.
+
+## Fiskal chek panelda (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+Toʻlangan buyurtma sahifasida «Fiskal chekni koʻrish» — soliq saytidagi chek (Payme `SetFiscalData`, Click `ofd_data`). Soxta toʻlov bilan sinalgan;
+haqiqiy Payme va Click javobi bilan hali emas (rasmiy hujjat saytlari bizning serverni 403 bilan rad etadi, format qidiruvdagi rasmiy sahifa va ochiq
+kutubxonalardan). **Tekshirish:** ishga tushgach birinchi haqiqiy Payme toʻlovida tugma chiqishi kerak.
+
+## Kassa manzili va joylashuv (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+Toʻlangan sinov buyurtmasida manzil «Dushanbe» boʻlib chiqdi. Sabab GPS emas: Chrome saqlangan eski manzilni shahar va koʻcha maydoniga oʻzi yozgan,
+«Joylashuvimni aniqlash» esa faqat boʻsh maydonni toʻldirgan. Endi: jonli joylashuv manzilni almashtiradi, chet eldagi nuqta rad etiladi, tuman hamma
+viloyatda roʻyxatdan tanlanadi, avtotoʻldirish yopilgan, BTS nomaʼlum tumanga yubormaydi, panelda «Manzilni tuzatish» bor. Yandex xarita (nuqtani qoʻlda
+surish) — keyingi qadam, Yandex Maps API kaliti kerak.
+
+## Buyurtmalar doskasi va toʻlov nazorati (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+`/admin/orders` — bosqichlar doskasi (0060): toʻlanmagan qizil ustunda, uni tasdiqlab yoki BTSʼga berib boʻlmaydi, «Toʻlovni eslatish» bitta tugma
+(Telegram, boʻlmasa SMS). «Toʻlov qabul qilindi» endi botda yoʻq mijozga SMS bilan ham boradi. **Qolgani (egasi):** Eskiz login/paroli `/admin/integrations` ga,
+14 ta SMS shabloni (`/admin/flows` → Shablonlar) Eskizda tasdiqlansin, soʻng «Buyurtma SMS'lari» yoqilsin — ungacha faqat Telegram yetib boradi. Qoidalar: [`ADMIN.md`](ADMIN.md#buyurtmalar-doskasi-0060).
+
+## Yandex Dostavka — Toshkent (2026-12-28, branch `claude/clever-sagan-5bodva`)
+
+Toshkentdagi toʻlangan buyurtmaga kuryer oʻzi chaqiriladi (0059, `lib/shipping/yandex/`), sukut **oʻchiq**. Soxta server bilan sinalgan, haqiqiy
+Yandex bilan hali emas (test serveri yoʻq). **Qolgani (egasi):** delivery.yandex.uz shartnomasi va API tokeni → `/admin/integrations`, ombor nuqtasi,
+bitta haqiqiy buyurtma bilan sinash. Qadamlar: [`ADMIN.md`](ADMIN.md#yetkazish--yandex-dostavka-toshkent-0059).
+
+## Octobank — Visa va Mastercard (2026-12-28, branch `claude/clever-sagan-5bodva`)
+
+Shartnoma ketyapti, toʻlov yangi yildan keyin yoqiladi. Kod tayyor, sukut **oʻchiq** (0058, `lib/payments/octo*.ts`), soxta bank bilan sinalgan; haqiqiy
+Octobank bilan hali emas. **Qolgani (egasi va bank):** doʻkon ID va maxfiy kalit → `/admin/integrations`; oʻsha kartadagi kodlar roʻyxati (CSV) → bank
+menejeriga; test toʻlovi (sinov havolasi); test rejimini oʻchirish. Qadamlar: [`ADMIN.md`](ADMIN.md#octobank--visa-va-mastercard-0058).
+Maxfiylik siyosatiga toʻlov tashkiloti sifatida Octobank qoʻshildi (tahrir 28-dekabr).
+
 ## Admin: deploydan keyin «Sahifani ochib boʻlmadi» (2026-12-28, branch `claude/clever-sagan-5bodva`)
 
 BTS sozlamasini saqlashda xato sahifasi chiqdi, kodi boʻsh («—»). Sabab: har deploy server action ID larini almashtiradi, deploydan oldin ochilgan
 sahifaning «Saqlash» tugmasini yangi server tanimaydi. `ActionForm` endi buni formada aytadi va yozilganini saqlaydi. Yoʻl-yoʻlakay topildi:
 saqlagandan keyin `select` lar eski qiymatga qaytib, **keyingi saqlash eskisini yozardi** — tuzatildi. CI: `scripts/e2e/ci.mjs` (2 ta tekshiruv).
+
+## BTS sozlamasi — bitta «Saqlash» (2026-12-28, branch `claude/clever-sagan-5bodva`)
+
+Egasi formani toʻldira olmadi (tuman roʻyxati uchun avval saqlash, keyin tekshirish, keyin yana saqlash kerak edi). Endi «Saqlash» BTSʼga oʻzi ulanadi,
+ombor tumanini manzildan topadi (`cityInAddress`) va birinchi toʻliq saqlashda webhookʼni roʻyxatdan oʻtkazadi; nom, telefon va rejim oldindan qoʻyilgan.
+Sozlama saqlandi, haqiqiy BTS serveri javob beradi (2026-12-29). Birinchi joʻnatmani BTS rad etdi: mahsulot nomi va kodi 20 belgidan uzun — tuzatildi. Qolgani: birinchi joʻnatmani qayta yuborish.
 
 ## Serverni toʻxtatgan build — sabab va himoya (2026-12-28, branch `claude/build-ram-guard`)
 

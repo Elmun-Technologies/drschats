@@ -14,7 +14,7 @@ import { orderRequestSchema } from "@/lib/shopflow/schemas";
 import { repriceOrder, type OfferContext } from "@/lib/cart/reprice";
 import { lineTotal } from "@/lib/cart/pricing";
 import { getPrograms } from "@/lib/content/programs";
-import { readOnlineProviders } from "@/lib/payments/availability";
+import { checkoutProviders } from "@/lib/payments/octo-test";
 import { paymentUrl } from "@/lib/payments/links";
 import { productIdsWithoutFiscalCodes } from "@/lib/payments/store";
 import { isOnlineProviderId } from "@/lib/config/payments";
@@ -41,6 +41,7 @@ import { orderTrackToken } from "@/lib/messaging/tokens";
 import { getDb } from "@/lib/db/client";
 import { sql } from "drizzle-orm";
 import { composeAddress, hasAddressParts } from "@/lib/checkout/address";
+import { matchDistrict } from "@/lib/checkout/districts";
 import { inUzbekistan, normalisePoint } from "@/lib/checkout/location";
 import { isRegionKey } from "@/lib/checkout/regions";
 import { recordSubscriptions } from "@/lib/subscription/server";
@@ -248,6 +249,8 @@ export async function submitOrder(
       if (inUzbekistan(request.delivery.location)) request.delivery.location = normalisePoint(request.delivery.location);
       else delete request.delivery.location;
     }
+    // One spelling for BTS and the operator; a page opened before a deploy may still send a typed town.
+    request.delivery.district = matchDistrict(request.delivery.region, request.delivery.district) ?? request.delivery.district;
     if (hasAddressParts(request.delivery)) request.delivery.address = composeAddress(request.delivery);
     if (!isRegionKey(request.delivery.region) || request.delivery.address.trim().length < 3) return { ok: false, error: "invalid" };
   } else {
@@ -259,7 +262,7 @@ export async function submitOrder(
 
   // Reject online payment unless the provider has a complete, verified flow.
   const provider = request.payment?.provider;
-  if (request.payment?.method === "online" && !(isOnlineProviderId(provider) && (await readOnlineProviders()).includes(provider))) {
+  if (request.payment?.method === "online" && !(isOnlineProviderId(provider) && (await checkoutProviders()).includes(provider))) {
     return { ok: false, error: "payment_unavailable" };
   }
 

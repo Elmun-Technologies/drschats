@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { XMLParser } from "fast-xml-parser";
+import { ONLINE_PROVIDER_LABELS, isOnlineProviderId } from "@/lib/config/payments";
 
 /*
   1C «Обмен с сайтом» (CommerceML 2.08, the 1C-Bitrix exchange protocol) —
@@ -377,7 +378,7 @@ export function orderDocument(o: ExportOrder, currency: string): string {
   const allocated = allocateDiscount(o.lines, o.shipping, o.total);
   const pickup = o.delivery.method === "pickup";
   const payment =
-    o.paymentMethod === "online" ? (o.paymentProvider === "click" ? "Click" : o.paymentProvider === "payme" ? "Payme" : "Онлайн") : "Наличные при получении";
+    o.paymentMethod === "online" ? (isOnlineProviderId(o.paymentProvider) ? ONLINE_PROVIDER_LABELS[o.paymentProvider] : "Онлайн") : "Наличные при получении";
   const comment = [
     o.delivery.note ? `Izoh: ${o.delivery.note}` : "",
     o.delivery.discreet ? "ЧЁРНЫЙ ПАКЕТ, без названий на упаковке" : "",

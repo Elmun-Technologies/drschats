@@ -464,8 +464,10 @@ tungi soatda ham ketadi, havola `/r/` emas — kuzatish havolasining oʻzi. `ded
 
 Yoqish: `/admin/flows` → «Buyurtma SMS'lari» (ikki belgi: qabul qilinganda / holat oʻzgarganda),
 sukut — **oʻchiq**. Matnlar kodda qotirilgan, chunki Eskiz har shablonni oldindan tasdiqlaydi:
-yoqishdan oldin oʻsha kartadagi 10 ta matnni (5 holat × uz/ru) my.eskiz.uz → SMS → Shablonlar ga
+yoqishdan oldin oʻsha kartadagi 14 ta matnni (5 holat, «toʻlov qabul qilindi» va toʻlov eslatmasi × uz/ru) my.eskiz.uz → SMS → Shablonlar ga
 yuboring. Matnni oʻzgartirsangiz — avval Eskiz'da tasdiqlating, keyin deploy.
+
+**Toʻlov eslatmasi** (0060) bu belgilarga bogʻliq emas: operator «Toʻlovni eslatish» ni bosganda ketadi (`lib/orders/payment-reminder.ts`; Telegram, boʻlmasa SMS).
 
 ## 6. Tekshirish ro'yxati
 

@@ -15,7 +15,11 @@
     account error: the sandbox's CreateTransaction test requires -31050…-31099
     there, although its guide page says -31008 (checked on test.paycom.uz,
     2026-11-11).
+  - SetFiscalData (optional) brings the fiscal receipt after the payment. A refund
+    has a receipt of its own (type CANCEL). It never touches the payment itself.
 */
+
+import { paymeReceipt, type FiscalReceipt, type ReceiptKind } from "./receipt";
 
 export const PAYME_TIMEOUT_MS = 43_200_000;
 
@@ -41,6 +45,8 @@ export const PAYME_ERRORS = {
   cannotPerform: { code: -31008, message: msg("Невозможно выполнить данную операцию", "Bu amalni bajarib boʻlmaydi", "Unable to perform the operation") },
   orderNotFound: { code: -31050, message: msg("Неверный код заказа", "Buyurtma raqami notoʻgʻri", "Order not found") },
   orderClosed: { code: -31051, message: msg("Заказ уже оплачен или отменён", "Buyurtma toʻlangan yoki bekor qilingan", "Order is already paid or cancelled") },
+  receiptNotFound: { code: -32001, message: msg("Чек с таким id не найден", "Bunday id bilan chek topilmadi", "Receipt not found") },
+  receiptParams: { code: -32602, message: msg("Неверные параметры фискального чека", "Fiskal chek parametrlari notoʻgʻri", "Invalid fiscal receipt parameters") },
   orderBusy: { code: -31099, message: msg("Заказ ожидает оплаты другой транзакцией", "Buyurtma boshqa tranzaksiya bilan toʻlanmoqda", "Order is awaiting another transaction") },
 } satisfies Record<string, PaymeError>;
 
@@ -79,6 +85,7 @@ export interface PaymeStore {
   cancelTx(id: string, time: number, reason: number, state: -1 | -2): Promise<PaymeTx>;
   statement(from: number, to: number): Promise<PaymeTx[]>;
   changeKey(password: string): Promise<void>;
+  saveReceipt(id: string, kind: ReceiptKind, receipt: FiscalReceipt): Promise<void>;
 }
 
 export interface PaymeContext {
@@ -160,6 +167,8 @@ async function dispatch(method: string, params: Params, ctx: PaymeContext): Prom
       return statement(params, ctx);
     case "ChangePassword":
       return changePassword(params, ctx);
+    case "SetFiscalData":
+      return setFiscalData(params, ctx);
     default:
       throw fault(PAYME_ERRORS.method);
   }
@@ -299,6 +308,15 @@ async function statement(params: Params, ctx: PaymeContext) {
 async function changePassword(params: Params, ctx: PaymeContext) {
   const password = str(params, "password");
   await ctx.store.changeKey(password);
+  return { success: true };
+}
+
+async function setFiscalData(params: Params, ctx: PaymeContext) {
+  const receipt = paymeReceipt(params.fiscal_data);
+  const { id, type } = params;
+  if (typeof id !== "string" || !id || (type !== "PERFORM" && type !== "CANCEL") || !receipt) throw fault(PAYME_ERRORS.receiptParams);
+  if (!(await ctx.store.findTx(id))) throw fault(PAYME_ERRORS.receiptNotFound);
+  await ctx.store.saveReceipt(id, type, receipt);
   return { success: true };
 }
 

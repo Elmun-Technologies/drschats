@@ -1,4 +1,4 @@
-import { inUzbekistan, parseOsmReverse, type ReverseAddress } from "@/lib/checkout/location";
+import { inUzbekistan, isForeign, parseOsmReverse, type ReverseAddress } from "@/lib/checkout/location";
 import { clientIp, withinRateLimit } from "@/lib/rate-limit";
 
 /*
@@ -44,7 +44,9 @@ export async function POST(req: Request) {
       cache: "no-store",
     });
     if (!res.ok) return Response.json({}, { headers: { "Cache-Control": "no-store" } });
-    const value = parseOsmReverse(await res.json());
+    const json: unknown = await res.json();
+    if (isForeign(json)) return Response.json({ error: "outside" }, { status: 422 });
+    const value = parseOsmReverse(json);
     if (CACHE.size >= MAX_ENTRIES) CACHE.delete(CACHE.keys().next().value as string);
     CACHE.set(key, { at: Date.now(), value });
     return Response.json(value, { headers: { "Cache-Control": "no-store" } });

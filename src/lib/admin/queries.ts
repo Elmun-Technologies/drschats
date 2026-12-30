@@ -145,7 +145,7 @@ export function periodStart(period: OrderPeriod, now = new Date()): Date | undef
   return period === "today" ? today : new Date(today.getTime() - (Number(period) - 1) * 86_400_000);
 }
 
-function orderSearch(q?: string) {
+export function orderSearch(q?: string) {
   const term = q?.trim().slice(0, 100);
   if (!term) return undefined;
   return or(
@@ -156,11 +156,14 @@ function orderSearch(q?: string) {
   );
 }
 
-export async function listOrders({ status, q, from, limit = 100 }: { status?: OrderStatus; q?: string; from?: Date; limit?: number } = {}) {
+/** awaitsPayment() of lib/orders/stage.ts, in SQL. */
+const UNPAID_ONLINE = sql`${orders.payment}->>'method' = 'online' and ${orders.paymentStatus} in ('unpaid', 'pending') and ${orders.status} <> 'cancelled'`;
+
+export async function listOrders({ status, q, from, unpaid, limit = 100 }: { status?: OrderStatus; q?: string; from?: Date; unpaid?: boolean; limit?: number } = {}) {
   return getDb()
     .select()
     .from(orders)
-    .where(and(status ? eq(orders.status, status) : undefined, orderSearch(q), from ? gte(orders.createdAt, from) : undefined))
+    .where(and(status ? eq(orders.status, status) : undefined, orderSearch(q), from ? gte(orders.createdAt, from) : undefined, unpaid ? UNPAID_ONLINE : undefined))
     .orderBy(desc(orders.createdAt))
     .limit(limit);
 }

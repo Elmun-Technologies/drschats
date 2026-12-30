@@ -7,7 +7,8 @@ import { requireAdmin } from "@/lib/admin/session";
 import { auditLog, auditTarget } from "@/lib/admin/audit";
 import { MENU_BUTTONS, clubConfigSchema } from "@/lib/bot/config";
 import { escapeHtml } from "@/lib/bot/messages";
-import { answerTicket, broadcast, closeTicket, retryJob, saveClubConfig } from "@/lib/bot/store";
+import { broadcast, retryJob, saveClubConfig } from "@/lib/bot/store";
+import { chatOfTicket, closeChat, replyToChat } from "@/lib/bot/support";
 import type { FormState } from "./catalog";
 import { t } from "@/lib/admin/i18n/server";
 
@@ -27,22 +28,25 @@ export async function saveClub(_: FormState, form: FormData): Promise<FormState>
   return { ok: t("Saqlandi. Bot yangi sozlamani keyingi soʻrovda oladi.") };
 }
 
-const replySchema = z.object({ id: z.coerce.number().int().positive(), reply: z.string().trim().min(1).max(3000) });
+const replySchema = z.object({ id: z.coerce.number().int().positive(), key: z.string().uuid(), reply: z.string().trim().min(1).max(3000) });
 
 export async function replyTicket(_: FormState, form: FormData): Promise<FormState> {
-  await requireAdmin("support");
+  const admin = await requireAdmin("support");
   const parsed = replySchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: t("Javob matnini yozing (3000 belgigacha).") };
-  if (!(await answerTicket(parsed.data.id, parsed.data.reply))) return { error: t("Murojaat topilmadi.") };
-  revalidatePath("/admin/bot/tickets");
+  const chatId = await chatOfTicket(parsed.data.id);
+  if (chatId === null) return { error: t("Murojaat topilmadi.") };
+  await replyToChat(chatId, parsed.data.reply, parsed.data.key, admin.name || admin.email);
+  revalidatePath("/admin/bot/tickets", "layout");
   return { ok: t("Javob navbatga qoʻyildi — bot bir necha soniyada yuboradi.") };
 }
 
 export async function closeTicketAction(form: FormData) {
   await requireAdmin("support");
   const id = Number(form.get("id"));
-  if (Number.isInteger(id) && id > 0) await closeTicket(id);
-  revalidatePath("/admin/bot/tickets");
+  const chatId = Number.isInteger(id) && id > 0 ? await chatOfTicket(id) : null;
+  if (chatId !== null) await closeChat(chatId);
+  revalidatePath("/admin/bot/tickets", "layout");
 }
 
 export async function retryJobAction(form: FormData) {

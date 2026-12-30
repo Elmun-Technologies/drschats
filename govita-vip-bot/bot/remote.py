@@ -7,7 +7,6 @@ messages. Endpoint contract: src/lib/bot/api.ts in the site repository.
 import asyncio
 import logging
 import re
-import time
 from html import escape
 from urllib.parse import quote
 
@@ -21,6 +20,7 @@ from .config import cfg
 from .logic import som
 from . import settings as settings_store
 from . import shop as shop_ui
+from . import support
 from .ui import b, kb, tr
 from .reply_menu import reply_kb
 
@@ -106,11 +106,6 @@ def split_text(text: str, limit: int = SPLIT_AT) -> list[str]:
         balanced, carry = _balance(part, carry)
         out.append(balanced)
     return out
-
-# One operator message per chat per window: a stuck key or a forwarded
-# conversation must not flood the operator group.
-TICKET_WINDOW_S = 30
-_last_ticket: dict[int, float] = {}
 
 
 async def greeting(api, locale="ru"):
@@ -276,29 +271,11 @@ async def text(m, api):
     if m.chat.id != m.from_user.id:
         return
     locale = await shop_ui.locale_of(api, m.from_user.id)
-    customer = await shop_ui.customer_of(api, m.from_user.id)
-    if not m.text or m.text.startswith('/'):
-        return await m.answer(tr('menu', locale), reply_markup=menu(locale, customer))
-    if m.text in {'☰ Menyu', 'Menyu'}:
-        return await m.answer(tr('menu', locale), reply_markup=menu(locale, customer))
-    # A typed product name is a search, not a support ticket: the shop must
-    # answer the obvious question first and offer the operator only when the
-    # catalogue has nothing.
-    try:
-        data = await api.request('GET', '/shop/catalog', params={'locale': locale, 'q': m.text.strip()[:60], 'page': 1})
-    except BackendError:
-        data = {'items': []}
-    if data.get('items'):
-        return await shop_ui.send_list(m, api, locale, None, 1, m.text.strip()[:60], edit=False)
-    now = time.monotonic()
-    # No entry means no ticket yet; a 0 default read as "just now" on a machine up for under 30 s.
-    last = _last_ticket.get(m.chat.id)
-    if last is not None and now - last < TICKET_WINDOW_S:
-        return await m.answer('Xabaringiz operatorda. Javobni shu yerga yozamiz.')
-    await api.request('POST', f'/customers/{m.from_user.id}/tickets', body={'category': 'operator', 'text': m.text[:3000]})
-    _last_ticket[m.chat.id] = now
-    await m.answer('Hech narsa topilmadi. Savolingiz operatorga yuborildi — javob shu yerga keladi.',
-                   reply_markup=menu(locale, customer))
+    if (m.text or '').startswith('/') or m.text in {'☰ Menyu', 'Menyu'} or not support.describe(m):
+        return await m.answer(tr('menu', locale), reply_markup=menu(locale, await shop_ui.customer_of(api, m.from_user.id)))
+    if await support.forward(m, api, locale) == 'search':
+        q = m.text.strip()[:60]
+        await shop_ui.send_list(m, api, locale, None, 1, q, edit=False)
 
 
 @router.errors()

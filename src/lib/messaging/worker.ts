@@ -11,8 +11,11 @@ import { WORKER_TICK_KEY } from "@/lib/ops/health";
 import { expirePoints } from "@/lib/loyalty/server";
 import { notifyStartedDeals } from "@/lib/merch/deal-notify";
 import { sweepBotCarts } from "@/lib/bot/abandoned";
-import { submitDueClickFiscal } from "@/lib/payments/click-fiscal-server";
+import { remindUnanswered } from "@/lib/bot/support";
+import { fetchDueClickReceipts, submitDueClickFiscal } from "@/lib/payments/click-fiscal-server";
+import { runOctoTick } from "@/lib/payments/octo-server";
 import { runBtsTick } from "@/lib/shipping/bts/server";
+import { runYandexTick } from "@/lib/shipping/yandex/server";
 
 /*
   The message worker. Runs inside the Next.js server process (started from
@@ -25,7 +28,7 @@ import { runBtsTick } from "@/lib/shipping/bts/server";
   sale window just opened or closed, write the heartbeat /api/health reads.
   Every 5 minutes: flows — enroll and advance; retry operator pings Telegram
   did not take; cancel unpaid online orders past their time (stock comes
-  back); operator alerts. Every hour: cashback expiry rows, retention.
+  back); support questions left unanswered; operator alerts. Every hour: cashback expiry rows, retention.
 
   It must never take the server down: every tick is wrapped, errors are
   logged (without phone numbers or texts) and the next tick tries again.
@@ -92,9 +95,13 @@ export async function runMessagingTick(options: { now?: Date; flows?: boolean } 
       });
       flows = await runFlows(now);
       if (await isOperatorChannelConfigured().catch(() => false)) await job("operator pings", retryOperatorPings);
+      // Before the release: an expired Octobank page is closed first, so its order can go too.
+      await job("octobank payments", runOctoTick);
       await job("unpaid orders", releaseUnpaidOrders);
       await job("click fiscal receipts", submitDueClickFiscal);
+      await job("click receipt links", fetchDueClickReceipts);
       await job("bts shipments", runBtsTick);
+      await job("unanswered support", () => remindUnanswered(now));
       await job("alerts", runAlerts);
     }
     if (options.flows || Date.now() - lastExpire >= EXPIRE_EVERY_MS) {
@@ -102,6 +109,8 @@ export async function runMessagingTick(options: { now?: Date; flows?: boolean } 
       await expirePoints(now).catch((err: Error) => console.error("[loyalty] expiry job failed:", err.message));
       await job("retention", runRetention);
     }
+    // Every tick: a price is good for ten minutes and a courier arrives in fifteen.
+    await job("yandex deliveries", runYandexTick);
     await job("clock events", () => refreshOnClockEvents(options.now ?? new Date()));
     // Messages the flows just queued go out in the same tick.
     const outbox = options.now ? await drainOutboxFor(0, () => options.now!) : await drainOutboxFor(DRAIN_BUDGET_MS);

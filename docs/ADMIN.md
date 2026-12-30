@@ -66,7 +66,7 @@ yashil yo'q (`src/components/admin/ui.tsx`).
 |---|---|
 | Bosh sahifa | hozir saytdagilar, tashrif / konversiya / buyurtma / savdo / o'rtacha chek (oldingi davr bilan), «E'tibor talab qiladi» (yangi buyurtmalar, tashlab ketilgan savatlar, kursi tugayotganlar, ochiq murojaatlar), kunlik grafiklar, sayt voronkasi, kanallar |
 | Analitika | tashrif, sessiya, sahifa ko'rish, konversiya; kanallar jadvali (tashrif → xaridor → savdo), mahsulot qiziqishi (ko'rdi / savatga / sotildi), qurilmalar, sahifalar, saytdagi qidiruvlar |
-| Buyurtmalar | holat chiplari (sonlari bilan), qidiruv, manba; tafsilotda mijoz profili va «Saytdagi yo'li» havolasi |
+| Buyurtmalar | sukut — **bosqichlar doskasi** ([pastda](#buyurtmalar-doskasi-0060)); «Roʻyxat va hisobot» (`?view=list`): toʻlov ustuni, holat va davr chiplari, qidiruv, manba, CSV; tafsilotda mijoz profili va «Saytdagi yo'li» havolasi |
 | Mijozlar | telefon bo'yicha birlashtirilgan mijozlar: bosqich (yangi / qayta / VIP / faolligi pasaygan), jami xarid, oxirgi xariddan beri kunlar; profilda buyurtmalar, xarid oralig'i, saytdagi harakatlari (barcha qurilmalar), izohlar |
 | Mijozlar yo'li | saytga kirgan har bir odam: manba, bosqich (kirdi → mahsulot ko'rdi → savat → rasmiylashtirish → sotib oldi), savatdagi mahsulotlar, tashriflar bo'yicha harakatlar tarixi |
 | Voronka | sayt voronkasi va har bosqichdagi yo'qotish (retarget segmentiga havola) + buyurtma bajarilishi va holatlar kanbani |
@@ -161,6 +161,20 @@ mumkin, lekin **narx serverda har doim to'g'ri**.
   qurilmasi telefon bo'yicha birlashadi.
 - O'qish: `src/lib/admin/crm.ts` (voronka, kanallar, mahsulot qiziqishi),
   `segments.ts` (auditoriyalar), `segment-export.ts` (CSV, xesh).
+
+## Buyurtmalar doskasi (0060)
+
+`/admin/orders` — chapdan oʻngga bosqichlar (`lib/orders/stage.ts` sof qoida, `lib/admin/order-board.ts` oʻqish, `components/admin/OrderBoard.tsx`):
+
+1. **Buyurtma bermadi** (`lib/admin/warm-leads.ts`) — faqat **telefoni maʼlum** odamlar: savatga solgan / buyurtma formasini ochgan (14 kun), bot savati, yangi ariza, mahsulot koʻrgan (7 kun). Anonim tashriflar chiqmaydi. Mijoz formaga yozib, yubormagan raqam **yigʻilmaydi** (siyosat 3-boʻlim).
+2. **Toʻlanmadi** (qizil) — onlayn toʻlov tanlangan, pul kelmagan (`awaitsPayment`).
+3. **Yangi buyurtma** — toʻlangan yoki naqd. 4. **Tasdiqlandi**. 5. **Yoʻlda** (tashuvchi bilan). 6–7. **Yetkazildi**, **Bekor qilindi** — oxirgi 7 kun.
+
+- Har kartada toʻlov belgisi (`PAYMENT_MARK`), keyingi qadam tugmasi va holatni kim oʻzgartirgani (audit jurnalidan; tashuvchi oʻzi oʻzgartirgan boʻlsa — yozilmaydi).
+- **Himoya**: `moveOrder` (`_actions/orders.ts`) toʻlanmagan yoki puli qaytarilgan onlayn buyurtmani tasdiqlash / joʻnatishga oʻtkazmaydi — doska, buyurtma sahifasi, «Holat va izoh» va AI yordamchi uchun bitta yoʻl. BTS va Yandex kartalari ham bunday buyurtmada chiqmaydi. Mijoz naqd toʻlamoqchi boʻlsa — sahifada «Naqd toʻlovga oʻtkazish» (belgi bilan, auditda).
+- **«Toʻlovni eslatish»** (`lib/orders/payment-reminder.ts`): bot chati boʻlsa Telegram, boʻlmasa SMS (Eskizda shablon tasdiqlangan boʻlishi shart). Toʻlov havolasi (`/track`) va doʻkon telefoni bilan. 3 soatda bir, jami 3 marta; yetib bormagan boʻlsa darhol qayta mumkin. SMS 22:00–08:00 da ertalabga suriladi. Eslatmadan keyin 6 soat davomida avtomatik bekor qilish toʻxtab turadi.
+- **Mijozga xabarlar** har bosqichda oʻzi ketadi: qabul qilindi → toʻlov qabul qilindi (`notifyCustomerOfPayment`) → tasdiqlandi → yoʻlda → yetkazildi / bekor qilindi. Botda boʻlsa Telegram, boʻlmasa SMS (Eskiz ulangan va `/admin/flows` → «Buyurtma SMS'lari» yoqilgan boʻlsa).
+- **«Savatni eslatish»**: buyurtma yoʻq — qonunan reklama, shuning uchun marketing navbati qoidalari (rozilik, STOP, 09:00–18:00, chastota). Rozilik boʻlmasa tugma «faqat qoʻngʻiroq» deydi.
 
 ## Promokodlar
 
@@ -312,6 +326,11 @@ va `orders.payment_status`/`paid_at` (`0015_online_payments.sql`).
    `lib/payments/click-fiscal*.ts`): Complete'dan soʻng darhol va ishchi har daqiqada
    qayta urinadi (`payments.fiscal_status`, 0036). Kerak: Click «Merchant user ID»
    (Integratsiyalar → Click) va kompaniya STIRi (Fiskal chek bloki).
+   **Chekni paneldan koʻrish** (`lib/payments/receipt.ts`, `FiscalReceipt`): buyurtma sahifasida «Toʻlov holati» ostida «Fiskal chekni koʻrish» —
+   soliq saytidagi chekning oʻzi. Payme uni toʻlovdan keyin `SetFiscalData` bilan yuboradi (qaytarish cheki alohida, `CANCEL`), Click'dan ishchi
+   `GET ofd_data/{service_id}/{payment_id}` bilan soʻraydi (30 martagacha, tobora siyrakroq). `payments.raw` da saqlanadi (`receipt`, `refundReceipt`);
+   havola faqat soliq.uz / payme.uz / paycom.uz / click.uz ga chiziladi. Chek toʻlov holatini hech qachon oʻzgartirmaydi. Bu ishga tushgunga qadar
+   oʻtgan Payme toʻlovlarining cheki kelmagan — toʻlov raqamini nusxalab, Payme kabinetidan qidiriladi. Octobank cheki hali olinmaydi.
 
 **Oqim:** checkout buyurtmani `payment_status='pending'` bilan saqlaydi va mijozni
 toʻlov sahifasiga yuboradi (summa — serverdagi jami, brauzerdan emas). Toʻlov tizimi
@@ -333,6 +352,28 @@ mijozni imzolangan `/track/<raqam>.<imzo>` sahifasiga qaytaradi: holat, kerak bo
   (Payme `-31008`, Click `-4`) va pul yechilmaydi.
 - Qaytarish (refund) — toʻlov tizimi kabinetidan; Payme uni `CancelTransaction` bilan bizga aytadi.
 
+### Octobank — Visa va Mastercard (0058)
+
+OCTO API, hujjati [help.octo.uz](https://help.octo.uz/en/payment-via-web/two-stage.html). Sukut: **oʻchiq**. Kod: `octo.ts` (sof qoidalar),
+`octo-server.ts` (soʻrov, holat, qaytarish, ishchi), `octo-test.ts` (sinov rejimi), `/api/payments/octo/*`.
+**Haqiqiy Octobank serverida hali sinalmagan** — faqat hujjat boʻyicha yozilgan va soxta bank bilan (`scripts/e2e/octo-bank.mjs`) tekshirilgan.
+
+**Ulash:**
+1. Bankdan `octo_shop_id` va `octo_secret` — faqat `/admin/integrations` ga. «Fiskal chek» blokida STIR va yetkazish kodlari saqlangan boʻlsin.
+2. Bank menejeriga kodlar roʻyxati (oʻsha kartadagi CSV): MXIK, qadoq kodi, QQS, STIR. Bank ularni **oldindan roʻyxatdan oʻtkazmasa** toʻlov ochilmaydi
+   (xato 403). Yangi mahsulot yoki kod oʻzgarsa — yana yuboriladi.
+3. «Test rejimi» + «yoqish» → saqlash kalitni bankda tekshiradi. Test toʻlovi pul yechmaydi, shuning uchun u mijozlarga **koʻrinmaydi**: faqat kartadagi
+   imzolangan sinov havolasini ochgan brauzerda chiqadi (cookie `gv_octo_test`, 1 kun). Test buyurtma «TEST» deb belgilanadi va BTSʼga ketmaydi.
+4. Test rejimini oʻchirish — Visa va Mastercard checkout, footer va `/payment` da chiqadi. Bank doʻkonga haqiqiy toʻlovga ruxsat bergan boʻlishi kerak (xato 5).
+
+**Qoidalar (kodda):**
+- Toʻlov mijoz tugmani bosganda yaratiladi (`/api/payments/octo/start/<imzo>`), 30 daqiqa ochiq; buyurtmaga bitta ochiq sahifa.
+- Holat **faqat Octobankʼdan soʻraladi** (mijoz qaytganda, callbackʼda va ishchi har daqiqada) — callback matniga ishonilmaydi, hujjatdagi imzo
+  formulasi sahifalarda har xil. Summa yoki raqam mos kelmasa `paid` boʻlmaydi va operatorga xabar ketadi.
+- Chek toʻlov bilan birga ketadi; chegirma birlik narxiga singdiriladi, Σ = jami, boʻlmasa toʻlov ochilmaydi. Mijoz ismi, telefoni va manzili yuborilmaydi.
+- Bekor qilingan yoki allaqachon toʻlangan buyurtmaga pul tushsa — yoziladi va operatorga aytiladi («ikki marta toʻlandi»).
+- Qaytarish — buyurtma sahifasidagi «Pulni qaytarish» (faqat egasi, toʻliq summa, auditga yoziladi).
+
 ## Yetkazish — BTS Express (0040)
 
 `/admin/integrations` → «Yetkazish — BTS Express». Kod: `src/lib/shipping/bts/` (`protocol.ts` — sof qoidalar,
@@ -343,8 +384,10 @@ testli; `client.ts` — HTTP va token; `server.ts` — bazaga yozish, triggerlar
 1. BTS bergan login/parol, rejim (test — `apitest.bts.uz:28345`; ishchi — BTS bergan manzil), joʻnatuvchi
    (kompaniya, telefon, ombor manzili, tuman kodi), qadoq va bir dona ogʻirligi → «Saqlash». Login/parol shifrlanadi
    (env `BTS_LOGIN`/`BTS_PASSWORD` — zaxira).
-2. «Ulanishni tekshirish» — login qiladi va viloyat/tuman katalogini `bts_cities` ga yozadi; shundan keyin «Ombor tumani» — roʻyxat (kod yozilmaydi).
-3. «Webhookʼni BTSʼda roʻyxatdan oʻtkazish» — `/api/shipping/bts/<token>` (token `MESSAGE_LINK_SECRET` dan;
+   «Saqlash» qolganini oʻzi qiladi: BTSʼdan tuman katalogini oladi (`bts_cities`), ombor tumanini manzildan topadi (`cityInAddress`, uz/ru;
+   aniq topilmasa «Ombor tumani» roʻyxatidan tanlanadi) va birinchi toʻliq saqlashda webhookʼni roʻyxatdan oʻtkazadi. Nom va telefon oldindan toʻldirilgan.
+2. «Ulanishni tekshirish» — login va katalogni qoʻlda yangilash.
+3. «Webhookʼni BTSʼda roʻyxatdan oʻtkazish» (qoʻlda qayta) — `/api/shipping/bts/<token>` (token `MESSAGE_LINK_SECRET` dan;
    BTS hech narsani imzolamaydi, manzilning oʻzi kalit; notoʻgʻri token — 404).
 4. «BTS integratsiyasini yoqish».
 
@@ -367,12 +410,45 @@ testli; `client.ts` — HTTP va token; `server.ts` — bazaga yozish, triggerlar
   sozlamada «Hammasi»); «BTSʼga yuborish» tugmasi Toshkentni ham beradi. Onlayn buyurtma faqat toʻlov kelgach.
 - Pul: naqd buyurtmada `bringBackMoney=1`, `back_money` = buyurtma jami (BTS kuryeri oladi); onlayn toʻlanganda 0.
 - 18+ (`delivery.discreet`): qadoq 91 «Черный пакет», mahsulot nomlari (`postTypes`) yuborilmaydi.
-- Tuman: mijoz yozgan tuman `bts_cities` dan nomi boʻyicha (apostrof va «tumani/shahri» soʻzlarisiz) topiladi;
-  topilmasa viloyat markazi qoʻyiladi va admin/operatorga «tumanni aniqlang» chiqadi.
+- Mahsulot nomi va kodi (`postTypes`) — BTSʼda koʻpi bilan **20 belgi**, uzun boʻlsa BTS butun buyurtmani rad etadi (hujjatda yozilmagan,
+  haqiqiy serverda chiqdi, 2026-12-29). Nom kesiladi, kod kesilib oxiriga nazorat belgisi qoʻshiladi — oʻxshash mahsulotlar aralashmaydi.
+- Tuman: buyurtmadagi tuman `bts_cities` dan nomi boʻyicha topiladi (oʻzbek yoki rus yozuvi, shahar va tuman ajratiladi). **Topilmasa
+  joʻnatma yaratilmaydi** — taxminan viloyat markaziga yuborilmaydi: operatorga bir marta xabar, buyurtma sahifasida «BTS tumani» roʻyxati
+  chiqadi. Topilsa, tugmadan oldin «BTS olib boradi: …» koʻrinadi.
+- **«Manzilni tuzatish»** (buyurtma sahifasi, `updateOrderAddress`): viloyat, tuman, koʻcha, xonadon, moʻljal; kerak boʻlsa xaritadagi
+  nuqta olib tashlanadi. Posilka kuryer xizmatida boʻlsa yoki buyurtma yopilgan boʻlsa — mumkin emas. Narx va toʻlov oʻzgarmaydi, auditga yoziladi.
 - Bitta buyurtmaga bitta joʻnatma: qator BTS chaqirilayotganda qulflanadi. BTS yaratib, bazaga yozib boʻlmasa —
   operatorga BTS raqami bilan 🚨 xabar (qayta yubormaslik uchun).
 - BTS hujjatidagi noaniqliklar: webhook formatida maydon nomi berilmagan (har maydon JSON sifatida sinab koʻriladi),
   ishchi server manzili hujjatda yoʻq — shartnoma bilan olinadi.
+
+## Yetkazish — Yandex Dostavka, Toshkent (0059)
+
+`/admin/integrations` → «Yetkazish — Yandex Dostavka (Toshkent)», sukut **oʻchiq**. Kod: `src/lib/shipping/yandex/` (`protocol.ts` — sof
+qoidalar, testli; `client.ts` — HTTP; `config.ts`; `server.ts` — qator, triggerlar, ishchi), jadval `yandex_deliveries` (buyurtmaga bitta).
+Haqiqiy Yandex bilan **hali sinalmagan**: test serveri yoʻq, har tasdiqlangan chaqiruv — haqiqiy kuryer va pul. Soxta server bilan sinov:
+`delivery.db.test.ts`, `scripts/e2e/yandex-delivery.mjs`.
+
+**Ulash (bir marta):** Yandex Dostavka kabineti (delivery.yandex.uz, shartnoma) → «Integratsiya» → token → panelga (shifrlanadi; env
+`YANDEX_DELIVERY_TOKEN` — zaxira) → ombor manzili va nuqtasi (Yandex xaritadan koordinata), masʼul, telefon, email → «Saqlash» → «Narxni soʻrab
+tekshirish» (kuryer chaqirilmaydi) → «yoqish» → bitta haqiqiy buyurtma bilan sinash.
+
+**Oqim:**
+- Toʻlov keldi (yoki sozlamaga qarab «Tasdiqlash») → faqat qator yoziladi; Yandexʼga ishchi har daqiqada murojaat qiladi (`runYandexTick`), toʻlov
+  callbacki kutmaydi: `claims/create` → narx → chegaradan oshmasa `claims/accept` → holatni soʻrab turish (webhook yoʻq: Yandex uni eskirgan deydi).
+- Kuryer olib ketdi → «Yoʻlda», topshirdi → «Yetkazildi» (`applyOrderStatus`, faqat oldinga). `/track` da kuryer xaritasi havolasi.
+- Operatorga xabar (mijoz maʼlumotisiz): kuryer chaqirildi, omborga kelmoqda, nuqta yoʻq, narx qimmat, topilmadi, qaytmoqda, qaytdi.
+- «Kuryerni hozir chaqirish» (buyurtma sahifasi) — ish vaqtini kutmaydi. Naqd buyurtma faqat shu tugma bilan va «Mijoz pulni oldindan toʻladi» belgisi bilan.
+
+**Qoidalar:**
+- Faqat Toshkent shahri, kuryer usuli, toʻlangan. Yoqilganda BTS Toshkentni avtomatik olmaydi; bitta buyurtma — bitta tashuvchi (`lib/shipping/carrier.ts`).
+- Nuqta: mijozning GPS nuqtasi ≤ 150 m aniqlikda va shahar ichida boʻlsa; boʻlmasa «Sizni kutmoqda» — operator koordinata yoki xarita havolasini qoʻyadi.
+  Kassada nuqta majburiy emas (GPSʼni rad etgan mijoz buyurtmasiz qolmasin).
+- Narx chegaradan (sukut 40 000 soʻm) qimmat boʻlsa kuryer chaqirilmaydi, operator rozi boʻlgach qayta soʻraladi (kelishilgan narx +10%).
+- Ombor yopiq boʻlsa (sukut 09:00–18:00, yakshanba dam) ochilish vaqtiga qoldiriladi.
+- Ikki kuryer boʻlmaydi: javobsiz qolgan chaqiruv oʻsha `request_id` bilan takrorlanadi; bekor qilingan qatorning kech tasdigʻi Yandexda ham bekor qilinadi.
+- Bekor qilish kuryer omborga kelguncha bepul; keyin pullik — faqat operator belgilasa.
+- Kuryerga mahsulot nomi yuborilmaydi (hammaga, 18+ dan qatʼi nazar), faqat buyurtma raqami.
 
 ## 1C — «Обмен с сайтом» (0044)
 

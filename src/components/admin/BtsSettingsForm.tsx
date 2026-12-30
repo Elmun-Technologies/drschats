@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import { cancelBtsShipment, refreshBtsShipment, registerBtsWebhookAction, saveBtsIntegration, shipToBts, testBtsIntegration } from "@/app/admin/_actions/shipping";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { Card, Field, Notice, Pill, inputClass, som } from "@/components/admin/ui";
+import { BRAND } from "@/lib/brand";
 import type { IntegrationAdminOverview } from "@/lib/integrations/settings";
 import { REGION_KEYS, REGION_NAMES } from "@/lib/checkout/regions";
-import { BTS_PACKAGES, BTS_REGION_CODES, BTS_TEST_URL, type BtsCity, type BtsConfig } from "@/lib/shipping/bts/protocol";
-import type { ShipmentRow } from "@/lib/shipping/bts/server";
+import { BTS_PACKAGES, BTS_REGION_CODES, BTS_TEST_URL, isBtsTestServer, type BtsCity, type BtsConfig } from "@/lib/shipping/bts/protocol";
+import type { CityChoice, ShipmentRow } from "@/lib/shipping/bts/server";
 import { t } from "@/lib/admin/i18n/server";
 
 function Check({ name, defaultChecked, children }: { name: string; defaultChecked: boolean; children: ReactNode }) {
@@ -23,7 +24,7 @@ function SenderCity({ cities, value }: { cities: BtsCity[]; value: string }) {
   const groups = REGION_KEYS.map((key) => ({ key, cities: cities.filter((c) => c.regionCode === BTS_REGION_CODES[key]) })).filter((g) => g.cities.length > 0);
   const listed = groups.some((g) => g.cities.some((c) => c.code === value));
   return (
-    <select name="senderCityCode" defaultValue={value} className={inputClass}>
+    <select key={value} name="senderCityCode" defaultValue={value} className={inputClass}>
       <option value="">{t("Tanlang")}</option>
       {value && !listed && <option value={value}>{value}</option>}
       {groups.map((g) => (
@@ -53,7 +54,7 @@ export function BtsSettingsForm({ overview, config, webhookUrl, missing, cities 
           <input name="password" type="password" autoComplete="new-password" spellCheck={false} className={inputClass} />
         </Field>
         <Field label={t("Rejim")}>
-          <select name="environment" defaultValue={config.environment} className={inputClass}>
+          <select name="environment" defaultValue={isBtsTestServer(config) ? config.environment : "production"} className={inputClass}>
             <option value="test">{t("Test (apitest.bts.uz)")}</option>
             <option value="production">{t("Ishchi")}</option>
           </select>
@@ -62,16 +63,16 @@ export function BtsSettingsForm({ overview, config, webhookUrl, missing, cities 
           <input name="apiUrl" defaultValue={config.apiUrl} placeholder={BTS_TEST_URL} autoComplete="off" spellCheck={false} className={inputClass} />
         </Field>
         <Field label={t("Joʻnatuvchi (kompaniya)")}>
-          <input name="senderName" defaultValue={config.sender.name} autoComplete="off" className={inputClass} />
+          <input name="senderName" defaultValue={config.sender.name || BRAND.name} autoComplete="off" className={inputClass} />
         </Field>
         <Field label={t("Joʻnatuvchi telefoni")} hint="+998901234567">
-          <input name="senderPhone" defaultValue={config.sender.phone} inputMode="tel" autoComplete="off" className={inputClass} />
+          <input name="senderPhone" defaultValue={config.sender.phone || BRAND.contact.phoneHref} inputMode="tel" autoComplete="off" className={inputClass} />
         </Field>
-        <Field label={t("Ombor manzili")}>
+        <Field label={t("Ombor manzili")} hint={t("Vergul bilan: shahar, tuman, koʻcha, uy. BTS kuryeri shu yerga keladi.")}>
           <input name="senderAddress" defaultValue={config.sender.address} autoComplete="off" className={inputClass} />
         </Field>
         <div className="grid grid-cols-2 gap-4">
-          <Field label={t("Ombor tumani")} hint={cities.length ? undefined : t("Roʻyxat chiqishi uchun login va parolni saqlab, «Ulanishni tekshirish»ni bosing.")}>
+          <Field label={t("Ombor tumani")} hint={cities.length ? undefined : t("Boʻsh qoldiring — «Saqlash» bosilganda manzildan oʻzi topiladi.")}>
             <SenderCity cities={cities} value={config.sender.cityCode} />
           </Field>
           <Field label={t("Filial kodi")} hint={t("Ixtiyoriy")}>
@@ -139,7 +140,7 @@ export function BtsSettingsForm({ overview, config, webhookUrl, missing, cities 
   );
 }
 
-export function ShipmentCard({ number, shipment, enabled, test }: { number: string; shipment: ShipmentRow | null; enabled: boolean; test: boolean }) {
+export function ShipmentCard({ number, shipment, enabled, test, choice }: { number: string; shipment: ShipmentRow | null; enabled: boolean; test: boolean; choice: CityChoice | null }) {
   const testNotice = test ? <div className="mb-3"><Notice>{t("BTS test rejimida: joʻnatma test serverida yaratiladi, haqiqiy kuryer kelmaydi.")}</Notice></div> : null;
   const hidden = <input type="hidden" name="number" value={number} />;
   if (!shipment?.providerOrderId) {
@@ -150,6 +151,15 @@ export function ShipmentCard({ number, shipment, enabled, test }: { number: stri
         {enabled ? (
           <ActionForm action={shipToBts} submitLabel={shipment?.state === "failed" ? t("BTSʼga qayta yuborish") : t("BTSʼga yuborish")} className="flex flex-col gap-2">
             {hidden}
+            {choice?.city && <p className="text-[14px] leading-5 text-ink">{t("BTS olib boradi:")} <span className="font-semibold">{choice.city.name}</span></p>}
+            {choice && !choice.city && (
+              <Field label={t("BTS tumani")} hint={t("Manzildagi tuman BTS roʻyxatida yoʻq. Avval manzilni tuzating; manzil toʻgʻri boʻlsa, tumanni shu yerda tanlang.")}>
+                <select name="cityCode" defaultValue="" required className={inputClass}>
+                  <option value="">{t("Tumanni tanlang")}</option>
+                  {choice.cities.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+                </select>
+              </Field>
+            )}
             <p className="text-[13px] text-muted">{t("Odatda tasdiqlashda oʻzi yuboriladi. Qoʻlda yuborish Toshkent buyurtmasini ham BTSʼga beradi.")}</p>
           </ActionForm>
         ) : (
@@ -167,7 +177,6 @@ export function ShipmentCard({ number, shipment, enabled, test }: { number: stri
         {shipment.barcode && <div className="flex justify-between gap-3"><dt className="text-muted">{t("Shtrix-kod")}</dt><dd className="font-semibold tabular-nums">{shipment.barcode}</dd></div>}
         {shipment.cost != null && <div className="flex justify-between gap-3"><dt className="text-muted">{t("BTS narxi")}</dt><dd className="tabular-nums">{som(shipment.cost)}</dd></div>}
         <div className="flex justify-between gap-3"><dt className="text-muted">{t("Kuryer oladi")}</dt><dd className="tabular-nums">{shipment.codAmount > 0 ? som(shipment.codAmount) : t("toʻlangan")}</dd></div>
-        {shipment.cityGuessed && <div className="mt-1"><Notice tone="error">{t("Tuman aniqlanmadi — viloyat markazi qoʻyildi. Mijoz bilan aniqlang.")}</Notice></div>}
       </dl>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[14px]">
         {shipment.trackingUrl && <a href={shipment.trackingUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-4">{t("BTS kuzatuv")} ↗</a>}

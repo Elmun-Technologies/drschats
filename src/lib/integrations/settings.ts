@@ -30,12 +30,16 @@ export const INTEGRATION_SETTING_KEYS = [
   "click.merchantId",
   "click.secretKey",
   "click.merchantUserId",
+  "octo.shopId",
+  "octo.secret",
   // AI yordamchi (lib/assistant): the Claude API key, and which model the agent runs on.
   "assistant.apiKey",
   "assistant.model",
   // BTS Express (lib/shipping/bts): the API account; the rest of its settings are plain (site_settings "shipping.bts").
   "bts.login",
   "bts.password",
+  // Yandex Delivery (lib/shipping/yandex): the account's OAuth token; the rest is plain (site_settings "shipping.yandex").
+  "yandexDelivery.token",
   // 1C «Обмен с сайтом» (lib/onec): the login and password 1C's exchange node uses on the site.
   "onec.login",
   "onec.password",
@@ -57,11 +61,15 @@ export interface RuntimeIntegrationSettings {
   webvisor: boolean;
   payme: { enabled: boolean; testMode: boolean; merchantId: string; key: string; testKey: string; account: string };
   click: { enabled: boolean; serviceId: string; merchantId: string; secretKey: string; merchantUserId: string };
+  /** Octobank (OCTO): Visa and Mastercard, lib/payments/octo.ts. */
+  octo: { enabled: boolean; testMode: boolean; shopId: string; secret: string };
   fiscal: { shippingMxik: string; shippingPackage: string; vatPercent: number; tin: string };
   /** Empty apiKey — the admin assistant is off. */
   assistant: { apiKey: string; model: string };
   /** BTS Express API account; empty — the integration cannot run. Other options: site_settings "shipping.bts" (lib/shipping/bts/server.ts). */
   bts: { login: string; password: string };
+  /** Yandex Delivery; empty — no courier can be called. Other options: site_settings "shipping.yandex". */
+  yandexDelivery: { token: string };
   /** The credentials 1C's exchange node sends; empty — the exchange answers «failure». */
   onec: { login: string; password: string };
 }
@@ -97,10 +105,13 @@ const ENVIRONMENT: Record<IntegrationSettingKey, string> = {
   "click.merchantId": process.env.CLICK_MERCHANT_ID?.trim() ?? "",
   "click.secretKey": process.env.CLICK_SECRET_KEY?.trim() ?? "",
   "click.merchantUserId": process.env.CLICK_MERCHANT_USER_ID?.trim() ?? "",
+  "octo.shopId": process.env.OCTO_SHOP_ID?.trim() ?? "",
+  "octo.secret": process.env.OCTO_SECRET?.trim() ?? "",
   "assistant.apiKey": process.env.ANTHROPIC_API_KEY?.trim() ?? "",
   "assistant.model": "",
   "bts.login": process.env.BTS_LOGIN?.trim() ?? "",
   "bts.password": process.env.BTS_PASSWORD?.trim() ?? "",
+  "yandexDelivery.token": process.env.YANDEX_DELIVERY_TOKEN?.trim() ?? "",
   "onec.login": process.env.ONEC_LOGIN?.trim() ?? "",
   "onec.password": process.env.ONEC_PASSWORD?.trim() ?? "",
 };
@@ -196,6 +207,12 @@ async function loadEffectiveSettings(): Promise<LoadedSettings> {
         secretKey: value("click.secretKey"),
         merchantUserId: value("click.merchantUserId"),
       },
+      octo: {
+        enabled: publicSettings["payments.octo"] === "on",
+        testMode: publicSettings["payments.octo.test"] === "on",
+        shopId: value("octo.shopId"),
+        secret: value("octo.secret"),
+      },
       fiscal: {
         shippingMxik: publicSettings["payments.shippingMxik"] ?? "",
         shippingPackage: publicSettings["payments.shippingPackage"] ?? "",
@@ -204,6 +221,7 @@ async function loadEffectiveSettings(): Promise<LoadedSettings> {
       },
       assistant: { apiKey: value("assistant.apiKey"), model: value("assistant.model") },
       bts: { login: value("bts.login"), password: value("bts.password") },
+      yandexDelivery: { token: value("yandexDelivery.token") },
       onec: { login: value("onec.login"), password: value("onec.password") },
     },
     storedKeys: stored.keys,
@@ -271,9 +289,11 @@ export interface IntegrationAdminOverview {
     secretKeyManagedInAdmin: boolean;
     merchantUserId: string;
   };
+  octo: { enabled: boolean; testMode: boolean; shopId: string; secretConfigured: boolean; secretManagedInAdmin: boolean };
   fiscal: { shippingMxik: string; shippingPackage: string; vatPercent: number; tin: string };
   assistant: { configured: boolean; keyManagedInAdmin: boolean; model: string };
   bts: { login: string; loginManagedInAdmin: boolean; passwordConfigured: boolean; passwordManagedInAdmin: boolean };
+  yandexDelivery: { tokenConfigured: boolean; tokenManagedInAdmin: boolean };
   onec: { login: string; loginManagedInAdmin: boolean; passwordConfigured: boolean; passwordManagedInAdmin: boolean };
 }
 
@@ -350,6 +370,13 @@ export async function getIntegrationAdminOverview(): Promise<IntegrationAdminOve
       secretKeyManagedInAdmin: adminOverride("click.secretKey"),
       merchantUserId: settings.click.merchantUserId,
     },
+    octo: {
+      enabled: settings.octo.enabled,
+      testMode: settings.octo.testMode,
+      shopId: settings.octo.shopId,
+      secretConfigured: Boolean(settings.octo.secret),
+      secretManagedInAdmin: adminOverride("octo.secret"),
+    },
     fiscal: settings.fiscal,
     assistant: {
       configured: Boolean(settings.assistant.apiKey),
@@ -362,6 +389,7 @@ export async function getIntegrationAdminOverview(): Promise<IntegrationAdminOve
       passwordConfigured: Boolean(settings.bts.password),
       passwordManagedInAdmin: adminOverride("bts.password"),
     },
+    yandexDelivery: { tokenConfigured: Boolean(settings.yandexDelivery.token), tokenManagedInAdmin: adminOverride("yandexDelivery.token") },
     onec: {
       login: settings.onec.login,
       loginManagedInAdmin: adminOverride("onec.login"),

@@ -21,6 +21,7 @@ from aiogram.types import CallbackQuery, Message, MenuButtonWebApp, WebAppInfo
 from .backend import BackendError
 from .config import cfg
 from .ui import DISCLAIMER, kb, b
+from . import support
 from .reply_menu import reply_kb, send_club
 
 router = Router()
@@ -108,8 +109,7 @@ T = {
     "search_ask": ("Mahsulot nomini yozing.", "Напишите название товара."),
     "search_results": ("🔎 «{q}» boʻyicha natijalar:", "🔎 Результаты по «{q}»:"),
     "search_empty": ("«{q}» boʻyicha mahsulot topilmadi.", "По запросу «{q}» ничего не найдено."),
-    "ticket_ask": ("Savolingizni bitta xabarda yozing — operatorga yuboramiz.", "Напишите вопрос одним сообщением — отправим оператору."),
-    "ticket_sent": ("✅ Savolingiz operatorga yuborildi.", "✅ Ваш вопрос отправлен оператору."),
+    "ticket_ask": ("Savolingizni yozing — operatorga yuboramiz. Rasm yoki ovozli xabar ham boʻladi.", "Напишите вопрос — передадим оператору. Можно фото или голосовое сообщение."),
     "operator": ("💬 Operatorga yozish", "💬 Написать оператору"),
     "new_order": ("🛍 Yana xarid", "🛍 Купить ещё"),
     "again": ("🔁 Qayta buyurtma", "🔁 Повторить заказ"),
@@ -1144,25 +1144,16 @@ async def cb_ticket(q: CallbackQuery, api, state: FSMContext):
 @router.message(ShopState.ticket)
 async def on_ticket(m: Message, api, state: FSMContext):
     locale = await locale_of(api, m.from_user.id)
-    text = (m.text or "").strip()
-    if not text:
+    if not support.describe(m):
         return await m.answer(t(locale, "ticket_ask"))
-    try:
-        await api.request("POST", f"/customers/{m.from_user.id}/tickets", body={"category": "operator", "text": text[:3000]})
-    except BackendError as e:
-        return await reply_error(m, locale, e)
-    await state.clear()
-    await m.answer(t(locale, "ticket_sent"), reply_markup=main_menu(locale))
+    if await support.forward(m, api, locale, direct=True) != "error":
+        await state.clear()
 
 
 @router.message(F.location)
 async def on_unexpected_location(m: Message, api):
-    locale = await locale_of(api, m.from_user.id)
-    await m.answer(
-        "Lokatsiya faqat manzil bosqichida qabul qilinadi."
-        if locale != "ru"
-        else "Локация принимается только на шаге адреса."
-    )
+    """Outside the address step a location is an answer to the operator's «where to deliver?»."""
+    await support.forward(m, api, await locale_of(api, m.from_user.id), direct=True)
 
 
 def shop_router() -> Router:

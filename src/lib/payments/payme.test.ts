@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PAYME_ERRORS, PAYME_TIMEOUT_MS, PaymeFault, handlePayme, paymeAuthorized, paymeCheckoutUrl, type PaymeContext, type PaymeOrder, type PaymeStore, type PaymeTx } from "./payme";
+import type { FiscalReceipt } from "./receipt";
 
 const KEY = "secret&key";
 const auth = `Basic ${Buffer.from(`Paycom:${KEY}`).toString("base64")}`;
@@ -8,6 +9,7 @@ function memoryStore(orders: PaymeOrder[]) {
   const txs = new Map<string, PaymeTx>();
   let seq = 0;
   let key = KEY;
+  const receipts: { id: string; kind: string; receipt: FiscalReceipt }[] = [];
   const store: PaymeStore = {
     async findOrder(n) { return orders.find((o) => o.number === n) ?? null; },
     async findTx(id) { return txs.get(id) ?? null; },
@@ -33,8 +35,9 @@ function memoryStore(orders: PaymeOrder[]) {
     },
     async statement(from, to) { return [...txs.values()].filter((t) => t.createTime >= from && t.createTime <= to); },
     async changeKey(p) { key = p; },
+    async saveReceipt(id, kind, receipt) { receipts.push({ id, kind, receipt }); },
   };
-  return { store, txs, key: () => key };
+  return { store, txs, receipts, key: () => key };
 }
 
 function setup(order: Partial<PaymeOrder> = {}) {
@@ -193,6 +196,32 @@ describe("GetStatement and ChangePassword", () => {
     const s = setup();
     expect(resultOf(await s.call("ChangePassword", { password: "new-key" }))).toEqual({ success: true });
     expect(s.mem.key()).toBe("new-key");
+  });
+});
+
+describe("SetFiscalData", () => {
+  const fiscal_data = { receipt_id: 121, status_code: 0, message: "accepted", terminal_id: "EP000000000025", fiscal_sign: "800031554082", qr_code_url: "https://ofd.soliq.uz/check?t=EP000000000025&r=121&c=20261229111345&s=800031554082", date: "20261229111345" };
+
+  it("keeps the payment's receipt and the refund's apart, and leaves the payment alone", async () => {
+    const s = setup();
+    await s.call("CreateTransaction", { id: "p1", time: 1, amount: 15_000_000, account });
+    await s.call("PerformTransaction", { id: "p1" });
+    expect(resultOf(await s.call("SetFiscalData", { id: "p1", type: "PERFORM", fiscal_data }))).toEqual({ success: true });
+    expect(resultOf(await s.call("SetFiscalData", { id: "p1", type: "CANCEL", fiscal_data }))).toEqual({ success: true });
+    expect(s.mem.receipts.map((r) => [r.id, r.kind, r.receipt.link])).toEqual([["p1", "PERFORM", fiscal_data.qr_code_url], ["p1", "CANCEL", fiscal_data.qr_code_url]]);
+    expect(s.mem.txs.get("p1")?.state).toBe(2);
+    expect(s.orders[0].paymentStatus).toBe("paid");
+  });
+
+  it("answers Payme's own codes for an unknown receipt and bad parameters, and needs the key", async () => {
+    const s = setup();
+    expect(errorOf(await s.call("SetFiscalData", { id: "nope", type: "PERFORM", fiscal_data }))?.code).toBe(-32001);
+    await s.call("CreateTransaction", { id: "p1", time: 1, amount: 15_000_000, account });
+    for (const params of [{ id: "p1", type: "OTHER", fiscal_data }, { id: "p1", type: "PERFORM" }, { type: "PERFORM", fiscal_data }]) {
+      expect(errorOf(await s.call("SetFiscalData", params))?.code).toBe(-32602);
+    }
+    expect(errorOf(await s.call("SetFiscalData", { id: "p1", type: "PERFORM", fiscal_data }, null))?.code).toBe(-32504);
+    expect(s.mem.receipts).toEqual([]);
   });
 });
 

@@ -139,7 +139,8 @@ buyruqlari ham shu ishni qiladi (ilgari `/katalog` faqat menyuni koʻrsatardi).
 | Tasdiqlash | `idempotencyKey` bilan bitta buyurtma: ikki marta bosish yoki taym-autdan keyingi qayta urinish dublikat yaratmaydi. Savat faqat buyurtma yaratilgandan keyin boʻshaydi |
 | `Qayta buyurtma` | Eski buyurtma savatga qaytariladi; endi sotilmayotgan qatorlar tushib qoladi |
 | Til | `uz` / `ru` — `bot_carts.locale` va `bot_members.locale` da saqlanadi, keyingi xabarlar shu tilda |
-| Matn yozsa | Avval katalogdan qidiradi; topilmasa murojaat (`/admin/bot/tickets`) + operator guruhiga xabar. 30 soniyada bittadan ortiq emas |
+| Matn yozsa | Mahsulot nomi boʻlsa — katalog; «qachon», «qayerda», «когда» desa — buyurtmasining hozirgi holati; qolgani operatorga. Batafsil: [Murojaatlar](#murojaatlar-suhbat-0061) |
+| Rasm, ovozli xabar, video, fayl, joylashuv | Operatorga boradi va panelda koʻrinadi |
 
 ## Doʻkon API (`/api/bot/shop/*`)
 
@@ -159,6 +160,7 @@ boʻyicha rate limit bilan. Narxlar hech qachon klientdan olinmaydi.
 | POST | `/shop/reorder` | Eski buyurtma qatorlarini savatga |
 | GET · POST | `/shop/locale` | Tilni oʻqish/yozish (telefon bogʻlanmagan boʻlsa ham) |
 | GET | `/customers/:id/club` | Klub kartasi: ballar, doʻst kodi, sayt kabineti havolasi |
+| POST | `/customers/:id/messages` | Mijoz yozgan har qanday xabar; javob — `reply.type`: `none`, `message`, `search`, `contact` |
 | POST | `/login/open` · `/login/confirm` · `/login/deny` | Saytga kirish soʻrovi (`chatId`, `token`) |
 
 Xatolar `{ error, slug?, name?, reason?, available? }`:
@@ -257,10 +259,27 @@ reklama kabineti auditoriyasi esa saytdagi «Mijozlar» segmentlaridan olinadi.
   1000 belgi, HTML escape qilinadi);
   **«Segmental kampaniyalar»** — 5 bot auditoriyasi hajmi bilan, bosilsa
   `/admin/segments/<id>` dagi tayyor shablon va kanal tanloviga olib boradi.
-- **Murojaatlar** — javob shu botdan boradi (bir murojaatga bitta javob), yopish.
+- **Murojaatlar** — har mijoz bilan bitta suhbat, yonida buyurtmalari ([pastda](#murojaatlar-suhbat-0061)).
 - **Aʼzolar** — /start bosganlar, raqam, manba, bloklagan.
 - **Xabarlar navbati** — har bir xabar holati, «Qayta yuborish».
 - Buyurtma sahifasida «Telegram: Mini App orqali» qatori.
+
+## Murojaatlar — suhbat (0061)
+
+`/admin/bot/tickets` (Operator roli ham koʻradi). Kod: `lib/bot/support.ts`, savolni tanish — `support-intent.ts`
+(sof, testli), bot tomoni — `govita-vip-bot/bot/support.py`.
+
+- **Har bir xabar saqlanadi** (`bot_messages`): ketma-ket yozilgani, rasm, ovozli xabar, joylashuv ham. `bot_tickets` — suhbat holati:
+  javob kutmoqda → javob berilgan → yopilgan. Mijoz yana yozsa, suhbat oʻzi ochiladi; javobdan keyingi «rahmat» ochmaydi.
+- **Bot oʻzi javob beradi** — faqat «buyurtmam qachon / qayerda» degan savolga: buyurtmaning hozirgi holati va `/track` havolasi.
+  Sana vaʼda qilinmaydi. Savol baribir operatorda «javob kutmoqda» boʻlib turadi. 30 daqiqada bir martadan koʻp emas, operator yozib turganda
+  aralashmaydi. Raqam bogʻlanmagan boʻlsa, uni ulashishni soʻraydi.
+- **Mahsulot nomi** — katalog natijasi. Suhbat ketayotgan boʻlsa (24 soat ichida), oʻsha matn operatorga ham boradi.
+- **Operator guruhi:** yangi savolda xabar (bitta mijozdan 10 daqiqada bir marta), 30 daqiqa javobsiz qolsa — bitta eslatma (09:00–21:00).
+- **Panel:** suhbat, yonida oxirgi 3 buyurtma (toʻlov, bosqich, kuryer), tayyor javoblar (`support-templates.ts`, mijoz tilida), javob yetgan-yetmagani. Sahifa oʻzi yangilanadi.
+- **Fayllar Telegramda turadi**, bizda faqat identifikatori. Panel ularni `/admin/bot/tickets/file/<id>` orqali ochadi (bot tokeni brauzerga chiqmaydi);
+  buning uchun saytda `TELEGRAM_CLUB_BOT_TOKEN` shu botniki boʻlishi kerak. Telegram 20 MB dan katta faylni bermaydi.
+- **Saqlash:** 365 kun; mijoz maʼlumoti oʻchirilganda suhbati ham oʻchadi.
 
 ## Sozlash (bir marta)
 

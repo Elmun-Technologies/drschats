@@ -16,7 +16,7 @@ export const TRANSACTIONAL_SMS_KEY = "sms.transactional";
 export interface TransactionalSmsSettings {
   /** "Order received" right after checkout. */
   orderPlaced: boolean;
-  /** Confirmed, on its way, delivered, cancelled — as the operator moves it. */
+  /** Paid, confirmed, on its way, delivered, cancelled — as it happens. */
   statusChanged: boolean;
 }
 
@@ -37,7 +37,8 @@ export function parseTransactionalSms(raw: unknown): TransactionalSmsSettings {
   return { orderPlaced: v.orderPlaced === true, statusChanged: v.statusChanged === true };
 }
 
-export const ORDER_SMS_EVENTS = ["new", "confirmed", "shipped", "delivered", "cancelled"] as const;
+/* "paid" is not an order status: the payment callback sends it. */
+export const ORDER_SMS_EVENTS = ["new", "paid", "confirmed", "shipped", "delivered", "cancelled"] as const;
 export type OrderSmsEvent = (typeof ORDER_SMS_EVENTS)[number];
 
 export function isOrderSmsEvent(status: string): status is OrderSmsEvent {
@@ -51,13 +52,17 @@ export function smsWanted(status: OrderSmsEvent, settings: TransactionalSmsSetti
 
 /** Statuses whose SMS carries the tracking link; after delivery or cancellation there is nothing left to follow. */
 export function smsHasLink(status: OrderSmsEvent): boolean {
-  return status === "new" || status === "confirmed" || status === "shipped";
+  return status === "new" || status === "paid" || status === "confirmed" || status === "shipped";
 }
 
 const TEMPLATES: Record<OrderSmsEvent, Record<MessageLocale, string>> = {
   new: {
     uz: "govita: buyurtma {number} qabul qilindi. Operator ish vaqtida qoʻngʻiroq qilib tasdiqlaydi. Holati: {havola}",
     ru: "govita: заказ {number} принят. Оператор позвонит в рабочее время и подтвердит. Статус: {havola}",
+  },
+  paid: {
+    uz: "govita: buyurtma {number} uchun toʻlov qabul qilindi, rahmat! Holati: {havola}",
+    ru: "govita: оплата заказа {number} получена, спасибо! Статус: {havola}",
   },
   confirmed: {
     uz: "govita: buyurtma {number} tasdiqlandi va yigʻilmoqda. Holati: {havola}",
@@ -82,7 +87,17 @@ export function orderSmsText(status: OrderSmsEvent, vars: { number: string; phon
   return TEMPLATES[status][locale].replace("{number}", vars.number).replace("{phone}", vars.phone);
 }
 
+/** Sent by the operator's «Toʻlovni eslatish» button, whatever the switches above say. */
+const PAYMENT_REMINDER: Record<MessageLocale, string> = {
+  uz: "govita: mahsulot tanladingiz, lekin {number} buyurtma toʻlanmagan. Muammo boʻlsa qoʻngʻiroq qiling: {phone}. Toʻlash: {havola}",
+  ru: "govita: вы выбрали товары, но заказ {number} не оплачен. Если возникла проблема, звоните: {phone}. Оплатить: {havola}",
+};
+
+export function paymentReminderSms(vars: { number: string; phone: string }, locale: MessageLocale): string {
+  return PAYMENT_REMINDER[locale].replace("{number}", vars.number).replace("{phone}", vars.phone);
+}
+
 /** Every template, for the admin screen (what to submit to Eskiz). */
-export function orderSmsTemplates(): { status: OrderSmsEvent; uz: string; ru: string }[] {
-  return ORDER_SMS_EVENTS.map((status) => ({ status, ...TEMPLATES[status] }));
+export function orderSmsTemplates(): { status: OrderSmsEvent | "payment_reminder"; uz: string; ru: string }[] {
+  return [...ORDER_SMS_EVENTS.map((status) => ({ status, ...TEMPLATES[status] })), { status: "payment_reminder", ...PAYMENT_REMINDER }];
 }

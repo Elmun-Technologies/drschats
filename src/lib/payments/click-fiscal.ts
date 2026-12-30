@@ -11,6 +11,11 @@ import type { FiscalDetail } from "./fiscal";
 
 export const CLICK_OFD_URL = "https://api.click.uz/v2/merchant/payment/ofd_data/submit_items";
 
+/** Where Click gives the registered receipt's page (GET, the same Auth header). */
+export function clickReceiptUrl(serviceId: string, paymentId: string): string {
+  return `https://api.click.uz/v2/merchant/payment/ofd_data/${encodeURIComponent(serviceId)}/${encodeURIComponent(paymentId)}`;
+}
+
 /** Auth: merchant_user_id:sha1(timestamp + secret_key):timestamp, timestamp in seconds. */
 export function clickAuthHeader(merchantUserId: string, secretKey: string, nowMs: number): string {
   const timestamp = Math.floor(nowMs / 1000);

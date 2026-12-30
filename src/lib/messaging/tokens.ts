@@ -114,6 +114,17 @@ export function verifyOrderTrackToken(token: string | null | undefined): string 
   return expected.length === given.length && timingSafeEqual(expected, given) ? match[1] : null;
 }
 
+/** Opens Octobank's test mode in one browser (lib/payments/octo-test.ts). */
+export function octoTestToken(): string {
+  return b64(hmac("octo-test", "v1").subarray(0, 18));
+}
+
+export function verifyOctoTestToken(token: string | null | undefined): boolean {
+  const given = Buffer.from(token ?? "");
+  const expected = Buffer.from(octoTestToken());
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
 /** The secret part of the BTS webhook address (/api/shipping/bts/<token>): BTS signs nothing, so the address is the key. */
 export function btsWebhookToken(): string {
   return b64(hmac("bts-webhook", "v1").subarray(0, 18));

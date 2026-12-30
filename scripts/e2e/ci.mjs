@@ -6,22 +6,32 @@
 
   The server must run with the same DATABASE_URL, ADMIN_SETUP_TOKEN and the
   Payme/Click env keys (PAYME_MERCHANT_ID, PAYME_TEST_KEY, CLICK_SERVICE_ID,
-  CLICK_MERCHANT_ID, CLICK_SECRET_KEY). The script switches the gateways on
+  CLICK_MERCHANT_ID, CLICK_SECRET_KEY), and with OCTO_SHOP_ID, OCTO_SECRET and
+  OCTO_API_URL=http://localhost:<port>, where this script answers as Octobank
+  (octo-bank.mjs), and YANDEX_DELIVERY_API_URL=http://localhost:<port>, where it
+  answers as Yandex Delivery (yandex-delivery.mjs). The script switches the gateways on
   in site_settings itself. Run on an empty database (CI): it creates the first
   admin. Exit code 1 when any check fails.
 */
 import { createHash, createHmac } from "node:crypto";
 import { BASE, check, db, openBrowser, summary } from "./lib.mjs";
+import { startOctoBank } from "./octo-bank.mjs";
+import { startYandexDelivery } from "./yandex-delivery.mjs";
 
 const SETUP = process.env.ADMIN_SETUP_TOKEN ?? "";
 const PAYME_KEY = process.env.PAYME_TEST_KEY ?? "";
+const RECEIPT_LINK = "https://ofd.soliq.uz/check?t=EP000000000025&r=121&c=20261229111345&s=800031554082";
 const CLICK_SECRET = process.env.CLICK_SECRET_KEY ?? "";
 const CLICK_SERVICE = process.env.CLICK_SERVICE_ID ?? "";
+const OCTO_API = process.env.OCTO_API_URL || "http://localhost:4010";
+const YANDEX_API = process.env.YANDEX_DELIVERY_API_URL || "http://localhost:4011";
 const OWNER = { email: "owner@e2e.local", password: "owner-parol-123456", name: "E2E Owner" };
 const OPERATOR = { email: "operator@e2e.local", password: "operator-parol-123456", name: "E2E Operator" };
 
 const sql = await db();
 const browser = await openBrowser();
+const bank = await startOctoBank({ port: Number(new URL(OCTO_API).port), base: BASE, shopId: process.env.OCTO_SHOP_ID ?? "", secret: process.env.OCTO_SECRET ?? "" });
+const yandex = await startYandexDelivery({ port: Number(new URL(YANDEX_API).port), token: "e2e-yandex-token" });
 
 /* ---------- helpers ---------- */
 
@@ -72,15 +82,16 @@ async function dismissConsent(p) {
   One product into the cart and a pickup order with the given payment choice; returns the gateway URL if any.
   `buyNow`: the first-visit way — «Hoziroq sotib olish» on the product page, which must land on the short form (/cart?buy=now).
 */
-async function placeOrder({ phone, pay, buyNow = false }) {
+async function placeOrder({ phone, pay, buyNow = false, testLink = "", after = null, locate = false }) {
   const p = await page();
   let gateway = null;
   p.on("request", (r) => {
-    if (/paycom\.uz|click\.uz/.test(r.url())) gateway = r.url();
+    if (/paycom\.uz|click\.uz/.test(r.url()) || r.url().startsWith(`${OCTO_API}/pay/`)) gateway = r.url();
   });
+  if (testLink) await p.goto(testLink);
   await p.goto(`${BASE}/uz/products`, { waitUntil: "networkidle" });
   await dismissConsent(p);
-  const hrefs = pay === "payme" || pay === "click"
+  const hrefs = ["payme", "click", "octo"].includes(pay)
     ? ["/uz/product/swiss-energy-coffee-edel-500g"]
     : [...new Set(await p.locator('a[href*="/uz/product/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href"))))].slice(0, 4);
   /*
@@ -146,14 +157,47 @@ async function placeOrder({ phone, pay, buyNow = false }) {
     if (await label.count()) await label.click();
     else await p.locator(`input[type="radio"][value="${value}"]`).first().check({ force: true });
   };
-  await pick("method", "pickup");
+  if (locate) {
+    await pick("method", "courier");
+    await liveAddress(p);
+  } else {
+    await pick("method", "pickup");
+  }
   await pick("pay-choice", pay);
   // Desktop and phone each draw a submit button; the visible one is the customer's.
   await p.locator('button[type="submit"]:visible', { hasText: /buyurtmani yuborish/i }).first().click();
   await p.waitForTimeout(6000);
   const url = p.url();
+  const result = after ? await after(p) : undefined;
   await p.context().close();
-  return { gateway, url };
+  return { gateway, url, result };
+}
+
+/** «Joylashuvimni aniqlash»: the live place replaces an autofilled address, and a point abroad leaves no pin. */
+async function liveAddress(p) {
+  let reply = { status: 422, json: { error: "outside" } };
+  await p.route("**/api/geo/reverse", (route) => route.fulfill(reply));
+  await p.context().grantPermissions(["geolocation"]);
+  const values = () => p.evaluate(() => ["region", "district", "street"].map((n) => document.querySelector(`#checkout-form [name="${n}"]`)?.value));
+  const locate = p.getByRole("button", { name: /joylashuvimni aniqlash|qayta aniqlash/i });
+
+  await p.locator('select[name="region"]').selectOption("tashkent");
+  const towns = await p.locator('select[name="district"] option').allInnerTexts();
+  check("checkout: the town is chosen from the region's list", towns.includes("Chirchiq shahri") && towns.includes("Qibray tumani") && !towns.includes("Dushanbe"));
+  await p.locator('select[name="district"]').selectOption("Chirchiq shahri");
+  await p.locator('input[name="street"]').fill("Old Street 1, Apt 2");
+
+  await p.context().setGeolocation({ latitude: 38.5737, longitude: 68.7864, accuracy: 20 });
+  await locate.click();
+  await p.getByText("Oʻzbekistondan tashqarida").waitFor({ timeout: 15000 }).catch(() => {});
+  check("checkout: a point abroad is refused and leaves no pin", (await p.getByText("Oʻzbekistondan tashqarida").count()) === 1 && (await p.locator("#checkout-form iframe").count()) === 0);
+
+  reply = { status: 200, json: { region: "tashkentCity", district: "yangihayot", street: "Yangi koʻcha, 8" } };
+  await p.context().setGeolocation({ latitude: 41.2, longitude: 69.22, accuracy: 20 });
+  await locate.click();
+  await p.waitForFunction(() => document.querySelector('#checkout-form [name="street"]')?.value.startsWith("Yangi"), null, { timeout: 15000 }).catch(() => {});
+  const live = await values();
+  check("checkout: the live place replaces the old address, district included", live.join("|") === "tashkentCity|yangihayot|Yangi koʻcha, 8", live.join("|"));
 }
 
 async function latestOrder(phoneTail) {
@@ -267,6 +311,8 @@ if (payOrder) {
   check("Payme: perform", performed.result?.state === 2, JSON.stringify(performed));
   check("Payme: repeated perform returns the same answer", JSON.stringify((await payme("PerformTransaction", { id: "e2e-payme-1" })).result) === JSON.stringify(performed.result));
   check("Payme: order is paid", (await latestOrder("901110002"))?.payment_status === "paid");
+  const fiscal = await payme("SetFiscalData", { id: "e2e-payme-1", type: "PERFORM", fiscal_data: { receipt_id: 121, status_code: 0, message: "accepted", terminal_id: "EP000000000025", fiscal_sign: "800031554082", qr_code_url: RECEIPT_LINK, date: "20261229111345" } });
+  check("Payme: the fiscal receipt is taken", fiscal.result?.success === true, JSON.stringify(fiscal));
 }
 
 /* ---------- 4. Click ---------- */
@@ -286,7 +332,34 @@ if (clickOrder) {
   check("Click: a repeat is already paid", bad.error === -4, JSON.stringify(bad));
 }
 
-/* ---------- 5. admin: wall, setup, 2FA, roles, audit ---------- */
+/* ---------- 5. Octobank (Visa, Mastercard) ---------- */
+
+const offered = async () => (await (await fetch(`${BASE}/uz/cart`)).text()).includes("Octobank");
+await sql`insert into site_settings (key, value) values ('payments.octo', 'on'), ('payments.octo.test', 'on'), ('payments.tin', '123456789')
+          on conflict (key) do update set value = excluded.value`;
+check("Octobank: test mode is not offered to customers", !(await offered()));
+await sql`delete from site_settings where key = 'payments.octo.test'`;
+const card = await placeOrder({
+  phone: "+998901110004",
+  pay: "octo",
+  after: async (p) => {
+    await p.locator("#pay").click();
+    await p.waitForURL(/\/uz\/track\//, { timeout: 20000 }).catch(() => {});
+    return { url: p.url(), text: await p.locator("main").innerText().catch(() => "") };
+  },
+});
+const cardOrder = await latestOrder("901110004");
+check("checkout hands off to Octobank", Boolean(card.gateway), card.url);
+const asked = bank.seen.find((c) => "total_sum" in c.body)?.body;
+check("Octobank: a real payment of the saved total with its receipt", asked?.test === false && asked?.total_sum === cardOrder?.total && asked?.basket?.[0]?.inn === "123456789", JSON.stringify({ ...asked, octo_secret: "…" }));
+check("Octobank: the customer returns to a paid order", card.result?.url.includes("/uz/track/") && /toʻlangan|toʻlandi/i.test(card.result?.text ?? ""), card.result?.url);
+check("Octobank: order is paid", (await latestOrder("901110004"))?.payment_status === "paid");
+const forgedPay = await fetch(`${BASE}/api/payments/octo/start/${cardOrder?.number}.AAAAAAAAAAAA`, { redirect: "manual" });
+check("Octobank: a forged pay link is a 404", forgedPay.status === 404, `status ${forgedPay.status}`);
+const hook = await fetch(`${BASE}/api/payments/octo/notify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shop_transaction_id: "GV-000001-aaaaaaaaaa", status: "succeeded" }) });
+check("Octobank: a callback about an unknown payment changes nothing", hook.status === 200, `status ${hook.status}`);
+
+/* ---------- 6. admin: wall, setup, 2FA, roles, audit ---------- */
 
 const anon = await fetch(`${BASE}/admin/orders`, { redirect: "manual" });
 const anonBody = await anon.text();
@@ -361,6 +434,131 @@ await bts.getByRole("button", { name: "Saqlash" }).click();
 await bts.getByText("Saqlandi").waitFor({ timeout: 15000 }).catch(() => {});
 check("a saved select keeps the chosen option", (await bts.locator('[name="scope"]').inputValue()) === "all");
 
+// Octobank: the owner sends the money back from the order page.
+if (cardOrder) {
+  if (payOrder) {
+    await owner.goto(`${BASE}/admin/orders/${payOrder.number}`, { waitUntil: "networkidle" });
+    const receipt = owner.getByRole("link", { name: "Fiskal chekni koʻrish" });
+    check("the panel opens the paid order's fiscal receipt", (await receipt.count()) === 1 && (await receipt.getAttribute("href")) === RECEIPT_LINK, await receipt.getAttribute("href").catch(() => "no link"));
+  }
+  await owner.goto(`${BASE}/admin/orders/${cardOrder.number}`, { waitUntil: "networkidle" });
+  const refund = owner.locator("form").filter({ has: owner.locator('[name="sure"]') });
+  await refund.locator('[name="sure"]').check();
+  await refund.getByRole("button", { name: "Pulni qaytarish" }).click();
+  await owner.waitForTimeout(2500);
+  check("Octobank: the refund returns the whole sum and marks the order", (await latestOrder("901110004"))?.payment_status === "refunded" && [...bank.payments.values()][0]?.refunded === cardOrder.total);
+}
+
+// Yandex Delivery in Tashkent: the owner switches it on, checks the price, and the order page calls and follows the courier.
+{
+  await owner.goto(`${BASE}/admin/integrations`, { waitUntil: "networkidle" });
+  const form = owner.locator("form").filter({ has: owner.locator('[name="taxiClass"]') });
+  await form.locator('[name="token"]').fill("e2e-yandex-token");
+  await form.locator('[name="address"]').fill("Toshkent, E2E koʻchasi, 1");
+  await form.locator('[name="point"]').fill("41.311081, 69.240562");
+  await form.locator('[name="enabled"]').check();
+  await form.getByRole("button", { name: "Saqlash" }).click();
+  await form.getByText("Yandex yoqildi").waitFor({ timeout: 15000 }).catch(() => {});
+  check("Yandex: saved, switched on, the token encrypted", (await form.getByText("Yandex yoqildi").count()) === 1 && !JSON.stringify(await sql`select * from integration_settings`).includes("e2e-yandex-token"));
+  await owner.getByRole("button", { name: "Narxni soʻrab tekshirish" }).click();
+  await owner.getByText("Yandex javob berdi").waitFor({ timeout: 15000 }).catch(() => {});
+  check("Yandex: the connection check shows a price and calls nobody", (await owner.getByText("Yandex javob berdi").count()) === 1 && yandex.claims.size === 0);
+
+  const delivery = { region: "tashkentCity", address: "Chilonzor, 1", method: "courier" };
+  const [order] = await sql`
+    insert into orders (status, total, payment_status, customer, delivery, items, totals, locale, payment)
+    values ('confirmed', 98400, 'paid', ${sql.json({ name: "E2E Mijoz", phone: "+998901110005" })}, ${sql.json(delivery)},
+      ${sql.json([{ productId: "x", slug: "x", name: "E2E mahsulot", quantity: 1, unitPrice: 98400 }])}, ${sql.json({ subtotal: 98400, total: 98400 })}, 'uz', ${sql.json({ method: "online", provider: "payme" })})
+    returning number`;
+  await owner.goto(`${BASE}/admin/orders/${order.number}`, { waitUntil: "networkidle" });
+  const call = owner.locator("form").filter({ has: owner.locator('[name="point"]') });
+  await call.locator('[name="point"]').fill("41.281234, 69.201234");
+  await call.getByRole("button", { name: "Kuryerni hozir chaqirish" }).click();
+  const state = async () => (await sql`select state, price, tracking_url from yandex_deliveries where order_number = ${order.number}`)[0];
+  for (let i = 0; i < 30 && (await state())?.state !== "active"; i++) await owner.waitForTimeout(500);
+  const claim = [...yandex.claims.values()][0];
+  check("Yandex: the button prices the order and calls the courier", (await state())?.state === "active" && (await state())?.price === 20160 && yandex.calls.filter((c) => c.path === "claims/accept").length === 1);
+  check("Yandex: the courier gets the number, not the products", claim?.body.items?.[0]?.title.includes(order.number) && !JSON.stringify(claim.body).includes("E2E mahsulot"));
+  const refresh = async (status) => {
+    yandex.move(status);
+    await owner.goto(`${BASE}/admin/orders/${order.number}`, { waitUntil: "networkidle" });
+    await owner.getByRole("button", { name: "Holatni yangilash" }).last().click();
+    await owner.waitForTimeout(2000);
+  };
+  await refresh("performer_found");
+  check("Yandex: the courier and the map link are on the order", (await owner.content()).includes("E2E Kuryer") && Boolean((await state())?.tracking_url));
+  await refresh("pickuped");
+  check("Yandex: picked up — the order is on its way", (await sql`select status from orders where number = ${order.number}`)[0].status === "shipped");
+  await refresh("delivered_finish");
+  check("Yandex: delivered — the order is closed", (await sql`select status from orders where number = ${order.number}`)[0].status === "delivered");
+}
+
+// A courier order from the live place, and the operator's correction of an address BTS cannot read.
+{
+  await placeOrder({ phone: "+998901110009", pay: "cod", locate: true });
+  const located = await latestOrder("901110009");
+  const delivery = async () => (await sql`select delivery from orders where number = ${located?.number ?? ""}`)[0]?.delivery;
+  const first = await delivery();
+  check("order: the live district, street and pin are on it", first?.region === "tashkentCity" && first?.district === "yangihayot" && first?.address === "Yangihayot, Yangi koʻcha, 8" && first?.location?.lat === 41.2, JSON.stringify(first));
+
+  await sql`update orders set delivery = delivery || ${sql.json({ region: "tashkent", district: "Dushanbe", street: "Old Street 1, Apt 2", address: "Dushanbe, Old Street 1, Apt 2" })} where number = ${located.number}`;
+  await owner.goto(`${BASE}/admin/orders/${located.number}`, { waitUntil: "networkidle" });
+  const form = owner.locator("form").filter({ has: owner.locator('select[name="district"]') });
+  await form.locator('select[name="region"]').selectOption("tashkentCity");
+  await form.locator('select[name="district"]').selectOption("chilonzor");
+  await form.locator('input[name="street"]').fill("Bunyodkor, 12");
+  await form.getByRole("button", { name: "Manzilni saqlash" }).click();
+  await form.getByText("Manzil saqlandi.").waitFor({ timeout: 15000 }).catch(() => {});
+  const fixed = await delivery();
+  check("admin: a wrong address is corrected on the order page, the pin stays", (await form.getByText("Manzil saqlandi.").count()) === 1 && fixed.region === "tashkentCity" && fixed.district === "chilonzor" && fixed.address === "Chilonzor, Bunyodkor, 12" && Boolean(fixed.location), JSON.stringify(fixed));
+}
+
+// The orders board: an unpaid online order is red, cannot be confirmed, is reminded once, and may turn into a cash one.
+{
+  const insert = async (phone, paymentStatus) => (await sql`
+    insert into orders (status, total, payment_status, customer, delivery, items, totals, locale, payment)
+    values ('new', 98400, ${paymentStatus}, ${sql.json({ name: "E2E Doska", phone })}, ${sql.json({ region: "samarkand", address: "E2E, 1", method: "courier" })},
+      ${sql.json([{ productId: "x", slug: "x", name: "E2E mahsulot", quantity: 1, unitPrice: 98400 }])}, ${sql.json({ subtotal: 98400, total: 98400 })}, 'uz', ${sql.json({ method: "online", provider: "payme" })})
+    returning id, number`)[0];
+  const row = async (o) => (await sql`select status, payment, payment_reminders, payment_reminded_via from orders where id = ${o.id}`)[0];
+  const debt = await insert("+998901110006", "pending");
+  const paid = await insert("+998901110007", "paid");
+  await sql`insert into visitors (id, phone9, name, cart_value, cart_items, cart_at) values (gen_random_uuid(), '901110008', 'E2E Savat', 50000, ${sql.json([{ slug: "x", name: "E2E savatdagi", quantity: 1, price: 50000 }])}, now())`;
+  await sql`insert into telegram_links (chat_id, phone, name) values (777000111, '998901110006', 'E2E') on conflict do nothing`;
+
+  const card = (o) => owner.locator(`article[aria-label="${o.number}"]`);
+  await owner.goto(`${BASE}/admin/orders`, { waitUntil: "networkidle" });
+  check("board: the unpaid order stands in «Toʻlanmadi», without a confirm button",
+    (await owner.locator("#stage-unpaid").locator(card(debt)).count()) === 1 && (await card(debt).getByText("Toʻlanmadi").count()) === 1 && (await card(debt).getByRole("button", { name: "Tasdiqlash" }).count()) === 0);
+  check("board: the paid order is new, marked paid and may be confirmed",
+    (await owner.locator("#stage-new").locator(card(paid)).count()) === 1 && (await card(paid).getByText("Toʻlandi").count()) === 1 && (await card(paid).getByRole("button", { name: "Tasdiqlash" }).count()) === 1);
+  check("board: a known phone with a left cart is in the first column", (await owner.locator("#stage-leads").getByText("E2E Savat", { exact: true }).count()) === 1);
+
+  await card(debt).getByRole("button", { name: "Toʻlovni eslatish" }).click();
+  for (let i = 0; i < 20 && !(await row(debt)).payment_reminded_via; i++) await owner.waitForTimeout(300);
+  const jobs = await sql`select payload from bot_jobs where dedupe_key = ${`order:${debt.id}:pay-reminder:1`}`;
+  check("board: one click sends the reminder to Telegram with the pay link and the phone",
+    (await row(debt)).payment_reminded_via === "telegram" && jobs.length === 1 && jobs[0].payload.text.includes(debt.number) && jobs[0].payload.text.includes("+998 71 200 70 80") && jobs[0].payload.buttons[0][0].url.includes(`/track/${debt.number}.`));
+
+  await owner.goto(`${BASE}/admin/orders/${debt.number}`, { waitUntil: "networkidle" });
+  const edit = owner.locator("form").filter({ has: owner.locator('[name="adminNote"]') });
+  await edit.locator('[name="status"]').selectOption("confirmed");
+  await edit.getByRole("button", { name: "Saqlash" }).click();
+  await edit.getByText("Pul hali toʻlanmagan").waitFor({ timeout: 15000 }).catch(() => {});
+  check("guard: the status form does not confirm an unpaid order either", (await edit.getByText("Pul hali toʻlanmagan").count()) === 1 && (await row(debt)).status === "new");
+
+  await owner.getByText("Mijoz naqd toʻlamoqchi").click();
+  await owner.locator('[name="agreed"]').check();
+  await owner.getByRole("button", { name: "Naqd toʻlovga oʻtkazish" }).click();
+  for (let i = 0; i < 20 && (await row(debt)).payment.method !== "cod"; i++) await owner.waitForTimeout(300);
+  await owner.goto(`${BASE}/admin/orders`, { waitUntil: "networkidle" });
+  await owner.locator("#stage-new").locator(card(debt)).getByRole("button", { name: "Tasdiqlash" }).click();
+  for (let i = 0; i < 20 && (await row(debt)).status !== "confirmed"; i++) await owner.waitForTimeout(300);
+  await owner.goto(`${BASE}/admin/orders`, { waitUntil: "networkidle" });
+  check("board: agreed on cash, confirmed, and the card says who did it",
+    (await row(debt)).status === "confirmed" && (await owner.locator("#stage-confirmed").locator(card(debt)).getByText("Menejer: E2E Owner").count()) === 1);
+}
+
 // The owner adds an operator; the operator cannot open owner pages.
 await owner.goto(`${BASE}/admin/users`, { waitUntil: "networkidle" });
 const add = owner.locator("form", { has: owner.locator('input[name="password"]') }).last();
@@ -379,6 +577,21 @@ await op.goto(`${BASE}/admin/integrations`, { waitUntil: "networkidle" });
 check("operator is turned away from integrations", !op.url().endsWith("/admin/integrations") && (await op.content()).includes("rolingiz uchun yopiq"), op.url());
 await op.goto(`${BASE}/admin/orders`, { waitUntil: "networkidle" });
 check("operator works the orders", op.url().endsWith("/admin/orders") && (await op.content()).includes(cashOrder?.number ?? "∅"));
+// A customer wrote to the club bot: the operator sees the conversation and answers with a ready text.
+{
+  const chat = 7700000001;
+  const [ticket] = await sql`insert into bot_tickets (chat_id, category, text, waiting_since) values (${chat}, 'operator', 'E2E qachon keladi', now()) returning id`;
+  await sql`insert into bot_messages (chat_id, ticket_id, direction, text) values (${chat}, ${ticket.id}, 'in', 'E2E qachon keladi'), (${chat}, ${ticket.id}, 'in', 'E2E ikkinchi xabar')`;
+  await op.goto(`${BASE}/admin/bot/tickets`, { waitUntil: "networkidle" });
+  await op.locator(`a[href="/admin/bot/tickets/${ticket.id}"]`).click();
+  await op.getByText("E2E ikkinchi xabar").waitFor();
+  await op.getByRole("button", { name: "Bugun joʻnatamiz" }).click();
+  await op.getByRole("button", { name: "Javob yuborish" }).click();
+  await op.getByText("Javob navbatga qoʻyildi").waitFor();
+  const jobs = await sql`select payload from bot_jobs where chat_id = ${chat}`;
+  check("support: the operator's answer is queued for the bot once", jobs.length === 1 && jobs[0].payload.text.includes("отправим сегодня"), JSON.stringify(jobs));
+  check("support: the question no longer waits", (await sql`select status from bot_tickets where id = ${ticket.id}`)[0].status === "answered");
+}
 const keys = await fetch(`${BASE}/admin/users`, { headers: { cookie: (await op.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ") }, redirect: "manual" });
 check("operator gets no admin list", keys.status !== 200 || !(await keys.text()).includes(OWNER.email));
 await op.context().close();
@@ -388,5 +601,7 @@ const actions = new Set(audit.map((r) => r.action));
 check("audit log records sign-in, 2FA and the new admin", ["login", "account.2fa_on", "admin.add"].every((a) => actions.has(a)), [...actions].join(","));
 
 await browser.close();
+bank.close();
+yandex.close();
 await sql.end();
 process.exit(summary() ? 0 : 1);

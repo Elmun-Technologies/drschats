@@ -11,6 +11,10 @@ import { notifyOperator } from "@/lib/notifications/operator";
 import { claimOnce } from "@/lib/ops/state";
 import { applyOrderStatus } from "@/lib/orders/status";
 import { formatMoney } from "@/lib/utils";
+import { districtName } from "@/lib/checkout/regions";
+import { carrierOf } from "@/lib/shipping/carrier";
+import { readYandexConfig } from "@/lib/shipping/yandex/config";
+import { YANDEX_REGION } from "@/lib/shipping/yandex/protocol";
 import { BtsClient, BtsError } from "./client";
 import {
   BTS_REGION_CODES,
@@ -106,6 +110,23 @@ async function ensureCities(client: BtsClient, regionCode: string): Promise<BtsC
   return citiesOf(regionCode);
 }
 
+export interface CityChoice {
+  /** The BTS district the parcel will go to; null — the operator has to choose. */
+  city: BtsCity | null;
+  cities: BtsCity[];
+}
+
+/** Where BTS would take this order, for the order page: shown before the button is pressed. */
+export async function btsCityFor(delivery: { region: string; district?: string }): Promise<CityChoice | null> {
+  const regionCode = BTS_REGION_CODES[delivery.region as keyof typeof BTS_REGION_CODES];
+  if (!regionCode) return null;
+  const { client } = await context();
+  const cities = client ? await ensureCities(client, regionCode) : await citiesOf(regionCode);
+  if (cities.length === 0) return null;
+  const code = matchCity(regionCode, delivery.district, cities);
+  return { city: cities.find((c) => c.code === code) ?? null, cities: [...cities].sort((a, b) => a.name.localeCompare(b.name)) };
+}
+
 /** Every region's cities, fresh from BTS (the admin's «Tumanlarni yangilash»). */
 export async function refreshBtsCities(): Promise<number> {
   const { client } = await context();
@@ -149,7 +170,6 @@ export interface ShipmentRow {
   labelUrl: string | null;
   cost: number | null;
   cityCode: string | null;
-  cityGuessed: boolean;
   codAmount: number;
   attempts: number;
   lastError: string | null;
@@ -169,7 +189,6 @@ type RawShipment = {
   label_url: string | null;
   cost: number | null;
   city_code: string | null;
-  city_guessed: boolean;
   cod_amount: number;
   attempts: number;
   last_error: string | null;
@@ -190,7 +209,6 @@ function toShipment(r: RawShipment): ShipmentRow {
     labelUrl: r.label_url,
     cost: r.cost == null ? null : Number(r.cost),
     cityCode: r.city_code,
-    cityGuessed: Boolean(r.city_guessed),
     codAmount: Number(r.cod_amount),
     attempts: Number(r.attempts),
     lastError: r.last_error,
@@ -256,14 +274,19 @@ async function blockShipment(orderNumber: string, reason: string, manual: boolea
 /**
  * Hands the order to BTS. `manual` — the admin's button: the scope rule is
  * skipped and a cancelled or expired shipment may be sent again.
+ * `cityCode` — the BTS district the operator chose; without it an order whose
+ * district BTS does not list is held, never sent to the region's centre.
  */
-export async function shipOrder(orderNumber: string, options: { manual?: boolean } = {}): Promise<ShipResult> {
+export async function shipOrder(orderNumber: string, options: { manual?: boolean; cityCode?: string } = {}): Promise<ShipResult> {
   const manual = options.manual === true;
   const { config, client, missing } = await context();
   const order = await loadOrder(orderNumber);
   if (!order) return { ok: false, reason: "Buyurtma topilmadi" };
   const verdict = shipVerdict(order, config, manual);
   if (verdict !== "ok") return { ok: false, reason: VERDICT_TEXT[verdict], skipped: true };
+  // One parcel, one carrier: Tashkent is Yandex's while it is on, unless the operator sends the order here by hand.
+  if (!manual && order.delivery.region === YANDEX_REGION && (await readYandexConfig()).enabled) return { ok: false, reason: "Toshkent shahri — Yandex Dostavka", skipped: true };
+  if ((await carrierOf(orderNumber)) === "yandex") return { ok: false, reason: "Yandex kuryeri chaqirilgan — avval Yandexda bekor qiling", skipped: true };
   if (missing.length || !client) {
     const reason = `BTS sozlamalari toʻliq emas: ${missing.join(", ")}`;
     await blockShipment(orderNumber, reason, manual);
@@ -280,11 +303,18 @@ export async function shipOrder(orderNumber: string, options: { manual?: boolean
 
     const regionCode = BTS_REGION_CODES[order.delivery.region as keyof typeof BTS_REGION_CODES];
     let payload: ReturnType<typeof buildBtsOrder>;
-    let city: { code: string; guessed: boolean } | null;
+    let cityCode: string | null;
     try {
-      city = matchCity(regionCode, order.delivery.district, await ensureCities(client, regionCode));
-      if (!city) throw new BtsError(`BTSʼda ${regionCode} viloyati tumanlari topilmadi`, 0, null);
-      payload = buildBtsOrder(order, config, city.code);
+      const cities = await ensureCities(client, regionCode);
+      if (!cities.length) throw new BtsError(`BTSʼda ${regionCode} viloyati tumanlari topilmadi`, 0, null);
+      cityCode = options.cityCode ? (cities.find((c) => c.code === options.cityCode)?.code ?? null) : matchCity(regionCode, order.delivery.district, cities);
+      if (!cityCode) {
+        const message = `«${districtName(order.delivery.district) || "—"}» tumani BTS roʻyxatida yoʻq. Buyurtmada manzilni tuzating yoki BTS tumanini tanlang`;
+        // Trying again changes nothing until a person looks at it, so the worker leaves it alone.
+        await tx.execute(sql`update shipments set state = 'failed', attempts = ${MAX_ATTEMPTS}, last_error = ${message}, updated_at = now() where id = ${current.id}`);
+        return { kind: "failed" as const, message, first: current.lastError !== message };
+      }
+      payload = buildBtsOrder(order, config, cityCode);
     } catch (err) {
       const message = (err as Error).message.slice(0, 500);
       await tx.execute(sql`update shipments set state = 'failed', attempts = attempts + 1, last_error = ${message}, updated_at = now() where id = ${current.id}`);
@@ -312,7 +342,7 @@ export async function shipOrder(orderNumber: string, options: { manual?: boolean
       const [updated] = (await tx.execute(sql`
         update shipments set state = ${shipmentStateOf(created.statusCode)}, provider_order_id = ${created.orderId}, barcode = ${created.barcode},
           status_code = ${created.statusCode}, status_name = ${BTS_STATUS_NAMES[created.statusCode]?.uz ?? null}, tracking_url = ${created.tracking},
-          cost = ${created.cost}, city_code = ${city.code}, city_guessed = ${city.guessed}, cod_amount = ${codAmount(order)},
+          cost = ${created.cost}, city_code = ${cityCode}, city_guessed = false, cod_amount = ${codAmount(order)},
           attempts = attempts + 1, last_error = null, request = ${JSON.stringify(payload)}::jsonb, response = ${JSON.stringify(body)}::jsonb,
           label_url = null, last_synced_at = now(), updated_at = now()
         where id = ${current.id} returning *`)) as unknown as RawShipment[];
@@ -342,7 +372,6 @@ export async function shipOrder(orderNumber: string, options: { manual?: boolean
     `📦 #${orderNumber} BTSʼga topshirildi${shipment.barcode ? ` — shtrix-kod ${shipment.barcode}` : ""}`,
     shipment.cost ? `Yetkazish narxi (BTS): ${formatMoney(shipment.cost, "uz")}` : "",
     shipment.codAmount > 0 ? `Kuryer naqd oladi: ${formatMoney(shipment.codAmount, "uz")}` : "Toʻlangan — kuryer pul olmaydi",
-    shipment.cityGuessed ? "❗ Tuman aniqlanmadi — viloyat markazi qoʻyildi, mijoz bilan aniqlang" : "",
     order.delivery.discreet ? "🖤 Qora paket, mahsulot nomlari yozilmadi" : "",
     shipment.labelUrl ? `Yorliq: ${shipment.labelUrl}` : "",
   ].filter(Boolean);

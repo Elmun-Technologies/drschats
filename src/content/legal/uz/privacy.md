@@ -2,7 +2,7 @@
 
 govita onlayn-doʻkoni (www.govita.uz)
 
-Toshkent sh. Tahrir: 2026-yil 9-dekabr
+Toshkent sh. Tahrir: 2026-yil 28-dekabr
 
 ## 1. UMUMIY QOIDALAR
 
@@ -87,7 +87,7 @@ Toshkent sh. Tahrir: 2026-yil 9-dekabr
 | Oluvchi | Uzatiladigan maʼlumotlar | Maqsad |
 |---|---|---|
 | Yetkazib berish xizmatlari (Yandex Dostavka, BTS) | Ism, telefon raqami, manzil, joʻnatma tarkibi | Buyurtmani yetkazib berish |
-| Toʻlov tashkilotlari (Payme, Click) | Buyurtma raqami va summasi, fiskal chek uchun tovar maʼlumotlari | Toʻlovni qabul qilish va qaytarish |
+| Toʻlov tashkilotlari (Payme, Click, Octobank) | Buyurtma raqami va summasi, fiskal chek uchun tovar maʼlumotlari | Toʻlovni qabul qilish va qaytarish |
 | SMS-xabarlar operatori | Telefon raqami, xabar matni | SMS-xabarlarni yuborish |
 | Telegram | Foydalanuvchi identifikatori, xabar matni | Botning xabarlarini yetkazish |
 | Hetzner Online GmbH hosting provayderi (Germaniya Federativ Respublikasi) | Saytning maʼlumotlar bazasi (himoyalangan aloqa kanali orqali) | Saytni va maʼlumotlar bazasini joylashtirish |

@@ -8,18 +8,19 @@ import {
   botConfig,
   botJobs,
   botMembers,
+  botMessages,
   botOrderEvents,
   botTickets,
   orders,
   telegramLinks,
   type BotJobPayload,
   type OrderStatus,
-  TICKET_CATEGORIES,
 } from "@/lib/db/schema";
 import { notifyOperator } from "@/lib/notifications/operator";
 import { redactPhone } from "@/lib/privacy";
+import { SITE_URL } from "@/lib/config/site";
 import { DEFAULT_CLUB, readClubConfig, type ClubConfig } from "./config";
-import { orderNoticeMessage, orderStatusMessage, statusLabel, ticketReplyMessage, type OrderNotice } from "./messages";
+import { orderNoticeMessage, orderStatusMessage, paymentReminderMessage, statusLabel, type OrderNotice } from "./messages";
 import { normalizeUzPhone, phoneTail } from "./phone";
 
 /*
@@ -95,7 +96,7 @@ export async function linkContact(input: { chatId: number; phone: string; name?:
     .from(telegramLinks)
     .where(or(eq(telegramLinks.phone, phone), eq(telegramLinks.chatId, input.chatId)));
   if (existing.some((l) => l.phone !== phone || l.chatId !== input.chatId)) {
-    await createTicket(input.chatId, "club-conflict", `Raqam ${redactPhone(phone)} boshqa Telegram hisobiga bogʻlangan. Tekshirish kerak.`);
+    await noteConflict(input.chatId, `Raqam ${redactPhone(phone)} boshqa Telegram hisobiga bogʻlangan. Tekshirish kerak.`);
     return { ok: false, error: "identity_conflict" };
   }
   await db
@@ -113,7 +114,7 @@ export async function linkOf(chatId: number) {
 // ── Orders as the customer sees them ──────────────────────────────────────
 
 /** Orders placed from this chat (Mini App) or with its linked phone number. */
-function customerOrders(chatId: number, phone: string | null) {
+export function customerOrders(chatId: number, phone: string | null) {
   const byChat = eq(orders.telegramChatId, chatId);
   return phone ? or(byChat, sql`${phoneTailSql} = ${phoneTail(phone)}`)! : byChat;
 }
@@ -169,32 +170,15 @@ export async function orderFor(chatId: number, number: string, locale: Locale) {
   return { ...orderOut(o, locale, chatId), timeline: events.map((e) => ({ stage: statusLabel(e.status, locale), at: e.createdAt })) };
 }
 
-// ── Tickets ───────────────────────────────────────────────────────────────
+// ── Support ───────────────────────────────────────────────────────────────
+// The conversation itself — messages, answers, reminders — is lib/bot/support.ts.
 
-export async function createTicket(
-  chatId: number,
-  category: (typeof TICKET_CATEGORIES)[number],
-  text: string,
-): Promise<{ id: number }> {
-  const [row] = await getDb().insert(botTickets).values({ chatId, category, text }).returning({ id: botTickets.id });
-  // Plain text, like every operator message: a customer's "_" or "*" must not break it.
-  await notifyOperator(`💬 Klub botidan murojaat #${row.id}\n\n${text.slice(0, 500)}\n\nJavob: /admin/bot/tickets`);
-  return row;
-}
-
-export async function answerTicket(id: number, reply: string): Promise<boolean> {
+/** A phone that is already bound to another chat: nobody wrote this, the site asks the operator to look. */
+async function noteConflict(chatId: number, text: string): Promise<void> {
   const db = getDb();
-  const [ticket] = await db.select().from(botTickets).where(eq(botTickets.id, id)).limit(1);
-  if (!ticket) return false;
-  const locale = (await memberLocale(ticket.chatId)) ?? "uz";
-  // One reply per ticket: a double submit enqueues the same job once.
-  await enqueue(ticket.chatId, ticketReplyMessage(reply, locale), { kind: "support", dedupeKey: `ticket-reply:${id}` });
-  await db.update(botTickets).set({ status: "answered", reply, answeredAt: new Date() }).where(eq(botTickets.id, id));
-  return true;
-}
-
-export async function closeTicket(id: number): Promise<void> {
-  await getDb().update(botTickets).set({ status: "closed" }).where(eq(botTickets.id, id));
+  const [ticket] = await db.insert(botTickets).values({ chatId, category: "club-conflict", text }).returning({ id: botTickets.id });
+  await db.insert(botMessages).values({ chatId, ticketId: ticket.id, direction: "note", text });
+  await notifyOperator(`💬 Klub boti, murojaat #${ticket.id}\n\n${text}\n\n${SITE_URL}/admin/bot/tickets/${ticket.id}`);
 }
 
 // ── Outbox ────────────────────────────────────────────────────────────────
@@ -203,8 +187,9 @@ export async function enqueue(
   chatId: number,
   payload: BotJobPayload,
   options: { kind: string; dedupeKey: string },
+  db: Pick<ReturnType<typeof getDb>, "insert"> = getDb(),
 ): Promise<void> {
-  await getDb()
+  await db
     .insert(botJobs)
     .values({ chatId, payload, kind: options.kind, dedupeKey: options.dedupeKey })
     .onConflictDoNothing({ target: botJobs.dedupeKey });
@@ -337,6 +322,15 @@ export async function announceOrderNotice(orderNumber: string, kind: OrderNotice
   }
 }
 
+/** The operator's payment reminder in the customer's Telegram; false when they cannot be reached there. */
+export async function sendPaymentReminder(order: typeof orders.$inferSelect, payUrl: string, phone: string, dedupeKey: string): Promise<boolean> {
+  const chatId = await chatOfOrder(getDb(), order);
+  if (!chatId) return false;
+  const locale = (await memberLocale(chatId)) ?? (order.locale === "ru" ? "ru" : "uz");
+  await enqueue(chatId, paymentReminderMessage({ number: order.number ?? "", total: order.total, payUrl, phone }, locale), { kind: "order_status", dedupeKey });
+  return true;
+}
+
 /**
  * Records a status the order reached and tells the customer in Telegram when
  * they can be reached there: the order came from the Mini App, or its phone
@@ -403,7 +397,7 @@ export async function clubOverview() {
       (select count(*) from bot_members) as members,
       (select count(*) from bot_members where blocked_at is not null) as blocked,
       (select count(*) from telegram_links) as linked,
-      (select count(*) from bot_tickets where status = 'open') as open_tickets,
+      (select count(distinct chat_id) from bot_tickets where status = 'open') as open_tickets,
       (select count(*) from bot_jobs where status in ('pending', 'leased')) as pending_jobs,
       (select count(*) from bot_jobs where status = 'failed') as failed_jobs,
       (select count(*) from orders where telegram_chat_id is not null) as mini_app_orders,
@@ -427,18 +421,6 @@ export async function clubOverview() {
     siteOrders30d: Number(r.site_orders_30d ?? 0),
     botRevenue30d: Number(r.bot_revenue_30d ?? 0),
   };
-}
-
-export async function listTickets(status: "open" | "all", limit = 100) {
-  const db = getDb();
-  const rows = await db
-    .select({ t: botTickets, phone: telegramLinks.phone, name: telegramLinks.name, username: telegramLinks.username })
-    .from(botTickets)
-    .leftJoin(telegramLinks, eq(telegramLinks.chatId, botTickets.chatId))
-    .where(status === "open" ? eq(botTickets.status, "open") : undefined)
-    .orderBy(desc(botTickets.createdAt))
-    .limit(limit);
-  return rows;
 }
 
 export async function listMembers(limit = 200) {
