@@ -13,9 +13,11 @@ import { reminderDeliveries } from "@/lib/orders/payment-reminder";
 import { REMINDER_GAP_HOURS, REMINDER_LIMIT, awaitsPayment, moveBlock, paymentMark, reminderState } from "@/lib/orders/stage";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { CopyButton } from "@/components/admin/CopyButton";
-import { Card, Field, PageHeader, Pill, inputClass, secondaryButtonClass, smallButtonClass, som, textareaClass, timeAgo } from "@/components/admin/ui";
+import { Card, Field, PageHeader, Pill, inputClass, linkClass, secondaryButtonClass, smallButtonClass, som, textareaClass, timeAgo } from "@/components/admin/ui";
 import { describeAttribution } from "@/lib/analytics/attribution";
 import { lineTotal } from "@/lib/cart/pricing";
+import { cardNumber } from "@/lib/doctors/code";
+import { cardOf } from "@/lib/doctors/store";
 import { discountAdjustment, pointsSpent } from "@/lib/promo/rules";
 import { requireAdmin } from "@/lib/admin/session";
 import { paymentsOfOrder } from "@/lib/payments/store";
@@ -54,7 +56,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
   if (!o) notFound();
   const db = getDb();
   const slugs = [...new Set(o.items.map((i) => i.slug))];
-  const [history, pics, payments, shipment, bts, yandexDelivery, yandex, reminders] = await Promise.all([
+  const [history, pics, payments, shipment, bts, yandexDelivery, yandex, reminders, doctor] = await Promise.all([
     db.select().from(botOrderEvents).where(eq(botOrderEvents.orderId, o.id)).orderBy(desc(botOrderEvents.createdAt)),
     slugs.length ? db.select({ slug: products.slug, id: products.id, cutout: products.cutout, images: products.images }).from(products).where(inArray(products.slug, slugs)) : Promise.resolve([]),
     paymentsOfOrder(o.number!).catch(() => []),
@@ -63,6 +65,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
     yandexDeliveryOf(o.number!).catch(() => null),
     readYandexConfig().catch(() => null),
     reminderDeliveries([o]).catch(() => new Map<number, never>()),
+    o.attribution?.doctor ? cardOf({ code: o.attribution.doctor }).catch(() => null) : null,
   ]);
   const mark = PAYMENT_MARK[paymentMark(o)];
   const unpaid = awaitsPayment(o);
@@ -259,6 +262,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
           <Card title={t("Qayerdan keldi")} actions={o.visitorId ? <Link href={`/admin/visitors/${o.visitorId}`} className={smallButtonClass}>{t("Saytdagi yoʻli")}</Link> : null}>
             <dl className="divide-y divide-line">
               <Row label={t("Manba")}>{describeAttribution(o.attribution ?? undefined) || t("Bevosita")}</Row>
+              {doctor && <Row label={t("Doktor QR")}><Link href="/admin/doctors" className={linkClass}>№{cardNumber(doctor.number)}{doctor.name ? ` · ${doctor.name}` : ""}</Link></Row>}
               <Row label={t("Kirish sahifasi")}>{o.attribution?.landing}</Row>
               <Row label={t("Havola")}>{o.attribution?.referrer}</Row>
             </dl>

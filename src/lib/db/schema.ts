@@ -108,6 +108,20 @@ export const orders = pgTable("orders", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** 0062: QR cards for doctors (lib/doctors). The number is printed on the card; the holder is written at hand-over. */
+export const doctorQrs = pgTable("doctor_qrs", {
+  number: integer("number").primaryKey(),
+  code: text("code").notNull(),
+  name: text("name"),
+  place: text("place"),
+  phone: text("phone"),
+  assignedAt: timestamp("assigned_at", { withTimezone: true }),
+  assignedBy: text("assigned_by"),
+  scans: integer("scans").notNull().default(0),
+  lastScanAt: timestamp("last_scan_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const STOCK_REASONS = ["order", "cancel", "manual", "import"] as const;
 export type StockReason = (typeof STOCK_REASONS)[number];
 

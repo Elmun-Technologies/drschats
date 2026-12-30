@@ -61,6 +61,8 @@ const PATHS: [string, Permission][] = [
   ["/admin/waitlist", "waitlist"],
   ["/admin/leads", "support"],
   ["/admin/subscriptions", "orders"],
+  // Whoever hands the QR cards over writes the doctor's name, whatever their role.
+  ["/admin/doctors", "orders"],
   ["/admin/reviews", "marketing"],
   ["/admin/bot/tickets", "support"],
   ["/admin/bot", "marketing"],

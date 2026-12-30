@@ -544,3 +544,19 @@ Admin paneldagi agent: savollarga javob beradi va ish bajaradi. Kod: `lib/assist
 | `src/lib/catalog/deals.ts` | bugungi taklif narxi (sof, testli) |
 | `src/lib/commerce/` | savdo qoidalari: model, standartlar, parse (`settings.ts`), admin forma (`form.ts`), o'qish/yozish (`server.ts`), klient context (`context.tsx`) |
 | `src/lib/journey/` | kuzatuv: brauzer klienti, server yig'uvchi, sof qoidalar (`model.ts`, testli) |
+
+## Doktorlar QR
+
+`/admin/doctors` (hamma rol; 0062, `lib/doctors/`). Bosma karta (A6) doktorning stolida turadi: bemor «qayerdan olaman?» desa, doktor QR'ni
+koʻrsatadi, bemor skaner qilib mahsulot nomini yozadi. Kartada raqam bor, ism yoʻq: karta kimga berilishi oldindan maʼlum emas. Mahsulot nomi ham
+yoʻq: sut aralashmasini reklama qilish cheklangan (qonun matni yurist bilan tekshirilmagan).
+
+1. Karta topshirilganda xodim undagi raqamni tanlaydi va doktorning ismini yozadi (klinika, telefon — ixtiyoriy). Band raqamga ikkinchi ism yozilmaydi;
+   xato — «Tahrirlash» yoki «Ismni olib tashlash».
+2. Bemor QR'ni skaner qiladi → `/d/<kod>` sanaydi (havola koʻrinishini oladigan robotlar sanalmaydi) → qidiruv sahifasi, `utm_source=doctor`, `utm_campaign=doctor-07`.
+3. Kod brauzerda 30 kun saqlanadi (`lib/analytics/attribution.ts`, `doctor`); keyin kelgan reklama uni almashtirmaydi. Buyurtma bilan `attribution.doctor` ga yoziladi.
+
+Doktor hisobiga bekor qilinmagan, puli qaytarilmagan va (onlayn boʻlsa) toʻlangan buyurtmalar kiradi. Ism yozilguncha boʻlgan skaner va buyurtmalar kartada
+turadi, ism yozilgach doktorniki boʻladi. **Hisobga kirmaydi:** boshqa telefondan, telefon qilib yoki botning oʻz doʻkonidan berilgan buyurtma.
+
+Yangi kartalar kerak boʻlsa — yangi migratsiya bilan `doctor_qrs` ga raqam va kod qoʻshiladi. Yoʻqolgan kartaning QR rasmi — «QR rasmi» tugmasi.

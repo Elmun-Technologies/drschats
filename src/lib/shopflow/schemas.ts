@@ -1,3 +1,4 @@
+import { DOCTOR_CODE_RE } from "@/lib/doctors/code";
 import { z } from "zod";
 import { MAX_LINE_QTY } from "@/lib/cart/pricing";
 import { isIntervalDays } from "@/lib/subscription/plans";
@@ -181,6 +182,7 @@ export const orderRequestSchema = z.object({
       landing: z.string().max(200).optional(),
       referrer: z.string().max(200).optional(),
       firstSource: z.string().max(200).optional(),
+      doctor: z.string().regex(DOCTOR_CODE_RE).optional().catch(undefined),
     })
     .optional(),
   telegram: z.string().max(4096).optional(),

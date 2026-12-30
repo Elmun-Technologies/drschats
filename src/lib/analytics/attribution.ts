@@ -1,4 +1,5 @@
 import type { OrderAttribution } from "@/lib/shopflow/types";
+import { doctorCodeOf } from "@/lib/doctors/code";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 /*
@@ -28,6 +29,8 @@ interface Touch {
 interface Stored {
   first: Touch;
   last: Touch;
+  /** The doctor's QR card (/d/<code>): a later ad click changes `last`, not who sent the patient. */
+  doctor?: { code: string; at: number };
 }
 
 const TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -92,11 +95,13 @@ export function captureAttribution() {
   const stored = read(now);
   const touch = touchFromLocation(window.location.search, window.location.pathname, externalReferrer(), now);
   if (!touch && stored) return;
+  const code = doctorCodeOf(window.location.search);
+  const doctor = code ? { code, at: now } : stored?.doctor;
   const current = touch ?? { landing: window.location.pathname.slice(0, MAX), at: now };
   try {
     localStorage.setItem(
       STORAGE_KEYS.attribution,
-      JSON.stringify({ first: stored?.first ?? current, last: current } satisfies Stored),
+      JSON.stringify({ first: stored?.first ?? current, last: current, doctor } satisfies Stored),
     );
   } catch {
     // Storage blocked: the order simply goes without a source.
@@ -108,7 +113,7 @@ export function getAttribution(): OrderAttribution | undefined {
   if (typeof window === "undefined") return undefined;
   const stored = read(Date.now());
   if (!stored) return undefined;
-  const { last, first } = stored;
+  const { last, first, doctor } = stored;
   const firstSource = first.utmSource ?? first.referrer;
   return {
     utmSource: last.utmSource,
@@ -120,6 +125,7 @@ export function getAttribution(): OrderAttribution | undefined {
     landing: last.landing,
     referrer: last.referrer,
     firstSource: firstSource && firstSource !== (last.utmSource ?? last.referrer) ? firstSource : undefined,
+    doctor: doctor && Date.now() - doctor.at < TTL_MS ? doctor.code : undefined,
   };
 }
 
