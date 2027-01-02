@@ -3,6 +3,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/config/site";
 import type { Locale } from "@/lib/i18n/routing";
 import type { Category, Product } from "@/lib/shopflow/types";
 import { brandOf } from "@/lib/catalog/product-facts";
+import { PRODUCT_PHOTOS } from "@/lib/content/product-photos";
 
 /*
   Product feeds for Google Merchant Center (RSS 2.0 + g:) and Yandex (YML),
@@ -68,6 +69,29 @@ function saleWindow(p: Product, now: Date): string | null {
   return `${now.toISOString().slice(0, 19)}Z/${end.toISOString().slice(0, 19)}Z`;
 }
 
+/*
+  Merchant Center item id = the id the site's tags send (GA4 item_id, Meta Pixel
+  content_ids: `itemOf` in lib/analytics/events.ts uses the slug). With another id
+  here, dynamic remarketing and Meta catalogue ads cannot match a view to a product.
+*/
+export function feedItemId(p: Pick<Product, "slug">): string {
+  return p.slug;
+}
+
+/*
+  The rendered cards (public/products/cards-2) carry headline text over the pack.
+  Google's main-image rule forbids promotional overlays, so the product's own plain
+  photo (content/product-photos) leads and the cards follow as additional images.
+*/
+const CARD_FOLDER = "/products/cards-2/";
+
+export function feedImages(p: Pick<Product, "slug" | "images">): string[] {
+  const urls = p.images.map((i) => i.url);
+  if (!urls[0]?.includes(CARD_FOLDER)) return urls;
+  const plain = PRODUCT_PHOTOS[p.slug]?.[0];
+  return plain ? [plain, ...urls.filter((u) => u !== plain)] : urls;
+}
+
 const money = (amount: number) => `${Math.round(amount)} UZS`;
 
 export function googleFeed({
@@ -86,13 +110,14 @@ export function googleFeed({
     const brand = brandOf(p);
     const type = p.categorySlug ? categoryName.get(p.categorySlug) : undefined;
     const window = saleWindow(p, now);
+    const images = feedImages(p);
     const lines = [
-      `<g:id>${xmlEscape(p.id)}</g:id>`,
+      `<g:id>${xmlEscape(feedItemId(p))}</g:id>`,
       `<g:title>${xmlEscape(feedTitle(p))}</g:title>`,
       `<g:description>${xmlEscape(plain(p.description || p.tagline || p.name, 5000, { markup: true }))}</g:description>`,
       `<g:link>${xmlEscape(productUrl(p, locale))}</g:link>`,
-      `<g:image_link>${xmlEscape(absolute(p.images[0].url))}</g:image_link>`,
-      ...p.images.slice(1, 10).map((i) => `<g:additional_image_link>${xmlEscape(absolute(i.url))}</g:additional_image_link>`),
+      `<g:image_link>${xmlEscape(absolute(images[0]))}</g:image_link>`,
+      ...images.slice(1, 11).map((url) => `<g:additional_image_link>${xmlEscape(absolute(url))}</g:additional_image_link>`),
       `<g:availability>in_stock</g:availability>`,
       `<g:condition>new</g:condition>`,
       ...(onSale(p)

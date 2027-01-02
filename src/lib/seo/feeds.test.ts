@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Product } from "@/lib/shopflow/types";
-import { feedProducts, feedTitle, googleFeed, xmlEscape, yandexFeed } from "./feeds";
+import { feedImages, feedProducts, feedTitle, googleFeed, xmlEscape, yandexFeed } from "./feeds";
+import { PRODUCT_PHOTOS } from "@/lib/content/product-photos";
 
 const base = {
   id: "p1",
@@ -53,6 +54,21 @@ describe("googleFeed", () => {
     expect(xml).not.toMatch(/gtin|mpn/);
     expect(xml).toMatch(/<g:link>https?:\/\/[^<]+\/uz\/product\/omega-3<\/g:link>/);
     expect(xml).toMatch(/<g:image_link>https?:\/\/[^<]+\/images\/products\/x\.webp<\/g:image_link>/);
+  });
+
+  it("uses the slug as g:id, the same id GA4 and the Meta Pixel send", () => {
+    const xml = googleFeed({ products: [base], categories, locale: "uz", now });
+    expect(xml).toContain("<g:id>omega-3</g:id>");
+    expect(xml).not.toContain("<g:id>p1</g:id>");
+  });
+
+  it("leads with the plain photo, not a card with text over it", () => {
+    const slug = "swiss-energy-visiovit-30";
+    const cards = [1, 2, 3].map((n) => ({ url: `/products/cards-2/${slug}-ru-${n}.webp`, alt: "" }));
+    const images = feedImages({ slug, images: cards });
+    expect(images[0]).toBe(PRODUCT_PHOTOS[slug][0]);
+    expect(images.slice(1)).toEqual(cards.map((c) => c.url));
+    expect(feedImages(base)).toEqual(["/images/products/x.webp"]);
   });
 
   it("lists a sale as the old price plus sale_price, with the real end only", () => {
