@@ -4,36 +4,51 @@ import type { OrderStatus } from "@/lib/db/schema";
 import { toggleDoctor } from "@/app/admin/_actions/doctors";
 import { CopyButton } from "@/components/admin/CopyButton";
 import { DoctorForm } from "@/components/admin/DoctorForm";
+import { ShareBar } from "@/components/admin/charts";
+import { DoctorCalendar, DoctorDailyBars, MeasureTabs, RangeBar, parseMeasure, rangeLabel, type Measure } from "@/components/admin/DoctorReport";
+import { DoctorProductsTable } from "@/components/admin/DoctorProductsTable";
 import { Card, EmptyState, Metric, Notice, PageHeader, Pill, TableWrap, buttonClass, linkClass, secondaryButtonClass, smallButtonClass, som, somShort, tableClass, tdClass, thClass } from "@/components/admin/ui";
 import { STATUS_LABEL, STATUS_TONE, formatDateTime } from "@/lib/admin/order-labels";
 import { SITE_URL } from "@/lib/config/site";
+import { parseDayRange, previousRange, rangeQuery } from "@/lib/doctors/range";
 import { doctorBonus, doctorLinkPath } from "@/lib/doctors/rules";
 import { brandedQrSvg } from "@/lib/doctors/qr-svg";
-import { doctorDailyScans, doctorOrders, doctorRepeatCustomers, doctorStats, getDoctor, readDoctorSettings } from "@/lib/doctors/store";
-import { formatNumber } from "@/lib/utils";
+import { doctorDaily, doctorOrders, doctorProducts, doctorRepeatCustomers, doctorStats, doctorViaBreakdown, getDoctor, readDoctorSettings } from "@/lib/doctors/store";
+import { cn, formatNumber } from "@/lib/utils";
 import { requireAdmin } from "@/lib/admin/session";
 import { adminTitle, t } from "@/lib/admin/i18n/server";
 
 export const generateMetadata = () => adminTitle("Doktor");
 
-const DAYS = 30;
+type Params = { created?: string; from?: string; to?: string; p?: string; m?: string; v?: string };
 
-export default async function DoctorPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ created?: string }> }) {
+export default async function DoctorPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<Params> }) {
   await requireAdmin();
   const doctor = await getDoctor(decodeURIComponent((await params).code));
   if (!doctor) notFound();
-  const { created } = await searchParams;
+  const sp = await searchParams;
+  const { created } = sp;
+  const range = parseDayRange(sp);
+  const measure = parseMeasure(sp.m);
+  const view = sp.v === "chart" ? "chart" : "calendar";
   const link = `${SITE_URL}${doctorLinkPath(doctor.code)}`;
-  const [stats, daily, orders, repeat, settings, qr] = await Promise.all([
-    doctorStats(DAYS),
-    doctorDailyScans(doctor.code, DAYS),
-    doctorOrders(doctor.code),
+  const [stats, prevStats, daily, orders, products, via, repeat, settings, qr] = await Promise.all([
+    doctorStats(range),
+    doctorStats(previousRange(range)),
+    doctorDaily(range, doctor.code),
+    doctorOrders(doctor.code, range),
+    doctorProducts(range, doctor.code),
+    doctorViaBreakdown(range, doctor.code),
     doctorRepeatCustomers(doctor.code),
     readDoctorSettings(),
     brandedQrSvg(link),
   ]);
   const s = stats.get(doctor.code);
-  const max = Math.max(1, ...daily.map((d) => d.scans), ...daily.map((d) => d.orders));
+  const ps = prevStats.get(doctor.code);
+  const basePath = `/admin/doctors/${doctor.code}`;
+  const keep = { m: measure === "orders" ? undefined : measure, v: view === "chart" ? "chart" : undefined };
+  const href = (over: Partial<typeof keep> & { from?: string; to?: string } = {}) =>
+    `${basePath}?${rangeQuery({ from: over.from ?? range.from, to: over.to ?? range.to }, { ...keep, ...over, from: undefined, to: undefined })}`;
   const VIA: Record<string, string> = { qr: t("QR skaner"), code: t("Kod kassada"), phone: t("Takroriy (telefon)") };
 
   return (
@@ -61,6 +76,7 @@ export default async function DoctorPage({ params, searchParams }: { params: Pro
         }
       />
       {created && <div className="mb-4"><Notice tone="ok">{t("{code} kodi va QR tayyor. Kartochkani chop eting yoki QR faylini yuklab oling.", { code: doctor.code })}</Notice></div>}
+      <RangeBar range={range} basePath={basePath} extra={keep} />
 
       <div className="mb-5 grid gap-4 xl:grid-cols-[minmax(280px,340px)_minmax(0,1fr)]">
         <Card title={t("QR kod")}>
@@ -77,29 +93,49 @@ export default async function DoctorPage({ params, searchParams }: { params: Pro
         </Card>
         <div className="flex min-w-0 flex-col gap-4">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <Metric label={t("Skanerlar")} value={formatNumber(s?.scans ?? 0)} hint={t("{n} kun", { n: DAYS })} />
-            <Metric label={t("Buyurtmalar")} value={formatNumber(s?.orders ?? 0)} hint={t("{n} kun", { n: DAYS })} />
-            <Metric label={t("Tushum")} value={somShort(s?.revenue ?? 0)} hint={t("bekor qilinganlarsiz")} />
-            <Metric label={t("Takroriy mijozlar")} value={formatNumber(repeat)} hint={t("2+ buyurtma")} />
+            <Metric label={t("Skanerlar")} value={formatNumber(s?.scans ?? 0)} delta={{ current: s?.scans ?? 0, previous: ps?.scans ?? 0 }} hint={t("{n} kun", { n: range.days })} />
+            <Metric label={t("Buyurtmalar")} value={formatNumber(s?.orders ?? 0)} delta={{ current: s?.orders ?? 0, previous: ps?.orders ?? 0 }} hint={t("{n} kun", { n: range.days })} />
+            <Metric label={t("Tushum")} value={somShort(s?.revenue ?? 0)} delta={{ current: s?.revenue ?? 0, previous: ps?.revenue ?? 0 }} hint={t("bekor qilinganlarsiz")} />
+            <Metric label={t("Mijozlar")} value={formatNumber(s?.customers ?? 0)} hint={t("takroriy: {n}", { n: formatNumber(repeat) })} />
             <Metric label={t("Bonus (hisoblangan)")} value={somShort(doctorBonus(s?.deliveredRevenue ?? 0, doctor.bonusPercent))} hint={`${doctor.bonusPercent}%`} />
           </div>
-          <Card title={t("Skaner va buyurtmalar · {n} kun", { n: DAYS })}>
-            <div className="flex h-[160px] items-end gap-1 border-b border-line" role="img" aria-label={t("Kunlik skaner va buyurtmalar grafigi")}>
-              {daily.map((d) => (
-                <div key={d.day} className="flex h-full flex-1 flex-col justify-end gap-0.5" title={`${d.day}: ${d.scans} / ${d.orders}`}>
-                  <div className="rounded-t bg-line-strong" style={{ height: `${(d.scans / max) * 100}%` }} />
-                  {d.orders > 0 && <div className="rounded-sm bg-ink" style={{ height: `${(d.orders / max) * 100}%` }} />}
+          <Card
+            title={view === "calendar" ? t("Kalendar") : t("Kunlik grafik")}
+            lead={t("{range}. Kunni bossangiz, oʻsha kunning hisoboti ochiladi.", { range: rangeLabel(range) })}
+            actions={
+              <div className="flex flex-wrap gap-2">
+                <MeasureTabs measure={measure} hrefFor={(m: Measure) => href({ m: m === "orders" ? undefined : m })} />
+                <div className="flex gap-1 rounded-[14px] bg-tile p-1" role="group" aria-label={t("Koʻrinish")}>
+                  {(["calendar", "chart"] as const).map((v) => (
+                    <Link key={v} href={href({ v: v === "chart" ? "chart" : undefined })} aria-current={view === v ? "true" : undefined} className={cn("inline-flex h-11 items-center rounded-[12px] px-3.5 text-[14px] font-semibold", view === v ? "bg-white text-ink shadow-[0_1px_2px_rgba(23,25,27,0.08)]" : "text-ink-2 hover:text-ink")}>
+                      {v === "calendar" ? t("Kalendar") : t("Grafik")}
+                    </Link>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <p className="mt-2 flex gap-4 text-[12px] text-ink-2"><span>▮ {t("Skaner")}</span><span className="text-ink">▮ {t("Buyurtma")}</span></p>
+              </div>
+            }
+          >
+            {view === "calendar" ? (
+              <DoctorCalendar daily={daily} measure={measure} dayHref={(day) => href({ from: day, to: day })} selected={range.days === 1 ? range.from : null} />
+            ) : (
+              <DoctorDailyBars daily={daily} measure={measure} />
+            )}
           </Card>
         </div>
       </div>
 
-      <Card title={t("Buyurtmalar")}>
+      <div className="mb-5 grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+        <Card title={t("Mahsulotlar")} lead={t("Shu doktor orqali kelganlar nimani koʻrdi, savatga soldi va oldi. «Koʻrgan» va «Savatga» — faqat cookie'ga rozi boʻlganlar.")}>
+          <DoctorProductsTable rows={products} />
+        </Card>
+        <Card title={t("Buyurtmalar qanday keldi")}>
+          <ShareBar parts={via.map((r) => ({ label: VIA[r.via] ?? r.via, value: r.orders, note: som(r.revenue) }))} />
+        </Card>
+      </div>
+
+      <Card title={t("Buyurtmalar · {range}", { range: rangeLabel(range) })}>
         {orders.length === 0 ? (
-          <EmptyState title={t("Hali buyurtma yoʻq")}>{t("QR skanerlangach va xarid qilingach shu yerda chiqadi.")}</EmptyState>
+          <EmptyState title={t("Bu davrda buyurtma yoʻq")}>{t("QR skanerlangach va xarid qilingach shu yerda chiqadi.")}</EmptyState>
         ) : (
           <TableWrap>
             <table className={`${tableClass} min-w-[760px]`}>

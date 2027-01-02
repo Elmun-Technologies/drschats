@@ -24,6 +24,16 @@ Egasi soʻrovi (2026-12-27): 30–40 pediatrga shaxsiy QR kod; ular orqali kelga
 - `/admin/doctors/[code]/card` — A6 kartochka (ikki tomon: Picot fotosurati, rasmli QR, quyoncha; orqasi Picot navy), brauzerda «Chop etish → PDF» (fon ranglari yoqilgan boʻlsin). Fotosurat kichik (684 px) — bosmada biroz yumshoq chiqadi; yuqori sifatli rasm boʻlsa almashtiring.
 - Ruxsat: `marketing` (menejer va ega). Har saqlash `auditLog`.
 
+### Hisobotlar (kalendar va mahsulotlar)
+
+- **Davr:** tayyor tugmalar (bugun, 7/30/90 kun, shu oy, oʻtgan oy, 365 kun) yoki «Dan–Gacha» sanalari; Toshkent kunlari, ikkala kun ham kiradi; koʻpi bilan 366 kun (`lib/doctors/range.ts`). Havola (`?from=&to=`) saqlanadi — hisobotni nusxalab yuborsa boʻladi.
+- **Kalendar / Grafik:** har oy alohida toʻr, kunning rangi eng yaxshi kunga nisbatan; oʻlchov — buyurtmalar, tushum yoki skanerlar. Kunni bossangiz — oʻsha kunning hisoboti. Roʻyxatda barcha doktorlar, doktor sahifasida faqat oʻsha doktor.
+- **Taqqoslash:** KPI plitkalari oldingi shu uzunlikdagi davr bilan (↑/↓ %).
+- **Mahsulotlar:** har mahsulot boʻyicha QR orqali kelgan oilalar nechtasi **koʻrgan**, **savatga solgan** va **sotib olgan** (buyurtma, dona, tushum) + eng koʻp sotgan doktor. «Koʻrgan/Savatga» — saytning oʻz tashrif yoʻli (`visitors`, `visitor_events`), doktorga QR havolasidagi `utm_content` orqali bogʻlanadi; faqat cookie'ga rozi boʻlganlar, shuning uchun haqiqiydan kam. Sotuv — buyurtmadagi mahsulotlar (toʻliq).
+- **Qanday kelgan:** QR skaner / kod kassada / takroriy (telefon) ulushi.
+- **Picot: doktor orqali va boshqa:** `picot-` mahsulotlari tushumi, doktorga yozilgan va boshqa kanallar.
+- SQL: `lib/doctors/store.ts` (`doctorDaily`, `doctorProducts`, `doctorTopProducts`, `doctorViaBreakdown`, `formulaChannelShare`), Postgres testi `reports.db.test.ts`.
+
 ## Anti-frod
 
 - Doktorning oʻz telefonidan buyurtma unga yozilmaydi.

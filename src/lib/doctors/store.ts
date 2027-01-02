@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { getDb, isDbConfigured } from "@/lib/db/client";
 import { doctorScans, doctors, orders, siteSettings, type DoctorVia } from "@/lib/db/schema";
+import { mergeProductRows, type DoctorProductRow } from "./products";
 import { chooseDoctor, DEFAULT_DOCTOR_SETTINGS, DOCTOR_SETTINGS_KEY, normalizeDoctorCode, parseDoctorSettings, type DoctorSettings } from "./rules";
 
 /*
@@ -13,6 +14,7 @@ import { chooseDoctor, DEFAULT_DOCTOR_SETTINGS, DOCTOR_SETTINGS_KEY, normalizeDo
 */
 
 export type DoctorRow = typeof doctors.$inferSelect;
+export type { DoctorProductRow };
 
 export async function readDoctorSettings(): Promise<DoctorSettings> {
   if (!isDbConfigured) return DEFAULT_DOCTOR_SETTINGS;
@@ -98,21 +100,47 @@ export interface DoctorStats {
   orders: number;
   revenue: number;
   deliveredRevenue: number;
+  customers: number;
   lastScanAt: Date | null;
 }
 
-/** Scans, orders and revenue per doctor over the last `days` (cancelled orders left out). */
-export async function doctorStats(days: number): Promise<Map<string, DoctorStats>> {
+type Window = { from: string; to: string };
+
+/** The window's edges as timestamps: Tashkent midnight of `from`, and of the day after `to`. */
+function edges(r: Window) {
+  return {
+    start: sql`((${r.from})::date)::timestamp at time zone 'Asia/Tashkent'`,
+    end: sql`((${r.to})::date + 1)::timestamp at time zone 'Asia/Tashkent'`,
+  };
+}
+
+/** Scans, orders, revenue and families per doctor in the window (cancelled orders left out). */
+export async function doctorStats(range: Window): Promise<Map<string, DoctorStats>> {
+  const { start, end } = edges(range);
   const rows = (await getDb().execute(sql`
     select d.code,
-      (select count(*)::int from doctor_scans s where s.doctor_code = d.code and s.created_at > now() - make_interval(days => ${days})) as scans,
-      (select max(s.created_at) from doctor_scans s where s.doctor_code = d.code) as last_scan_at,
-      count(o.id)::int as orders,
-      coalesce(sum(o.total), 0)::bigint as revenue,
-      coalesce(sum(o.total) filter (where o.status = 'delivered'), 0)::bigint as delivered_revenue
+      coalesce(s.scans, 0)::int as scans,
+      ls.last_scan_at,
+      coalesce(o.orders, 0)::int as orders,
+      coalesce(o.revenue, 0)::bigint as revenue,
+      coalesce(o.delivered_revenue, 0)::bigint as delivered_revenue,
+      coalesce(o.customers, 0)::int as customers
     from doctors d
-    left join orders o on o.doctor_code = d.code and o.status <> 'cancelled' and o.created_at > now() - make_interval(days => ${days})
-    group by d.code`)) as unknown as { code: string; scans: number; last_scan_at: string | Date | null; orders: number; revenue: string | number; delivered_revenue: string | number }[];
+    left join (
+      select doctor_code, count(*) as scans from doctor_scans
+      where created_at >= ${start} and created_at < ${end} group by doctor_code
+    ) s on s.doctor_code = d.code
+    left join (select doctor_code, max(created_at) as last_scan_at from doctor_scans group by doctor_code) ls on ls.doctor_code = d.code
+    left join (
+      select doctor_code, count(*) as orders, sum(total) as revenue,
+        sum(total) filter (where status = 'delivered') as delivered_revenue,
+        count(distinct right(regexp_replace(customer->>'phone', '\\D', '', 'g'), 9)) as customers
+      from orders
+      where doctor_code is not null and status <> 'cancelled' and created_at >= ${start} and created_at < ${end}
+      group by doctor_code
+    ) o on o.doctor_code = d.code`)) as unknown as {
+    code: string; scans: number; last_scan_at: string | Date | null; orders: number; revenue: string | number; delivered_revenue: string | number; customers: number;
+  }[];
   return new Map(
     rows.map((r) => [
       r.code,
@@ -122,6 +150,7 @@ export async function doctorStats(days: number): Promise<Map<string, DoctorStats
         orders: Number(r.orders),
         revenue: Number(r.revenue),
         deliveredRevenue: Number(r.delivered_revenue),
+        customers: Number(r.customers),
         lastScanAt: r.last_scan_at ? new Date(r.last_scan_at) : null,
       },
     ]),
@@ -139,16 +168,124 @@ export async function getDoctor(code: string): Promise<DoctorRow | null> {
   return row ?? null;
 }
 
-export async function doctorDailyScans(code: string, days: number): Promise<{ day: string; scans: number; orders: number }[]> {
+export interface DoctorDay {
+  day: string;
+  scans: number;
+  orders: number;
+  revenue: number;
+}
+
+/** One row per Tashkent day of the window, zero days included; one doctor or all of them (code null). */
+export async function doctorDaily(range: Window, code: string | null = null): Promise<DoctorDay[]> {
+  const { start, end } = edges(range);
   const rows = (await getDb().execute(sql`
     with days as (
-      select (current_date - g)::date as day from generate_series(0, ${days - 1}) g
+      select g::date as day from generate_series((${range.from})::date, (${range.to})::date, interval '1 day') g
+    ),
+    s as (
+      select (created_at at time zone 'Asia/Tashkent')::date as day, count(*)::int as n
+      from doctor_scans
+      where created_at >= ${start} and created_at < ${end} and (${code}::text is null or doctor_code = ${code})
+      group by 1
+    ),
+    o as (
+      select (created_at at time zone 'Asia/Tashkent')::date as day, count(*)::int as n, sum(total)::bigint as revenue
+      from orders
+      where doctor_code is not null and status <> 'cancelled' and created_at >= ${start} and created_at < ${end}
+        and (${code}::text is null or doctor_code = ${code})
+      group by 1
     )
-    select to_char(days.day, 'YYYY-MM-DD') as day,
-      (select count(*)::int from doctor_scans s where s.doctor_code = ${code} and (s.created_at at time zone 'Asia/Tashkent')::date = days.day) as scans,
-      (select count(*)::int from orders o where o.doctor_code = ${code} and o.status <> 'cancelled' and (o.created_at at time zone 'Asia/Tashkent')::date = days.day) as orders
-    from days order by days.day`)) as unknown as { day: string; scans: number; orders: number }[];
-  return rows.map((r) => ({ day: r.day, scans: Number(r.scans), orders: Number(r.orders) }));
+    select to_char(days.day, 'YYYY-MM-DD') as day, coalesce(s.n, 0) as scans, coalesce(o.n, 0) as orders, coalesce(o.revenue, 0) as revenue
+    from days left join s on s.day = days.day left join o on o.day = days.day
+    order by days.day`)) as unknown as { day: string; scans: number; orders: number; revenue: string | number }[];
+  return rows.map((r) => ({ day: r.day, scans: Number(r.scans), orders: Number(r.orders), revenue: Number(r.revenue) }));
+}
+
+/**
+ * What the doctors' families want, per product: who looked at it and put it
+ * in the cart (the site's own visitor journey, tied to the doctor through the
+ * QR's utm_content), and what they bought (credited orders). One doctor, or
+ * all of them when code is null.
+ */
+export async function doctorProducts(range: Window, code: string | null = null): Promise<DoctorProductRow[]> {
+  const { start, end } = edges(range);
+  const db = getDb();
+  const [bought, interest] = (await Promise.all([
+    db.execute(sql`
+      select i->>'slug' as slug, max(i->>'name') as name, o.doctor_code,
+        count(distinct o.id)::int as orders,
+        sum(greatest((i->>'quantity')::int, 0))::int as quantity,
+        sum(greatest((i->>'quantity')::int, 0) * coalesce((i->>'unitPrice')::numeric, 0))::bigint as revenue
+      from orders o cross join lateral jsonb_array_elements(o.items) i
+      where o.doctor_code is not null and o.status <> 'cancelled' and o.created_at >= ${start} and o.created_at < ${end}
+        and (${code}::text is null or o.doctor_code = ${code})
+      group by 1, 3`),
+    db.execute(sql`
+      with dv as (
+        select v.id, upper(coalesce(
+          case when v.last_touch->>'source' = 'doctor' then v.last_touch->>'content' end,
+          case when v.first_touch->>'source' = 'doctor' then v.first_touch->>'content' end
+        )) as code
+        from visitors v
+        where v.last_touch->>'source' = 'doctor' or v.first_touch->>'source' = 'doctor'
+      )
+      select e.product_slug as slug, max(coalesce(p.content->'name'->>'uz', e.product_slug)) as name,
+        count(distinct e.visitor_id) filter (where e.type = 'view_item')::int as viewers,
+        count(distinct e.visitor_id) filter (where e.type = 'add_to_cart')::int as carts
+      from visitor_events e
+      join dv on dv.id = e.visitor_id
+      left join products p on p.slug = e.product_slug
+      where e.product_slug is not null and e.type in ('view_item', 'add_to_cart')
+        and e.created_at >= ${start} and e.created_at < ${end}
+        and (${code}::text is null or dv.code = ${code})
+      group by 1`),
+  ])) as unknown as [
+    { slug: string; name: string | null; doctor_code: string; orders: number; quantity: number; revenue: string | number }[],
+    { slug: string; name: string | null; viewers: number; carts: number }[],
+  ];
+  return mergeProductRows(bought, interest);
+}
+
+/** The product each doctor's families bought most in the window (by quantity). */
+export async function doctorTopProducts(range: Window): Promise<Map<string, { name: string; quantity: number }>> {
+  const { start, end } = edges(range);
+  const rows = (await getDb().execute(sql`
+    select distinct on (doctor_code) doctor_code, name, quantity from (
+      select o.doctor_code, max(i->>'name') as name, sum(greatest((i->>'quantity')::int, 0))::int as quantity
+      from orders o cross join lateral jsonb_array_elements(o.items) i
+      where o.doctor_code is not null and o.status <> 'cancelled' and o.created_at >= ${start} and o.created_at < ${end}
+      group by o.doctor_code, i->>'slug'
+    ) t
+    order by doctor_code, quantity desc, name`)) as unknown as { doctor_code: string; name: string; quantity: number }[];
+  return new Map(rows.map((r) => [r.doctor_code, { name: r.name, quantity: Number(r.quantity) }]));
+}
+
+/** How credited orders came in the window: QR scan, code typed at checkout, or a repeat purchase by phone. */
+export async function doctorViaBreakdown(range: Window, code: string | null = null): Promise<{ via: DoctorVia; orders: number; revenue: number }[]> {
+  const { start, end } = edges(range);
+  const rows = (await getDb().execute(sql`
+    select doctor_via as via, count(*)::int as orders, coalesce(sum(total), 0)::bigint as revenue
+    from orders
+    where doctor_code is not null and doctor_via is not null and status <> 'cancelled' and created_at >= ${start} and created_at < ${end}
+      and (${code}::text is null or doctor_code = ${code})
+    group by 1`)) as unknown as { via: DoctorVia; orders: number; revenue: string | number }[];
+  return rows.map((r) => ({ via: r.via, orders: Number(r.orders), revenue: Number(r.revenue) }));
+}
+
+/** Infant formula sold in the window (the picot- lines, lib/catalog/formula.ts): through doctors, and everything else. */
+export async function formulaChannelShare(range: Window): Promise<{ doctor: { orders: number; revenue: number }; other: { orders: number; revenue: number } }> {
+  const { start, end } = edges(range);
+  const rows = (await getDb().execute(sql`
+    select (o.doctor_code is not null) as via_doctor, count(distinct o.id)::int as orders,
+      coalesce(sum(greatest((i->>'quantity')::int, 0) * coalesce((i->>'unitPrice')::numeric, 0)), 0)::bigint as revenue
+    from orders o cross join lateral jsonb_array_elements(o.items) i
+    where o.status <> 'cancelled' and o.created_at >= ${start} and o.created_at < ${end} and i->>'slug' like 'picot-%'
+    group by 1`)) as unknown as { via_doctor: boolean; orders: number; revenue: string | number }[];
+  const pick = (v: boolean) => {
+    const r = rows.find((x) => x.via_doctor === v);
+    return { orders: Number(r?.orders ?? 0), revenue: Number(r?.revenue ?? 0) };
+  };
+  return { doctor: pick(true), other: pick(false) };
 }
 
 export interface DoctorOrderRow {
@@ -161,11 +298,12 @@ export interface DoctorOrderRow {
   items: string;
 }
 
-export async function doctorOrders(code: string, limit = 50): Promise<DoctorOrderRow[]> {
+export async function doctorOrders(code: string, range: Window | null = null, limit = 100): Promise<DoctorOrderRow[]> {
+  const inWindow = range ? (({ start, end }) => sql`${orders.createdAt} >= ${start} and ${orders.createdAt} < ${end}`)(edges(range)) : undefined;
   const rows = await getDb()
     .select({ number: orders.number, id: orders.id, createdAt: orders.createdAt, total: orders.total, status: orders.status, via: orders.doctorVia, customer: orders.customer, items: orders.items })
     .from(orders)
-    .where(eq(orders.doctorCode, code))
+    .where(and(eq(orders.doctorCode, code), inWindow))
     .orderBy(sql`${orders.createdAt} desc`)
     .limit(limit);
   return rows.map((r) => {
