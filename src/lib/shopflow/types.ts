@@ -250,6 +250,8 @@ export interface OrderRequest {
   };
   /** The promo code the customer entered; validated and redeemed on the server. */
   promoCode?: string;
+  /** A doctor's code typed at checkout (lib/doctors); read once, never stored on the order row as typed. */
+  doctorCode?: string;
   /** Proof (from the SMS code) that this phone may spend its points; verified and re-priced on the server. */
   pointsToken?: string;
   /** Proof (from the SMS code) that the customer owns this phone — needed for the first-order and referral discounts. */

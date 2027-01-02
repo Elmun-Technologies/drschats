@@ -20,6 +20,13 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
 [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Hozirgi holat: Coolify».
 
+## Doktor QR kodlari — Picot (2026-12-27, branch `claude/picot-doctor-qr`, draft PR)
+
+30–40 pediatr uchun shaxsiy QR: `/d/<kod>` skaner, cookie, buyurtmani doktorga yozish, kassada kod maydoni, `/admin/doctors`
+(roʻyxat, doktor sahifasi, QR SVG/PNG, A6 kartochka), qoidalar `doctors.rules`. Migratsiya 0062 (+0063: DR-001…DR-050). Yurist tasdigʻi kutilmoqda
+(OʻRQ-574) — bonus toʻlovi qurilmagan. Tafsilot: [`DOKTORLAR.md`](DOKTORLAR.md).
+
+## Bosh sahifa: Atoxil/Eliminal va Picot bloki (2026-12-26, branch `claude/clever-sagan-5bodva`)
 ## Image GitHub'da yigʻiladi, server build qilmaydi (2026-12-28, branch `claude/image-build-on-github`)
 
 Egasi: «sayt umuman qotmasligi kerak». Build serverning 8 GB xotirasidan ~3 GB olardi. Endi `.github/workflows/image.yml`: GitHub'da

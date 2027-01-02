@@ -74,6 +74,7 @@ const PATHS: [string, Permission][] = [
   ["/admin/storefront", "marketing"],
   ["/admin/promotions", "marketing"],
   ["/admin/promocodes", "marketing"],
+  ["/admin/doctors", "marketing"],
   ["/admin/loyalty", "marketing"],
   ["/admin/campaigns", "marketing"],
   ["/admin/flows", "marketing"],

@@ -164,6 +164,7 @@ export const orderRequestSchema = z.object({
     total: z.number(),
   }),
   promoCode: z.string().trim().max(40).optional(),
+  doctorCode: z.string().trim().max(20).optional(),
   pointsToken: z.string().max(400).optional(),
   phoneToken: z.string().max(400).optional(),
   locale: z.enum(["ru", "uz"]),

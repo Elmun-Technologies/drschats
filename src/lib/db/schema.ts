@@ -100,12 +100,41 @@ export const orders = pgTable("orders", {
   /** 0044: handed to 1C by sale/query, and confirmed by sale/success (lib/onec). */
   onecSentAt: timestamp("onec_sent_at", { withTimezone: true }),
   onecExportedAt: timestamp("onec_exported_at", { withTimezone: true }),
+  /** 0062: the doctor credited with the order (lib/doctors), and how: qr | code | phone. */
+  doctorCode: text("doctor_code"),
+  doctorVia: text("doctor_via").$type<DoctorVia>(),
   /** 0060: the operator's payment reminders for an unpaid online order (lib/orders/payment-reminder.ts). */
   paymentReminders: smallint("payment_reminders").notNull().default(0),
   paymentRemindedAt: timestamp("payment_reminded_at", { withTimezone: true }),
   paymentRemindedVia: text("payment_reminded_via").$type<"telegram" | "sms">(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/* Doctor QR referrals — db/migrations/0062_doctor_referrals.sql */
+export const DOCTOR_VIAS = ["qr", "code", "phone"] as const;
+export type DoctorVia = (typeof DOCTOR_VIAS)[number];
+
+export const doctors = pgTable("doctors", {
+  code: text("code").primaryKey(),
+  fullName: text("full_name").notNull(),
+  specialty: text("specialty"),
+  clinic: text("clinic"),
+  district: text("district"),
+  phone9: text("phone9"),
+  landingPath: text("landing_path").notNull().default("/brands/picot"),
+  bonusPercent: smallint("bonus_percent").notNull().default(5),
+  active: boolean("active").notNull().default(true),
+  note: text("note"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const doctorScans = pgTable("doctor_scans", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  doctorCode: text("doctor_code").notNull(),
+  deviceDay: text("device_day").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const STOCK_REASONS = ["order", "cancel", "manual", "import"] as const;
