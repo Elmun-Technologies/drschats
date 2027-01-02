@@ -91,7 +91,7 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "error" | 
   );
 }
 
-export type PillTone = "neutral" | "dark" | "outline" | "red" | "yellow" | "muted";
+export type PillTone = "neutral" | "dark" | "outline" | "red" | "green" | "yellow" | "muted";
 
 export function Pill({ children, tone = "neutral", className }: { children: ReactNode; tone?: PillTone; className?: string }) {
   return (
@@ -102,6 +102,7 @@ export function Pill({ children, tone = "neutral", className }: { children: Reac
         tone === "dark" && "bg-ink text-white",
         tone === "outline" && "border border-line-strong bg-white text-ink",
         tone === "red" && "bg-red text-white",
+        tone === "green" && "bg-paid text-white",
         tone === "yellow" && "bg-yellow text-ink",
         tone === "muted" && "bg-tile text-muted",
         className,

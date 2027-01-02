@@ -33,10 +33,16 @@ export async function restoreCart(token: string, locale: "uz" | "ru"): Promise<R
   if (!id || !isDbConfigured) return [];
   try {
     const [row] = (await getDb().execute(sql`
-      select coalesce(v.cart_items, e.context->'cartItems') as items
+      select coalesce(v.cart_items, e.context->'cartItems', own.cart_items) as items
       from outbound_messages m
-      join flow_enrollments e on e.id = m.enrollment_id
+      left join flow_enrollments e on e.id = m.enrollment_id
       left join visitors v on v.id::text = e.context->>'visitorId' and v.cart_value > 0
+      -- The operator's reminder has no enrollment: the recipient's own latest cart.
+      left join lateral (
+        select cart_items from visitors w
+        where m.enrollment_id is null and w.phone9 = m.phone9 and w.cart_value > 0
+        order by w.cart_at desc nulls last limit 1
+      ) own on true
       where m.id = ${id}
       limit 1`)) as unknown as { items: CartSnapshotItem[] | null }[];
     const items = Array.isArray(row?.items) ? row.items.filter((i) => typeof i?.slug === "string").slice(0, 20) : [];

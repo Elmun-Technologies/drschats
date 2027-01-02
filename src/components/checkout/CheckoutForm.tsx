@@ -1,7 +1,8 @@
 "use client";
 
 import { cloneElement, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { REGION_KEYS, TASHKENT_DISTRICTS } from "@/lib/checkout/regions";
+import { REGION_KEYS } from "@/lib/checkout/regions";
+import { districtsOf } from "@/lib/checkout/districts";
 import { isOfficialBrand, productBrand } from "@/lib/content/product-brands";
 import { composeAddress } from "@/lib/checkout/address";
 import { useForm } from "react-hook-form";
@@ -38,12 +39,12 @@ import { gapFillers } from "@/lib/cart/gap";
 import { FreeShippingFillers } from "@/components/cart/FreeShippingFillers";
 import { DeliveryCutoff } from "@/components/marketing/DeliveryCutoff";
 import { UpsellSavingsBar } from "@/components/upsell/UpsellSavingsBar";
-import { paymentMarks, type OnlineProviderId } from "@/lib/config/payments";
+import { ONLINE_PROVIDER_LABELS, PROVIDER_MARKS, paymentMarks, type OnlineProviderId } from "@/lib/config/payments";
 import { PaymentMark, PaymentMarks } from "@/components/ui/PaymentMarks";
-import { PAYMENT_BRANDS } from "@/lib/config/payment-brands";
 import { CarrierMark } from "@/components/ui/CarrierMark";
 import { telegramInitData } from "@/lib/telegram/mini-app";
-import type { FirstOrderOffer } from "@/lib/promo/rules";
+import type { CartCampaign } from "@/lib/promo/campaign";
+import { eligibleSubtotal, promoDiscount, type FirstOrderOffer } from "@/lib/promo/rules";
 import { PromoCodeField } from "./PromoCodeField";
 import { DoctorCodeField } from "./DoctorCodeField";
 import { normalizeDoctorCode } from "@/lib/doctors/rules";
@@ -60,7 +61,7 @@ import { TelegramStart } from "@/components/customer/TelegramStart";
 import { signedInContact } from "@/app/actions/customer";
 import { rememberOrder, saveLastOrder } from "@/lib/orders/last-order";
 import { LocationPicker } from "./LocationPicker";
-import type { GeoPoint, ReverseAddress } from "@/lib/checkout/location";
+import { withLiveAddress, type GeoPoint, type ReverseAddress } from "@/lib/checkout/location";
 import { toSavedAddress, type SavedAddress } from "@/lib/checkout/saved-address";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 
@@ -89,6 +90,14 @@ function newOrderKey(): string {
   only the layout changed. The whole page is one <form>, so the summary's
   "Buyurtmani yuborish" and the phone's fixed bar both submit it.
 */
+/*
+  Keeps the browser's saved address out of the courier fields: Chrome once
+  wrote «Dushanbe» into a paid order along with the name. It
+  ignores "off" on an address but leaves a token it does not know alone
+  (checked with CDP Autofill.trigger, 2026-12).
+*/
+const NO_AUTOFILL = "delivery-place";
+
 /** A touch screen, where a payment app opens only from a tapped link. */
 function tapToPay(): boolean {
   try {
@@ -102,6 +111,7 @@ export function CheckoutForm({
   recommended,
   prices,
   promoCodes = false,
+  campaign = null,
   firstOrder = { mode: "operator", percent: COMMERCE.discounts.firstOrderPercent },
   loyalty = LOYALTY_OFF,
   onlineProviders: allProviders = [],
@@ -114,7 +124,7 @@ export function CheckoutForm({
    * and no Telegram sign-in card, so nothing stands between the buyer and «Yuborish».
    */
   express?: boolean;
-  /** Payme / Click when switched on with keys in the admin (lib/payments/availability.ts). */
+  /** Payme / Click / Octobank when switched on with keys in the admin (lib/payments/availability.ts). */
   onlineProviders?: OnlineProviderId[];
   /** Products with no fiscal codes: a cart holding one is paid in cash only. */
   noFiscalIds?: string[];
@@ -122,6 +132,8 @@ export function CheckoutForm({
   prices: Record<string, { price: number; oldPrice?: number; saleEndsAt?: string; inStock: boolean }>;
   /** Promo codes are counted in our database; without it the field is not offered. */
   promoCodes?: boolean;
+  /** The running campaign code, offered in one tap when the cart has a product it covers. */
+  campaign?: CartCampaign | null;
   /** How the first-order discount works on this deployment (lib/promo/offer.ts). */
   firstOrder?: FirstOrderOffer;
   /** Cashback rules the cart may show (lib/loyalty/settings.ts → publicLoyalty). */
@@ -243,22 +255,28 @@ export function CheckoutForm({
 
   /*
     The courier pin and the address fill (LocationPicker, lib/checkout/location.ts).
-    Every fill writes only into an empty field: what the customer typed wins.
+    The last address fills empty fields only; the live position replaces them:
+    a browser's autofill or an old order must not stay beside a new pin.
   */
   const [pin, setPin] = useState<GeoPoint | null>(null);
   const fillEmpty = (field: "region" | "district" | "street" | "apartment" | "landmark", value: string | undefined) => {
     if (value && !getValues(field)) setValue(field, value, { shouldValidate: Boolean(errors[field]) });
   };
   const applyReverse = (address: ReverseAddress) => {
-    const current = getValues("region");
-    if (address.region && !current) setValue("region", address.region, { shouldValidate: Boolean(errors.region) });
-    // A district only belongs to the region it came with.
-    if (!current || current === address.region) fillEmpty("district", address.district);
-    fillEmpty("street", address.street);
+    const [region, district, street, apartment, landmark] = getValues(["region", "district", "street", "apartment", "landmark"]);
+    const next = withLiveAddress({ region, district, street, apartment, landmark }, address);
+    for (const field of ["region", "district", "street", "apartment", "landmark"] as const) {
+      setValue(field, next[field] ?? "", { shouldValidate: Boolean(errors[field]) });
+    }
+  };
+  /** Chosen by hand: the old region's district goes, and so does a pin that stands in the other region. */
+  const onRegionChange = () => {
+    setValue("district", "");
+    setPin(null);
   };
   function applySaved(saved: SavedAddress | null) {
     if (!saved) return;
-    if (getValues("street") || getValues("region")) return;
+    if (pin || getValues("street") || getValues("region")) return;
     fillEmpty("region", saved.region);
     fillEmpty("district", saved.district);
     fillEmpty("street", saved.street);
@@ -429,6 +447,7 @@ export function CheckoutForm({
     server priced it. Shipping is measured before it, as on the server.
   */
   const applied = discount.applied;
+  const campaignAmount = campaign ? promoDiscount({ kind: "percent", value: campaign.percent }, eligibleSubtotal(lines, promotions, campaign.productSlugs)) : 0;
   const extra = applied ? Math.min(applied.amount, Math.max(0, totals.total - totals.shipping)) : 0;
   /*
     Points come after the discount and pay for goods only, up to the share
@@ -768,7 +787,7 @@ export function CheckoutForm({
             <div className={cn("grid gap-3.5 lg:grid-cols-[260px_minmax(0,1fr)]", method === "pickup" && "hidden")}>
               <Field label={t("region")} error={errors.region?.message}>
                 <div className="relative">
-                  <select className={cn(inputClass, "appearance-none pr-11")} {...register("region")}>
+                  <select className={cn(inputClass, "appearance-none pr-11")} autoComplete={NO_AUTOFILL} {...register("region", { onChange: onRegionChange })}>
                     <option value="">{t("regionPlaceholder")}</option>
                     {REGION_KEYS.map((key) => (
                       <option key={key} value={key}>
@@ -781,27 +800,22 @@ export function CheckoutForm({
                   </svg>
                 </div>
               </Field>
-              {region === "tashkentCity" ? (
-                <Field label={tv("district")} error={errors.district?.message}>
-                  <div className="relative">
-                    <select className={cn(inputClass, "appearance-none pr-11")} {...register("district")}>
-                      <option value="">{tv("districtPlaceholder")}</option>
-                      {TASHKENT_DISTRICTS.map((d) => (
-                        <option key={d.key} value={d.key}>
-                          {d[locale]}
-                        </option>
-                      ))}
-                    </select>
-                    <svg viewBox="0 0 24 24" aria-hidden className="pointer-events-none absolute right-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </div>
-                </Field>
-              ) : (
-                <Field label={tv("town")} error={errors.district?.message}>
-                  <input className={inputClass} placeholder={tv("townPlaceholder")} autoComplete="address-level2" {...register("district")} />
-                </Field>
-              )}
+              <Field label={region === "tashkentCity" ? tv("district") : tv("town")} error={errors.district?.message}>
+                <div className="relative">
+                  {/* Keyed by region: a new list mounts a new select, which takes the form's value. */}
+                  <select key={region || "none"} className={cn(inputClass, "appearance-none pr-11")} autoComplete={NO_AUTOFILL} {...register("district")}>
+                    <option value="">{region ? tv("districtPlaceholder") : tv("regionFirst")}</option>
+                    {districtsOf(region).map((d) => (
+                      <option key={d.value} value={d.value}>
+                        {d[locale]}
+                      </option>
+                    ))}
+                  </select>
+                  <svg viewBox="0 0 24 24" aria-hidden className="pointer-events-none absolute right-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </div>
+              </Field>
             </div>
             {method !== "pickup" && region && region !== "tashkentCity" ? (
               <div className="flex items-center gap-3 rounded-[14px] bg-tile px-4 py-3">
@@ -813,7 +827,7 @@ export function CheckoutForm({
             ) : null}
             <div className={cn(method === "pickup" && "hidden")}>
               <Field label={tv("street")} error={errors.street?.message}>
-                <input className={inputClass} placeholder={tv("streetPlaceholder")} autoComplete="street-address" {...register("street")} />
+                <input className={inputClass} placeholder={tv("streetPlaceholder")} autoComplete={NO_AUTOFILL} {...register("street")} />
               </Field>
             </div>
             {/* Optional, so they wait behind one link (CJM phase 1): three empty boxes read as three more things to do. */}
@@ -856,8 +870,12 @@ export function CheckoutForm({
                   className={cashOnlyCart ? "cursor-not-allowed bg-tile p-3.5 lg:p-4" : "p-3.5 lg:p-4"}
                 >
                   <span className="flex flex-col items-start gap-1.5">
-                    <PaymentMark id={id} size="lg" className="h-8 justify-start bg-transparent px-0 text-xl" />
-                    <span className="text-[13px] leading-[18px] text-ink-2 lg:text-sm">{cashOnlyCart ? t("blockedOnline") : tv("online", { provider: PAYMENT_BRANDS[id].label })}</span>
+                    <span className="flex items-center gap-3">
+                      {PROVIDER_MARKS[id].map((mark) => (
+                        <PaymentMark key={mark} id={mark} size={PROVIDER_MARKS[id].length > 1 ? "md" : "lg"} className={cn("h-8 justify-start bg-transparent px-0 text-xl", PROVIDER_MARKS[id].length === 1 && "max-lg:[&_img]:!h-6")} />
+                      ))}
+                    </span>
+                    <span className="text-[13px] leading-[18px] text-ink-2 lg:text-sm">{cashOnlyCart ? t("blockedOnline") : tv("online", { provider: ONLINE_PROVIDER_LABELS[id] })}</span>
                   </span>
                 </RadioCard>
               ))}
@@ -883,6 +901,7 @@ export function CheckoutForm({
                 amount={applied?.kind === "promo" || applied?.kind === "referral" ? extra : null}
                 failure={discount.failure}
                 pending={discount.pending}
+                offer={campaign && campaignAmount > 0 ? { code: campaign.code, display: campaign.display, amount: campaignAmount } : null}
                 onApply={discount.apply}
                 onRemove={discount.remove}
               />
@@ -1018,7 +1037,8 @@ function FirstOrderNote({
   const tv = useTranslations("cart.v3");
   const percent = offer.percent;
   let text: string | null = null;
-  if (offer.mode === "operator") text = tv("firstOrderNote", { percent });
+  // A code is not added to the first-order discount, so once one is applied the note would promise a second one.
+  if (offer.mode === "operator") text = applied === "promo" ? null : tv("firstOrderNote", { percent });
   else if (offer.mode === "auto") {
     if (applied === "first_order") text = promoEntered ? tv("firstOrderWins") : tv("firstOrderApplied", { percent });
     else if ((applied === "promo" || applied === "referral") && state === "applies") text = tv("promoWins");

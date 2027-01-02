@@ -7,7 +7,7 @@ import { doctorScans, doctors, orders, siteSettings, type DoctorVia } from "@/li
 import { chooseDoctor, DEFAULT_DOCTOR_SETTINGS, DOCTOR_SETTINGS_KEY, normalizeDoctorCode, parseDoctorSettings, type DoctorSettings } from "./rules";
 
 /*
-  Doctor QR referrals — the database side (db/migrations/0056). Rules live in
+  Doctor QR referrals — the database side (db/migrations/0062). Rules live in
   ./rules.ts; the admin screens read through here; the checkout calls
   creditOrderToDoctor after the order is stored.
 */

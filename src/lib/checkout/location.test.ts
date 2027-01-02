@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { googleMapsUrl, inUzbekistan, normalisePoint, parseOsmReverse, regionFromOsm, tashkentDistrict, yandexMapsUrl } from "./location";
+import { googleMapsUrl, inUzbekistan, isForeign, normalisePoint, parseOsmReverse, regionFromOsm, tashkentDistrict, withLiveAddress, yandexMapsUrl } from "./location";
 
 describe("location", () => {
   it("accepts points inside Uzbekistan only", () => {
@@ -38,7 +38,7 @@ describe("location", () => {
     ).toEqual({ region: "tashkentCity", district: "chilonzor", street: "Bunyodkor shoh koʻchasi, 12" });
     expect(parseOsmReverse({ address: { state: "Fargʻona viloyati", city: "Margʻilon", road: "Mustaqillik" } })).toEqual({
       region: "fergana",
-      district: "Margʻilon",
+      district: "Margʻilon shahri",
       street: "Mustaqillik",
     });
     expect(parseOsmReverse(null)).toEqual({});
@@ -54,5 +54,29 @@ describe("location", () => {
     expect(
       parseOsmReverse({ address: { house_number: "18", road: "Амира Темура улица", city: "Samarqand shahri", state: "Samarqand viloyati", "ISO3166-2-lvl4": "UZ-SA" } }),
     ).toEqual({ region: "samarkand", district: "Samarqand shahri", street: "Амира Темура улица, 18" });
+  });
+
+  it("refuses a point the map puts in another country, though it is inside our box", () => {
+    const dushanbe = { address: { country_code: "tj", city: "Dushanbe", road: "Old Street" } };
+    expect(inUzbekistan({ lat: 38.5737, lng: 68.7864 })).toBe(true);
+    expect(isForeign(dushanbe)).toBe(true);
+    expect(parseOsmReverse(dushanbe)).toEqual({});
+    expect(isForeign({ address: { country_code: "uz" } })).toBe(false);
+    expect(isForeign(null)).toBe(false);
+  });
+
+  it("knows a Tashkent district the map still files under the province", () => {
+    expect(parseOsmReverse({ address: { country_code: "uz", "ISO3166-2-lvl4": "UZ-TO", district: "Yangihayot tumani" } })).toEqual({ region: "tashkentCity", district: "yangihayot" });
+  });
+
+  it("puts the live position in place of an autofilled or an older address", () => {
+    const autofilled = { region: "tashkent", district: "Dushanbe", street: "Old Street 1, Apt 2", apartment: "24", landmark: "" };
+    expect(withLiveAddress(autofilled, { region: "tashkentCity", district: "yangihayot" })).toEqual({ region: "tashkentCity", district: "yangihayot", street: "", apartment: "", landmark: "" });
+    expect(withLiveAddress(autofilled, { region: "tashkentCity", district: "chilonzor", street: "Bunyodkor, 12" })).toMatchObject({ street: "Bunyodkor, 12", apartment: "" });
+    // A flat typed first stays; a street stays only in the same district.
+    expect(withLiveAddress({ apartment: "7" }, { region: "tashkentCity", district: "chilonzor", street: "Bunyodkor, 12" })).toMatchObject({ apartment: "7" });
+    expect(withLiveAddress({ region: "tashkentCity", district: "chilonzor", street: "9-mavze, 4" }, { region: "tashkentCity", district: "chilonzor" })).toMatchObject({ street: "9-mavze, 4" });
+    // The map did not answer: nothing is touched.
+    expect(withLiveAddress(autofilled, {})).toEqual(autofilled);
   });
 });

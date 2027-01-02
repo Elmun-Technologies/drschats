@@ -60,7 +60,11 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
 # No DATABASE_URL here: migrations run as Fly's release_command against the
 # real database, so `npm run build` skips them and prerenders from the
 # built-in catalogue; pages refresh from the database at runtime (ISR).
-RUN npm run build
+# Built on GitHub (.github/workflows/image.yml), not on the server: on 2026-12-27
+# a build there ran out of memory, hung for 1 h 51 min and took every site down.
+# The limits stay for the fallback, a build in Coolify. A normal build takes
+# under 11 minutes: past 25 it is stuck, so it is killed.
+RUN timeout -k 30 1500 npm run build
 
 FROM node:22-slim AS run
 WORKDIR /app
@@ -90,6 +94,10 @@ COPY --from=build /app/node_modules/postgres ./node_modules/postgres
 RUN mkdir -p .next/cache && chown -R app:app .next/cache \
  && find .next/server/app -type d -exec chown root:app {} + -exec chmod 1775 {} + \
  && find .next/server/app -type f ! -name '*.js' ! -name '*.js.map' ! -name '*.json' -exec chown app:app {} +
+
+# https://www.govita.uz/version.txt — which commit is live; the deploy waits for it.
+ARG GIT_SHA=unknown
+RUN printf '%s' "$GIT_SHA" > public/version.txt
 
 USER app
 EXPOSE 3000

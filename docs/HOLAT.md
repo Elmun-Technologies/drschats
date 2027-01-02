@@ -13,8 +13,8 @@ Ish branch'i: `claude/dreamy-ride-p434h5` (asosiy: `main`). Rebrend va Hetzner t
 
 **Deploy (2026-11-14): sayt Hetzner/Coolify'da jonli.** `www.govita.uz` → Coolify `govita-web`
 (server `2.29.137.243`); baza `govita-postgres` (oʻsha asosiy baza), 6 soatlik backup, bot `@go_vitabot`
-(`govita-bot`) yangi saytga ulangan. `main` ga merge → GitHub webhook → Coolify avtomatik deploy;
-ishlamasa Coolify → `govita-web` → Redeploy. Vercel `drschats` loyihasida domen, cron va Git ulanishi olib tashlangan.
+(`govita-bot`) yangi saytga ulangan. `main` ga merge → image GitHub'da → `production` branch → Coolify;
+qarang: «Image GitHub'da yigʻiladi». Vercel `drschats` loyihasida domen, cron va Git ulanishi olib tashlangan.
 DNS hozircha Vercel nameserverlarida (Pro tarif 2026-12-14 gacha toʻlangan) — `@` va `www` A yozuvi serverga;
 keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Payme/Click kalitlari
 `/admin/integrations` da **qayta kiritilishi** kerak (shifrlash kaliti yangilandi). Tafsilot:
@@ -23,10 +23,91 @@ keyingi qadam: DNS'ni Cloudflare'ga koʻchirish (Ahost'da NS almashtirish). Paym
 ## Doktor QR kodlari — Picot (2026-12-27, branch `claude/picot-doctor-qr`, draft PR)
 
 30–40 pediatr uchun shaxsiy QR: `/d/<kod>` skaner, cookie, buyurtmani doktorga yozish, kassada kod maydoni, `/admin/doctors`
-(roʻyxat, doktor sahifasi, QR SVG/PNG, A6 kartochka), qoidalar `doctors.rules`. Migratsiya 0056. Yurist tasdigʻi kutilmoqda
+(roʻyxat, doktor sahifasi, QR SVG/PNG, A6 kartochka), qoidalar `doctors.rules`. Migratsiya 0062 (+0063: DR-001…DR-050). Yurist tasdigʻi kutilmoqda
 (OʻRQ-574) — bonus toʻlovi qurilmagan. Tafsilot: [`DOKTORLAR.md`](DOKTORLAR.md).
 
 ## Bosh sahifa: Atoxil/Eliminal va Picot bloki (2026-12-26, branch `claude/clever-sagan-5bodva`)
+## Image GitHub'da yigʻiladi, server build qilmaydi (2026-12-28, branch `claude/image-build-on-github`)
+
+Egasi: «sayt umuman qotmasligi kerak». Build serverning 8 GB xotirasidan ~3 GB olardi. Endi `.github/workflows/image.yml`: GitHub'da
+build → image ochib tekshiriladi → `production` branch'i → Coolify `govita-web` tayyor image'ni almashtiradi → `/version.txt` tekshiriladi.
+Tartib, orqaga qaytarish va zaxira yoʻl: [`DEPLOY-HETZNER.md`](DEPLOY-HETZNER.md) → «Deploy (avtomatik…)». Shu kuni Coolify'da ortiqcha
+loyihalar toʻxtatildi (Comfort, Forest, original-agents, SOF, Sofo, Tinglovchi, travel-buddy, Yeppo — maʼlumotlari saqlangan).
+Qolgan xavf: shu serverdagi boshqa saytlar (Gulf, SPS, launch-cv) hali oʻsha yerda yigʻiladi; baza nusxalari serverning oʻzida.
+
+## Bot murojaatlari — suhbat (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+Mijoz botga yozgan har bir xabar (ketma-ket yozilgani, rasm, ovozli xabar, joylashuv) endi saqlanadi va panelda suhbat boʻlib chiqadi; ilgari 30 soniya
+ichidagi ikkinchi xabar va hamma media yoʻqolardi. «Qachon / qayerda» savoliga bot buyurtma holati bilan oʻzi javob beradi, 30 daqiqa javobsiz qolsa
+operator guruhiga eslatadi (0061). Qoidalar: [`BOT-ADMIN.md`](BOT-ADMIN.md#murojaatlar-suhbat-0061). **Tekshirish:** deploydan keyin haqiqiy botga matn,
+rasm va ovozli xabar yuborib, panelda ochilishini koʻrish.
+
+## Fiskal chek panelda (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+Toʻlangan buyurtma sahifasida «Fiskal chekni koʻrish» — soliq saytidagi chek (Payme `SetFiscalData`, Click `ofd_data`). Soxta toʻlov bilan sinalgan;
+haqiqiy Payme va Click javobi bilan hali emas (rasmiy hujjat saytlari bizning serverni 403 bilan rad etadi, format qidiruvdagi rasmiy sahifa va ochiq
+kutubxonalardan). **Tekshirish:** ishga tushgach birinchi haqiqiy Payme toʻlovida tugma chiqishi kerak.
+
+## Kassa manzili va joylashuv (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+Toʻlangan sinov buyurtmasida manzil «Dushanbe» boʻlib chiqdi. Sabab GPS emas: Chrome saqlangan eski manzilni shahar va koʻcha maydoniga oʻzi yozgan,
+«Joylashuvimni aniqlash» esa faqat boʻsh maydonni toʻldirgan. Endi: jonli joylashuv manzilni almashtiradi, chet eldagi nuqta rad etiladi, tuman hamma
+viloyatda roʻyxatdan tanlanadi, avtotoʻldirish yopilgan, BTS nomaʼlum tumanga yubormaydi, panelda «Manzilni tuzatish» bor. Yandex xarita (nuqtani qoʻlda
+surish) — keyingi qadam, Yandex Maps API kaliti kerak.
+
+## Buyurtmalar doskasi va toʻlov nazorati (2026-12-29, branch `claude/clever-sagan-5bodva`)
+
+`/admin/orders` — bosqichlar doskasi (0060): toʻlanmagan qizil ustunda, uni tasdiqlab yoki BTSʼga berib boʻlmaydi, «Toʻlovni eslatish» bitta tugma
+(Telegram, boʻlmasa SMS). «Toʻlov qabul qilindi» endi botda yoʻq mijozga SMS bilan ham boradi. **Qolgani (egasi):** Eskiz login/paroli `/admin/integrations` ga,
+14 ta SMS shabloni (`/admin/flows` → Shablonlar) Eskizda tasdiqlansin, soʻng «Buyurtma SMS'lari» yoqilsin — ungacha faqat Telegram yetib boradi. Qoidalar: [`ADMIN.md`](ADMIN.md#buyurtmalar-doskasi-0060).
+
+## Yandex Dostavka — Toshkent (2026-12-28, branch `claude/clever-sagan-5bodva`)
+
+Toshkentdagi toʻlangan buyurtmaga kuryer oʻzi chaqiriladi (0059, `lib/shipping/yandex/`), sukut **oʻchiq**. Soxta server bilan sinalgan, haqiqiy
+Yandex bilan hali emas (test serveri yoʻq). **Qolgani (egasi):** delivery.yandex.uz shartnomasi va API tokeni → `/admin/integrations`, ombor nuqtasi,
+bitta haqiqiy buyurtma bilan sinash. Qadamlar: [`ADMIN.md`](ADMIN.md#yetkazish--yandex-dostavka-toshkent-0059).
+
+## Octobank — Visa va Mastercard (2026-12-28, branch `claude/clever-sagan-5bodva`)
+
+Shartnoma ketyapti, toʻlov yangi yildan keyin yoqiladi. Kod tayyor, sukut **oʻchiq** (0058, `lib/payments/octo*.ts`), soxta bank bilan sinalgan; haqiqiy
+Octobank bilan hali emas. **Qolgani (egasi va bank):** doʻkon ID va maxfiy kalit → `/admin/integrations`; oʻsha kartadagi kodlar roʻyxati (CSV) → bank
+menejeriga; test toʻlovi (sinov havolasi); test rejimini oʻchirish. Qadamlar: [`ADMIN.md`](ADMIN.md#octobank--visa-va-mastercard-0058).
+Maxfiylik siyosatiga toʻlov tashkiloti sifatida Octobank qoʻshildi (tahrir 28-dekabr).
+
+## Admin: deploydan keyin «Sahifani ochib boʻlmadi» (2026-12-28, branch `claude/clever-sagan-5bodva`)
+
+BTS sozlamasini saqlashda xato sahifasi chiqdi, kodi boʻsh («—»). Sabab: har deploy server action ID larini almashtiradi, deploydan oldin ochilgan
+sahifaning «Saqlash» tugmasini yangi server tanimaydi. `ActionForm` endi buni formada aytadi va yozilganini saqlaydi. Yoʻl-yoʻlakay topildi:
+saqlagandan keyin `select` lar eski qiymatga qaytib, **keyingi saqlash eskisini yozardi** — tuzatildi. CI: `scripts/e2e/ci.mjs` (2 ta tekshiruv).
+
+## BTS sozlamasi — bitta «Saqlash» (2026-12-28, branch `claude/clever-sagan-5bodva`)
+
+Egasi formani toʻldira olmadi (tuman roʻyxati uchun avval saqlash, keyin tekshirish, keyin yana saqlash kerak edi). Endi «Saqlash» BTSʼga oʻzi ulanadi,
+ombor tumanini manzildan topadi (`cityInAddress`) va birinchi toʻliq saqlashda webhookʼni roʻyxatdan oʻtkazadi; nom, telefon va rejim oldindan qoʻyilgan.
+Sozlama saqlandi, haqiqiy BTS serveri javob beradi (2026-12-29). Birinchi joʻnatmani BTS rad etdi: mahsulot nomi va kodi 20 belgidan uzun — tuzatildi. Qolgani: birinchi joʻnatmani qayta yuborish.
+
+## Serverni toʻxtatgan build — sabab va himoya (2026-12-28, branch `claude/build-ram-guard`)
+
+27-dek 23:35 – 28-dek 01:22: sayt va Coolify ochilmadi. Coolify logi va metrikasi: bitta `govita-web` build'i (PR #303) xotirani ~96% ga
+yetkazgan, yuklama 300+ ga chiqqan, build 1 soat 51 daqiqa osilib, timeout (3600 s) bilan toʻxtagach sayt oʻzi tiklangan. «Concurrent builds» = 1 —
+yaʼni ikki build ustma-ust tushmagan. PR #304 ning webhook'i shu payt yetib bormagan; ikkalasi keyingi merge (#305) bilan chiqdi.
+**Himoya:** Studio image'dan chiqarildi (quyida, PR #288) va `Dockerfile` da build 25 daqiqada majburan toʻxtaydi. Oddiy holatda serverning
+55–65% xotirasi band (23 ta resurs) — **toʻliq yechim: image'ni GitHub Actions'da yigʻib, Coolify faqat yuklab olishi**.
+
+## Build xotirasi: Studio image'dan tashqarida (2026-12-22, branch `claude/build-without-studio`)
+
+22-dekabr 12:39 atrofida, `main` ga ikki merge'dan keyin, server haddan tashqari yuklanib, undagi hamma sayt ochilmay qoldi
+(Coolify logi bilan hali tasdiqlanmagan). Production build'ning eng yuqori RAM'i 3.8 → 2.8 GB: Sanity loyihasi ulanmagan image'ga
+Studio kirmaydi (`src/sanity/studio-build.ts`). **Qolgan (egasidan)**: Coolify → Server → Advanced → Concurrent builds = 1;
+keyingi qadam — image'ni GitHub Actions'da yig'ish.
+
+## BTS: sozlama yetishmasa jim qolardi (2026-12-27, branch `claude/clever-sagan-5bodva`)
+
+GV-000025 (Payme, toʻlangan) BTSʼga ketmadi: panelda joʻnatuvchi nomi, telefoni, manzili va tumani boʻsh. Tasdiqlashda tizim buni hech kimga
+aytmagan edi — endi buyurtmada qizil xabar va operatorga Telegram. Forma: tuman roʻyxatdan, saqlashda yetishmaydigan maydonlar aytiladi,
+test serverida ogohlantirish. **Egasidan:** joʻnatuvchi maʼlumoti va (ishchi rejim uchun) BTSʼning ishchi API manzili. Haqiqiy BTS bilan hali sinalmagan.
+
+## Bosh sahifa: Atoxil/Eliminal va Picot bloki (2026-12-26, PR #298 — merge qilingan)
 
 Egasi: ikkala gel bosh sahifada chiqsin, Picot joylashuvi yaxshilansin. «Sara mahsulotlar» shu ikkitasi bilan ochiladi (`NEW_ARRIVALS`),
 «Hazm uchun» — oltinchi kategoriya plitkasi (Qahva «Barcha kategoriyalar» da qoldi). Picot: 10 ta bir xil mayda plitka oʻrniga yosh
@@ -37,8 +118,8 @@ boʻyicha 3 karta (narx, «Savatga») va pediatr tavsiyasi bilan beriladigan 6 t
 Egasi: ikkita mahsulotning rasmini internetdan topib, kartochka dizayn qilib joylash. Katalogda yoʻq edi — yangi «Hazm uchun» javoni
 (`/products/digestion`), ikkita brend va ikkita SKU (№20 gel), har biriga 3 kadr uz/ru kartochka; migratsiya 0055.
 **Egasi tasdiqlashi kerak**: narx (liki.uz, Toshkent dorixonalari: Atoxil 250 000, Eliminal 270 000 soʻm), sotuvdagi qadoq (№20; Atoxil
-eski yoki yangi dizayn), import hujjati va BAD roʻyxatdan oʻtgani (javon va brend sahifasi shabloni «rasmiy import» deydi), MXIK/paket kodi
-(hozir faqat naqd), qoldiq (hozir kuzatilmaydi). Qadoq fotosi liki.uz dan — oʻz suratimiz yaxshiroq.
+eski yoki yangi dizayn), import hujjati (javon va brend sahifasi shabloni «rasmiy import» deydi), qoldiq (hozir kuzatilmaydi). Qadoq fotosi liki.uz dan — oʻz suratimiz yaxshiroq.
+**2026-12-28**: egasi ikkalasini BAD deb tasdiqladi — BAD MXIK `02106999028000000`, qadoq 1490779 (0057), onlayn toʻlov va fiskal chek ochiq.
 
 ## 15 ta foto mahalliy koʻrinishga yaqinlashtirildi (2026-12-24, branch `claude/sleepy-archimedes-xmtsb8`)
 

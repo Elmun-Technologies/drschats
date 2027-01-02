@@ -136,7 +136,7 @@ export const orderRequestSchema = z.object({
   payment: z
     .object({
       method: z.enum(["online", "cod"]),
-      provider: z.enum(["payme", "click", "uzum"]).optional(),
+      provider: z.enum(["payme", "click", "octo", "uzum"]).optional(),
     })
     .optional(),
   items: z

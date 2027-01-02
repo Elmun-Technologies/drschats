@@ -100,14 +100,18 @@ export const orders = pgTable("orders", {
   /** 0044: handed to 1C by sale/query, and confirmed by sale/success (lib/onec). */
   onecSentAt: timestamp("onec_sent_at", { withTimezone: true }),
   onecExportedAt: timestamp("onec_exported_at", { withTimezone: true }),
-  /** 0056: the doctor credited with the order (lib/doctors), and how: qr | code | phone. */
+  /** 0062: the doctor credited with the order (lib/doctors), and how: qr | code | phone. */
   doctorCode: text("doctor_code"),
   doctorVia: text("doctor_via").$type<DoctorVia>(),
+  /** 0060: the operator's payment reminders for an unpaid online order (lib/orders/payment-reminder.ts). */
+  paymentReminders: smallint("payment_reminders").notNull().default(0),
+  paymentRemindedAt: timestamp("payment_reminded_at", { withTimezone: true }),
+  paymentRemindedVia: text("payment_reminded_via").$type<"telegram" | "sms">(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/* Doctor QR referrals — db/migrations/0056_doctor_referrals.sql */
+/* Doctor QR referrals — db/migrations/0062_doctor_referrals.sql */
 export const DOCTOR_VIAS = ["qr", "code", "phone"] as const;
 export type DoctorVia = (typeof DOCTOR_VIAS)[number];
 
@@ -294,6 +298,29 @@ export const botTickets = pgTable("bot_tickets", {
   reply: text("reply"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   answeredAt: timestamp("answered_at", { withTimezone: true }),
+  /** 0061: when the customer started waiting, when the group last heard of the chat, when it was reminded. */
+  waitingSince: timestamp("waiting_since", { withTimezone: true }),
+  notifiedAt: timestamp("notified_at", { withTimezone: true }),
+  remindedAt: timestamp("reminded_at", { withTimezone: true }),
+});
+
+/* The support conversation, one per chat — db/migrations/0061_support_chat.sql, lib/bot/support.ts */
+export const CHAT_KINDS = ["text", "photo", "voice", "audio", "video", "document", "location"] as const;
+export type ChatKind = (typeof CHAT_KINDS)[number];
+
+export const botMessages = pgTable("bot_messages", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  chatId: bigint("chat_id", { mode: "number" }).notNull(),
+  ticketId: bigint("ticket_id", { mode: "number" }),
+  direction: text("direction").$type<"in" | "out" | "bot" | "note">().notNull(),
+  kind: text("kind").$type<ChatKind>().notNull().default("text"),
+  text: text("text"),
+  /** The file stays with Telegram; `id` opens it through /admin/bot/tickets/file/<message>. */
+  file: jsonb("file").$type<{ id: string; name?: string; mime?: string; size?: number }>(),
+  tgMessageId: bigint("tg_message_id", { mode: "number" }),
+  jobKey: text("job_key").unique(),
+  adminName: text("admin_name"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type BotJobPayload = {
@@ -691,7 +718,7 @@ export const bannerExposures = pgTable("banner_exposures", {
 /* Online payments — db/migrations/0015_online_payments.sql, lib/payments/ */
 
 export type PaymentStatus = "unpaid" | "pending" | "paid" | "refunded";
-export type PaymentGateway = "payme" | "click";
+export type PaymentGateway = "payme" | "click" | "octo";
 
 export const payments = pgTable("payments", {
   id: bigserial("id", { mode: "number" }).primaryKey(),
@@ -751,6 +778,30 @@ export const btsCities = pgTable("bts_cities", {
   regionCode: text("region_code").notNull(),
   name: text("name").notNull(),
   officeExists: boolean("office_exists").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/* Yandex Delivery in Tashkent — db/migrations/0059_yandex_deliveries.sql (lib/shipping/yandex) */
+export const yandexDeliveries = pgTable("yandex_deliveries", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  orderNumber: text("order_number").notNull(),
+  state: text("state").notNull().default("waiting"),
+  requestId: text("request_id").notNull(),
+  claimId: text("claim_id"),
+  claimStatus: text("claim_status"),
+  claimVersion: integer("claim_version").notNull().default(1),
+  /** So'm. */
+  price: integer("price"),
+  maxPrice: integer("max_price"),
+  trackingUrl: text("tracking_url"),
+  courier: text("courier"),
+  sourcePointId: bigint("source_point_id", { mode: "number" }),
+  manual: boolean("manual").notNull().default(false),
+  sendAfter: timestamp("send_after", { withTimezone: true }),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -15,7 +15,7 @@ import { revalidateFromWorker } from "@/lib/ops/revalidate";
   abandoned at the gateway would hold its units for ever. After
   `orders.releaseUnpaidHours` (site_settings, standard 24, 0 = never) the
   worker cancels such an order — still `new`, unpaid, no payment in progress
-  or done at Payme/Click — and the units come back, exactly as an operator's
+  or done at the gateway — and the units come back, exactly as an operator's
   cancel would (stock once, points reversed, the customer told).
 
   Cash orders are never touched: the operator confirms those by phone.
@@ -36,6 +36,8 @@ export async function releaseUnpaidOrders(): Promise<{ released: number }> {
       where status = 'new' and payment_status in ('unpaid', 'pending')
         and payment ->> 'method' = 'online'
         and created_at < now() - (${hours}::int * interval '1 hour')
+        -- A customer just reminded to pay gets time to do it.
+        and (payment_reminded_at is null or payment_reminded_at < now() - interval '6 hours')
         and not exists (select 1 from payments p where p.order_number = orders.number and p.state in (1, 2))
       order by created_at
       limit ${BATCH}

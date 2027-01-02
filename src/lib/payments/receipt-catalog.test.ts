@@ -5,10 +5,10 @@ import { rawProducts } from "@/lib/shopflow/mock";
 import { fiscalDetail } from "./fiscal";
 import { clickOfdBody } from "./click-fiscal";
 
-it("uses the same pack for seeded products, Payme and Click as migration 0054", () => {
-  const sql = readFileSync("db/migrations/0054_receipt_units.sql", "utf8");
+it("uses the same pack for seeded products, Payme and Click as migrations 0054 and 0057", () => {
+  const sql = ["0054_receipt_units", "0057_sorbent_receipt_codes"].map((f) => readFileSync(`db/migrations/${f}.sql`, "utf8")).join("\n");
   const pairs = [...sql.matchAll(/\('([a-z0-9-]+)', '(\d{17})', '(\d+)'\)/g)];
-  expect(new Set(pairs.map(([, slug]) => slug)).size).toBe(15);
+  expect(new Set(pairs.map(([, slug]) => slug)).size).toBe(17);
   for (const [, slug, mxik, packageCode] of pairs) {
     const product = rawProducts.find((p) => p.slug === slug)!;
     expect(receiptSeed(slug)).toEqual({ mxikCode: mxik, packageCode });

@@ -14,14 +14,46 @@ import { brandedQrSvg } from "@/lib/doctors/qr-svg";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-export async function GET(_: NextRequest, { params }: { params: Promise<{ code: string }> }) {
+const TEXT = {
+  uz: {
+    pill: "Shifokor tavsiyasi",
+    title: "Picot’ni uyga<br>yetkazib beramiz",
+    scan: "Kamerani QR’ga qarating yoki kassada kodni kiriting:",
+    doctor: "Shifokor",
+    how: "Qanday buyurtma qilinadi",
+    steps: ["Old tomondagi QR’ni telefon kamerasi bilan skanerlang", "govita.uz’da kerakli Picot mahsulotini savatga qoʻshing", "Buyurtmani rasmiylashtiring — kuryer uyga olib keladi"],
+    other: "Boshqa telefondan buyurtma qilsangiz, kassada kiriting",
+    breast: "Ona suti — eng yaxshi ozuqa",
+    valid: (d: number) => `Kod ${d} kun<br>amal qiladi`,
+    print: "Chop etish / PDF",
+    hint: "A6, 105 × 148 mm · ikki tomon · chekka 0 · fon ranglari yoqilgan boʻlsin",
+  },
+  ru: {
+    pill: "Рекомендация врача",
+    title: "Доставим Picot<br>к вам домой",
+    scan: "Наведите камеру на QR или введите код при оформлении заказа:",
+    doctor: "Врач",
+    how: "Как заказать",
+    steps: ["Отсканируйте QR на лицевой стороне камерой телефона", "Добавьте нужный продукт Picot в корзину на govita.uz", "Оформите заказ — курьер доставит домой"],
+    other: "Заказываете с другого телефона? Введите код при оформлении",
+    breast: "Грудное молоко — лучшее питание",
+    valid: (d: number) => `Код действует<br>${d} дней`,
+    print: "Печать / PDF",
+    hint: "A6, 105 × 148 мм · две стороны · без полей · включите печать фона",
+  },
+} as const;
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ code: string }> }) {
   await requireAdmin("marketing");
   const [doctor, settings] = await Promise.all([getDoctor((await params).code), readDoctorSettings()]);
   if (!doctor) return new NextResponse(null, { status: 404 });
   const qr = await brandedQrSvg(`${SITE_URL}${doctorLinkPath(doctor.code)}`);
+  const L = TEXT[request.nextUrl.searchParams.get("lang") === "ru" ? "ru" : "uz"];
+  // A printed batch (0063) starts as «Doktor DR-0xx»: the card then leaves a line for the name, written by hand.
+  const unnamed = doctor.fullName === `Doktor ${doctor.code}`;
   const role = [doctor.specialty, doctor.district].filter(Boolean).map((s) => esc(s!)).join(" · ");
   const code = esc(doctor.code);
-  const html = `<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>${code} — kartochka</title>
+  const html = `<!doctype html><html lang="${L === TEXT.ru ? "ru" : "uz"}"><head><meta charset="utf-8"><title>${code} — kartochka</title>
 <style>
 @font-face{font-family:Onest;src:url(/fonts/onest-v11/onest-latin.woff2) format("woff2");font-weight:100 900}
 @page{size:105mm 148mm;margin:0}
@@ -45,18 +77,18 @@ ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3.7
 .foot{margin-top:auto;display:flex;justify-content:space-between;font-size:3.2mm;color:#C8D2E6}
 @media print{body{background:#fff}.bar{display:none}.sheets{padding:0;gap:0}}
 </style></head><body>
-<div class="bar"><button type="button" onclick="window.print()">Chop etish / PDF</button><span>A6, 105 × 148 mm · ikki tomon · chekka 0 · fon ranglari yoqilgan boʻlsin</span></div>
+<div class="bar"><button type="button" onclick="window.print()">${L.print}</button><span>${L.hint}</span></div>
 <div class="sheets">
 <section class="card"><div class="photo"><div class="logos"><img src="/brand/govita-logo.svg" alt="govita"><i></i><img src="/brand/picot/logo-navy.png" alt="Picot"></div></div>
-<span class="pill">Shifokor tavsiyasi</span><h1>Picot’ni uyga<br>yetkazib beramiz</h1>
-<div class="qrrow"><div class="qr">${qr}</div><div><div class="muted">Kamerani QR’ga qarating yoki kassada kodni kiriting:</div><div class="code">${code}</div></div></div>
+<span class="pill">${L.pill}</span><h1>${L.title}</h1>
+<div class="qrrow"><div class="qr">${qr}</div><div><div class="muted">${L.scan}</div><div class="code">${code}</div></div></div>
 <img class="bunny" src="/brand/picot/lapin.webp" alt="">
-<div class="who"><b>${esc(doctor.fullName)}</b><span>${role}</span></div></section>
-<section class="card back"><img class="logo" src="/brand/picot/logo-white.png" alt="Picot"><h2>Qanday buyurtma qilinadi</h2>
-<ol><li><i>1</i>Old tomondagi QR’ni telefon kamerasi bilan skanerlang</li><li><i>2</i>govita.uz’da kerakli Picot mahsulotini savatga qoʻshing</li><li><i>3</i>Buyurtmani rasmiylashtiring — kuryer uyga olib keladi</li></ol>
-<div class="box"><span>Boshqa telefondan buyurtma qilsangiz, kassada kiriting</span><div class="code">${code}</div></div>
+<div class="who">${unnamed ? `<span>${L.doctor}:</span><b style="border-bottom:.26mm solid #C9CDD1;height:6mm"></b>` : `<b>${esc(doctor.fullName)}</b><span>${role}</span>`}</div></section>
+<section class="card back"><img class="logo" src="/brand/picot/logo-white.png" alt="Picot"><h2>${L.how}</h2>
+<ol>${L.steps.map((st, i) => `<li><i>${i + 1}</i>${st}</li>`).join("")}</ol>
+<div class="box"><span>${L.other}</span><div class="code">${code}</div></div>
 <img class="bunny" src="/brand/picot/lapin.webp" alt="">
-<div class="foot"><span>govita.uz<br>Ona suti — eng yaxshi ozuqa</span><span style="text-align:right">Kod ${settings.cookieDays} kun<br>amal qiladi</span></div></section>
+<div class="foot"><span>govita.uz<br>${L.breast}</span><span style="text-align:right">${L.valid(settings.cookieDays)}</span></div></section>
 </div></body></html>`;
   return new NextResponse(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }

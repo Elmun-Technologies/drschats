@@ -5,10 +5,10 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/session";
 import { auditLog } from "@/lib/admin/audit";
 import { isIntegrationEncryptionConfigured } from "@/lib/integrations/crypto";
-import { saveIntegrationSettings, type IntegrationSettingUpdates } from "@/lib/integrations/settings";
+import { getRuntimeIntegrationSettings, saveIntegrationSettings, type IntegrationSettingUpdates } from "@/lib/integrations/settings";
 import { SITE_SETTINGS_TAG } from "@/lib/integrations/site-settings";
-import { BTS_PACKAGES, normalizeApiUrl, type BtsConfig } from "@/lib/shipping/bts/protocol";
-import { cancelShipment, checkBtsConnection, refreshBtsCities, refreshShipment, registerBtsWebhook, saveBtsConfig, shipOrder } from "@/lib/shipping/bts/server";
+import { BTS_PACKAGES, cityInAddress, missingBtsSettings, normalizeApiUrl, type BtsConfig } from "@/lib/shipping/bts/protocol";
+import { cancelShipment, checkBtsConnection, listBtsCities, readBtsConfig, refreshBtsCities, refreshShipment, registerBtsWebhook, saveBtsConfig, shipOrder } from "@/lib/shipping/bts/server";
 import type { FormState } from "./catalog";
 import { t } from "@/lib/admin/i18n/server";
 
@@ -83,16 +83,44 @@ export async function saveBtsIntegration(_: FormState, form: FormData): Promise<
     takePhoto: form.get("takePhoto") === "on",
   };
   if (config.environment === "production" && !config.apiUrl) return { error: t("Ishchi rejim uchun BTS bergan API manzilini kiriting.") };
+  let before: string[];
   try {
+    before = missingBtsSettings(await readBtsConfig(), (await getRuntimeIntegrationSettings()).bts);
     if (Object.keys(updates).length) await saveIntegrationSettings(updates, admin.id);
     await saveBtsConfig(config, admin.id);
   } catch {
     return { error: t("Saqlab boʻlmadi. Database migratsiyasini tekshiring va qayta urinib koʻring.") };
   }
+  await auditLog(admin, "integration.save", "bts");
+  const state = await finishBtsSetup(config, before, admin.id);
   revalidateTag(SITE_SETTINGS_TAG, { expire: 0 });
   revalidatePath("/admin/integrations");
-  await auditLog(admin, "integration.save", "bts");
-  return { ok: config.enabled ? t("Saqlandi. BTS yoqildi.") : t("Saqlandi. BTS oʻchiq — joʻnatmalar yaratilmaydi.") };
+  return state;
+}
+
+/** What the saved form still needs from BTS: the district the warehouse address names, and the webhook on the first complete save. */
+async function finishBtsSetup(config: BtsConfig, before: string[], adminId: number): Promise<FormState> {
+  if (!config.enabled) return { ok: t("Saqlandi. BTS oʻchiq — joʻnatmalar yaratilmaydi.") };
+  const { bts: credentials } = await getRuntimeIntegrationSettings();
+  let district = "";
+  if (!config.sender.cityCode && config.sender.address && credentials.login && credentials.password) {
+    try {
+      if ((await listBtsCities()).length === 0) await refreshBtsCities();
+      const city = cityInAddress(config.sender.address, await listBtsCities());
+      if (city) {
+        config = { ...config, sender: { ...config.sender, cityCode: city.code } };
+        await saveBtsConfig(config, adminId);
+        district = city.name;
+      }
+    } catch (err) {
+      return { error: t("Saqlandi, lekin BTSʼga ulanib boʻlmadi: {message}", { message: (err as Error).message }) };
+    }
+  }
+  const missing = missingBtsSettings(config, credentials);
+  if (missing.length) return { error: t("Saqlandi, lekin BTSʼga hali hech narsa ketmaydi. Yana kerak: {list}.", { list: missing.join(", ") }) };
+  // Without the webhook the statuses still come, by the worker's poll.
+  if (before.length) await registerBtsWebhook().catch((err: Error) => console.error("[bts] webhook registration failed:", err.message));
+  return { ok: district ? t("Saqlandi. BTS yoqildi, ombor tumani: {district}.", { district }) : t("Saqlandi. BTS yoqildi.") };
 }
 
 export async function testBtsIntegration(): Promise<FormState> {
@@ -100,6 +128,7 @@ export async function testBtsIntegration(): Promise<FormState> {
   try {
     const { regions, missing } = await checkBtsConnection();
     const cities = await refreshBtsCities();
+    revalidatePath("/admin/integrations");
     const base = t("Ulanish ishlayapti: {regions} ta viloyat, {cities} ta tuman yangilandi.", { regions, cities });
     return missing.length ? { ok: `${base} ${t("Yana kerak: {list}.", { list: missing.join(", ") })}` } : { ok: base };
   } catch (err) {
@@ -129,7 +158,9 @@ export async function shipToBts(_: FormState, form: FormData): Promise<FormState
   const admin = await requireAdmin("orders");
   const number = orderNumberOf(form);
   if (!number) return { error: t("Buyurtma topilmadi.") };
-  const result = await shipOrder(number, { manual: true }).catch((err: Error) => ({ ok: false as const, reason: err.message }));
+  const cityCode = text(form, "cityCode");
+  if (cityCode && !/^[A-Za-z0-9]{1,10}$/.test(cityCode)) return { error: t("Tumanni tanlang.") };
+  const result = await shipOrder(number, { manual: true, cityCode: cityCode || undefined }).catch((err: Error) => ({ ok: false as const, reason: err.message }));
   revalidatePath(`/admin/orders/${number}`);
   if (!result.ok) return { error: t("BTSʼga yuborilmadi: {reason}", { reason: result.reason }) };
   await auditLog(admin, "order.ship", number, { provider: "bts", created: result.created });

@@ -29,6 +29,8 @@ export interface CampaignRow {
   maxUses: number | null;
   uses: number;
   phone9: string | null;
+  /** The products the code covers; null or empty — all of them. */
+  productSlugs: string[] | null;
 }
 
 /** What the storefront shows for the running campaign, in the visitor's language. */
@@ -43,6 +45,11 @@ export interface LiveCampaign {
   href: string;
 }
 
+/** The same campaign for the cart, which offers the code only when something in it qualifies. */
+export interface CartCampaign extends LiveCampaign {
+  productSlugs: string[] | null;
+}
+
 function running(row: CampaignRow, now: number): boolean {
   if (!row.active || row.kind !== "percent" || row.phone9 || !row.endsAt) return false;
   if (row.maxUses != null && row.uses >= row.maxUses) return false;
@@ -51,7 +58,7 @@ function running(row: CampaignRow, now: number): boolean {
 }
 
 /** The campaign for this language, or null when none of its codes is running. A language falls back to the other's code. */
-export function liveCampaign(rows: CampaignRow[], locale: Locale, now = Date.now()): LiveCampaign | null {
+export function liveCampaign(rows: CampaignRow[], locale: Locale, now = Date.now()): CartCampaign | null {
   const byCode = new Map(rows.filter((r) => running(r, now)).map((r) => [r.code, r]));
   const own = byCode.get(NEW_YEAR_CAMPAIGN.codes[locale]);
   const other = byCode.get(NEW_YEAR_CAMPAIGN.codes[locale === "uz" ? "ru" : "uz"]);
@@ -64,5 +71,6 @@ export function liveCampaign(rows: CampaignRow[], locale: Locale, now = Date.now
     percent: row.value,
     endsAt: row.endsAt,
     href: NEW_YEAR_CAMPAIGN.href,
+    productSlugs: row.productSlugs,
   };
 }

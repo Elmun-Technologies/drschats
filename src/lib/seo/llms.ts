@@ -14,7 +14,7 @@ import { FORMULA_STAGES, formulaStagePath } from "@/lib/content/formula-stages";
 const MAX_ARTICLES = 30;
 const MAX_PRODUCTS = 120;
 
-const PROVIDER_NAMES: Record<string, string> = { payme: "Payme", click: "Click" };
+const PROVIDER_NAMES: Record<string, string> = { payme: "Payme", click: "Click", octo: "Octobank (Visa, Mastercard)" };
 
 /** An audience page (content/audience-topics.ts) — named in both languages, the way people search it. */
 export interface LlmsAudience {

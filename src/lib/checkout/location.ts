@@ -1,3 +1,4 @@
+import { matchDistrict } from "./districts";
 import { TASHKENT_DISTRICTS, type RegionKey } from "./regions";
 
 /*
@@ -50,7 +51,7 @@ export function yandexMapsUrl(p: { lat: number; lng: number }): string {
 
 export interface ReverseAddress {
   region?: RegionKey;
-  /** For Tashkent city a key from TASHKENT_DISTRICTS; elsewhere the town or district as named. */
+  /** A value of districtsOf(region) (lib/checkout/districts.ts). */
   district?: string;
   /** Street and house in one line, as the form asks for them. */
   street?: string;
@@ -130,6 +131,7 @@ const ISO_REGION: Record<string, RegionKey> = {
 };
 
 interface OsmAddress {
+  country_code?: string;
   "ISO3166-2-lvl4"?: string;
   state?: string;
   district?: string;
@@ -147,21 +149,67 @@ interface OsmAddress {
 
 const clean = (v: string | undefined) => (v ?? "").replace(/\s+/g, " ").trim() || undefined;
 
+const addressOf = (json: unknown) => ((json as { address?: OsmAddress } | null)?.address ?? {}) as OsmAddress;
+
+/** The point is in another country: Dushanbe and Khujand lie inside our bounding box. */
+export function isForeign(json: unknown): boolean {
+  const country = addressOf(json).country_code;
+  return Boolean(country) && country?.toLowerCase() !== "uz";
+}
+
 /** The checkout's address fields from a Nominatim `jsonv2` reverse result. Pure: the fetch lives in the route. */
 export function parseOsmReverse(json: unknown): ReverseAddress {
-  const a = ((json as { address?: OsmAddress } | null)?.address ?? {}) as OsmAddress;
-  const region = ISO_REGION[(a["ISO3166-2-lvl4"] ?? "").toUpperCase()] ?? regionFromOsm(a.state, a.city);
-  const out: ReverseAddress = {};
-  if (region) out.region = region;
-  if (region === "tashkentCity") {
-    const d = tashkentDistrict(a.district, a.city_district, a.suburb, a.county);
-    if (d) out.district = d;
-  } else {
-    const town = clean(a.city) ?? clean(a.town) ?? clean(a.village) ?? clean(a.district) ?? clean(a.county);
-    if (town) out.district = town.slice(0, 80);
-  }
+  if (isForeign(json)) return {};
+  const a = addressOf(json);
+  const cityDistrict = tashkentDistrict(a.district, a.city_district);
+  let region = ISO_REGION[(a["ISO3166-2-lvl4"] ?? "").toUpperCase()] ?? regionFromOsm(a.state, a.city);
+  // The city grew in 2020 (Yangihayot); the map can still file its edge under the province.
+  if (region === "tashkent" && cityDistrict) region = "tashkentCity";
+  if (!region) return {};
+  const out: ReverseAddress = { region };
+  const district =
+    region === "tashkentCity"
+      ? (cityDistrict ?? tashkentDistrict(a.suburb, a.county))
+      : [a.city, a.district, a.town, a.county, a.village].map((name) => matchDistrict(region, name)).find(Boolean);
+  if (district) out.district = district;
   const street = clean(a.road) ?? clean(a.pedestrian) ?? clean(a.neighbourhood);
   const house = clean(a.house_number);
   if (street) out.street = (house ? `${street}, ${house}` : street).slice(0, 160);
   return out;
+}
+
+/* ---------- the live position in the form ---------- */
+
+/** Beyond this the browser guessed from the network, not the place: no pin, no address. */
+export const MAX_ACCURACY_M = 2000;
+/** Beyond this the district still holds, the street does not. */
+export const STREET_ACCURACY_M = 200;
+
+export interface AddressFields {
+  region?: string;
+  district?: string;
+  street?: string;
+  apartment?: string;
+  landmark?: string;
+}
+
+/**
+ * The form after «Joylashuvimni aniqlash»: where the customer stands now
+ * replaces what was there — an autofilled or a last-time address must not
+ * stay beside a pin in another place. A street the map does not know is kept
+ * only when the district is still the same; no answer changes nothing.
+ */
+export function withLiveAddress(current: AddressFields, live: ReverseAddress): AddressFields {
+  if (!live.region) return current;
+  const district = live.district ?? "";
+  const samePlace = live.region === current.region && district !== "" && district === current.district;
+  const street = live.street ?? (samePlace ? (current.street ?? "") : "");
+  const sameStreet = !current.street || street === current.street;
+  return {
+    region: live.region,
+    district,
+    street,
+    apartment: sameStreet ? (current.apartment ?? "") : "",
+    landmark: sameStreet ? (current.landmark ?? "") : "",
+  };
 }

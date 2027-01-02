@@ -65,3 +65,18 @@ export const PRODUCT_KEYWORDS: Record<string, { uz: string; ru: string }> = {
 export function productKeyword(slug: string, locale: "uz" | "ru"): string | undefined {
   return PRODUCT_KEYWORDS[slug]?.[locale];
 }
+
+/*
+  The exception: a product people do search by its own name (Search Console,
+  Uzbekistan, 28 days to 2026-12-25: «аминоморин форте» and its spellings are
+  the most searched words we have, «пеано бальзам» follows). Its title leads
+  with the name as it is typed, not with the category.
+*/
+const SEARCHED_BY_NAME: Record<string, { uz: string; ru: string }> = {
+  "aminomorin-forte-30": { uz: "Aminomorin Forte, 30 kapsula", ru: "Аминоморин Форте, 30 капсул" },
+  "peano-balzam-30g": { uz: "Peano balzam 30 g", ru: "Пеано бальзам (Peano), 30 г" },
+};
+
+export function productSearchName(slug: string, locale: "uz" | "ru"): string | undefined {
+  return SEARCHED_BY_NAME[slug]?.[locale];
+}

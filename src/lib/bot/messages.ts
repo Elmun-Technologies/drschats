@@ -1,4 +1,5 @@
 import type { BotJobPayload, OrderStatus } from "@/lib/db/schema";
+import type { OrderStage } from "@/lib/orders/stage";
 import { formatMoney } from "@/lib/utils";
 
 /*
@@ -78,7 +79,76 @@ export function orderNoticeMessage(
   return { text, buttons: [[{ text: DETAILS[locale], callback_data: `ord:${order.number}` }]] };
 }
 
+/** The operator's payment reminder: what happened, where to pay, whom to call. */
+export function paymentReminderMessage(order: { number: string; total: number; payUrl: string; phone: string }, locale: Locale): BotJobPayload {
+  const n = `№${escapeHtml(order.number)}`;
+  const total = formatMoney(order.total, locale);
+  const phone = escapeHtml(order.phone);
+  const text =
+    locale === "ru"
+      ? `💳 Вы выбрали товары на govita, но заказ <b>${n}</b> (${total}) ещё не оплачен.\n\nОплатить можно по кнопке ниже. Если что-то не получилось — позвоните: ${phone}, поможем оформить заказ заново.`
+      : `💳 Siz govitaʼda mahsulot tanladingiz, lekin <b>${n}</b> buyurtma (${total}) hali toʻlanmagan.\n\nPastdagi tugma orqali toʻlashingiz mumkin. Biror muammo boʻlsa, qoʻngʻiroq qiling: ${phone} — buyurtmani qayta rasmiylashtirishga yordam beramiz.`;
+  return { text, buttons: [[{ text: locale === "ru" ? "💳 Оплатить" : "💳 Toʻlash", url: order.payUrl }]] };
+}
+
 export function ticketReplyMessage(reply: string, locale: Locale): BotJobPayload {
   const head = locale === "ru" ? "💬 Ответ оператора govita:" : "💬 govita operatori javobi:";
   return { text: `${head}\n\n${escapeHtml(reply)}` };
+}
+
+/* ── Support answers the bot gives by itself (lib/bot/support.ts) ─────────── */
+
+const STAGE_FACT: Record<Locale, Record<OrderStage, string>> = {
+  uz: {
+    unpaid: "💳 Toʻlov hali kelmagan. Toʻlov tushgach, buyurtmani tayyorlaymiz.",
+    new: "🧾 Qabul qilindi, hali joʻnatilmagan.",
+    confirmed: "✅ Tasdiqlandi va yigʻilmoqda, hali joʻnatilmagan.",
+    shipped: "🚚 Yoʻlda.",
+    delivered: "📬 Yetkazilgan deb belgilangan.",
+    cancelled: "Bekor qilingan.",
+  },
+  ru: {
+    unpaid: "💳 Оплата ещё не поступила. Как только она придёт, начнём собирать заказ.",
+    new: "🧾 Принят, ещё не отправлен.",
+    confirmed: "✅ Подтверждён и собирается, ещё не отправлен.",
+    shipped: "🚚 В пути.",
+    delivered: "📬 Отмечен как доставленный.",
+    cancelled: "Отменён.",
+  },
+};
+
+const OPERATOR_TOO: Record<Locale, string> = {
+  uz: "Savolingiz operatorga ham yuborildi — javobi shu chatga keladi.",
+  ru: "Ваш вопрос передан и оператору — ответ придёт в этот чат.",
+};
+
+/**
+ * «Qachon yetkazasizlar?» answered from the order: where it stands now, and
+ * the tracking page. Never a date — the site does not know one.
+ */
+export function orderAnswerMessage(orders: { number: string; stage: OrderStage; trackUrl: string }[], locale: Locale): BotJobPayload {
+  const lines = orders.map((o) => `📦 ${locale === "ru" ? "Заказ" : "Buyurtma"} <b>№${escapeHtml(o.number)}</b>\n${STAGE_FACT[locale][o.stage]}`);
+  return {
+    text: [...lines, OPERATOR_TOO[locale]].join("\n\n"),
+    buttons: [
+      ...orders.map((o) => [{ text: `${locale === "ru" ? "🔎 Отследить" : "🔎 Kuzatish"} №${o.number}`, url: o.trackUrl }]),
+      [{ text: locale === "ru" ? "💬 Написать оператору" : "💬 Operatorga yozish", callback_data: "ticket" }],
+    ],
+  };
+}
+
+/** The question reached the operator, but the order cannot be found without the phone. */
+export function sharePhoneMessage(locale: Locale): string {
+  return locale === "ru"
+    ? "✅ Ваш вопрос передан оператору — ответ придёт в этот чат.\n\nЧтобы сразу видеть статус заказа, поделитесь номером телефона кнопкой ниже."
+    : "✅ Savolingiz operatorga yuborildi — javobi shu chatga keladi.\n\nBuyurtma holatini darhol koʻrish uchun pastdagi tugma orqali telefon raqamingizni ulashing.";
+}
+
+export function receivedMessage(locale: Locale, hours: string): string {
+  const time = hours.trim() ? `\n🕘 ${escapeHtml(hours.trim())}` : "";
+  return (locale === "ru" ? "✅ Сообщение у оператора — ответ придёт в этот чат. Можно дописать или прислать фото." : "✅ Xabaringiz operatorda — javobi shu chatga keladi. Yana yozishingiz yoki rasm yuborishingiz mumkin.") + time;
+}
+
+export function closingMessage(locale: Locale): string {
+  return locale === "ru" ? "Пожалуйста! Если будут вопросы — напишите сюда." : "Marhamat! Savolingiz boʻlsa, shu yerga yozing.";
 }

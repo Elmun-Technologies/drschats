@@ -1,0 +1,160 @@
+name: Image and deploy
+
+# The site's image is built here, never on the server. The build needs ~3 GB
+# of memory; on 2026-12-27 it ran the shared server out of it and took every
+# site down for almost two hours. Now the server only pulls a finished image.
+#
+#   merge to main → build on GitHub (arm64, like the server) → start the image
+#   and open its pages → push to ghcr.io → write its digest to the `production`
+#   branch → GitHub webhook → Coolify `govita-web` (branch `production`) swaps
+#   the container → version.txt on the live site must show this commit.
+#
+# `production` holds one generated file, a Dockerfile that is just
+# `FROM <image>@sha256:…`. Never edit it by hand and never merge it.
+# Roll back: re-run this workflow's run for the older commit, or redeploy an
+# older deployment in Coolify (docs/DEPLOY-HETZNER.md).
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "design/**"
+      - "backend/**"
+      - "govita-vip-bot/**"
+      - "CLAUDE.md"
+  # A pull request that changes the image itself builds and opens it, nothing more.
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - .github/workflows/image.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time, in order: an older image must not land after a newer one.
+concurrency:
+  group: image-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/elmun-technologies/drschats
+  SITE: https://www.govita.uz
+
+jobs:
+  image:
+    # A manual run from another branch would publish unreviewed code.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Public values only: they end up in the browser bundle or the headers.
+      # Every secret stays in Coolify and reaches the container at start.
+      - name: Build
+        run: |
+          docker build \
+            --build-arg "NEXT_PUBLIC_SITE_URL=$SITE" \
+            --build-arg "NEXT_PUBLIC_TELEGRAM_CLUB_BOT=go_vitabot" \
+            --build-arg "CSP_MODE=report-only" \
+            --build-arg "ADMIN_ANALYTICS_CSP=on" \
+            --build-arg "GIT_SHA=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "$IMAGE:$GITHUB_SHA" .
+
+      # An image that does not start, or starts without pages, stops here.
+      - name: Start it and open the pages
+        run: |
+          secret() { openssl rand -hex 32; }
+          docker run -d --name site -p 3000:3000 --memory 2g -e MESSAGE_WORKER=off \
+            -e "ADMIN_SESSION_SECRET=$(secret)" -e "INTEGRATION_ENCRYPTION_KEY=$(secret)" \
+            -e "MESSAGE_LINK_SECRET=$(secret)" -e "LOYALTY_SECRET=$(secret)" \
+            -e "EMAIL_TOKEN_SECRET=$(secret)" "$IMAGE:$GITHUB_SHA"
+          for _ in $(seq 1 45); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/uz)" = 200 ] && break
+            sleep 2
+          done
+          failed=0
+          for path in /uz /ru /uz/products /ru/products /uz/cart /uz/blog; do
+            code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' "localhost:3000$path" || true)
+            echo "$code $path"
+            [ "$code" = 200 ] || failed=1
+          done
+          [ "$(curl -s localhost:3000/version.txt)" = "$GITHUB_SHA" ] || { echo "version.txt is wrong"; failed=1; }
+          [ "$failed" = 0 ] || { docker logs --tail 100 site; exit 1; }
+          docker rm -f site >/dev/null
+
+      - name: Push the image
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push -q "$IMAGE:$GITHUB_SHA"
+          echo "DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA")" >> "$GITHUB_ENV"
+          docker logout ghcr.io >/dev/null
+
+      # HEALTHCHECK is copied, not inherited: Coolify looks for the word in the
+      # Dockerfile it deploys, and without it swaps containers blindly.
+      - name: Hand it to Coolify (production branch)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          remote="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          dir=$(mktemp -d)
+          git clone -q --depth 1 --branch production "$remote" "$dir" 2>/dev/null \
+            || { git init -q "$dir"; git -C "$dir" checkout -q --orphan production; git -C "$dir" remote add origin "$remote"; }
+          {
+            echo "# Generated by .github/workflows/image.yml from $GITHUB_SHA. Do not edit."
+            echo "FROM $DIGEST"
+            sed -n '/^HEALTHCHECK/,/^  CMD/p' Dockerfile
+          } > "$dir/Dockerfile"
+          grep -q '^  CMD' "$dir/Dockerfile"
+          cd "$dir"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Dockerfile
+          git commit -q --allow-empty -m "Deploy ${GITHUB_SHA::7}"
+          git push -q origin HEAD:production
+          cat Dockerfile
+
+  # A webhook can get lost (2026-12-27 one did, and nobody noticed for hours).
+  # Knock once more after 6 minutes; if the live site still shows an older
+  # commit, the run fails and GitHub e-mails about it. The old version keeps
+  # serving meanwhile.
+  live:
+    needs: image
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Wait for the live site to show this commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for i in $(seq 1 60); do
+            live=$(curl -fsS -m 10 "$SITE/version.txt?$i" 2>/dev/null | head -c 40 || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then echo "live: $GITHUB_SHA"; exit 0; fi
+            if [ "$i" = 24 ]; then
+              echo "::warning::Not live after 6 minutes; pushing production once more"
+              dir=$(mktemp -d)
+              git clone -q --depth 1 --branch production "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "$dir"
+              git -C "$dir" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit -q --allow-empty -m "Deploy ${GITHUB_SHA::7} (retry)"
+              git -C "$dir" push -q origin HEAD:production
+            fi
+            sleep 15
+          done
+          echo "::error title=Deploy did not reach the site::$SITE still shows ${live:-no version}. Coolify → govita-web → Deployments (docs/DEPLOY-HETZNER.md)"
+          exit 1

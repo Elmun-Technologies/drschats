@@ -1,4 +1,4 @@
-# Doktor QR kodlari (Picot) — 0056
+# Doktor QR kodlari (Picot) — 0062
 
 Egasi soʻrovi (2026-12-27): 30–40 pediatrga shaxsiy QR kod; ular orqali kelgan xarid shu doktorga yozilsin va admin panelda boshqarilsin.
 

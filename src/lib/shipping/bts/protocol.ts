@@ -1,3 +1,4 @@
+import { findPlace, scriptKey } from "@/lib/checkout/districts";
 import { googleMapsUrl } from "@/lib/checkout/location";
 import type { RegionKey } from "@/lib/checkout/regions";
 import type { OrderStatus } from "@/lib/db/schema";
@@ -202,6 +203,11 @@ export function apiBase(config: Pick<BtsConfig, "apiUrl">): string {
   return config.apiUrl || BTS_TEST_URL;
 }
 
+/** The test server takes orders but no courier ever comes for them. */
+export function isBtsTestServer(config: Pick<BtsConfig, "apiUrl">): boolean {
+  return apiBase(config) === BTS_TEST_URL;
+}
+
 /** What is missing before a shipment can be created, as admin-readable names. */
 export function missingBtsSettings(config: BtsConfig, credentials: { login: string; password: string }): string[] {
   const missing: string[] = [];
@@ -268,37 +274,21 @@ export interface BtsCity {
   officeExists: boolean;
 }
 
-/** Lowercase latin without apostrophes and the "district/city" words, for comparing place names. */
-export function placeKey(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[ʻʼ'‘’`´ʹ]/g, "")
-    .replace(/[^a-zа-яё0-9]+/gi, " ")
-    .replace(/(^| )(tumani|tuman|shahri|shahar|sh|t|район|г|город|district|city)(?= |$)/g, " ")
-    .replace(/\s+/g, "")
-    .trim();
+/**
+ * The BTS city the customer's district is, or null. Never a guess: a parcel
+ * sent to the region's centre "for now" arrives in the wrong town, so an
+ * unknown district waits for the operator to choose (shipOrder).
+ */
+export function matchCity(regionCode: string, district: string | undefined, cities: BtsCity[]): string | null {
+  if (!district) return null;
+  return findPlace(district, cities.filter((c) => c.regionCode === regionCode), (c) => [c.name])?.code ?? null;
 }
 
-/**
- * The BTS city for a delivery: the district the customer named, matched by
- * name; failing that, the region's main city (its lowest code with a BTS
- * office), marked `guessed` so the operator checks it.
- */
-export function matchCity(regionCode: string, district: string | undefined, cities: BtsCity[]): { code: string; guessed: boolean } | null {
-  const inRegion = cities.filter((c) => c.regionCode === regionCode).sort((a, b) => a.code.localeCompare(b.code));
-  if (inRegion.length === 0) return null;
-  const key = district ? placeKey(district) : "";
-  if (key.length >= 3) {
-    const exact = inRegion.find((c) => placeKey(c.name) === key);
-    if (exact) return { code: exact.code, guessed: false };
-    const partial = inRegion.filter((c) => {
-      const k = placeKey(c.name);
-      return k.length >= 3 && (k.startsWith(key) || key.startsWith(k));
-    });
-    if (partial.length === 1) return { code: partial[0].code, guessed: false };
-  }
-  const main = inRegion.find((c) => c.officeExists) ?? inRegion[0];
-  return { code: main.code, guessed: true };
+/** The BTS district a comma-separated address names, or null when none or several match. */
+export function cityInAddress(address: string, cities: BtsCity[]): BtsCity | null {
+  const parts = new Set(address.split(",").map(scriptKey).filter((key) => key.length >= 4 && key !== scriptKey("Toshkent")));
+  const found = cities.filter((c) => parts.has(scriptKey(c.name)));
+  return found.length === 1 ? found[0] : null;
 }
 
 /* ---------- the order payload ---------- */
@@ -329,6 +319,19 @@ export function btsPhone(phone: string): string | null {
   const digits = phone.replace(/\D/g, "");
   const nine = digits.length === 12 && digits.startsWith("998") ? digits.slice(3) : digits.length === 9 ? digits : "";
   return nine ? `+998${nine}` : null;
+}
+
+/** BTS refuses the whole order when a product's name or code is longer. */
+const BTS_ITEM_MAX = 20;
+
+const btsItemName = (name: string) => name.trim().slice(0, BTS_ITEM_MAX).trimEnd();
+
+/** The slug, shortened with a checksum so that two long slugs with one beginning stay apart. */
+function btsItemCode(slug: string): string {
+  if (slug.length <= BTS_ITEM_MAX) return slug;
+  let hash = 0;
+  for (const ch of slug) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return `${slug.slice(0, BTS_ITEM_MAX - 6)}-${hash.toString(36).slice(-5).padStart(5, "0")}`;
 }
 
 export function buildBtsOrder(order: ShippableOrder, config: BtsConfig, receiverCityCode: string): BtsOrderPayload {
@@ -365,7 +368,7 @@ export function buildBtsOrder(order: ShippableOrder, config: BtsConfig, receiver
       ...(config.postTypeId > 0 ? { postTypeId: config.postTypeId } : {}),
       ...(discreet
         ? {}
-        : { postTypes: order.items.map((item) => ({ name: item.name.slice(0, 100), code: item.slug.slice(0, 50), count: item.quantity, cost: item.unitPrice })) }),
+        : { postTypes: order.items.map((item) => ({ name: btsItemName(item.name), code: btsItemCode(item.slug), count: item.quantity, cost: item.unitPrice })) }),
     },
     ready_to_take: true,
   };

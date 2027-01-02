@@ -1,9 +1,10 @@
 import "server-only";
 
 import { getRuntimeIntegrationSettings } from "@/lib/integrations/settings";
-import { CLICK_OFD_URL, clickAuthHeader, clickOfdAccepted, clickOfdBody } from "./click-fiscal";
+import { CLICK_OFD_URL, clickAuthHeader, clickOfdAccepted, clickOfdBody, clickReceiptUrl } from "./click-fiscal";
 import { orderFiscalDetail } from "./fiscal-server";
-import { dueClickFiscal, recordClickFiscal, type DueClickFiscal } from "./store";
+import { clickReceipt } from "./receipt";
+import { countReceiptTry, dueClickFiscal, dueClickReceipts, recordClickFiscal, recordReceipt, type DueClickFiscal } from "./store";
 
 /*
   Sends the fiscal receipt of performed Click payments. Right after Complete
@@ -55,6 +56,29 @@ export async function submitDueClickFiscal(): Promise<{ sent: number; left: numb
   let sent = 0;
   for (const p of due) if (await sendOne(p)) sent += 1;
   return { sent, left: due.length - sent };
+}
+
+const RECEIPT_TRIES = 30;
+
+/** The worker's job: the tax office's page of every receipt Click has accepted, for the order page in the panel. */
+export async function fetchDueClickReceipts(): Promise<{ found: number; left: number }> {
+  const due = await dueClickReceipts(RECEIPT_TRIES, 5);
+  if (due.length === 0) return { found: 0, left: 0 };
+  const { click } = await getRuntimeIntegrationSettings();
+  if (!click.merchantUserId || !click.secretKey || !click.serviceId) return { found: 0, left: due.length };
+  const found = await Promise.all(due.map(async (p) => {
+    const receipt = await fetch(clickReceiptUrl(click.serviceId, p.clickTransId), {
+      headers: { Accept: "application/json", Auth: clickAuthHeader(click.merchantUserId, click.secretKey, Date.now()) },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+      .then(async (res) => (res.ok ? clickReceipt(await res.json(), p.clickTransId) : null))
+      .catch(() => null);
+    if (receipt) await recordReceipt(p.id, "PERFORM", receipt);
+    else await countReceiptTry(p.id);
+    return receipt !== null;
+  }));
+  const n = found.filter(Boolean).length;
+  return { found: n, left: due.length - n };
 }
 
 /** Straight after Complete: the receipt of that one order. */

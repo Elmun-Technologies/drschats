@@ -4,7 +4,7 @@
 
 | Yo‘l | Ishga tushishi | Ma’lumotlar bazasi |
 |---|---|---|
-| Coolify | main ga push, Coolify webhook | Postgres 18, post-deploy migratsiya |
+| Coolify | main ga push → GitHub'da image → `production` → Coolify webhook | Postgres 18, post-deploy migratsiya |
 | Compose | GitHub Actions orqali qo‘lda | Postgres 17, ilovadan oldin migratsiya |
 | Fly | GitHub Actions orqali qo‘lda, zaxira | release_command migratsiyasi |
 
@@ -61,10 +61,23 @@ Sirlar 2026-11-14 da **yangidan** yaratildi (Vercel'dagilarni oʻqib boʻlmaydi)
 `0 6 * * *` — `node -e "fetch('http://127.0.0.1:3000/api/cron/marketing',{headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(r=>console.log(r.status))"`.
 Xabarlar ishchisi (`instrumentation.ts`) jarayon ichida oʻzi yuradi.
 
-**Deploy (avtomatik)**: `main` ga push/merge → GitHub webhook (repo Settings → Webhooks,
-`http://2.29.137.243:8000/webhooks/source/github/events/manual`, faqat `push`) → Coolify `govita-web`
-ni qayta build qiladi (~7 daqiqa). Uzilishsiz almashish **healthcheck**ga tayanadi: `Dockerfile`
-dagi `HEALTHCHECK` (2026-12-14) `/uz` ni 15 s da bir soʻraydi — yangi konteyner javob bermaguncha trafik eskisida
+**Deploy (avtomatik, 2026-12-28 dan)**: image **GitHub'da** yigʻiladi, serverda emas — build ~3 GB xotira oladi va
+2026-12-27 da umumiy serverni ~2 soatga toʻxtatgan edi. `main` ga merge → `.github/workflows/image.yml` (arm64 build →
+image ishga tushirilib, sahifalari ochib koʻriladi → `ghcr.io/elmun-technologies/drschats` → digest `production`
+branch'iga yoziladi) → GitHub webhook (repo Settings → Webhooks,
+`http://2.29.137.243:8000/webhooks/source/github/events/manual`, faqat `push`) → Coolify `govita-web` (Git Source →
+branch **`production`**) tayyor image'ni tortib, konteynerni almashtiradi. Oxirida workflow
+`https://www.govita.uz/version.txt` shu commit'ni koʻrsatishini kutadi; 6 daqiqada chiqmasa `production` ni yana bir marta
+push qiladi, 15 daqiqada chiqmasa run qizil boʻladi va GitHub email yuboradi (sayt eski versiyada ishlayveradi).
+`docs/`, `design/`, `backend/`, `govita-vip-bot/` va `CLAUDE.md` oʻzgarishi saytni deploy qilmaydi.
+
+- `production` branch'ini qoʻlda tahrirlamang va merge qilmang: unda bitta generatsiya qilingan `Dockerfile` bor (`FROM …@sha256:…`).
+- **Orqaga qaytarish**: GitHub → Actions → «Image and deploy» → eski commit run'i → Re-run all jobs; yoki Coolify → Deployments → eski deploy.
+- **Zaxira (GitHub ishlamasa)**: Coolify → `govita-web` → Git Source → branch `main` → Redeploy — image serverning oʻzida yigʻiladi.
+- Yangi `NEXT_PUBLIC_*` yoki boshqa build qiymati Coolify'da emas, `image.yml` dagi `--build-arg` da oʻzgaradi (ochiq qiymatlar). Sirlar faqat Coolify'da.
+
+Uzilishsiz almashish **healthcheck**ga tayanadi: `Dockerfile` dagi `HEALTHCHECK` (2026-12-14, `production` ga ham koʻchiriladi)
+`/uz` ni 15 s da bir soʻraydi — yangi konteyner javob bermaguncha trafik eskisida
 qoladi. Coolify `govita-web` → **Health Checks** boʻlimida tekshiruv oʻchiq boʻlsa, Dockerfile'dagisi ishlatiladi;
 u yerda yoqilsa — yoʻl `/uz`, port `3000` boʻlsin (`/api/health` emas: baza uzilganda u 503 beradi va proksi
 saytni butunlay oʻchirib qoʻyadi, holbuki doʻkon oʻrnatilgan katalog bilan ishlay oladi). Webhook siri Coolify'da
@@ -85,7 +98,7 @@ Yangi kod — faqat `main` ga merge orqali (yoki Coolify'da **Redeploy**).
 3. Sayt ochilmasa: `govita-web` → **Logs** (Next.js xatosi), keyin konteyner ichida
    `node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>r.text()).then(console.log)"`.
 4. Yangi muhit oʻzgaruvchisi: `govita-web` → Environment Variables → Add → **Redeploy** (`NEXT_PUBLIC_*`
-   build vaqtida oʻqiladi — toʻliq build kerak; qolganlari ham Redeploy bilan kuchga kiradi).
+   build vaqtida oʻqiladi — ular `.github/workflows/image.yml` da; qolganlari Redeploy bilan kuchga kiradi).
 5. Baza: `govita-postgres` → **Backups** (har 6 soatda, 14 kun; «Back Up Now» — qoʻlda nusxa).
    Har katta oʻzgarishdan oldin qoʻlda backup oling. Hozircha nusxalar shu serverning oʻzida —
    tashqi saqlash (S3/Storage Box) ulanishi kerak.

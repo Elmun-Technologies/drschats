@@ -15,6 +15,7 @@ import {
   insertPayment,
   paymentsBetween,
   pendingPaymentForOrder,
+  recordReceipt,
   type PaymentRow,
 } from "./store";
 
@@ -88,6 +89,9 @@ function paymeStore(account: string, testMode: boolean): PaymeStore {
       // Payme rotates the key from its cabinet and tells us the new one here.
       if (!isIntegrationEncryptionConfigured()) throw new PaymeFault(PAYME_ERRORS.system);
       await saveIntegrationSettings({ [testMode ? "payme.testKey" : "payme.key"]: password }, null);
+    },
+    async saveReceipt(id, kind, receipt) {
+      await recordReceipt((await byPaymeId(id)).id, kind, receipt);
     },
   };
 }

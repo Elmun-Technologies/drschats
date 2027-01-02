@@ -154,7 +154,7 @@ export function AdminNav({ onNavigate, badges = {}, role }: { onNavigate?: () =>
                   >
                     <NavIcon name={item.icon} className={active ? "text-ink" : "text-muted"} />
                     <span>{t(item.label)}</span>
-                    {(badges[item.href === "/admin/bot/tickets" ? "/admin/bot" : item.href] ?? 0) > 0 && (
+                    {(badges[item.href] ?? 0) > 0 && (
                       <span className="ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-ink px-1.5 text-[12px] font-bold tabular-nums text-white" aria-label={t("{n} ta yangi", { n: badges[item.href] ?? 0 })}>
                         {badges[item.href]! > 99 ? "99+" : badges[item.href]}
                       </span>

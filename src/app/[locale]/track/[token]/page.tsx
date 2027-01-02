@@ -22,6 +22,7 @@ import { cn, formatDate, formatMoney, formatNumber } from "@/lib/utils";
 import { ONLINE_PROVIDER_LABELS, isOnlineProviderId } from "@/lib/config/payments";
 import { paymentUrl } from "@/lib/payments/links";
 import { shipmentOf } from "@/lib/shipping/bts/server";
+import { yandexDeliveryOf } from "@/lib/shipping/yandex/server";
 import { CarrierMark } from "@/components/ui/CarrierMark";
 import { Kicker } from "@/components/editorial/Editorial";
 
@@ -39,8 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   OrderDetailV3 — status timeline, lines, totals — without the account shell,
   and without anything personal: no name, phone or address.
 */
-export default async function TrackedOrderPage({ params }: { params: Promise<{ locale: Locale; token: string }> }) {
-  const { locale, token } = await params;
+export default async function TrackedOrderPage({ params, searchParams }: { params: Promise<{ locale: Locale; token: string }>; searchParams: Promise<{ pay?: string | string[] }> }) {
+  const [{ locale, token }, { pay }] = await Promise.all([params, searchParams]);
   const number = verifyOrderTrackToken(decodeURIComponent(token));
   if (!number) notFound();
   const order = await trackedOrder(number).catch(() => null);
@@ -54,10 +55,11 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
     getTranslations("contact"),
     getTranslations("checkout.success.loyalty"),
   ]);
-  const [products, loyalty, shipment] = await Promise.all([
+  const [products, loyalty, shipment, yandex] = await Promise.all([
     Promise.all(order.items.map((i) => shopflow.getProduct(i.slug, locale).catch(() => null))),
     trackedLoyalty(order.number).catch(() => null),
     shipmentOf(order.number).catch(() => null),
+    yandexDeliveryOf(order.number).catch(() => null),
   ]);
   const signed = decodeURIComponent(token);
   const canCancel = selfCancelVerdict(order.status, order.paymentStatus) === "ok";
@@ -73,6 +75,7 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
   const cancelled = order.status === "cancelled";
   // The courier's own tracking, once BTS has the parcel and while it is on its way.
   const courier = shipment?.providerOrderId && !cancelled && (shipment.state === "created" || shipment.state === "in_transit" || shipment.state === "delivered") ? shipment : null;
+  const yandexCourier = yandex && !cancelled && (yandex.state === "active" || yandex.state === "in_transit") ? yandex : null;
   const known = KNOWN.has(order.status) ? (order.status as (typeof ORDER_STEPS)[number] | "cancelled") : null;
   const hint = known ? t(`hint.${known}`, { hours: tc("workHours") }) : null;
   /*
@@ -121,7 +124,11 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
           <div className="flex flex-col gap-3 rounded-[20px] bg-tint-peach p-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:p-6">
             <span className="flex min-w-0 flex-col gap-1">
               <span className="text-lg font-bold leading-6 lg:text-xl">{t("payTitle", { total: formatMoney(order.total, locale) })}</span>
-              <span className="text-[13px] leading-[18px] text-ink-2">{t("payPendingHint")}</span>
+              {pay === "failed" ? (
+                <span role="alert" className="text-[15px] font-semibold leading-5 text-ink">{t("payFailed")}</span>
+              ) : (
+                <span className="text-[13px] leading-[18px] text-ink-2">{t("payPendingHint")}</span>
+              )}
             </span>
             <a href={payLink} className={cn(buttonVariants("primary"), "w-full shrink-0 lg:w-auto")}>
               {t("payNow", { provider: providerLabel })}
@@ -168,6 +175,17 @@ export default async function TrackedOrderPage({ params }: { params: Promise<{ l
             {courier.trackingUrl && (
               <a href={courier.trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
                 {t("courierTrack")}
+              </a>
+            )}
+          </p>
+        )}
+
+        {yandexCourier && (
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[16px] bg-tint-peach px-5 py-4 text-base leading-6 text-ink">
+            <span>{t(yandexCourier.state === "active" ? "yandexComing" : "yandexOnWay")}</span>
+            {yandexCourier.trackingUrl && (
+              <a href={yandexCourier.trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+                {t("yandexTrack")}
               </a>
             )}
           </p>

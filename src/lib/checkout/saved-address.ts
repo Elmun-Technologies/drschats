@@ -1,3 +1,4 @@
+import { matchDistrict } from "./districts";
 import type { GeoPoint } from "./location";
 
 /*
@@ -27,7 +28,12 @@ export function toSavedAddress(raw: unknown): SavedAddress | null {
   const region = str(r.region, 60);
   if (region) out.region = region;
   const district = str(r.district, 80);
-  if (district) out.district = district;
+  if (district) {
+    // A town that is not in the region (an autofilled «Dushanbe») takes the whole address with it.
+    const known = matchDistrict(region, district);
+    if (!known) return null;
+    out.district = known;
+  }
   const street = str(r.street, 160);
   if (street) out.street = street;
   const apartment = str(r.apartment, 40);

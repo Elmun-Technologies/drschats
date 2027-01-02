@@ -138,6 +138,12 @@ jobs:
       CLICK_SERVICE_ID: "111"
       CLICK_MERCHANT_ID: "222"
       CLICK_SECRET_KEY: ci-click-secret
+      OCTO_SHOP_ID: "4242"
+      OCTO_SECRET: ci-octo-secret
+      # scripts/e2e/octo-bank.mjs answers there as Octobank.
+      OCTO_API_URL: http://localhost:4010
+      # scripts/e2e/yandex-delivery.mjs answers there as Yandex Delivery.
+      YANDEX_DELIVERY_API_URL: http://localhost:4011
       MESSAGE_WORKER: "off"
       SMS_FAKE: "1"
     steps:

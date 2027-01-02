@@ -5,7 +5,7 @@ import { DOCTOR_COOKIE, landingUrl } from "@/lib/doctors/rules";
 import { deviceDay, findActiveDoctor, readDoctorSettings, recordDoctorScan } from "@/lib/doctors/store";
 
 /*
-  A doctor's QR: /d/dr-001 (db/migrations/0056, lib/doctors).
+  A doctor's QR: /d/dr-001 (db/migrations/0062, lib/doctors).
   Counts the scan (one per device and day), keeps the code in DOCTOR_COOKIE
   for the window in /admin/doctors, and sends the family to the doctor's
   landing page with utm_source=doctor. An unknown or switched-off code still

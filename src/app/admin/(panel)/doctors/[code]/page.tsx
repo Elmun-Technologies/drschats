@@ -51,6 +51,7 @@ export default async function DoctorPage({ params, searchParams }: { params: Pro
         actions={
           <>
             <a href={`/admin/doctors/${doctor.code}/card`} target="_blank" rel="noopener" className={buttonClass}>{t("Kartochkani chop etish")}</a>
+            <a href={`/admin/doctors/${doctor.code}/card?lang=ru`} target="_blank" rel="noopener" className={secondaryButtonClass}>{t("Kartochka (RU)")}</a>
             <form action={toggleDoctor}>
               <input type="hidden" name="code" value={doctor.code} />
               <button type="submit" className={secondaryButtonClass}>{doctor.active ? t("Oʻchirib qoʻyish") : t("Yoqish")}</button>

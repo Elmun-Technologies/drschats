@@ -5,7 +5,7 @@ import { CATEGORY_SEO } from "@/lib/content/category-seo";
 import { clampDescription, DESCRIPTION_MAX, STATIC_PAGE_KEYS, productTitle, withoutBrand } from "./page-meta";
 import { rawProducts } from "@/lib/shopflow/mock";
 import { picotProducts } from "@/lib/shopflow/picot";
-import { productKeyword } from "@/lib/content/product-keywords";
+import { productKeyword, productSearchName } from "@/lib/content/product-keywords";
 
 const MESSAGES = { uz, ru };
 
@@ -91,15 +91,18 @@ describe("product titles keep the search keyword", () => {
   const catalogue = [...rawProducts, ...picotProducts];
   for (const locale of ["uz", "ru"] as const) {
     const seo = MESSAGES[locale].meta.seo as Record<string, string>;
-    it(`${locale}: every product with a keyword leads with it and fits 70 chars`, () => {
+    it(`${locale}: every product with a keyword leads with it (or with the name people search) and fits 70 chars`, () => {
       for (const raw of catalogue) {
         const keyword = productKeyword(raw.slug, locale);
         if (!keyword) continue;
         const name = raw.name[locale];
-        const title = productTitle({ slug: raw.slug, name, keyword }, (key, n) =>
-          seo[key].replace("{keyword}", keyword).replace("{name}", n),
+        const searchName = productSearchName(raw.slug, locale);
+        const title = productTitle(
+          { slug: raw.slug, name, keyword },
+          (key, n) => seo[key].replace("{keyword}", keyword).replace("{name}", n),
+          searchName,
         );
-        expect(title.startsWith(keyword), `${raw.slug}: ${title}`).toBe(true);
+        expect(title.startsWith(searchName ?? keyword), `${raw.slug}: ${title}`).toBe(true);
         expect(title.length, `${raw.slug}: ${title}`).toBeLessThanOrEqual(70);
       }
     });

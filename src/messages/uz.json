@@ -700,6 +700,7 @@
       "firstOrderWins": "Birinchi buyurtma chegirmasi kattaroq — u qoʻllandi. Chegirmalar qoʻshilmaydi, promokod keyingi buyurtmaga qoladi.",
       "promoWins": "Promokod chegirmasi kattaroq — u qoʻllandi. Birinchi buyurtma chegirmasi bilan qoʻshilmaydi.",
       "promo": {
+        "offer": "{code} promokodi bilan",
         "toggle": "Promokodingiz bormi?",
         "label": "Promokod",
         "placeholder": "Masalan, GV-7K3P9Q",
@@ -758,8 +759,8 @@
       "addEmail": "+ Email qoʻshish (ixtiyoriy)",
       "district": "Tuman",
       "districtPlaceholder": "Tumanni tanlang",
+      "regionFirst": "Avval viloyatni tanlang",
       "town": "Shahar yoki tuman",
-      "townPlaceholder": "Masalan: Samarqand shahri",
       "street": "Koʻcha va uy",
       "streetPlaceholder": "Masalan: Amir Temur koʻchasi, 15",
       "apartment": "Xonadon (ixtiyoriy)",
@@ -888,9 +889,10 @@
     "location": {
       "button": "Joylashuvimni aniqlash",
       "locating": "Joylashuv aniqlanmoqda…",
-      "hint": "Bir bosishda kuryer sizni xaritada topadi va manzil oʻzi toʻldiriladi — faqat tekshirib qoʻying.",
+      "hint": "Hozir turgan joyingiz manzilga yoziladi va kuryer sizni xaritada topadi — faqat tekshirib qoʻying.",
       "denied": "Joylashuvga ruxsat berilmadi. Manzilni qoʻlda yozing yoki brauzer sozlamasida ruxsat bering.",
       "outside": "Joylashuv Oʻzbekistondan tashqarida chiqdi. Manzilni qoʻlda yozing.",
+      "imprecise": "Qurilma aniq joyni bera olmadi. Telefoningizda oching yoki manzilni qoʻlda yozing.",
       "failed": "Joylashuvni aniqlab boʻlmadi. Manzilni qoʻlda yozing.",
       "added": "Joylashuv qoʻshildi.",
       "addedNote": "Kuryer sizni xaritada topadi.",
@@ -1467,6 +1469,7 @@
         ],
         "cardsTitle": "Onlayn toʻlov uchun kartalar",
         "cardsText": "Hozir Payme va Click orqali Uzcard va Humo kartalari qabul qilinadi.",
+        "cardsTextVisa": "Uzcard, Humo, Visa va Mastercard kartalari qabul qilinadi.",
         "cardsSoon": "Tez orada"
       },
       "guarantee": {
@@ -2502,6 +2505,7 @@
     "payPendingHint": "Toʻlagan boʻlsangiz, bir daqiqadan keyin sahifani yangilang — holat toʻlov tizimi tasdiqlashi bilan oʻzgaradi.",
     "payTitle": "Buyurtma toʻlovni kutmoqda: {total}",
     "payNow": "{provider} orqali toʻlash",
+    "payFailed": "Toʻlov sahifasi ochilmadi. Bir daqiqadan keyin qayta bosing yoki bizga qoʻngʻiroq qiling — buyurtmangiz saqlangan.",
     "refunded": "Toʻlov qaytarildi",
     "reorder": "Takrorlash",
     "myOrders": "Buyurtmalarim",
@@ -2532,6 +2536,9 @@
     },
     "courier": "BTS Express orqali yetkaziladi · shtrix-kod {barcode}",
     "courierTrack": "BTS saytida kuzatish",
+    "yandexComing": "Yandex Dostavka kuryeri buyurtmangizni olib ketish uchun omborga kelmoqda.",
+    "yandexOnWay": "Yandex Dostavka kuryeri buyurtmangizni olib kelmoqda.",
+    "yandexTrack": "Kuryerni xaritada koʻrish",
     "v2": {
       "kicker": "Kirishsiz",
       "question": "Savol boʻlsa —",
