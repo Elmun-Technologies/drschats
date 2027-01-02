@@ -1107,4 +1107,194 @@ export const demandVitaminTopics: RawHealthTopic[] = [
       ],
     },
   },
+  {
+    kind: "vitamin",
+    slug: "iodine",
+    name: { uz: "Yod", ru: "Йод" },
+    headline: {
+      uz: "Qalqonsimon bez gormonlari va asab tizimi uchun mikroelement",
+      ru: "Микроэлемент для гормонов щитовидной железы и нервной системы",
+    },
+    intro: {
+      uz: "Yod qalqonsimon bez gormonlarining normal hosil boʻlishiga va qalqonsimon bezning normal ishlashiga hissa qoʻshadi. Kunlik ehtiyoj, manbalari va qadoqdagi miqdorlar.",
+      ru: "Йод способствует нормальной выработке гормонов щитовидной железы и её нормальной работе. Суточная потребность, источники и количество на упаковках.",
+    },
+    sections: {
+      uz: [
+        {
+          title: "Yod nima uchun kerak",
+          body: "Yod qalqonsimon bez gormonlari tarkibiga kiradi. U qalqonsimon bez gormonlarining normal hosil boʻlishiga va bezning normal ishlashiga, normal energiya almashinuviga, asab tizimining normal ishlashiga va normal bilish faoliyatiga hissa qoʻshadi.",
+        },
+        {
+          title: "Kuniga qancha kerak",
+          body: "NIH maʼlumotiga koʻra, kattalarga kuniga 150 mkg yod kerak, homiladorlikda 220 mkg, emizish davrida 290 mkg. Kattalar uchun yuqori chegara — kuniga 1 100 mkg. Homiladorlik va emizish davrida qoʻshimchani shifokor bilan kelishing.",
+        },
+        {
+          title: "Qayerdan olinadi",
+          body: "Asosiy manbalar — yodlangan tuz, dengiz baliqlari va dengiz mahsulotlari, sut mahsulotlari va tuxum. Dengiz oʻtlarida yod miqdori turiga qarab juda katta farq qiladi, shuning uchun ularni koʻp va muntazam yeyish yuqori chegaraga yaqinlashtirishi mumkin. Oshxonada yodlangan tuz ishlatish — eng oddiy yoʻl.",
+        },
+        {
+          title: "Qaysi mahsulotlarda bor",
+          body: "Bir dozada yod miqdori: Swiss Energy Prenatal Forte 60 — 150 mkg (1 kapsula), Dr. Frei Gold Vitaminlar 20 — 100 mkg (1 shipuchi tabletka). Qalqonsimon bez dorisini ichsangiz, yodli qoʻshimchani shifokor bilan kelishing.",
+        },
+      ],
+      ru: [
+        {
+          title: "Для чего нужен йод",
+          body: "Йод входит в состав гормонов щитовидной железы. Он способствует нормальной выработке гормонов щитовидной железы и её нормальной работе, нормальному энергетическому обмену, нормальной работе нервной системы и нормальной когнитивной функции.",
+        },
+        {
+          title: "Сколько нужно в день",
+          body: "По данным NIH, взрослым нужно 150 мкг йода в день, при беременности — 220 мкг, в период кормления грудью — 290 мкг. Верхний предел для взрослых — 1 100 мкг в день. При беременности и кормлении добавку согласуют с врачом.",
+        },
+        {
+          title: "Где его взять",
+          body: "Основные источники — йодированная соль, морская рыба и морепродукты, молочные продукты и яйца. В морских водорослях количество йода сильно различается в зависимости от вида, поэтому если есть их много и регулярно, можно приблизиться к верхнему пределу. Йодированная соль на кухне — самый простой способ.",
+        },
+        {
+          title: "В каких продуктах он есть",
+          body: "Количество йода в одной дозе: Swiss Energy Prenatal Forte 60 — 150 мкг (1 капсула), Dr. Frei Gold Витамины 20 — 100 мкг (1 шипучая таблетка). Если вы принимаете препараты для щитовидной железы, добавку с йодом согласуйте с врачом.",
+        },
+      ],
+    },
+    bullets: {
+      uz: [
+        "Qalqonsimon bez gormonlarining normal hosil boʻlishiga hissa",
+        "Asab tizimining normal ishlashiga hissa",
+        "Kattalarga kuniga 150 mkg, homiladorlikda 220 mkg",
+        "Eng oddiy manba — yodlangan tuz",
+      ],
+      ru: [
+        "Вклад в нормальную выработку гормонов щитовидной железы",
+        "Вклад в нормальную работу нервной системы",
+        "Взрослым 150 мкг в день, при беременности 220 мкг",
+        "Самый простой источник — йодированная соль",
+      ],
+    },
+    ingredientSlugs: [],
+    productSlugs: ["swiss-energy-prenatal-forte-60", "dr-frei-gold-vitamins-20"],
+    categorySlugs: ["vitamins"],
+    relatedSlugs: ["pregnancy", "selenium", "multivitamins", "vegetarian"],
+    faq: {
+      uz: [
+        {
+          question: "Yodni qaysi mahsulotlardan olsa boʻladi?",
+          answer: "Yodlangan tuz, dengiz baliqlari va dengiz mahsulotlari, sut mahsulotlari va tuxumdan. Yodlangan tuz — eng oddiy va arzon manba.",
+        },
+        {
+          question: "Homiladorlikda qancha yod kerak?",
+          answer: "NIH maʼlumotiga koʻra, kuniga 220 mkg. Qoʻshimcha kerakmi va qancha — shifokor ovqatlanishingizga qarab aniqlaydi.",
+        },
+        {
+          question: "Yodni koʻp ichish mumkinmi?",
+          answer: "Yoʻq. Kattalar uchun yuqori chegara — kuniga 1 100 mkg. Bir nechta yodli mahsulotni birga ichsangiz, yigʻindisini hisoblang.",
+        },
+      ],
+      ru: [
+        {
+          question: "В каких продуктах есть йод?",
+          answer: "В йодированной соли, морской рыбе и морепродуктах, молочных продуктах и яйцах. Йодированная соль — самый простой и доступный источник.",
+        },
+        {
+          question: "Сколько йода нужно при беременности?",
+          answer: "По данным NIH, 220 мкг в день. Нужна ли добавка и в каком количестве, врач решит с учётом вашего питания.",
+        },
+        {
+          question: "Можно ли принимать много йода?",
+          answer: "Нет. Верхний предел для взрослых — 1 100 мкг в день. Если принимаете несколько продуктов с йодом, считайте суммарное количество.",
+        },
+      ],
+    },
+  },
+  {
+    kind: "vitamin",
+    slug: "potassium",
+    name: { uz: "Kaliy", ru: "Калий" },
+    headline: {
+      uz: "Mushaklar, asab tizimi va normal qon bosimi uchun mineral",
+      ru: "Минерал для мышц, нервной системы и нормального давления",
+    },
+    intro: {
+      uz: "Kaliy mushaklarning normal ishlashiga, asab tizimining normal ishlashiga va normal qon bosimini saqlashga hissa qoʻshadi. Asosiy manbai — ovqat; qoʻshimchalarda miqdori kichik.",
+      ru: "Калий способствует нормальной работе мышц и нервной системы и поддержанию нормального давления. Основной источник — еда; в добавках его немного.",
+    },
+    sections: {
+      uz: [
+        {
+          title: "Kaliy nima uchun kerak",
+          body: "Kaliy hujayralardagi suyuqlik va elektr signallari muvozanatida ishtirok etadi. U mushaklarning normal ishlashiga, asab tizimining normal ishlashiga va normal qon bosimini saqlashga hissa qoʻshadi.",
+        },
+        {
+          title: "Kuniga qancha kerak va qayerdan olinadi",
+          body: "NIH maʼlumotiga koʻra, yetarli isteʼmol erkaklar uchun kuniga 3 400 mg, ayollar uchun 2 600 mg. Bunday miqdor ovqatdan olinadi: quruq oʻrik, loviya va yasmiq, kartoshka, banan, qovoq urugʻi, sut mahsulotlari, koʻkatlar.",
+        },
+        {
+          title: "Qoʻshimchalarda qancha boʻladi",
+          body: "Vitamin-mineral qoʻshimchalarida kaliy kam boʻladi va kunlik ehtiyojning kichik qismini beradi. Bir dozada: Dr. Frei Antistress Magniy B6 20 — 234 mg (magniy 150 mg, B6 1 mg bilan birga), Dr. Frei Gold Vitaminlar 20 — 5 mg.",
+        },
+        {
+          title: "Kimga ehtiyot boʻlish kerak",
+          body: "Buyrak kasalligi boʻlsa yoki qon bosimi uchun dori ichsangiz (masalan, AAF ingibitorlari yoki kaliy saqlovchi siydik haydovchilar), kaliyli qoʻshimchani faqat shifokor bilan kelishib oling: bu dorilar qonda kaliyni oshirishi mumkin.",
+        },
+      ],
+      ru: [
+        {
+          title: "Для чего нужен калий",
+          body: "Калий участвует в балансе жидкости и электрических сигналов в клетках. Он способствует нормальной работе мышц, нормальной работе нервной системы и поддержанию нормального кровяного давления.",
+        },
+        {
+          title: "Сколько нужно в день и где его взять",
+          body: "По данным NIH, достаточное потребление — 3 400 мг в день для мужчин и 2 600 мг для женщин. Такое количество дают продукты: курага, фасоль и чечевица, картофель, бананы, тыквенные семечки, молочные продукты, зелень.",
+        },
+        {
+          title: "Сколько калия в добавках",
+          body: "В витаминно-минеральных добавках калия немного, они покрывают малую часть суточной потребности. В одной дозе: Dr. Frei Антистресс Магний B6 20 — 234 мг (вместе с магнием 150 мг и B6 1 мг), Dr. Frei Gold Витамины 20 — 5 мг.",
+        },
+        {
+          title: "Кому нужна осторожность",
+          body: "При болезнях почек или если вы принимаете лекарства от давления (например, ингибиторы АПФ или калийсберегающие мочегонные), добавку с калием принимайте только по согласованию с врачом: эти лекарства могут повышать уровень калия в крови.",
+        },
+      ],
+    },
+    bullets: {
+      uz: [
+        "Mushaklarning normal ishlashiga hissa",
+        "Normal qon bosimini saqlashga hissa",
+        "Erkaklarga kuniga 3 400 mg, ayollarga 2 600 mg",
+        "Asosiy manba — ovqat, qoʻshimchada miqdori kichik",
+      ],
+      ru: [
+        "Вклад в нормальную работу мышц",
+        "Вклад в поддержание нормального давления",
+        "Мужчинам 3 400 мг в день, женщинам 2 600 мг",
+        "Основной источник — еда, в добавках его мало",
+      ],
+    },
+    ingredientSlugs: ["magnesium"],
+    productSlugs: ["dr-frei-antistress-magniy-20", "dr-frei-gold-vitamins-20"],
+    categorySlugs: ["vitamins"],
+    relatedSlugs: ["magnesium", "muscle-cramps", "blood-pressure", "heart"],
+    faq: {
+      uz: [
+        {
+          question: "Kaliy qaysi mahsulotlarda koʻp?",
+          answer: "Quruq oʻrik, loviya va yasmiq, kartoshka, banan, qovoq urugʻi va sut mahsulotlarida.",
+        },
+        {
+          question: "Kaliy va magniyni birga ichsa boʻladimi?",
+          answer: "Ha, ular koʻpincha bitta mahsulotda beriladi. Masalan, Dr. Frei Antistress tarkibida magniy 150 mg va kaliy 234 mg bor. Buyrak kasalligi yoki doimiy dori boʻlsa, shifokor bilan kelishing.",
+        },
+      ],
+      ru: [
+        {
+          question: "В каких продуктах много калия?",
+          answer: "В кураге, фасоли и чечевице, картофеле, бананах, тыквенных семечках и молочных продуктах.",
+        },
+        {
+          question: "Можно ли принимать калий и магний вместе?",
+          answer: "Да, их часто выпускают в одном продукте. Например, в Dr. Frei Антистресс — магний 150 мг и калий 234 мг. При болезнях почек или постоянных лекарствах согласуйте приём с врачом.",
+        },
+      ],
+    },
+  },
 ];
