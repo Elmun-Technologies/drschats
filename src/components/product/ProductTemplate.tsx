@@ -180,9 +180,14 @@ export async function ProductTemplate({
               {brand && (
                 <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
                   <span className="sr-only">{tv("brand")}:</span>
-                  <Link href={`/brands/${brand.slug}`} className="font-semibold text-ink hover:underline">
-                    {brand.name}
-                  </Link>
+                  {/* An 18+ brand has no public page (its products never list there): name only, no link to a 404. */}
+                  {isAdult(product) ? (
+                    <span className="font-semibold text-ink">{brand.name}</span>
+                  ) : (
+                    <Link href={`/brands/${brand.slug}`} className="font-semibold text-ink hover:underline">
+                      {brand.name}
+                    </Link>
+                  )}
                   {product.origin && <span>· {product.origin}</span>}
                 </p>
               )}

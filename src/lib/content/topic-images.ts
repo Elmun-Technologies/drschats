@@ -68,6 +68,8 @@ const TOPIC_IMAGES: Record<`${HealthTopicKind}/${string}`, TopicImage> = {
   "vitamin/vitamin-b-complex": { file: "food-whole-grains", alt: { uz: "Butun donli non va yormalar", ru: "Цельнозерновой хлеб и крупы" } },
   "vitamin/vitamin-b6": { file: "food-bananas", alt: { uz: "Bir bogʻ banan", ru: "Связка бананов" } },
   "vitamin/vitamin-b1": { file: "oatmeal-berries", alt: { uz: "Rezavor mevali suli boʻtqasi", ru: "Овсяная каша с ягодами" } },
+  "vitamin/iodine": { file: "seaweed-bowl", alt: { uz: "Tayoqchalarda kosadan olinayotgan dengiz suvoʻtlari", ru: "Морские водоросли в миске, палочки для еды" } },
+  "vitamin/potassium": { file: "food-magnesium-3", alt: { uz: "Banan, quruq oʻrik, avokado, noʻxat va yogurt stolda", ru: "Бананы, курага, авокадо, нут и йогурт на столе" } },
   "vitamin/lutein": { file: "food-spinach", alt: { uz: "Kosada yangi ismaloq barglari", ru: "Свежие листья шпината в миске" } },
   "vitamin/vitamin-d3": { file: "capsules-vitamin-d", alt: { uz: "Quyosh nurida qoʻldagi sariq kapsula", ru: "Жёлтая капсула в руке на солнце" } },
   "vitamin/vitamin-c": { file: "food-citrus", alt: { uz: "Apelsin, limon, greypfrut va laym boʻlaklari", ru: "Дольки апельсина, лимона, грейпфрута и лайма" } },

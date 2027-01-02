@@ -218,3 +218,25 @@ Hub faqat katalogda haqiqiy mahsuloti bor mavzuga quriladi (mahsulotsiz hub traf
   «qaysi payt ichiladi», «magniy **B6** qachon ichiladi». Maqola sarlavhasi (`<title>`) shularga
   moslanadi — `content/article-search-titles.ts`; sahifadagi sarlavha oʻzgarmaydi.
 - Yandex: Alisa AI hisobotida hali maʼlumot yoʻq (koʻrsatish kam); sayt hududi belgilanmagan.
+
+## Search Console oʻqishi — 2027-01-02 (28 kun, 31-dekabrgacha)
+
+| | Klik | Koʻrsatish | CTR | Oʻrin |
+|---|---|---|---|---|
+| Hammasi | 126 | 14 100 | 0,9% | 20,9 |
+| **Faqat Oʻzbekiston** | **114** | 5 900 | 1,9% | **6,2** |
+| Oʻzbekiston, 3 oy | 181 | 9 200 | 2,0% | 6,4 |
+
+- Indeksda **537**, sitemap'da 536 — deyarli hammasi indeksda. Indeksdan tashqaridagi 484 ning 468 tasi atayin:
+  redirect 170, `noindex` 149 (filtr/qidiruv/kabinet), alternate canonical 149 (`?sort`, `?brand`, `contact?about=`).
+  404 — 4 ta: `/&`, `/$` (JS satrlari), `/uz/products/collagen` (boʻsh javon, toʻgʻri 404), `/ru/brands/dolphi` —
+  18+ mahsulot sahifasidagi brend havolasi 404 ga olib borardi (tuzatildi: 18+ brend nomi havolasiz).
+- **Asosiy boʻshliq — tijoriy soʻrovlar.** Oʻzbekistondan 3 oyda «narxi / цена / купить» soʻzli soʻrovlar deyarli yoʻq
+  (eng kattasi «амино марин форте цена в ташкенте» — 15 koʻrsatish). Trafik maʼlumot maqolalaridan
+  («… qaysi mahsulotlarda bor», «… qachon ichiladi») va Aminomorin Forte'dan keladi. «магний б6», «витамин д3»,
+  «kalsiy d3» kabi soʻzlarda sayt koʻrinmaydi — bu kontentdan koʻra ishonch signallari (Google Business Profile,
+  havolalar, brend qidiruvi) masalasi, §2 va §4.
+- Aminomorin Forte: `/ru/product/aminomorin-forte-30` — 234 koʻrsatish, 5,8-oʻrin, 3 klik (1,3%). Title 2026-12-27 da
+  nom bilan boshlandi — natijani 2027-01-10 dan keyin solishtiring.
+- «Sahifa kerak» (admin → Talab tahlili): yod (3 830/oy) va kaliy (1 600/oy) — `/vitamins/iodine` va
+  `/vitamins/potassium` qoʻshildi (`health-topics-demand.ts`, `subjects.ts` dagi `topic`).

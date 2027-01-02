@@ -66,8 +66,8 @@ export const SUBJECTS: KeywordSubject[] = [
   { id: "iron", kind: "mineral", label: "Temir", ru: ["железо", "железо в таблетках", "препараты железа", "железо хелат"], uz: ["temir", "temir preparati", "temir tabletka"], site: { terms: ["temir", "железо", "ferrum", "iron"], topic: "iron" } },
   { id: "zinc", kind: "mineral", label: "Rux (sink)", ru: ["цинк", "цинк пиколинат", "цинк хелат", "zinc"], uz: ["rux", "sink"], uzCyr: ["рух"], site: { terms: ["rux", "цинк", "zinc", "sink"], topic: "zinc" } },
   { id: "selenium", kind: "mineral", label: "Selen", ru: ["селен"], uz: ["selen"], site: { terms: ["selen", "селен"], topic: "selenium" } },
-  { id: "iodine", kind: "mineral", label: "Yod", ru: ["йод", "йодомарин", "йод актив"], uz: ["yod", "yod tabletka"], site: { terms: ["yod", "йод", "iod"] } },
-  { id: "potassium", kind: "mineral", label: "Kaliy", ru: ["калий магний", "калий"], uz: ["kaliy", "kaliy magniy"], site: { terms: ["kaliy", "калий"] } },
+  { id: "iodine", kind: "mineral", label: "Yod", ru: ["йод", "йодомарин", "йод актив"], uz: ["yod", "yod tabletka"], site: { terms: ["yod", "йод", "iod"], topic: "iodine" } },
+  { id: "potassium", kind: "mineral", label: "Kaliy", ru: ["калий магний", "калий"], uz: ["kaliy", "kaliy magniy"], site: { terms: ["kaliy", "калий"], topic: "potassium" } },
 
   /* ---------- supplements ---------- */
   { id: "omega-3", kind: "supplement", label: "Omega-3", ru: ["омега 3", "омега-3", "омега 3 капсулы", "рыбий жир", "рыбий жир в капсулах"], uz: ["omega 3", "omega-3", "baliq yog'i", "baliq yogi"], site: { terms: ["omega", "омега", "baliq yog", "рыбий жир", "epa", "dha"], topic: "omega-3" } },
